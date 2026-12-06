@@ -27,6 +27,13 @@ try{
  assert.equal((await post('/api/customer/entry',{product:'home',label:'持久化测试',note:'仅测试',status:'待反馈'},cookie)).status,201);
  assert.equal((await get('/api/admin/growth',cookie)).status,401);
  assert.deepEqual(await (await get('/api/customer/entries?product=home',other)).json(),[]);
+ const source={title:'Local acceptance tutorial',kind:'tutorial',url:'https://example.org/fixture'};
+ assert.equal((await post('/api/admin/evolution/materials',source,cookie)).status,401);
+ assert.equal((await post('/api/admin/evolution/materials',source)).status,200);
+ assert.equal((await post('/api/admin/evolution/materials',{...source,rights:'permission-recorded'})).status,400);
+ assert.equal((await post('/api/admin/evolution/materials',{...source,title:'Updated local acceptance tutorial'})).status,200);
+ const materials=await (await get('/api/admin/evolution/materials')).json();
+ assert.equal(materials.sources.length,1);assert.equal(materials.sources[0].title,'Updated local acceptance tutorial');assert.equal(materials.sources[0].rights,'link-only');
  const cycle=await post('/api/admin/evolution/run',{});assert.equal(cycle.status,200,await cycle.clone().text());const result=await cycle.json();assert.equal(result.cold.state,'hypothesis');assert.equal(result.cold.created_draft,true);
  const cold=await (await get('/api/admin/cold')).json();assert.equal(cold.pilots.length,1);
  const goods=await (await get('/api/admin/goods')).json();const g=goods.goods.find(x=>x.mode==='cold-template');assert.ok(g);
@@ -35,6 +42,7 @@ try{
  assert.equal((await post('/api/admin/commerce/prepare',{})).status,200);
  const commercial=await (await get('/api/admin/commerce')).json();assert.equal(commercial.configured,false);assert.equal(commercial.offers.length,1);
  await stop();await start();
+ assert.equal((await (await get('/api/admin/evolution/materials')).json()).sources[0].title,'Updated local acceptance tutorial');
  assert.equal((await (await get('/api/customer/entries?product=home',cookie)).json())[0].label,'持久化测试');
  assert.equal((await fetch(base+'/p/'+g.id)).status,200);
  assert.equal((await post('/api/admin/evolution/run',{})).status,200);

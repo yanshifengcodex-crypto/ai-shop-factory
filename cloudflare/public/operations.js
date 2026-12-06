@@ -1,0 +1,42 @@
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const text=(id,value)=>{$(id).textContent=String(value)};
+ const kinds={ai:'AI 资料',tutorial:'教程',template:'模板',tool:'工具',business:'副业案例',other:'其他'};
+ const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
+ function publicLink(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
+ async function request(data){
+  const r=await fetch('/api/admin/evolution/materials',data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const j=await r.json();if(!r.ok)throw Error(j.error||'材料接口暂不可用');return j;
+ }
+ async function load(){
+  try{
+   const d=await request(),sources=d.sources;
+   text('opsSourceCount',sources.length);text('opsRightsCount',sources.filter(x=>x.rights==='permission-recorded').length);
+   text('opsMaterialState','已登记 '+sources.length+' 条来源；自动采集待开发');
+   const rows=sources.map(x=>{
+    const box=node('div','');box.className='entry-row';
+    const href=publicLink(x.url),title=node(href?'a':'span',x.title);
+    if(href){title.href=href;title.target='_blank';title.rel='noopener noreferrer'}
+    box.append(title,node('p',(kinds[x.kind]||x.kind)+' · '+(x.rights==='permission-recorded'?'经营者已记录许可':'仅链接 / 待核验')));
+    if(x.evidence)box.append(node('p',x.evidence));return box;
+   });
+   $('materialList').replaceChildren(...(rows.length?rows:[node('p','暂无登记来源。可先添加合法公开材料。')]));
+   text('materialMsg','');
+  }catch(e){text('materialMsg',e.message);text('opsSourceCount','—');text('opsRightsCount','—');text('opsMaterialState','材料库读取失败，待核查')}
+ }
+ $('materialRefresh').onclick=load;
+ $('materialForm').onsubmit=async e=>{
+  e.preventDefault();const f=e.currentTarget,button=f.querySelector('button'),data=Object.fromEntries(new FormData(f));data.confirm=f.elements.confirm.checked;button.disabled=true;
+  try{await request(data);f.reset();await load();text('materialMsg','来源已保存；未下载、未上传、未外发。')}catch(err){text('materialMsg',err.message)}finally{button.disabled=false}
+ };
+ document.addEventListener('sf-overview-data',e=>{
+  const d=e.detail,s=d.current,t=s.growth?.totals;
+  if(t){text('opsNet','¥'+(t.net/100).toFixed(2));text('opsSettlement','账本净额；'+t.settled_count+' 条结算流水，待结算 ¥'+(t.pending/100).toFixed(2));text('opsCampaignCount',s.growth.campaigns.length)}
+  text('opsLast',d.history[0]?.day||'尚无记录');
+  const sources=new Set(d.market.flatMap(m=>m.sources.map(x=>x.url)));
+  text('opsLeadCount',sources.size);
+  text('opsMarketState',d.market.length?'最近 '+d.market[0].day+' · '+d.market[0].state+'；非已验证副业':'尚无研究记录');
+ });
+ load();
+})();

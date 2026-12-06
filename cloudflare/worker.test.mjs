@@ -120,7 +120,7 @@ test('first daily cycle initializes goods before version reads and batches snaps
    return stmts.map(s=>{
     const table=s.sql.match(/^CREATE TABLE IF NOT EXISTS (\w+)/)?.[1];if(table)tables.add(table);
     if(s.sql.startsWith('INSERT INTO sf_cycles'))saved=s.args[1];
-    return {success:true,results:s.sql.includes("SELECT winner FROM sf_experiment")?[{winner:'A'}]:[],meta:{changes:1}};
+    return {success:true,results:s.sql.includes("SELECT winner FROM sf_experiment")?[{winner:'A'}]:s.sql.includes('settled_count')?[{inflow:0,outflow:0,pending:0,settled_count:0}]:[],meta:{changes:1}};
    });
   }
  };
@@ -135,4 +135,36 @@ test('first daily cycle initializes goods before version reads and batches snaps
  // An absent selected variant is represented by an empty D1 result.
  const original=DB.batch;DB.batch=async stmts=>(await original(stmts)).map((r,i)=>stmts[i].sql.includes("SELECT winner FROM sf_experiment")?{...r,results:[]}:r);
  assert.equal((await snapshot(DB)).winner,null);
+});
+
+import {growthSummary} from './growth.mjs';
+import {coldStatus,runCold} from './cold.mjs';
+test('growth ledger batches all three reads and keeps pending money out of net',async()=>{
+ const batches=[];
+ const DB={prepare:sql=>({sql}),async batch(stmts){
+  batches.push(stmts.map(s=>s.sql));
+  return stmts.map(s=>({results:s.sql.includes('settled_count')?[{inflow:1000,outflow:200,pending:900,settled_count:2}]:s.sql.includes('FROM sf_campaigns c')?[{code:'demo',registrations:2,activated:1,net:800}]:[]}));
+ }};
+ const result=await growthSummary(DB);
+ assert.equal(result.totals.net,800);assert.equal(result.totals.pending,900);
+ assert.equal(result.campaigns[0].activated,1);
+ assert.equal(batches.length,2);assert.equal(batches[1].length,3);
+ assert.ok(batches[1].every(s=>s.startsWith('SELECT ')));
+});
+test('cold status reads settings and history in one batch; missing settings stay off',async()=>{
+ const batches=[];let setting=[];
+ const DB={prepare:sql=>({sql}),async batch(stmts){
+  batches.push(stmts.map(s=>s.sql));
+  return stmts.map(s=>({results:s.sql.includes('SELECT auto_publish')?setting:s.sql.startsWith('SELECT * FROM sf_cold_runs')?[{day:'2026-12-06',evidence:'[]'}]:[]}));
+ }};
+ const result=await coldStatus(DB);
+ assert.equal(result.auto_publish,false);assert.deepEqual(result.runs[0].evidence,[]);
+ assert.equal(batches.length,2);assert.equal(batches[1].length,4);
+ setting=[{auto_publish:1}];assert.equal((await coldStatus(DB)).auto_publish,true);
+});
+test('cold inventory cap still prevents research or new drafts',async()=>{
+ let calls=0;
+ const DB={prepare(sql){return {sql,bind(){return this},async first(){return null},async all(){return {results:[]}}}},async batch(stmts){return stmts.map(s=>({results:s.sql.includes('COUNT(*) FROM sf_cold_pilots')?[{active:3,inventory:3}]:[]}))}};
+ const r=await runCold(DB,{},'2026-12-06',()=>{throw Error('must not produce')},async()=>{calls++;throw Error('must not research')});
+ assert.equal(r.state,'pilot-cap');assert.equal(calls,0);
 });

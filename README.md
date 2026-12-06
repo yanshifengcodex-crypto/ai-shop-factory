@@ -1,3 +1,55 @@
-# AI Shop Factory
+# AI Shop Factory / AI 商品工厂 v0.1
 
-独立数字商品工厂 MVP。源码提交进行中。
+单人经营验证 MVP：市场证据 → 原创商品 → 人工审核 → 资料包 → 经营复盘。先获得真实订单，不以虚构销量或自动铺货作为目标。
+
+## 运行
+
+Python 3.11+，无需安装第三方依赖。
+
+```bash
+python app.py
+```
+
+浏览器打开 http://127.0.0.1:8000 。SQLite 数据保存在 `data/shop.sqlite3`。默认仅监听本机，不要直接暴露公网（尚未实现账号、CSRF 完整防护、并发编辑控制、限流）。Docker 可在本机运行：
+
+```bash
+docker build -t ai-shop-factory .
+docker run --rm -p 127.0.0.1:8000:8000 -v shop-data:/app/data ai-shop-factory
+```
+
+## AI 模型（可选）
+
+设置环境变量 `SHOP_AI_BASE`（OpenAI 兼容 API 根路径，通常以 `/v1` 结尾）、`SHOP_AI_KEY`、`SHOP_AI_MODEL`，再启动应用。不要把密钥提交到仓库。默认离线模式仅产生明确标注的通用草稿，不能假装是市场验证或专业资料。真实模型可能计费；尚未对接真实模型测试。
+
+## 操作流程
+
+1. 创建商品主题、目标用户、问题、测试售价。
+2. 手工记录公开市场证据链接、观察内容和类型，来源未自动核验。
+3. 生成离线草稿或调用配置的模型，编辑 JSON 商品内容。
+4. 免费体验版 ZIP（首节）；核实原创性、准确性、宣称及平台规则后导出完整版 ZIP：可打印 HTML、Markdown、CSV、营销文案及元数据。HTML 可用浏览器打印为 PDF。
+5. 人工上架合法商品，按不重叠周期录入曝光、领取、订单、销售额、退款、已结算佣金及成本，系统计算经营结余与转化率。
+
+## 测试
+
+```bash
+python -m unittest discover -s tests -v
+node --check static/app.js  # 可选，需 Node.js
+```
+
+## 范围和下一步
+
+- 已实现本地单人工作台、持久化、来源记录、可选 AI 接口、编辑与审核、体验与正式 ZIP 导出、经营统计。
+- 尚未实现自动市场采集、商品发布、真实订单同步、网盘推广链接、真实佣金结算、自动 PDF/PPT/Excel 生产和公网多租户服务。当前 CSV 可用 Excel 打开，HTML 可打印 PDF。
+- 不抓取受限内容，不伪造订单、评价或收入。市场证据、产品质量、平台授权由经营者负责核实。
+- 下一版本优先：真实市场证据导入、可复用领域生产模板、已授权推广链接管理、订单 CSV 导入、真实模型联调。
+
+## GitHub 发布
+
+创建独立空仓库 `ai-shop-factory`（建议私有），在项目根目录运行：
+
+```bash
+git remote add origin https://github.com/<你的账号>/ai-shop-factory.git
+git push -u origin main
+```
+
+此项目独立于 AgentBox；无需修改原有项目。

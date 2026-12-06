@@ -105,3 +105,9 @@
 - 新增 drive_loop/demand_sources.json（1b271d7）七类需求及官方原始来源，demand_research.py（1751194）时效评分、季节性到期退出、上一轮选择惩罚、Open Textbook Library 官方 JSON API PDF/Attribution 筛选，测试 ec5a63c；7d27722 接入每日任务并持久化 demand_research，保留同日记录，不重复生产。
 - 真实 run 47656141461 success，10/10测试，恢复上一轮状态，选中 graduate-exam-2027；真实教材 API provider-unavailable，0新增教材候选（测试中的相同输出不是第二次真实请求）；仅生成官方来源及需求研究报告15990541478、经营状态15991020156，不能声称已取得教材或上传云盘。
 - 研究分类和来源目前为人工初始登记，排序是启发式规则，未接入真实用户付费需求、趋势动态更新；自动教材API失败需后续正常诊断或选其他正式公开来源。未接入实际下载授权文件、云盘或推广，不宣称已赚取收益。当前后台/正式生产未部署此增量。
+
+## 十四、真实第三方 PDF 文件收集验收
+- 用户确认真实需求驱动的多类别资源收集。新增 drive_loop/collect_pdf.py、test_collect_pdf.py、.github/workflows/publisher-pdf.yml（e09531e、b13bd44、396de3c）；固定已阅读出版社许可说明的单个来源、HTTPS 域名和重定向限制、40MiB上限、PDF文件头尾检查、pdfinfo解析、首页PNG渲染、SHA256、署名记录与待审状态。未授权商业上架。
+- 真实来源：https://pressbooks.bccampus.ca/mycopy/ ，出版社 CC BY 4.0（except where otherwise noted），原书明确允许复制、再分发并须署名。英文商业/技术数学教材，非中国考研专用材料。保留原件，不修改，不掩盖原始免费来源。完整文件例外许可及内容质量人工核对未完成。
+- 第一次 acceptance 47656567992 因 runner 缺少 pdfinfo/pdftoppm 未执行实际下载；1c9b142 安装 poppler-utils 后真实 run 47656615580 success，4/4测试，下载27,556,393字节，pdfinfo 920页，首页渲染成功，实际PDF/PNG/署名/collection.json产物15990711974（30日）。测试fixture的42页/1515字节不是真实产物。未人工查看渲染页、未核实完整页内容；不计收益。
+- 修正 OTL API 搜索参数为官方示例 term/licenses[]/formats[]，区分HTTP状态（97ab6e4）；同日状态保留，尚未验证修正后的真实检索。仍需实现连续需求驱动收集、许可逐文件审核及稳定资源库；PDF acceptance独立于每日任务、非自动批量收集，未接入网盘、生产后台或外部发布。

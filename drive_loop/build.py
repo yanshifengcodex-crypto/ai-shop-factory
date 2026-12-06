@@ -8,6 +8,8 @@ import hashlib
 import html
 import io
 import json
+import os
+import urllib.error
 import re
 import sys
 import urllib.parse
@@ -20,18 +22,24 @@ sys.path.insert(0, str(ROOT.parent / "daily_materials"))
 from discover import public_query
 
 TOPICS = [
-    ("agent-start", "AI Agent 入门与实践", "agent course learning in:name,description", [
+    ("agent-start", "AI Agent 入门与实践", "agent tutorial in:name,description stars:>100 is:public fork:false", [
         ("microsoft/ai-agents-for-beginners", "按课程顺序理解 Agent 的工具、规划与记忆；先完成单一小任务。"),
         ("huggingface/agents-course", "对照教程验证工具调用；记录环境、模型和实际输出。"),
         ("microsoft/generative-ai-for-beginners", "补齐提示词、模型调用和生成式 AI 基础。"),
+        ("datawhalechina/hello-agents", "中文系统教程，有官方 PDF 下载入口；CC BY-NC-SA 4.0，商业经营仅链接，不重新打包。"),
+        ("anthropics/courses", "官方提示词与实际应用课程；练习与课程文件的授权需逐项核对。"),
     ]),
-    ("ai-workflow", "AI 工作流与自动化", "AI workflow automation in:name,description", [
+    ("ai-workflow", "AI 工作流与自动化", "AI automation in:name,description stars:>100 is:public fork:false", [
         ("microsoft/generative-ai-for-beginners", "先拆分输入、输出及验证条件，避免直接把整个业务交给模型。"),
         ("microsoft/ai-agents-for-beginners", "学习如何组织任务、工具和人工审批。"),
+        ("anthropics/courses", "官方实战提示词课程，适合验证工作流输入和输出。"),
+        ("openai/openai-cookbook", "真实 API 实践示例；先核对当前模型和接口文档。"),
     ]),
-    ("ai-learning", "AI 应用开发学习路径", "generative AI learning resources in:name,description", [
+    ("ai-learning", "AI 应用开发学习路径", "LLM course in:name,description stars:>100 is:public fork:false", [
         ("microsoft/generative-ai-for-beginners", "逐章练习，比较提示词与输出差异。"),
         ("huggingface/agents-course", "用最小任务检验模型与工具的边界。"),
+        ("datawhalechina/self-llm", "中文部署与微调教程；仓库 Apache-2.0 许可线索，仍需逐文件核对。"),
+        ("datawhalechina/happy-llm", "中文大模型原理、训练与应用教程；仅收录官方入口。"),
     ]),
 ]
 OPPORTUNITIES = [
@@ -51,11 +59,16 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def get_json(path):
     url = "https://api.github.com/" + path
-    req = urllib.request.Request(url, headers={
+    headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "AI-Shop-Factory-Resource-Research/1.0",
         "X-GitHub-Api-Version": "2022-11-28",
-    })
+    }
+    # Read-only workflow token, fixed official API origin, no redirects or secret logging.
+    token = os.environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.build_opener(NoRedirect()).open(req, timeout=12) as response:
         raw = response.read(MAX_RESPONSE + 1)
     if len(raw) > MAX_RESPONSE:
@@ -66,12 +79,17 @@ def source(item, annotation="", kind="discovered"):
     name = item.get("full_name")
     if not isinstance(name, str) or not REPO.fullmatch(name) or ".." in name or item.get("private") is not False or item.get("archived") is True:
         return None
+    if item.get("fork") is True:
+        return None
+    stars = item.get("stargazers_count")
+    stars = stars if type(stars) is int and stars >= 0 else None
     lic = item.get("license")
     spdx = lic.get("spdx_id") if isinstance(lic, dict) else None
     return {"name": name, "url": "https://github.com/" + name,
             "license_hint": spdx if isinstance(spdx, str) and re.fullmatch(r"[A-Za-z0-9.+-]{1,40}", spdx) else "unknown",
             "updated": str(item.get("pushed_at") or "")[:10],
             "kind": kind, "annotation": annotation,
+            "stars": stars, "quality_state": "editorial-candidate" if kind == "curated-anchor" else "metadata-candidate",
             "rights": "link-only", "redistribution_verified": False}
 
 def discover(topic, known, fetch=get_json):
@@ -88,14 +106,14 @@ def discover(topic, known, fetch=get_json):
             errors.append("anchor-unavailable:" + name)
     try:
         data = fetch("search/repositories?" + urllib.parse.urlencode({
-            "q": topic[2], "sort": "updated", "order": "desc", "per_page": 10}))
+            "q": topic[2], "sort": "stars", "order": "desc", "per_page": 10}))
         if not isinstance(data.get("items"), list):
             raise ValueError("invalid search response")
         for item in data["items"][:10]:
             if not isinstance(item, dict):
                 continue
             row = source(item)
-            if not row:
+            if not row or row["stars"] is None or row["stars"] < 100:
                 continue
             key = row["name"].lower()
             if key in seen or key in known:
@@ -104,6 +122,8 @@ def discover(topic, known, fetch=get_json):
             selected.append(row)
             if len(selected) >= 8:
                 break
+    except urllib.error.HTTPError as exc:
+        errors.append("search-http-" + str(exc.code))
     except (OSError, ValueError, TypeError, AttributeError):
         errors.append("search-unavailable")
     return selected, errors
@@ -151,8 +171,8 @@ def make_files(day, topic, rows):
     items = "".join(f'<li><a href="{e(r["url"], quote=True)}" rel="noopener noreferrer">{e(r["name"])}</a><p>{e(r["annotation"])}</p></li>' for r in anchors)
     page = f'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(topic[1])}</title><style>body{{max-width:760px;margin:32px auto;padding:20px;font:17px/1.7 system-ui;color:#21483b}}h1{{line-height:1.3}}li{{margin:14px 0}}a{{color:#246b55;overflow-wrap:anywhere}}pre{{white-space:pre-wrap;font:inherit}}</style><h1>{e(topic[1])}</h1><p>原创学习路线 · {day.isoformat()} · 第三方资源仅链接</p><ul>{items}</ul><pre>{e(guide)}</pre></html>'
     headers = ["练习日期", "目标", "输入类型", "通过条件", "实际耗时", "结果", "错误与原因", "下一步"]
-    sources = [["来源", "原始链接", "仓库许可线索", "状态", "学习建议"]]
-    sources.extend([[r["name"], r["url"], r["license_hint"], "仅链接；逐项许可待核对", r["annotation"] or "新发现候选；相关性与质量待核验"] for r in rows])
+    sources = [["来源", "原始链接", "仓库许可线索", "Stars", "最近推送", "状态", "学习建议"]]
+    sources.extend([[r["name"], r["url"], r["license_hint"], r["stars"] if r["stars"] is not None else "", r["updated"], "仅链接；逐项许可待核对", r["annotation"] or "新发现候选；相关性与质量待核验"] for r in rows])
     return {"七天学习路线.md": guide.encode(), "离线阅读页.html": page.encode(),
             "实践记录表.csv": csv_data([headers]), "填写示例.csv": csv_data([headers, ["虚构示例", "整理待办", "空列表", "返回空结果", "未测", "待验证", "无", "补测"]]),
             "资源来源清单.csv": csv_data(sources)}
@@ -204,8 +224,22 @@ if __name__ == "__main__":
     p.add_argument("--date", type=dt.date.fromisoformat, default=dt.datetime.now(ZoneInfo("Asia/Shanghai")).date())
     p.add_argument("--output", default="out")
     p.add_argument("--previous")
+    p.add_argument("--research-only", action="store_true", help="read-only catalog refresh; never regenerate a pack or change daily memory")
     a = p.parse_args()
     previous = json.loads(Path(a.previous).read_text(encoding="utf-8")) if a.previous else None
+    if a.research_only:
+        topic = TOPICS[0]
+        rows, errors = discover(topic, set((previous or {}).get("known_sources", [])))
+        out = Path(a.output)
+        out.mkdir(parents=True, exist_ok=True)
+        report = {"date": a.date.isoformat(), "topic": topic[0], "sources": rows, "errors": errors,
+                  "state": "review-required", "external_posts": 0, "cloud_uploads": 0,
+                  "note": "Stars and metadata are screening signals, not content quality or permission verification."}
+        (out / "resource-research.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("Resource research:", len(rows), "sources; errors:", errors)
+        for r in rows:
+            print("Candidate:", r["name"], r["stars"], r["license_hint"], r["quality_state"])
+        raise SystemExit(0)
     if previous and previous.get("date", "") >= a.date.isoformat():
         raise SystemExit("Prior day must be earlier; same-day runs require explicit replay in a separate test directory.")
     r = build(a.date, a.output, previous)

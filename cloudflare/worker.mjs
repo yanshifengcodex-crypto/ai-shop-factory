@@ -1,0 +1,77 @@
+// Separate single-operator cloud preview, not a replacement for Python V1.0 RC1.
+const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"};
+function json(data,status=200){return Response.json(data,{status,headers:security})}
+async function auth(req,env){
+  if(typeof env.SHOP_PASSWORD!=='string'||env.SHOP_PASSWORD.length<16)return false;
+  const h=req.headers.get('Authorization')||'';
+  if(!h.startsWith('Basic '))return false;
+  try {
+    const bytes=Uint8Array.from(atob(h.slice(6)),c=>c.charCodeAt(0));
+    const expected=new TextEncoder().encode('shop:'+env.SHOP_PASSWORD);
+    const a=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+    const b=new Uint8Array(await crypto.subtle.digest('SHA-256',expected));
+    let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];
+    return diff===0;
+  } catch{return false}
+}
+function text(d,k,max){const v=d[k];if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('字段无效：'+k);return v.trim()}
+function int(d,k,max=1000000){const v=d[k];if(!Number.isSafeInteger(v)||v<0||v>max)throw Error('数值无效：'+k);return v}
+async function body(req){if(req.headers.get('Origin')!==new URL(req.url).origin)throw Error('来源验证失败');if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||''))throw Error('JSON required');if(Number(req.headers.get('Content-Length')||0)>32768)throw Error('请求过大');const raw=await req.text();if(raw.length>32768)throw Error('请求过大');const d=JSON.parse(raw);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('JSON对象必填');return d}
+async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
+export default {async fetch(req,env){
+  const u=new URL(req.url),path=u.pathname;
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16});
+  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'请先在 Workers Settings 中配置至少16位的 SHOP_PASSWORD Secret'},503);
+  if(!await auth(req,env))return new Response('Authentication required',{status:401,headers:{...security,'WWW-Authenticate':'Basic realm="Shop Factory", charset="UTF-8"'}});
+  if(!path.startsWith('/api/')){
+    if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'Method not allowed'},405);
+    const r=await env.ASSETS.fetch(req);const headers=new Headers(r.headers);
+    for(const [k,v] of Object.entries(security))headers.set(k,v);
+    return new Response(r.body,{status:r.status,headers});
+  }
+  if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);
+  try{
+    await init(env.DB);
+    const db=env.DB;
+    if(path==='/api/projects'&&req.method==='GET'){
+      const r=await db.prepare('SELECT * FROM projects ORDER BY created DESC LIMIT 100').all();return json(r.results);
+    }
+    if(path==='/api/projects'&&req.method==='POST'){
+      const d=await body(req),id=crypto.randomUUID(),topic=text(d,'topic',100),audience=text(d,'audience',200),problem=text(d,'problem',500),price=int(d,'price',1000000);
+      await db.prepare('INSERT INTO projects VALUES(?,?,?,?,?,?)').bind(id,topic,audience,problem,price,new Date().toISOString()).run();
+      return json({id},201);
+    }
+    const m=path.match(/^\/api\/projects\/([a-f0-9-]{36})\/(evidence|trials|detail)$/);
+    if(!m)return json({error:'Not found'},404);
+    const [,id,action]=m;
+    const p=await db.prepare('SELECT * FROM projects WHERE id=?').bind(id).first();
+    if(!p)return json({error:'项目不存在'},404);
+    if(action==='detail'&&req.method==='GET'){
+      const e=await db.prepare('SELECT * FROM evidence WHERE project_id=? LIMIT 200').bind(id).all(),t=await db.prepare('SELECT * FROM trials WHERE project_id=? ORDER BY day DESC LIMIT 200').bind(id).all();
+      const totals=await db.prepare('SELECT COALESCE(SUM(visits),0) visits,COALESCE(SUM(orders),0) orders,COALESCE(SUM(revenue-refund-spend),0) net,COALESCE(MAX(spend>budget),0) over_budget FROM trials WHERE project_id=?').bind(id).first();
+      return json({project:p,evidence:e.results,trials:t.results,totals});
+    }
+    if(req.method!=='POST')return json({error:'Method not allowed'},405);
+    const d=await body(req);
+    if(action==='evidence'){
+      const raw=text(d,'url',1000),url=new URL(raw);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error('仅接受公开来源链接');url.hash='';
+      const note=text(d,'note',1500);
+      // Only manual observations; user verification is never an automated market claim.
+      await db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?) ON CONFLICT(project_id,url) DO NOTHING').bind(crypto.randomUUID(),id,url.href,note,d.verified===true?1:0).run();
+      return json({ok:true},201);
+    }
+    if(action==='trials'){
+      const day=text(d,'day',10),channel=text(d,'channel',50),variant=text(d,'variant',100);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||day>new Date().toISOString().slice(0,10))throw Error('日期无效');
+      const v=int(d,'visits'),o=int(d,'orders'),r=int(d,'revenue',100000000),f=int(d,'refund',100000000),s=int(d,'spend',100000000),b=int(d,'budget',100000000);
+      if(o>v||f>r||(o===0&&r!==0)||(o>0&&r===0))throw Error('访问、订单、收入或退款不一致');
+      const result=await db.prepare('INSERT INTO trials VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(project_id,day,channel,variant) DO NOTHING').bind(crypto.randomUUID(),id,day,channel,variant,v,o,r,f,s,b).run();
+      if(result.meta.changes===0)return json({error:'同日同渠道同方案已记录'},409);
+      return json({ok:true},201);
+    }
+    return json({error:'Not found'},404);
+  }catch(e){
+    // SQL/provider internals must not leak.
+    const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
+  }
+}};

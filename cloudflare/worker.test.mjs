@@ -100,3 +100,39 @@ test('commercial checkout requires official live host and safe fixed path',()=>{
  for(const u of ['http://buy.stripe.com/CIFixture','https://buy.stripe.com.evil.invalid/CIFixture','https://buy.stripe.com/test_fixture','https://buy.stripe.com/CIFixture?client_reference_id=bad'])assert.throws(()=>checkoutLink(u));
  const source=coldKit(SEEDS[0]),draft=premiumDraft({payload:JSON.stringify(source)},validateKit);assert.ok(draft.rows.length>source.rows.length);
 });
+
+import {runCycle,snapshot} from './evolution.mjs';
+test('first daily cycle initializes goods before version reads and batches snapshot queries',async()=>{
+ const tables=new Set(),batches=[];let saved=null;
+ const DB={
+  prepare(sql){return {sql,args:[],bind(...args){this.args=args;return this},async first(){
+   if(sql.includes('SELECT snapshot FROM sf_cycles'))return saved?{snapshot:saved}:null;
+   if(sql.includes('paid_orders'))return {paid_orders:0,paid_gross:0};
+   if(sql.includes('settled_count'))return {inflow:0,outflow:0,pending:0,settled_count:0};
+   throw Error('Unexpected first: '+sql);
+  },async all(){
+   if(sql.includes('FROM sf_goods g WHERE')){assert.ok(tables.has('sf_goods'),'goods table must exist before version metrics');return {results:[]}}
+   if(sql.includes('FROM sf_campaigns c')||sql.includes('FROM sf_money ORDER BY'))return {results:[]};
+   throw Error('Unexpected all: '+sql);
+  }}},
+  async batch(stmts){
+   batches.push(stmts.map(s=>s.sql));
+   return stmts.map(s=>{
+    const table=s.sql.match(/^CREATE TABLE IF NOT EXISTS (\w+)/)?.[1];if(table)tables.add(table);
+    if(s.sql.startsWith('INSERT INTO sf_cycles'))saved=s.args[1];
+    return {success:true,results:s.sql.includes("SELECT winner FROM sf_experiment")?[{winner:'A'}]:[],meta:{changes:1}};
+   });
+  }
+ };
+ const day=new Date('2026-12-06T01:00:00Z');
+ const record=await runCycle(DB,day);
+ assert.equal(record.day,'2026-12-06');
+ assert.equal(record.snapshot.winner,'A');
+ assert.ok(batches.some(b=>b.length===7&&b.every(s=>s.startsWith('SELECT '))));
+ const count=batches.length;
+ assert.equal((await runCycle(DB,day)).duplicate,true);
+ assert.equal(batches.length,count+1,'duplicate should only initialize customer schema');
+ // An absent selected variant is represented by an empty D1 result.
+ const original=DB.batch;DB.batch=async stmts=>(await original(stmts)).map((r,i)=>stmts[i].sql.includes("SELECT winner FROM sf_experiment")?{...r,results:[]}:r);
+ assert.equal((await snapshot(DB)).winner,null);
+});

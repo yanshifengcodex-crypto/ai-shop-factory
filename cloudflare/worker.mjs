@@ -1,8 +1,38 @@
 // Separate single-operator cloud preview, not a replacement for Python V1.0 RC1.
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"};
 function json(data,status=200){return Response.json(data,{status,headers:security})}
+const SESSION='shop_session',TTL=8*60*60,enc=new TextEncoder();
+function b64url(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function sessionKey(password){return crypto.subtle.importKey('raw',enc.encode('shop-session-v1:'+password),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}
+async function sessionToken(password){const payload=(Math.floor(Date.now()/1000)+TTL)+'.'+crypto.randomUUID();return payload+'.'+b64url(await crypto.subtle.sign('HMAC',await sessionKey(password),enc.encode(payload)))}
+async function validSession(req,password){
+  const values=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(SESSION+'='));
+  if(values.length!==1)return false;
+  const m=values[0].slice(SESSION.length+1).match(/^(\d{10})\.([a-f0-9-]{36})\.([A-Za-z0-9_-]{43})$/);
+  if(!m)return false;
+  const now=Math.floor(Date.now()/1000),expiry=Number(m[1]);if(expiry<=now||expiry>now+TTL)return false;
+  try{const sig=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));return await crypto.subtle.verify('HMAC',await sessionKey(password),sig,enc.encode(m[1]+'.'+m[2]))}catch{return false}
+}
+async function equalPassword(a,b){const x=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(a))),y=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(b)));let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0}
+function loginPage(error='',status=200){
+  return new Response('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Shop Factory · 登录</title><link rel="stylesheet" href="/login.css"></head><body><main><small>AI SHOP FACTORY / CLOUD PREVIEW</small><h1>登录商品工厂</h1><p>使用 Cloudflare 中设置的访问密码。</p>'+(error?'<p role="alert" class="error">'+error+'</p>':'')+'<form action="/login" method="post"><label>账号<input name="username" value="shop" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label><button>登录</button></form><p class="note">登录有效期 8 小时。</p></main></body></html>',{status,headers:{...security,'Content-Type':'text/html; charset=utf-8'}});
+}
+function redirectWithCookie(req,value,maxAge){
+  const secure=new URL(req.url).protocol==='https:'?'; Secure':'';
+  return new Response(null,{status:303,headers:{...security,Location:'/', 'Set-Cookie':SESSION+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+maxAge+secure}});
+}
+async function login(req,env){
+  if(req.headers.get('Origin')!==new URL(req.url).origin)return loginPage('请求来源异常，请重新打开登录页。',403);
+  if(!/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers.get('Content-Type')||''))return loginPage('请使用登录表单。',415);
+  if(Number(req.headers.get('Content-Length')||0)>4096)return loginPage('请求过大。',400);
+  const raw=await req.text();if(raw.length>4096)return loginPage('请求过大。',400);
+  const f=new URLSearchParams(raw),pw=f.get('password')||'';
+  if(f.get('username')!=='shop'||pw.length>512||!await equalPassword(pw,env.SHOP_PASSWORD))return loginPage('账号或密码错误，请核对 Cloudflare Secret。',401);
+  return redirectWithCookie(req,await sessionToken(env.SHOP_PASSWORD),TTL);
+}
 async function auth(req,env){
   if(typeof env.SHOP_PASSWORD!=='string'||env.SHOP_PASSWORD.length<16)return false;
+  if(await validSession(req,env.SHOP_PASSWORD))return true;
   const h=req.headers.get('Authorization')||'';
   if(!h.startsWith('Basic '))return false;
   try {
@@ -20,9 +50,23 @@ async function body(req){if(req.headers.get('Origin')!==new URL(req.url).origin)
 async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'login-v2',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'请先在 Workers Settings 中配置至少16位的 SHOP_PASSWORD Secret'},503);
-  if(!await auth(req,env))return new Response('Authentication required',{status:401,headers:{...security,'WWW-Authenticate':'Basic realm="Shop Factory", charset="UTF-8"'}});
+  if(path==='/login.css'&&req.method==='GET'){
+    if(!env.ASSETS)return new Response('',{status:404,headers:security});
+    const r=await env.ASSETS.fetch(req);return new Response(r.body,{status:r.status,headers:{...security,'Content-Type':'text/css; charset=utf-8'}});
+  }
+  if(path==='/login'&&req.method==='POST')return login(req,env);
+  if(path==='/logout'&&req.method==='POST'){
+    if(req.headers.get('Origin')!==u.origin)return json({error:'来源验证失败'},403);
+    return redirectWithCookie(req,'',0);
+  }
+  if(!await auth(req,env)){
+    if((path==='/'||path==='/login')&&req.method==='GET')return loginPage();
+    return json({error:'请先登录'},401);
+  }
+  if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/'}});
+  if(!env.ASSETS&&!path.startsWith('/api/'))return json({error:'缺少静态资源 ASSETS 绑定'},503);
   if(!path.startsWith('/api/')){
     if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'Method not allowed'},405);
     const r=await env.ASSETS.fetch(req);const headers=new Headers(r.headers);

@@ -2,5 +2,17 @@ import test from 'node:test';import assert from 'node:assert/strict';import work
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
 test('public health, fail closed without secret',async()=>{assert.equal((await worker.fetch(new Request(url+'/health'),{})).status,200);assert.equal((await worker.fetch(new Request(url+'/'),{})).status,503)});
-test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};for(const path of ['/','/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
+test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/'),env)).text(),/登录商品工厂/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
+
+test('form login creates secure signed cookie, rejects tampering and password rotation',async()=>{
+ const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};
+ const send=(password,origin=url)=>worker.fetch(new Request(url+'/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:'shop',password})}),env);
+ assert.equal((await send('wrong')).status,401);assert.equal((await send(secret,'https://evil.example')).status,403);
+ const r=await send(secret);assert.equal(r.status,303);const set=r.headers.get('Set-Cookie');assert.match(set,/HttpOnly/);assert.match(set,/Secure/);assert.match(set,/SameSite=Strict/);
+ const cookie=set.split(';')[0],req=(c)=>new Request(url+'/defect_tracker.html',{headers:{Cookie:c}});const i=cookie.lastIndexOf('.')+1;
+ assert.equal((await worker.fetch(req(cookie),env)).status,200);
+ assert.equal((await worker.fetch(req(cookie.slice(0,i)+(cookie[i]==='A'?'B':'A')+cookie.slice(i+1)),env)).status,401);
+ assert.equal((await worker.fetch(req(cookie),{...env,SHOP_PASSWORD:'different-password-123'})).status,401);
+ const logout=await worker.fetch(new Request(url+'/logout',{method:'POST',headers:{Origin:url,Cookie:cookie}}),env);assert.equal(logout.status,303);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
+});

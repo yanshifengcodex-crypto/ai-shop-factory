@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'drive_loop/**'
+      - 'daily_materials/discover.py'
       - '.github/workflows/drive-first.yml'
 permissions:
   contents: read

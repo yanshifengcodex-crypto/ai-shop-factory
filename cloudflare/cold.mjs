@@ -41,12 +41,16 @@ export async function runCold(db,env,day,validate,fetcher=fetch,now=Math.floor(D
  if(env.SHOP_COLD_START==='off')return {state:'disabled'};
  await initCold(db);await prepareDistribution(db,now);
  const prior=await q(db,'SELECT * FROM sf_cold_runs WHERE day=?',day).first();if(prior)return {...prior,duplicate:true};
- const active=await db.prepare('SELECT COUNT(*) n FROM sf_cold_pilots').first(),inventory=await db.prepare('SELECT COUNT(*) n FROM sf_goods').first();
+ const [counts]=await db.batch([db.prepare('SELECT (SELECT COUNT(*) FROM sf_cold_pilots) active,(SELECT COUNT(*) FROM sf_goods) inventory')]);
+ const {active,inventory}=counts.results[0];
  // Cap exploratory inventory: do not churn out endless products without a real experiment.
- if(active.n>=3||inventory.n>=200)return {state:'pilot-cap',detail:'已达3个冷启动试验上限或商品库存上限；优先推广、核对反馈与收入'};
- const existing=(await db.prepare('SELECT seed FROM sf_cold_pilots').all()).results;
- const used=new Set(existing.map(x=>x.seed));
- const recent=(await db.prepare('SELECT seed,MAX(created) last FROM sf_cold_runs GROUP BY seed').all()).results;
+ if(active>=3||inventory>=200)return {state:'pilot-cap',detail:'已达3个冷启动试验上限或商品库存上限；优先推广、核对反馈与收入'};
+ const [existing,recentRows]=await db.batch([
+  db.prepare('SELECT seed FROM sf_cold_pilots'),
+  db.prepare('SELECT seed,MAX(created) last FROM sf_cold_runs GROUP BY seed')
+ ]);
+ const used=new Set(existing.results.map(x=>x.seed));
+ const recent=recentRows.results;
  const last=Object.fromEntries(recent.map(x=>[x.seed,x.last]));
  const candidates=SEEDS.filter(s=>!used.has(s.id)&&(!last[s.id]||now-last[s.id]>=7*86400)).sort((a,b)=>(last[a.id]||0)-(last[b.id]||0)||a.id.localeCompare(b.id));
  const seed=candidates[0];if(!seed)return {state:'cooldown'};
@@ -67,8 +71,13 @@ export async function runCold(db,env,day,validate,fetcher=fetch,now=Math.floor(D
 }
 export async function coldStatus(db){
  await initCold(db);
- const [runs,pilots,tasks]=await Promise.all([db.prepare('SELECT * FROM sf_cold_runs ORDER BY day DESC LIMIT 30').all(),db.prepare('SELECT p.*,g.title,g.state FROM sf_cold_pilots p JOIN sf_goods g ON g.id=p.gid ORDER BY p.created DESC').all(),db.prepare('SELECT t.*,g.title FROM sf_cold_tasks t JOIN sf_goods g ON g.id=t.gid ORDER BY t.created DESC').all()]);
- const setting=await db.prepare('SELECT auto_publish FROM sf_cold_settings WHERE id=1').first();
+ const [runs,pilots,tasks,settings]=await db.batch([
+  db.prepare('SELECT * FROM sf_cold_runs ORDER BY day DESC LIMIT 30'),
+  db.prepare('SELECT p.*,g.title,g.state FROM sf_cold_pilots p JOIN sf_goods g ON g.id=p.gid ORDER BY p.created DESC'),
+  db.prepare('SELECT t.*,g.title FROM sf_cold_tasks t JOIN sf_goods g ON g.id=t.gid ORDER BY t.created DESC'),
+  db.prepare('SELECT auto_publish FROM sf_cold_settings WHERE id=1')
+ ]);
+ const setting=settings.results[0];
  return {auto_publish:!!setting?.auto_publish,seed_catalog:SEEDS.map(s=>({id:s.id,topic:s.topic,kit:coldKit(s)})),runs:runs.results.map(r=>({...r,evidence:JSON.parse(r.evidence)})),pilots:pilots.results,tasks:tasks.results};
 }
 function esc(v){return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}

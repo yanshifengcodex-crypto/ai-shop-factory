@@ -36,6 +36,23 @@
   text('opsLast',d.history[0]?.day||'尚无记录');
   const sources=new Set(d.market.flatMap(m=>m.sources.map(x=>x.url)));
   text('opsLeadCount',sources.size);
+  const leads=new Map();
+  for(const scan of d.market){
+   for(const x of scan.sources){if(!leads.has(x.url)&&publicLink(x.url))leads.set(x.url,{...x,topic:scan.topic})}
+  }
+  const items=[...leads.values()].slice(0,15).map(x=>{
+   const box=node('div','');box.className='entry-row';
+   const content=node('div',''),a=node('a',x.name);a.href=publicLink(x.url);a.target='_blank';a.rel='noopener noreferrer';
+   content.append(a,node('p','公开研究 · '+x.topic+' · 许可标识 '+(x.license||'unknown')+' · 待核验'));
+   const save=node('button','收录链接');save.type='button';
+   save.onclick=async()=>{save.disabled=true;try{
+    await request({title:String(x.name).slice(0,120),url:x.url,kind:x.topic.startsWith('ai-')?'ai':'tool',rights:'link-only',evidence:'公开研究线索；原始许可仍须核实。'});
+    await load();save.textContent='已登记';
+   }catch(err){text('materialMsg',err.message);save.disabled=false}};
+   box.append(content,save);return box;
+  });
+  $('materialLeads').replaceChildren(...(items.length?items:[node('p','暂无公开研究线索，运行经营循环后查看真实结果。')]));
+
   text('opsMarketState',d.market.length?'最近 '+d.market[0].day+' · '+d.market[0].state+'；非已验证副业':'尚无研究记录');
  });
  load();

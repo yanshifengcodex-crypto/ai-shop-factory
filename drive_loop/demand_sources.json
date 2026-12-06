@@ -1,0 +1,100 @@
+{
+  "reviewed_on": "2026-12-06",
+  "categories": [
+    {
+      "id": "graduate-exam-2027",
+      "title": "2027 考研临考资料",
+      "audience": "2027 全国硕士研究生考试考生",
+      "need": "核对考试时间、考点公告、准考证及公开备考课程",
+      "priority": 3,
+      "urgent_until": "2026-12-20",
+      "evidence": [{"kind":"official-population-and-event","date":"2026-11-13","value":3470000,"unit":"报名人数","url":"https://www.moe.gov.cn/jyb_xwfb/gzdt_gzdt/moe_1485/202611/t20261113_1458104.html"}],
+      "sources": [
+        {"title":"2027 研考官方公告","url":"https://yzst.chsi.com.cn/kyzx/other/202609/20260927/2293973606.html","format":"公告","rights":"link-only"},
+        {"title":"研招网官方报名与考试入口","url":"https://yz.chsi.com.cn/yzwb/","format":"官方信息","rights":"link-only"},
+        {"title":"国家高等教育智慧教育平台","url":"https://higher.smartedu.cn/help","format":"课程与教材入口","rights":"link-only"}
+      ],
+      "query": "calculus"
+    },
+    {
+      "id": "graduate-employment",
+      "title": "毕业生求职与办公技能",
+      "audience": "高校毕业生及职场新人",
+      "need": "面试、简历、求职信息筛选及办公技能资料",
+      "priority": 3,
+      "evidence": [{"kind":"official-population-estimate","date":"2026-11-19","value":12990000,"unit":"预计毕业生人数","url":"https://hudong.moe.gov.cn/jyb_xwfb/gzdt_gzdt/moe_1485/202611/t20261119_1458891.html"}],
+      "sources": [
+        {"title":"国家大学生就业服务平台就业指导","url":"https://jdj.ncss.cn/zdxw","format":"求职指南","rights":"link-only"},
+        {"title":"Open Technical Communication","url":"https://manifold.open.umn.edu/projects/technical-professional-communication/resource/open-technical-communication","format":"开放教材入口","rights":"link-only","license_hint":"CC BY; 逐项核对"}
+      ],
+      "query": "business communication"
+    },
+    {
+      "id": "university-courses",
+      "title": "大学课程与公开教材 PDF",
+      "audience": "大学生、研究生、自学者",
+      "need": "寻找能下载或在线使用的数学、工程、经济等课程教材",
+      "priority": 2,
+      "evidence": [{"kind":"official-course-supply","date":"2026-12-06","value":31000,"unit":"平台公布在线课程规模；不是需求人数","url":"https://higher.smartedu.cn/help"}],
+      "sources": [
+        {"title":"国家高等教育智慧教育平台","url":"https://www.chinaooc.com.cn/home","format":"公开课程与教材","rights":"link-only"},
+        {"title":"OpenStax 大学教材","url":"https://openstax.org/higher-education","format":"官方免费 PDF 入口","rights":"link-only","license_hint":"CC BY-NC-SA; 非商业"},
+        {"title":"Open Textbook Library","url":"https://open.umn.edu/opentextbooks/","format":"开放教材目录及 PDF 入口","rights":"link-only","license_hint":"各教材独立许可"}
+      ],
+      "query": "statistics"
+    },
+    {
+      "id": "office-practice",
+      "title": "职场办公与项目管理",
+      "audience": "办公室人员、小团队、学生",
+      "need": "办公工具教程、工作文档和项目管理模板",
+      "priority": 2,
+      "evidence": [],
+      "sources": [
+        {"title":"Open Textbook Library","url":"https://open.umn.edu/opentextbooks/","format":"教材与实务指南","rights":"link-only"},
+        {"title":"Open Technical Communication","url":"https://manifold.open.umn.edu/projects/technical-professional-communication/resource/open-technical-communication","format":"工作文档教材","rights":"link-only","license_hint":"CC BY; 逐项核对"}
+      ],
+      "query": "project management"
+    },
+    {
+      "id": "industry-research",
+      "title": "行业研究与统计数据",
+      "audience": "行业从业者、学生、研究人员",
+      "need": "可信统计年鉴、行业数据、公开研究报告",
+      "priority": 2,
+      "evidence": [],
+      "sources": [
+        {"title":"国家统计局数据发布库使用指南","url":"https://www.stats.gov.cn/zs/tjws/jbtjzswd/tjzn/202412/t20241216_1957774.html","format":"数据与统计年鉴入口","rights":"link-only"},
+        {"title":"世界银行开放数据许可说明","url":"https://datacatalog.worldbank.org/public-licenses","format":"公开数据目录与许可","rights":"link-only","license_hint":"自有开放数据通常 CC BY 4.0 加附加条款；逐项核对"},
+        {"title":"世界银行数据","url":"https://data.worldbank.org/","format":"数据下载入口","rights":"link-only"}
+      ],
+      "query": "economics"
+    },
+    {
+      "id": "ai-skills",
+      "title": "AI 与编程实用技能",
+      "audience": "开发者、技术自学者",
+      "need": "中文课程、可运行示例、模型与工具指南",
+      "priority": 2,
+      "evidence": [],
+      "sources": [
+        {"title":"Google 机器学习速成课程","url":"https://developers.google.com/machine-learning/crash-course/?hl=zh-cn","format":"在线课程与练习","rights":"link-only"},
+        {"title":"Datawhale Hello-Agents","url":"https://github.com/datawhalechina/hello-agents","format":"中文课程、PDF 入口","rights":"link-only","license_hint":"CC BY-NC-SA; 非商业"}
+      ],
+      "query": "computer science"
+    },
+    {
+      "id": "business-learning",
+      "title": "副业创业与商业实务",
+      "audience": "创业者、自由职业者",
+      "need": "运营、会计、市场分析及商业案例资料",
+      "priority": 2,
+      "evidence": [],
+      "sources": [
+        {"title":"Open Textbook Library","url":"https://open.umn.edu/opentextbooks/","format":"商业教材目录","rights":"link-only"},
+        {"title":"国家统计局","url":"https://www.stats.gov.cn/","format":"公开统计与行业信息","rights":"link-only"}
+      ],
+      "query": "entrepreneurship"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+name: Public preview smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/public-preview-smoke.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-preview-smoke
+  cancel-in-progress: false
+jobs:
+  public-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check existing Cloudflare preview (no secrets or customer writes)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from urllib.parse import urlsplit
+          base = "https://ai-shop-factory.yanshifengcodex.workers.dev"
+          def read(path, expected_type):
+              request = urllib.request.Request(base + path, headers={"User-Agent": "AI-Shop-Factory-public-smoke/1.0", "Accept": expected_type})
+              with urllib.request.urlopen(request, timeout=15) as response:
+                  if response.status != 200 or urlsplit(response.url).netloc != urlsplit(base).netloc:
+                      raise RuntimeError("Unexpected status or redirect: " + path)
+                  if response.headers.get_content_type() != expected_type:
+                      raise RuntimeError("Unexpected content type: " + path)
+                  data = response.read(1_000_001)
+                  if len(data) > 1_000_000:
+                      raise RuntimeError("Unexpected response size: " + path)
+                  return data
+          health = json.loads(read("/health", "application/json"))
+          checks = {key: health.get(key) for key in ("ok", "edition", "revision", "configured", "db_bound", "assets_bound")}
+          print("Health:", json.dumps(checks, ensure_ascii=False), flush=True)
+          for key in ("ok", "configured", "db_bound", "assets_bound"):
+              if health.get(key) is not True:
+                  raise RuntimeError("Missing health requirement: " + key)
+          if health.get("revision") != "dual-v8":
+              raise RuntimeError("Expected dual-v8 baseline; exact deployed commit remains unverified")
+          homepage = read("/", "text/html").decode("utf-8")
+          if "store.js" not in homepage:
+              raise RuntimeError("Expected public store homepage")
+          catalog = json.loads(read("/api/customer/catalog", "application/json"))
+          for key in ("products", "goods", "offers"):
+              if not isinstance(catalog.get(key), list):
+                  raise RuntimeError("Invalid public catalog: " + key)
+          if not catalog["products"]:
+              raise RuntimeError("No public starter products")
+          print("Public catalog counts:", {key: len(catalog[key]) for key in ("products", "goods", "offers")})
+          print("Registration open:", catalog.get("registration_open"))
+          print("Public health, store and catalog verified. No authenticated operations, deployment, payment or revenue verified.")
+          PY

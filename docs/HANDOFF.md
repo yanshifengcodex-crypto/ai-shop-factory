@@ -61,3 +61,10 @@
 - CI 已触发：Cloudflare preview 47646112646、MVP 47646112574、国内 47646112573；最后查询均 queued，结论待核验。未确认部署。
 - Cloudflare 官方限制：https://developers.cloudflare.com/d1/platform/limits/ （Free 每次 Worker 调用 50 次 D1 查询，batch 计一次）；https://developers.cloudflare.com/workers/platform/limits/ （Free Cron CPU 10ms）。本次减少快照 6 次查询，不代表全循环达标；仍需查询预算和阶段隔离。
 - 公网 /health 从本轮执行环境 DNS 解析失败，网页访问工具亦无法读取；不能据此判断线上故障。真实权限、Cron、发布、结算均未新增验证。国内适配保持暂停，原 503 不能宣称已修复。
+
+## 七、2026-12-06 第二轮可靠性开发
+- 上一轮 b77c0d3 的三条 GitHub Actions 已完成并全部 success：Cloudflare preview 47646112646、MVP 47646112574、China container runtime 47646112573。旧国内 smoke 503 不再复现于该 CI；生产环境及国内部署仍未验收，国内适配保持暂停。
+- 新代码：4c0480d（冷启动库存/历史及状态批处理）、21e9952（账本读取批处理，保持结算口径）、55bf2d5（3项回归及既有测试适配）、b21ea35（后台准确区分基础快照与后续阶段）。
+- 独立 Node SQLite 专项测试使用合成数据，5组通过：账本与归因、库存、历史选题、冷启动状态与默认设置、空账本。因执行环境无法解析 github.com，未直接克隆全仓执行完整测试；专项测试并非 D1 或生产环境验收。
+- 最新代码 CI：Cloudflare 47648567728、China 47648567696、MVP 47648567764；最后查询前两条 queued，MVP in_progress，结论待核验。
+- 常规冷启动路径减少2次 D1 调用、账本减少2次、冷启动状态接口减少3次；不代表整个每日循环符合预算。阶段持久化、预算、真实 Cron、渠道授权及收入验证仍未完成。本轮未改变付费、发布、研究来源或库存限制。

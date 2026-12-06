@@ -1,6 +1,6 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
 import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
-import factory
+import factory, radar
 WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
@@ -104,6 +104,25 @@ def metric(p,d):
     if vals['leads']>vals['views'] or vals['orders']>vals['views']: raise ValueError('领取或订单不能超过曝光，请按同一统计口径录入')
     if vals['refunds']>vals['sales']: raise ValueError('退款不能超过本期销售额')
     p['metrics'].append(dict(**vals,date=now())); return save(p)
+def import_evidence(p,d):
+    rows=radar.parse_csv(d['csv']) if 'csv' in d else d.get('rows')
+    merged,count=radar.merge(p['evidence'],rows,now())
+    if count: p.update(evidence=merged,approved=False)
+    p['last_import_count']=count
+    return save(p)
+
+def search_evidence(p,d):
+    return import_evidence(p,{'rows':radar.search(d.get('query'))})
+
+def verify_evidence(p,d):
+    index=d.get('index')
+    if type(index) is not int or not 0<=index<len(p['evidence']): raise ValueError('证据不存在')
+    if d.get('confirmed') is not True: raise ValueError('必须人工核实来源')
+    row=p['evidence'][index]
+    updated=radar.normalize({'url':row['url'],'kind':d.get('kind',row['kind']),'note':d.get('note',row['note']),'observed_price':d.get('observed_price',row.get('observed_price'))},row['date'])
+    updated['verified']=True; updated['verified_at']=now(); p['evidence'][index]=updated; p['approved']=False
+    return save(p)
+
 def promotion(p,d):
     p.setdefault('promotions',[]).append(factory.link_data(d)); return save(p)
 
@@ -112,6 +131,7 @@ def report(p):
     t['net']=round(t['sales']-t['refunds']+t['commission']-t['cost'],2)
     t['conversion']=round(t['orders']/t['views']*100,2) if t['views'] else 0
     t['advice']='尚无经营记录，先验证真实需求。' if not t['views'] else ('已有真实订单记录：复核退款与成本，再测试一个商品变量。' if t['orders'] else '暂无成交：优先检查流量是否精准、商品预览和购买理由；不要盲目增加SKU。')
+    t['decision']=radar.decision(p,t)
     return t
 
 def export(p,preview=False):
@@ -140,13 +160,13 @@ class Handler(BaseHTTPRequestHandler):
         body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
-        if path=='/health': return self.reply({'ok':True,'version':'0.2','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if path=='/health': return self.reply({'ok':True,'version':'0.3','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
         if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')
             if path in ('/app.js','/style.css'): return self.reply((ROOT/'static'/path[1:]).read_bytes(),ctype='text/javascript; charset=utf-8' if path.endswith('js') else 'text/css; charset=utf-8')
             if path=='/api/projects': return self.reply(read_all())
-            if path=='/api/config': return self.reply({'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL'))})
+            if path=='/api/config': return self.reply({'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL')),'search_configured':bool(os.getenv('SHOP_SEARCH_KEY'))})
             m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview)',path)
             if m:
                 p=get(m[1]); action=m[2]
@@ -167,9 +187,9 @@ class Handler(BaseHTTPRequestHandler):
             d=json.loads(self.rfile.read(n)); path=urlparse(self.path).path
             if not isinstance(d,dict): raise ValueError('JSON 对象必填')
             if path=='/api/projects': return self.reply(new(d),201)
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence)',path)
             if not m: return self.reply({'error':'Not found'},404)
-            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion}[m[2]](get(m[1]),d))
+            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence}[m[2]](get(m[1]),d))
         except (ValueError,TypeError,AttributeError,KeyError) as e: self.reply({'error':str(e)},400)
         except Exception: self.reply({'error':'内部错误'},500)
 

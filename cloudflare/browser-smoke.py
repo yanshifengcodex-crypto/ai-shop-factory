@@ -11,6 +11,9 @@ def main():
         with page.expect_response(lambda r:r.url==BASE+'/login' and r.request.method=='POST') as login:
             page.get_by_role('button',name='登录',exact=True).click()
         assert login.value.status==303,login.value.status
+        expect(page).to_have_url(BASE+'/admin/evolution')
+        expect(page.locator('#opsConnection')).to_have_text('经营数据已连接',timeout=15000)
+        page.goto(BASE+'/admin')
         expect(page.locator('#new')).to_be_visible()
         expect(page.locator('#new button')).to_be_enabled(timeout=15000)
         page.locator('#new [name=topic]').fill('浏览器验收（合成数据）')

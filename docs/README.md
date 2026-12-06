@@ -9,3 +9,7 @@
 - [根目录开发说明](../README.md) / [Python 部署](../DEPLOYMENT.md) / [Cloudflare 预览](../cloudflare/README.md)
 
 每次提交涉及需求、设计、接口、部署、验证结论变更时同步更新对应文档。区分真实测试、模拟数据、人工记录、未验证假设；不得写入密码、API 密钥、客户个人信息。仓库为公开仓库。
+
+## 双系统演进（最新入口）
+- [双系统设计](DUAL_PLATFORM.md) · [双系统验收](DUAL_PLATFORM_ACCEPTANCE.md)
+- [自主商品生产与交付 dual-v2](PRODUCT_FACTORY.md)

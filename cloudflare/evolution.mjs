@@ -5,6 +5,7 @@ import {runAI} from './ai.mjs';
 import {rememberVersions,versionMetrics,versionDecision} from './versions.mjs';
 import {growthSummary,growthActions} from './growth.mjs';
 import {scanMarket} from './market.mjs';
+import {runCold} from './cold.mjs';
 export {scanMarket};
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export function decide(s){
@@ -29,7 +30,7 @@ export function decide(s){
  for(const row of s.products){
   if(row.helpful_no>=3&&row.helpful_no>=row.helpful_yes)actions.push({kind:'improve',status:'needs-review',detail:'商品 '+row.pid+' 收到至少3条负面反馈，优先核验具体体验问题'});
  }
- if(!draft)actions.push({kind:'demand',status:demand.length?'collecting':'no-signal',detail:demand.length?'继续观察真实用户需求；不虚构市场证据':'尚无用户需求投票；先获得真实使用'});
+ if(!draft)actions.push({kind:'demand',status:demand.length?'collecting':'no-signal',detail:demand.length?'继续观察真实用户需求；不虚构市场证据':'尚无用户需求投票；冷启动循环主动研究公开线索、生产探索样品并准备推广'});
  for(const p of s.trials){
   const over=Number(p.over_budget)>0;
   actions.push({kind:'trial',status:'recommendation',detail:p.topic+'：'+(over?'超预算，暂停投入':p.orders&&p.net>0?'核对账单后小额复验':p.orders?'核查成本与退款':p.visits>=100?'检查购买理由，考虑暂停':'样本不足，继续低成本验证')});
@@ -78,7 +79,7 @@ export async function adminEvolution(req,env,{json,body}){
    const market=(await db.prepare('SELECT day,topic,state,sources FROM sf_market ORDER BY day DESC LIMIT 14').all()).results.map(x=>({...x,sources:JSON.parse(x.sources)}));
    return json({current,market,history:rows.map(x=>JSON.parse(x.snapshot)),plan:decide(current),catalog:PRODUCTS.map(({id,name,description})=>({id,name,description})),topics:TOPICS});
   }
-  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);const ai=await runAI(db,env,record.day,validateKit);await scanMarket(db,env,record);return json({...record,factory,ai})}
+  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);const ai=await runAI(db,env,record.day,validateKit);await scanMarket(db,env,record);const cold=await runCold(db,env,record.day,validateKit);return json({...record,factory,ai,cold})}
   if(req.method==='POST'&&path==='/api/admin/evolution/publish'){
    const d=await body(req);
    if(d.product!=='career'||d.original!==true||d.quality!==true||d.claims!==true||d.platform!==true)return json({error:'仅可发布已生成的原创草稿，须完成四项人工审核'},400);

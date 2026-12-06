@@ -87,3 +87,9 @@ test('version decisions require minimum feedback and avoid repeating a reviewed 
  assert.equal(versionDecision({no:3,yes:2,reviewed:true}),'revision-already-recorded');
  assert.equal(versionDecision({no:0,yes:5,reviewed:false}),'retain');
 });
+
+import {SEEDS,coldKit,research} from './cold.mjs';
+test('cold research restricts query source and deduplicates public leads',async()=>{
+ const seed=SEEDS[0];const rows=await research(seed,'2026-12-06',async(url)=>{assert.equal(new URL(url).hostname,'hn.algolia.com');assert.equal(new URL(url).searchParams.get('query'),seed.query);return Response.json({hits:[{objectID:'12',title:'Sample public discussion',num_comments:2},{objectID:'12',title:'duplicate',num_comments:3},{objectID:'bad',title:'bad',num_comments:2}]})});
+ assert.equal(rows.length,1);assert.equal(rows[0].verified,false);assert.equal(validateKit(coldKit(seed)).rows.length,6);
+});

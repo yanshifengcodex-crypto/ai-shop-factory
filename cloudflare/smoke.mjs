@@ -138,3 +138,9 @@ assert.equal((await postCustomer('goods-feedback',{id:g.id,version:3,helpful:tru
 const vm2=await (await get('/api/admin/versions')).json();assert.ok(vm2.history.some(x=>x.gid===g.id&&x.version===2&&x.no===3));assert.ok(vm2.history.some(x=>x.gid===g.id&&x.version===3&&x.yes===1&&x.no===0));
 assert.equal((await post('/api/admin/ai/settings',{enabled:false})).status,200);
 console.log('Version evolution passed: actual version-specific feedback, mock AI revision, review, atomic promotion, preserved old downloads and memory.');
+
+const coldResponse=await get('/__ci/cold-test');assert.equal(coldResponse.status,200,await coldResponse.clone().text());const cold=await coldResponse.json();
+assert.equal(cold.users,0);assert.equal(cold.receipts,0);assert.equal(cold.result.state,'research-leads');assert.equal(cold.result.published,true);assert.equal(cold.pilots,1);assert.equal(cold.tasks,1);assert.equal(cold.page,200);assert.equal(cold.sitemap,true);assert.equal(cold.duplicate,true);
+assert.equal((await get('/p/'+g.id,false)).status,200);
+assert.equal((await get('/api/admin/cold',false)).status,401);
+console.log('Cold-start passed in a separate empty local DB: zero users, mocked public leads, published preapproved sample, campaign, public page, no fake income.');

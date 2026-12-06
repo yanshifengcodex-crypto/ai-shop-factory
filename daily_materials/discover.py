@@ -8,7 +8,6 @@ import re
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from build import load_topics
 
 DIRECTIONS = [
     ("freelance-client", "自由职业者客户需求与变更跟踪", "freelance client project"),
@@ -88,6 +87,7 @@ def propose(day, topics, fetcher=public_query):
             "note":"Public English-language technical discussions are only leads, not China market evidence or sales."}
 
 if __name__=="__main__":
+    from build import load_topics
     p=argparse.ArgumentParser()
     p.add_argument("--date",type=dt.date.fromisoformat,default=dt.date.today())
     p.add_argument("--output",default="research-candidate.json")

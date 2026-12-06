@@ -1,5 +1,6 @@
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
 import {listGoods,userGoods} from './goods.mjs';
+import {attributionStatement} from './growth.mjs';
 const COOKIE='sf_user',SESSION_TTL=7*86400,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const randomHex=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -90,7 +91,8 @@ export async function customer(req,env,{json,body}){
     const nickname=field(d,'nickname',32),id=crypto.randomUUID(),key='sf_'+randomHex();
     if(d.agree!==true)return json({error:'请确认体验规则和密钥保存提示'},400);
     if(!await limit(db,'register:'+ip,5,86400)||!await limit(db,'register:global',100,86400))return json({error:'今日注册额度已满，请明天再试'},429);
-    await stmt(db,'INSERT INTO sf_users VALUES(?,?,?,?)',id,nickname,await digest(key),Math.floor(Date.now()/1000)).run();
+    const now=Math.floor(Date.now()/1000),attribution=await attributionStatement(db,id,d.ref,now);
+    const tasks=[stmt(db,'INSERT INTO sf_users VALUES(?,?,?,?)',id,nickname,await digest(key),now)];if(attribution)tasks.push(attribution);await db.batch(tasks);
     return response(json,{user:{id,nickname},access_key:key},201,await session(db,req,id));
    }
    const key=field(d,'access_key',67,67);

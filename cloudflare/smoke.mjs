@@ -26,7 +26,9 @@ const cust=(path,opts={})=>fetch(base+'/api/customer/'+path,{...opts,headers:{..
 const postCustomer=(path,data,cookie)=>cust(path,{method:'POST',body:JSON.stringify(data),headers:cookie?{Cookie:cookie}:{}});
 assert.equal((await cust('entries?product=home')).status,401);
 const guests=await (await cust('catalog')).json();assert.equal(guests.registered,false);assert.equal(guests.products.length,2);
-async function register(nickname){const r=await postCustomer('register',{nickname,agree:true});assert.equal(r.status,201,await r.clone().text());const j=await r.json();assert.match(j.access_key,/^sf_[a-f0-9]{64}$/);return {key:j.access_key,cookie:r.headers.get('Set-Cookie').split(';')[0],uid:j.user.id}}
+async function register(nickname){const r=await postCustomer('register',{nickname,agree:true,ref:'ci-demo'});assert.equal(r.status,201,await r.clone().text());const j=await r.json();assert.match(j.access_key,/^sf_[a-f0-9]{64}$/);return {key:j.access_key,cookie:r.headers.get('Set-Cookie').split(';')[0],uid:j.user.id}}
+assert.equal((await post('/api/admin/growth/campaign',{code:'ci-demo',name:'CI channel',channel:'CI',product:'home'})).status,201);
+assert.equal((await post('/api/admin/growth/campaign',{code:'ci-demo',name:'duplicate',channel:'CI',product:'home'})).status,409);
 const ca=await register('CI customer A'),cb=await register('CI customer B'),cc=await register('CI customer C');
 assert.notEqual(ca.uid,cb.uid);
 assert.equal((await fetch(base+'/api/projects',{headers:{Cookie:ca.cookie}})).status,401);
@@ -81,3 +83,20 @@ assert.equal((await postCustomer('goods-feedback',{id:g.id,helpful:true},ca.cook
 const summary=await (await get('/api/admin/goods')).json();assert.equal(summary.goods[0].claims,1);assert.equal(summary.goods[0].helpful_yes,1);
 assert.equal((await post('/api/admin/goods/revise',{id:g.id,kit:g.kit})).status,409);
 console.log('Factory integration passed: real demand, generated artifact, review, release, claim isolation and feedback.');
+
+const growth=await get('/api/admin/growth');assert.equal(growth.status,200);
+const growthData=await growth.json();assert.equal(growthData.campaigns[0].registrations,2);assert.equal(growthData.campaigns[0].activated,2);
+assert.equal((await fetch(base+'/api/admin/growth',{headers:{Cookie:ca.cookie}})).status,401);
+const date=new Date().toISOString().slice(0,10);
+const receipt={platform:'ci-platform',ref:'ci-001',kind:'commission',status:'pending',amount:1000,code:'ci-demo',day:date,evidence:'synthetic test fixture',confirm:true};
+assert.equal((await post('/api/admin/growth/money',receipt)).status,201);
+assert.equal((await (await get('/api/admin/growth')).json()).totals.net,0);
+assert.equal((await (await get('/api/admin/growth')).json()).totals.pending,1000);
+assert.equal((await post('/api/admin/growth/money',{...receipt,status:'settled'})).status,200);
+assert.equal((await (await post('/api/admin/growth/money',{...receipt,status:'settled'})).json()).duplicate,true);
+assert.equal((await post('/api/admin/growth/money',{...receipt,status:'settled',amount:2000})).status,409);
+assert.equal((await post('/api/admin/growth/money',{...receipt,ref:'ci-fee-1',kind:'fee',status:'settled',amount:200})).status,201);
+assert.equal((await post('/api/admin/growth/money',{...receipt,ref:'ci-unconfirmed',confirm:false})).status,400);
+const fin=await (await get('/api/admin/growth')).json();assert.equal(fin.totals.net,800);assert.equal(fin.totals.pending,0);assert.equal(fin.campaigns[0].net,800);
+const evo=await (await get('/api/admin/evolution')).json();assert.ok(evo.plan.actions.some(x=>x.kind==='growth'&&x.detail.includes('账本净额为正')));
+console.log('Growth attribution and reconciliation passed (synthetic records only).');

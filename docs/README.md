@@ -13,3 +13,5 @@
 ## 双系统演进（最新入口）
 - [双系统设计](DUAL_PLATFORM.md) · [双系统验收](DUAL_PLATFORM_ACCEPTANCE.md)
 - [自主商品生产与交付 dual-v2](PRODUCT_FACTORY.md)
+
+- [引流与收益账本 dual-v3](GROWTH_LEDGER.md)

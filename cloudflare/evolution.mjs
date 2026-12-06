@@ -1,11 +1,12 @@
 // Bounded daily zero-cost evolution. Actual delivered-catalog/claim counts are not revenue.
 import {initCustomers,PRODUCTS,TOPICS} from './customer.mjs';
-import {produce} from './goods.mjs';
+import {produce,initGoods} from './goods.mjs';
+import {growthSummary,growthActions} from './growth.mjs';
 import {scanMarket} from './market.mjs';
 export {scanMarket};
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export function decide(s){
- const actions=[];
+ const actions=s.growth?growthActions(s.growth):[];
  const a=s.variants.find(x=>x.variant==='A')||{delivered:0,claimed:0};
  const b=s.variants.find(x=>x.variant==='B')||{delivered:0,claimed:0};
  let winner=null;
@@ -43,7 +44,8 @@ export async function snapshot(db){
   db.prepare('SELECT p.topic,SUM(t.visits) visits,SUM(t.orders) orders,SUM(t.revenue-t.refund-t.spend) net,MAX(t.spend>t.budget) over_budget FROM trials t JOIN projects p ON p.id=t.project_id GROUP BY p.id ORDER BY p.created DESC LIMIT 50').all(),
   db.prepare('SELECT topic,COUNT(*) count FROM sf_requests GROUP BY topic HAVING COUNT(*)>=2 ORDER BY count DESC LIMIT 10').all()
  ]);
- return {products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
+ await initGoods(db);const growth=await growthSummary(db);
+ return {growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
 }
 export async function runCycle(db,now=new Date()){
  const day=now.toISOString().slice(0,10);

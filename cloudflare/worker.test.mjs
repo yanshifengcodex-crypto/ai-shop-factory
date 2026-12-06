@@ -60,3 +60,12 @@ test('factory generates distinct domain-specific deliverables, rejects unsupport
  assert.throws(()=>validateKit({title:'fake'}));
  assert.throws(()=>validateKit({...travel,sections:Array(4).fill(travel.sections[0])}));
 });
+
+import {validateMoney,growthActions} from './growth.mjs';
+test('growth ledger validates cents, dates, states and separates pending receipts',()=>{
+ const m={platform:'Example',ref:'test-1',kind:'commission',status:'pending',amount:100,code:'abc',day:'2025-01-01',evidence:'test fixture'};
+ assert.equal(validateMoney(m).platform,'example');
+ for(const patch of [{amount:-1},{amount:1.1},{day:'2025-02-30'},{status:'invented'},{ref:'bad ref'},{code:'UPPER'}])assert.throws(()=>validateMoney({...m,...patch}));
+ const a=growthActions({campaigns:[{name:'test',enabled:1,net:-1,registrations:100,activated:10}],totals:{pending:100}});
+ assert.ok(a.some(x=>x.detail.includes('暂停新增投入')));assert.ok(a.some(x=>x.kind==='settlement'));
+});

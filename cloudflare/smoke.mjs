@@ -100,3 +100,16 @@ assert.equal((await post('/api/admin/growth/money',{...receipt,ref:'ci-unconfirm
 const fin=await (await get('/api/admin/growth')).json();assert.equal(fin.totals.net,800);assert.equal(fin.totals.pending,0);assert.equal(fin.campaigns[0].net,800);
 const evo=await (await get('/api/admin/evolution')).json();assert.ok(evo.plan.actions.some(x=>x.kind==='growth'&&x.detail.includes('账本净额为正')));
 console.log('Growth attribution and reconciliation passed (synthetic records only).');
+
+const ai0=await (await get('/api/admin/ai')).json();assert.equal(ai0.enabled,false);assert.equal(ai0.bound,true);
+assert.equal((await fetch(base+'/api/admin/ai',{headers:{Cookie:ca.cookie}})).status,401);
+assert.equal((await post('/api/admin/ai/settings',{enabled:true,confirm:false})).status,400);
+assert.equal((await post('/api/admin/ai/topic',{topic:'手机号13800138000',confirm:true})).status,400);
+assert.equal((await post('/api/admin/ai/topic',{topic:'办公室会议效率工具包',confirm:true})).status,201);
+assert.equal((await (await post('/api/admin/ai/run',{confirm:true})).json()).state,'disabled');
+assert.equal((await post('/api/admin/ai/settings',{enabled:true,confirm:true})).status,200);
+const aiRun=await post('/api/admin/ai/run',{confirm:true});assert.equal(aiRun.status,200,await aiRun.clone().text());assert.equal((await aiRun.json()).state,'draft-created');
+assert.equal((await (await post('/api/admin/ai/run',{confirm:true})).json()).duplicate,true);
+const aiGoods=await (await get('/api/admin/goods')).json();assert.ok(aiGoods.goods.some(x=>x.mode==='workers-ai'&&x.state==='draft'));
+assert.equal((await post('/api/admin/ai/settings',{enabled:false})).status,200);
+console.log('AI workflow passed using deterministic mock, NOT live inference.');

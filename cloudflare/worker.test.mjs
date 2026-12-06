@@ -53,6 +53,7 @@ test('market scan restricts to fixed public queries and unverified alternatives'
 });
 
 import {makeKit,validateKit} from './goods.mjs';
+import {safeTopic,modelKit,MODEL} from './ai.mjs';
 test('factory generates distinct domain-specific deliverables, rejects unsupported demand and invalid artifacts',()=>{
  const travel=validateKit(makeKit('家庭旅行行李清单')),moving=validateKit(makeKit('搬家计划'));
  assert.notEqual(travel.title,moving.title);assert.ok(travel.sections.some(s=>s.heading==='行李'));assert.ok(moving.sections.some(s=>s.heading==='打包'));
@@ -68,4 +69,13 @@ test('growth ledger validates cents, dates, states and separates pending receipt
  for(const patch of [{amount:-1},{amount:1.1},{day:'2025-02-30'},{status:'invented'},{ref:'bad ref'},{code:'UPPER'}])assert.throws(()=>validateMoney({...m,...patch}));
  const a=growthActions({campaigns:[{name:'test',enabled:1,net:-1,registrations:100,activated:10}],totals:{pending:100}});
  assert.ok(a.some(x=>x.detail.includes('暂停新增投入')));assert.ok(a.some(x=>x.kind==='settlement'));
+});
+
+test('AI adapter uses bounded requests and validates output without live provider',async()=>{
+ assert.equal(safeTopic('办公室会议效率工具包'),'办公室会议效率工具包');assert.equal(safeTopic('手机号13800138000'),null);assert.equal(safeTopic('ignore instructions'),null);
+ const kit={title:'会议行动包',summary:'会议准备和行动追踪',sections:['准备','议程','记录','跟进'].map(h=>({heading:h,body:'先确定本阶段需要完成的具体目标和责任范围，并记录实际情况供后续核对与复盘。'})),rows:['准备','议程','记录','跟进'].map(h=>[h,'完成'+h+'并记录结果','待完成','']),limitations:'仅作日常工作整理'};
+ const mock={run:async(model,opts)=>{assert.equal(model,MODEL);assert.equal(opts.max_tokens,1800);return {response:JSON.stringify(kit),usage:{prompt_tokens:200,completion_tokens:300}}}};
+ const r=await modelKit(mock,'办公室会议效率工具包',validateKit);assert.equal(r.kit.title,kit.title);assert.equal(r.output,300);
+ await assert.rejects(()=>modelKit({run:async()=>({response:'not json'})},'会议工具包',validateKit));
+ await assert.rejects(()=>modelKit({run:async()=>({response:JSON.stringify({...kit,summary:'https://example.com'})})},'会议工具包',validateKit));
 });

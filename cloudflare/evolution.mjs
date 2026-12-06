@@ -1,6 +1,7 @@
 // Bounded daily zero-cost evolution. Actual delivered-catalog/claim counts are not revenue.
 import {initCustomers,PRODUCTS,TOPICS} from './customer.mjs';
-import {produce,initGoods} from './goods.mjs';
+import {produce,initGoods,validateKit} from './goods.mjs';
+import {runAI} from './ai.mjs';
 import {growthSummary,growthActions} from './growth.mjs';
 import {scanMarket} from './market.mjs';
 export {scanMarket};
@@ -53,7 +54,7 @@ export async function runCycle(db,now=new Date()){
  const existing=await stmt(db,'SELECT snapshot FROM sf_cycles WHERE day=?',day).first();
  if(existing)return {...JSON.parse(existing.snapshot),duplicate:true};
  const s=await snapshot(db),d=decide(s),created=Math.floor(now.getTime()/1000);
- const record={day,mode:'zero-cost',snapshot:s,actions:d.actions.map(a=>a.status==='ready'?{...a,status:'executed',detail:a.detail.replace('可暂时采用','已暂时采用').replace('可创建','已创建')}:a),spend:0,generated_sales:0,note:'只统计用户真实操作与经营者录入试销；不自动付款、不自动上架未审产品'};
+ const record={day,mode:'base-operations',snapshot:s,actions:d.actions.map(a=>a.status==='ready'?{...a,status:'executed',detail:a.detail.replace('可暂时采用','已暂时采用').replace('可创建','已创建')}:a),spend:0,generated_sales:0,note:'只统计用户真实操作与经营者录入试销；不自动付款、不自动上架未审产品；spend仅为基础循环，模型费用以实际账单为准'};
  const tasks=[stmt(db,'INSERT INTO sf_cycles VALUES(?,?,?) ON CONFLICT(day) DO NOTHING',day,JSON.stringify(record),created)];
  if(d.winner)tasks.push(stmt(db,'INSERT INTO sf_experiment VALUES(?,?,?) ON CONFLICT(pid) DO NOTHING','home',d.winner,created));
  if(d.draft)tasks.push(stmt(db,'INSERT INTO sf_drafts VALUES(?,?,?,?) ON CONFLICT(pid) DO NOTHING',d.draft,'draft','达到3位独立注册账号需求投票阈值',created));
@@ -73,7 +74,7 @@ export async function adminEvolution(req,env,{json,body}){
    const market=(await db.prepare('SELECT day,topic,state,sources FROM sf_market ORDER BY day DESC LIMIT 14').all()).results.map(x=>({...x,sources:JSON.parse(x.sources)}));
    return json({current,market,history:rows.map(x=>JSON.parse(x.snapshot)),plan:decide(current),catalog:PRODUCTS.map(({id,name,description})=>({id,name,description})),topics:TOPICS});
   }
-  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);await scanMarket(db,env,record);return json({...record,factory})}
+  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);const ai=await runAI(db,env,record.day,validateKit);await scanMarket(db,env,record);return json({...record,factory,ai})}
   if(req.method==='POST'&&path==='/api/admin/evolution/publish'){
    const d=await body(req);
    if(d.product!=='career'||d.original!==true||d.quality!==true||d.claims!==true||d.platform!==true)return json({error:'仅可发布已生成的原创草稿，须完成四项人工审核'},400);

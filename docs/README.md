@@ -15,3 +15,5 @@
 - [自主商品生产与交付 dual-v2](PRODUCT_FACTORY.md)
 
 - [引流与收益账本 dual-v3](GROWTH_LEDGER.md)
+
+- [通用 AI 商品生产 dual-v4](AI_FACTORY.md)

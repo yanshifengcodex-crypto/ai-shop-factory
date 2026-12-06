@@ -1,6 +1,7 @@
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
 import {listGoods,userGoods} from './goods.mjs';
 import {attributionStatement} from './growth.mjs';
+import {consentStatement} from './ai.mjs';
 const COOKIE='sf_user',SESSION_TTL=7*86400,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const randomHex=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -131,7 +132,7 @@ export async function customer(req,env,{json,body}){
   if(path==='request'){
    const topic=field(d,'topic',80,3).normalize('NFKC').replace(/\s+/g,' ').toLowerCase();
    if(d.consent!==true||/[\r\n<>]/.test(topic))throw Error('需求分类无效，请勿填写个人信息');
-   await stmt(db,'INSERT INTO sf_requests SELECT ?,? WHERE (SELECT COUNT(*) FROM sf_requests WHERE uid=?)<10 ON CONFLICT(uid,topic) DO NOTHING',uid,topic,uid).run();return json({ok:true});
+   await stmt(db,'INSERT INTO sf_requests SELECT ?,? WHERE (SELECT COUNT(*) FROM sf_requests WHERE uid=?)<10 ON CONFLICT(uid,topic) DO NOTHING',uid,topic,uid).run();if(d.ai_consent===true){const c=await consentStatement(db,uid,topic);if(c)await c.run()}return json({ok:true});
   }
   if(path==='vote'){
    const topic=field(d,'topic',32);if(!TOPICS.some(x=>x.id===topic))throw Error('需求分类无效');

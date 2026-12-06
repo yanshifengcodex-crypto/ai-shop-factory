@@ -61,6 +61,28 @@ jobs:
           else
             python drive_loop/build.py --date "$today" --output drive_loop/out
           fi
+      - name: Research timely user needs and PDF textbook candidates
+        run: |
+          python - <<'PY'
+          import sys, json, datetime
+          from pathlib import Path
+          from zoneinfo import ZoneInfo
+          sys.path.insert(0, "drive_loop")
+          from demand_research import run
+          day=datetime.datetime.now(ZoneInfo("Asia/Shanghai")).date()
+          path=Path("drive_loop/out/state.json")
+          state=json.loads(path.read_text(encoding="utf-8"))
+          previous=Path("prior/state.json")
+          old=json.loads(previous.read_text(encoding="utf-8")).get("demand_research") if previous.exists() else None
+          if old and old.get("date")==day.isoformat():
+              research=old
+              Path("drive_loop/out/demand-research.json").write_text(json.dumps(research,ensure_ascii=False,indent=2),encoding="utf-8")
+              print("Same-day demand record preserved:",research["selected"])
+          else:
+              research=run(day,"drive_loop/out",old)
+          state["demand_research"]=research
+          path.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding="utf-8")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: drive-loop-state
@@ -81,3 +103,9 @@ jobs:
           path: drive_loop/out/resource-research.json
           retention-days: 30
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-demand-research-${{ github.run_id }}
+          path: drive_loop/out/demand-research.json
+          retention-days: 30
+          if-no-files-found: error

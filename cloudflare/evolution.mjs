@@ -7,6 +7,7 @@ import {growthSummary,growthActions} from './growth.mjs';
 import {scanMarket} from './market.mjs';
 import {runCold,initCold} from './cold.mjs';
 import {prepareOffers,commerceTotals} from './commerce.mjs';
+import {adminSources} from './materials.mjs';
 export {scanMarket};
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export function decide(s){
@@ -78,6 +79,7 @@ export async function adminEvolution(req,env,{json,body}){
  const db=env.DB,path=new URL(req.url).pathname;
  if(!db)return json({error:'数据库未配置'},503);
  try{
+  if(path==='/api/admin/evolution/materials')return await adminSources(db,path,req.method,req.method==='POST'?await body(req):null,json);
   await initCustomers(db);
   if(req.method==='GET'&&path==='/api/admin/evolution'){
    const current=await snapshot(db),rows=(await db.prepare('SELECT snapshot FROM sf_cycles ORDER BY day DESC LIMIT 14').all()).results;

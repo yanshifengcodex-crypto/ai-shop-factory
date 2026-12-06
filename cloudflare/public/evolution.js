@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);let busy=false;
 function el(tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e}
 function block(s){return el('div',s,'entry-row')}
 async function api(s='',data){const r=await fetch('/api/admin/evolution'+s,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),j=await r.json();if(!r.ok)throw Error(j.error||'请求失败');return j}
-async function load(){const d=await api(),s=d.current;const titles=Object.fromEntries(d.catalog.map(p=>[p.id,p.name]));
+async function load(){const d=await api(),s=d.current;document.dispatchEvent(new CustomEvent('sf-overview-data',{detail:d}));const titles=Object.fromEntries(d.catalog.map(p=>[p.id,p.name]));
  $('signals').replaceChildren(...s.products.map(p=>block((titles[p.pid]||p.pid)+' · 目录送达 '+p.delivered+' · 领取 '+p.claimed+' · 有帮助 '+p.helpful_yes+' · 需改进 '+p.helpful_no)),...s.votes.map(v=>block((titles[v.topic]||v.topic)+' · 需求投票 '+v.count)),...s.requests.map(r=>block('重复新需求：'+r.topic+' · '+r.count+' 账号')));
  if(!$('signals').childElementCount)$('signals').append(block('尚无实际用户反馈'));
  $('market').replaceChildren();for(const scan of d.market){const box=el('details','','panel');box.append(el('summary',scan.day+' · '+scan.topic+' · '+scan.state));for(const source of scan.sources){const item=el('div','','entry-row'),a=el('a',source.name);a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';item.append(a,el('span','Stars '+source.stars+' · 许可 '+source.license+' · 待核验','muted'));box.append(item)}$('market').append(box)}if(!d.market.length)$('market').append(block('尚无公开扫描记录'));

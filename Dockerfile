@@ -1,9 +1,8 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY app.py .
+COPY app.py factory.py .
 COPY static ./static
 RUN useradd -m shop && mkdir data && chown shop:shop data
-USER shop
 ENV HOST=0.0.0.0 PORT=8000 SHOP_DB=/app/data/shop.sqlite3
 EXPOSE 8000
-CMD ["python","app.py"]
+CMD ["sh","-c","mkdir -p /app/data && chown -R shop:shop /app/data && exec su -s /bin/sh shop -c 'exec python app.py'"]

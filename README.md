@@ -1,4 +1,4 @@
-# AI Shop Factory / AI 商品工厂 v0.1
+# AI Shop Factory / AI 商品工厂 v0.2
 
 单人经营验证 MVP：市场证据 → 原创商品 → 人工审核 → 资料包 → 经营复盘。先获得真实订单，不以虚构销量或自动铺货作为目标。
 
@@ -53,3 +53,9 @@ git push -u origin main
 ```
 
 此项目独立于 AgentBox；无需修改原有项目。
+
+## V0.2
+- 人工核验来源、标价与检索词；不自动采集、不推断真实销量。
+- 三个原创领域模板：验房、项目预算、数学练习。正式 ZIP 内含 SVG 封面。
+- 人工登记授权 HTTPS 网盘链接，尚未接入平台结算。
+- 云端默认拒绝未认证访问；设置 SHOP_PASSWORD，HTTP Basic 用户名 shop，仅通过 HTTPS 使用。Railway 挂载 /app/data 持久化 SQLite。仅供单人试用，尚未专业渗透测试、多租户或真实交易联调。

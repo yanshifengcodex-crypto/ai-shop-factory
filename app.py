@@ -1,5 +1,7 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
-import csv, html, io, json, os, re, sqlite3, uuid, zipfile
+import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
+import factory
+WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -46,13 +48,13 @@ def new(d):
 def evidence(p,d):
     u=s(d,'url',1000); parsed=urlparse(u)
     if parsed.scheme not in ('http','https') or not parsed.netloc: raise ValueError('请输入真实来源链接')
-    p['evidence'].append(dict(url=u,note=s(d,'note',1500),kind=s(d,'kind',30),date=now(),verified=False))
+    p['evidence'].append(dict(url=u,note=s(d,'note',1500),kind=s(d,'kind',30),date=now(),verified=d.get('verified') is True,observed_price=number(d,'observed_price',100000) if d.get('observed_price') not in (None,'') else None))
     p['approved']=False
     return save(p)
 def research(p):
     e=p['evidence']; kinds={x['kind'] for x in e}
-    return dict(count=len(e),status='待调查' if not e else '待人工核实',coverage=min(100,round((min(len(e),5)/5*60)+min(len(kinds),4)/4*40)),
-                next=['收集至少5个同类商品链接及标价','记录真实用户问题，不把累计销量当近期成交','核实版权、平台准入和交付规则','用首笔真实订单检验付费意愿'],note='覆盖度仅衡量记录数量及类型，不是市场评分；来源未联网核验。')
+    return factory.radar(p,dict(count=len(e),status='待调查' if not e else '待人工核实',coverage=min(100,round((min(len(e),5)/5*60)+min(len(kinds),4)/4*40)),
+                next=['收集至少5个同类商品链接及标价','记录真实用户问题，不把累计销量当近期成交','核实版权、平台准入和交付规则','用首笔真实订单检验付费意愿'],note='覆盖度仅衡量记录数量及类型，不是市场评分；来源未联网核验。'))
 
 def offline(p):
     t,a,q=p['topic'],p['audience'],p['problem']
@@ -86,8 +88,8 @@ def validate_product(d):
 
 def generate(p,d):
     mode=d.get('mode','offline')
-    if mode not in ('offline','ai'): raise ValueError('生成模式无效')
-    item=model(p) if mode=='ai' else offline(p); validate_product(item)
+    if mode not in ('offline','ai','home','office','math'): raise ValueError('生成模式无效')
+    item=model(p) if mode=='ai' else offline(p) if mode=='offline' else factory.template_product(p,mode); validate_product(item)
     p.update(product=item,mode=mode,approved=False,generated=now()); return save(p)
 
 def edit(p,d):
@@ -102,6 +104,9 @@ def metric(p,d):
     if vals['leads']>vals['views'] or vals['orders']>vals['views']: raise ValueError('领取或订单不能超过曝光，请按同一统计口径录入')
     if vals['refunds']>vals['sales']: raise ValueError('退款不能超过本期销售额')
     p['metrics'].append(dict(**vals,date=now())); return save(p)
+def promotion(p,d):
+    p.setdefault('promotions',[]).append(factory.link_data(d)); return save(p)
+
 def report(p):
     t={k:round(sum(m[k] for m in p['metrics']),2) for k in ('views','leads','orders','sales','refunds','commission','cost')}
     t['net']=round(t['sales']-t['refunds']+t['commission']-t['cost'],2)
@@ -121,7 +126,7 @@ def export(p,preview=False):
         z.writestr('guide.md','# '+title+'\n\n'+item['summary']+'\n\n'+'\n\n'.join('## '+x['heading']+'\n'+x['body'] for x in sections)+'\n\n'+item['limitations'])
         if not preview:
             c=io.StringIO(); w=csv.writer(c); w.writerow(['任务','状态','证据','备注']); w.writerows([["'"+v if v.lstrip().startswith(('=','+','-','@')) else v for v in row] for row in item['rows']]); z.writestr('worksheet.csv','\ufeff'+c.getvalue())
-            z.writestr('marketing.txt',item['marketing']); z.writestr('manifest.json',json.dumps({'title':title,'mode':p['mode'],'approved_at':p['approved_at'],'price':p['price']},ensure_ascii=False,indent=2))
+            z.writestr('cover.svg',factory.cover_svg(item)); z.writestr('marketing.txt',item['marketing']); z.writestr('manifest.json',json.dumps({'title':title,'mode':p['mode'],'approved_at':p['approved_at'],'price':p['price']},ensure_ascii=False,indent=2))
     return buf.getvalue()
 
 class Handler(BaseHTTPRequestHandler):
@@ -130,13 +135,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status); self.send_header('Content-Type',ctype); self.send_header('Content-Length',str(len(data))); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         if filename: self.send_header('Content-Disposition','attachment; filename="'+filename+'"')
         self.end_headers(); self.wfile.write(data)
+    def guard(self):
+        if factory.authorized(self.headers.get('Authorization')): return True
+        body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
+        if path=='/health': return self.reply({'ok':True,'version':'0.2','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')
             if path in ('/app.js','/style.css'): return self.reply((ROOT/'static'/path[1:]).read_bytes(),ctype='text/javascript; charset=utf-8' if path.endswith('js') else 'text/css; charset=utf-8')
             if path=='/api/projects': return self.reply(read_all())
-            if path=='/health': return self.reply({'ok':True,'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL'))})
+            if path=='/api/config': return self.reply({'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL'))})
             m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview)',path)
             if m:
                 p=get(m[1]); action=m[2]
@@ -145,6 +155,9 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({'error':'Not found'},404)
         except ValueError as e: self.reply({'error':str(e)},400)
     def do_POST(self):
+        if not self.guard(): return
+        with WRITE_LOCK: self.write_request()
+    def write_request(self):
         try:
             if self.headers.get('Content-Type','').split(';')[0]!='application/json': return self.reply({'error':'JSON required'},415)
             origin=self.headers.get('Origin'); host=self.headers.get('Host')
@@ -154,9 +167,9 @@ class Handler(BaseHTTPRequestHandler):
             d=json.loads(self.rfile.read(n)); path=urlparse(self.path).path
             if not isinstance(d,dict): raise ValueError('JSON 对象必填')
             if path=='/api/projects': return self.reply(new(d),201)
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion)',path)
             if not m: return self.reply({'error':'Not found'},404)
-            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric}[m[2]](get(m[1]),d))
+            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion}[m[2]](get(m[1]),d))
         except (ValueError,TypeError,AttributeError,KeyError) as e: self.reply({'error':str(e)},400)
         except Exception: self.reply({'error':'内部错误'},500)
 

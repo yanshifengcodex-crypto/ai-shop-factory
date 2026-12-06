@@ -1,6 +1,6 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
 import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
-import factory, radar, product_files, ledger, document_export, workflow, pilot, opportunities
+import factory, radar, product_files, ledger, document_export, workflow, pilot, opportunities, commission, selection
 WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
@@ -129,6 +129,7 @@ def approve(p,d):
     p.update(approved=True,approved_at=now()); return save(p)
 def metric(p,d):
     vals={k:number(d,k,integer=k in ('views','leads','orders')) for k in ('views','leads','orders','sales','refunds','commission','cost')}
+    if p.get('commission_mode') and vals['commission']: raise ValueError('已启用佣金账单对账，禁止手工重复录入佣金')
     if p.get('order_mode') and any(vals[k] for k in ('orders','sales','refunds')): raise ValueError('已启用订单对账；订单、销售和退款由订单快照计算，手工成本不含导入手续费')
     if vals['leads']>vals['views'] or vals['orders']>vals['views']: raise ValueError('领取或订单不能超过曝光，请按同一统计口径录入')
     if vals['refunds']>vals['sales']: raise ValueError('退款不能超过本期销售额')
@@ -155,6 +156,18 @@ def verify_evidence(p,d):
 def promotion(p,d):
     p.setdefault('promotions',[]).append(factory.link_data(d)); return save(p)
 
+def import_commissions(p,d):
+    if d.get('confirmed') is not True:raise ValueError('请确认原始平台账单及商品归属；不导入预测佣金')
+    rows,stats=commission.merge(p,d.get('csv'),read_all(),d.get('replace') is True)
+    p.update(commission_mode=True,commission_ledger=rows,last_commission_import=stats)
+    return save(p)
+
+def batch_search(p,d):
+    merged,steps=selection.scan(p['evidence'],d,now())
+    if len(merged)>len(p['evidence']):p.update(evidence=merged,approved=False)
+    p['last_batch_search']={'steps':steps,'date':now(),'status':'partial' if any(s['state']=='failed' for s in steps) else 'completed'}
+    return save(p)
+
 def import_orders(p,d):
     rows,stats=ledger.merge(p,d.get('csv'),d.get('replace') is True)
     p.update(order_mode=True,order_ledger=rows,last_order_import=stats)
@@ -165,6 +178,9 @@ def report(p):
     t['order_mode']=bool(p.get('order_mode'));t['order_fees']=0
     if t['order_mode']:
         totals=ledger.total(p.get('order_ledger',{}));t.update({k:totals[k] for k in ('orders','sales','refunds')});t['order_fees']=totals['fees']
+    t['commission_mode']=bool(p.get('commission_mode'));t['commission_pending']=0;t['commission_records']=0
+    if t['commission_mode']:
+        ct=commission.totals(p.get('commission_ledger',{}));t['commission']=ct['settled'];t['commission_pending']=ct['pending'];t['commission_records']=ct['records']
     t['net']=round(t['sales']-t['refunds']+t['commission']-t['cost']-t['order_fees'],2)
     t['conversion']=round(t['orders']/t['views']*100,2) if t['views'] else 0
     t['advice']='尚无经营记录，先验证真实需求。' if not t['views'] else ('已有真实订单记录：复核退款与成本，再测试一个商品变量。' if t['orders'] else '暂无成交：优先检查流量是否精准、商品预览和购买理由；不要盲目增加SKU。')
@@ -222,12 +238,13 @@ class Handler(BaseHTTPRequestHandler):
         body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
-        if path=='/health': return self.reply({'ok':True,'version':'0.8','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if path=='/health': return self.reply({'ok':True,'version':'0.9','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
         if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')
             if path in ('/app.js','/style.css'): return self.reply((ROOT/'static'/path[1:]).read_bytes(),ctype='text/javascript; charset=utf-8' if path.endswith('js') else 'text/css; charset=utf-8')
             if path=='/api/projects': return self.reply(read_all())
+            if path=='/api/portfolio':return self.reply(selection.portfolio(read_all(),research,report,opportunities.review))
             if path=='/api/opportunities': return self.reply(opportunities.catalog())
             if path=='/api/config': return self.reply({'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL')),'search_configured':bool(os.getenv('SHOP_SEARCH_KEY'))})
             m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview|plan|experiments)',path)
@@ -254,9 +271,9 @@ class Handler(BaseHTTPRequestHandler):
             if path=='/api/projects': return self.reply(new(d),201)
             if path=='/api/opportunities/select': return self.reply(create_opportunity(d),201)
             if path=='/api/pilot/home': return self.reply(create_pilot(),201)
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders|business_run|add_experiment)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders|business_run|add_experiment|import_commissions|batch_search)',path)
             if not m: return self.reply({'error':'Not found'},404)
-            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders,'business_run':business_run,'add_experiment':add_experiment}[m[2]](get(m[1]),d))
+            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders,'business_run':business_run,'add_experiment':add_experiment,'import_commissions':import_commissions,'batch_search':batch_search}[m[2]](get(m[1]),d))
         except (ValueError,TypeError,AttributeError,KeyError) as e: self.reply({'error':str(e)},400)
         except Exception: self.reply({'error':'内部错误'},500)
 

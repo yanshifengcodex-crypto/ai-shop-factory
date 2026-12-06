@@ -12,8 +12,15 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node --check static/app.js
       - run: python build_preview.py
+      - run: git archive --format=zip --output=preview-artifact/full-source.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
           name: shop-factory-offline-preview
           path: preview-artifact/
           retention-days: 14
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh tests/docker_smoke.sh

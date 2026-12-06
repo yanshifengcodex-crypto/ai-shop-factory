@@ -1,0 +1,33 @@
+name: Cloudflare preview
+on:
+  push:
+    paths:
+      - 'cloudflare/**'
+      - '.github/workflows/cloudflare-preview.yml'
+  pull_request:
+    paths:
+      - 'cloudflare/**'
+      - '.github/workflows/cloudflare-preview.yml'
+jobs:
+  edge:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: node --check public/app.js && node --check public/tracker.js
+      - run: |
+          npx wrangler dev --local --ip 127.0.0.1 --port 18765 --var SHOP_PASSWORD:ci-local-test-password-123 > /tmp/shop-worker.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/shop-worker.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:18765/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node smoke.mjs

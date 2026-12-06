@@ -62,14 +62,25 @@ def contents(t, day):
     manifest = {"date":day.isoformat(),"topic":t["id"],"title":title,"state":"draft-ready-for-review","origin":"original-curated-template","external_posts":0,"cloud_uploads":0,"verified_revenue":None,"note":"No external activity performed; not proof of demand or earnings."}
     return {"material/使用指南.md":guide.encode(),"material/可打印指南.html":page.encode(),"material/空白表格.csv":csv_bytes([t["fields"]]),"material/填写示例.csv":csv_bytes([t["fields"],t["example"]]),"promotion/封面.svg":cover.encode(),"promotion/小红书草稿.md":xhs.encode(),"promotion/X草稿.md":x.encode(),"manifest.json":json.dumps(manifest,ensure_ascii=False,indent=2).encode()}
 
+def load_topics():
+    topics = []
+    for name in ("topics.json", "next_topics.json"):
+        topics.extend(json.loads((ROOT/name).read_text(encoding="utf-8")))
+    ids = [t["id"] for t in topics]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate topic id")
+    for t in topics:
+        validate(t)
+    return topics
+
 def build(day, output, topics=None):
-    topics = topics if topics is not None else json.loads((ROOT/"topics.json").read_text(encoding="utf-8"))
+    topics = topics if topics is not None else load_topics()
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     t = topic_for(day, topics)
     if t is None:
         p = output/f"{day}-review.json"
-        p.write_text(json.dumps({"date":day.isoformat(),"state":"needs-new-topic","detail":"首批原创选题已用完；核对真实反馈并补充审核后的选题，不重复假装新品。"},ensure_ascii=False,indent=2),encoding="utf-8")
+        p.write_text(json.dumps({"date":day.isoformat(),"state":"needs-new-topic","detail":"已审核模板选题队列已用完；核对真实反馈并补充审核后的选题，不重复假装新品。"},ensure_ascii=False,indent=2),encoding="utf-8")
         return p
     files = contents(t, day)
     manifest = json.loads(files["manifest.json"])
@@ -87,5 +98,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--date",type=date.fromisoformat,default=datetime.now(ZoneInfo("Asia/Shanghai")).date())
     parser.add_argument("--output",default="out")
+    parser.add_argument("--prepare",action="store_true",help="also check and separate candidate delivery files")
     args = parser.parse_args()
-    print(build(args.date,args.output))
+    result = build(args.date,args.output)
+    print(result)
+    if args.prepare and result.suffix == ".zip":
+        from prepare import prepare
+        print(json.dumps(prepare(result,Path(args.output)/"review"),ensure_ascii=False))

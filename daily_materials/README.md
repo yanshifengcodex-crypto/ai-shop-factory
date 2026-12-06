@@ -5,3 +5,6 @@
 参考：https://school.xiaohongshu.com/rule/detail/49587 、https://school.xiaohongshu.com/rule/detail/1944 、https://help.x.com/en/rules-and-policies/x-automation
 运行：cd daily_materials && python -m unittest -v && python build.py --output out
 本次尚未验证真实计划触发、公开市场反馈或平台传播。独立工作流不改变生产商城，不代表已接入自主经营循环。
+
+## 第二批选题及交付预检
+追加7个原创方向，2026-12-13至19日按顺序生产；首批日期和内容保持不变。新增 prepare.py 校验哈希、ZIP、CSV结构和公式风险、SVG尺寸及基础结构、HTML活动内容检查；这些检查不能代替真实渲染和人工内容审核。面向用户的独立ZIP只包含指南、空白与示例表格、阅读须知；宣传草稿和质量报告另存。状态仍为 review-required，不会自动外发。每日运行 python build.py --output out --prepare；14个主题用完后明确提示补充选题。此版本尚无持续模型选题，不宣称无限生产。

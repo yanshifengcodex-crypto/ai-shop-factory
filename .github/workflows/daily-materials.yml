@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest -v
-      - run: python build.py --output out
+      - run: python build.py --output out --prepare
       - uses: actions/upload-artifact@v4
         with:
           name: daily-material-pack-${{ github.run_id }}

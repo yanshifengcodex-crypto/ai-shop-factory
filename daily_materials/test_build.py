@@ -29,3 +29,36 @@ class DailyTests(unittest.TestCase):
             self.assertEqual(a,build(START,tmp).read_bytes())
     def test_formula(self):
         self.assertEqual(list(csv.reader(io.StringIO(csv_bytes([['=1+1','normal']]).decode('utf-8-sig'))))[0],["'=1+1",'normal'])
+
+class ExtendedQueueTests(unittest.TestCase):
+    def test_delivery_candidates(self):
+        from build import load_topics
+        from prepare import prepare
+        topics=load_topics()
+        self.assertEqual(len(topics),14)
+        with tempfile.TemporaryDirectory() as tmp:
+            for i,t in enumerate(topics):
+                p=build(START+timedelta(days=i),tmp)
+                report=prepare(p,Path(tmp)/'review')
+                self.assertEqual(report['automated_checks'],'passed')
+                self.assertEqual(report['state'],'review-required')
+                self.assertEqual(report['cloud_uploads'],0)
+                with ZipFile(Path(tmp)/'review'/report['delivery_file']) as z:
+                    self.assertEqual(len(z.namelist()),5)
+                    self.assertNotIn('manifest.json',z.namelist())
+                    self.assertFalse(any(n.startswith('promotion/') for n in z.namelist()))
+            p=build(START+timedelta(days=14),tmp)
+            self.assertEqual(json.loads(p.read_text())['state'],'needs-new-topic')
+    def test_corrupt_manifest(self):
+        from prepare import prepare
+        with tempfile.TemporaryDirectory() as tmp:
+            p=build(START,tmp)
+            with ZipFile(p) as z:
+                files={n:z.read(n) for n in z.namelist()}
+            files['material/使用指南.md']+=b'changed'
+            q=Path(tmp)/'changed.zip'
+            with ZipFile(q,'w') as z:
+                for n,b in files.items():
+                    z.writestr(n,b)
+            with self.assertRaises(ValueError):
+                prepare(q,Path(tmp)/'review')

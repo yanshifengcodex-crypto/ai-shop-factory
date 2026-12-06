@@ -1,4 +1,6 @@
-// Separate single-operator cloud preview, not a replacement for Python V1.0 RC1.
+// Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
+import {customer} from './customer.mjs';
+import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 // no-referrer on a form document can cause browsers to send Origin: null.
 // Send same-origin only referrers. If Origin is unavailable, require browser-provided
@@ -10,7 +12,8 @@ function sameOrigin(req){
   if(ref){try{return new URL(ref).origin===expected}catch{return false}}
   return site==='same-origin';
 }
-function json(data,status=200){return Response.json(data,{status,headers:security})}
+function json(data,status=200){return Response.json(data,{status,headers:{...security,'Content-Type':'application/json; charset=utf-8'}})}
+async function asset(req,env,path){if(!env.ASSETS)return json({error:'缺少静态资源 ASSETS 绑定'},503);const r=await env.ASSETS.fetch(new Request(new URL(path,req.url),req));const headers=new Headers(r.headers);for(const [k,v] of Object.entries(security))headers.set(k,v);return new Response(r.body,{status:r.status,headers})}
 const SESSION='shop_session',TTL=8*60*60,enc=new TextEncoder();
 function b64url(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function sessionKey(password){return crypto.subtle.importKey('raw',enc.encode('shop-session-v1:'+password),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}
@@ -29,7 +32,7 @@ function loginPage(error='',status=200){
 }
 function redirectWithCookie(req,value,maxAge){
   const secure=new URL(req.url).protocol==='https:'?'; Secure':'';
-  return new Response(null,{status:303,headers:{...security,Location:'/', 'Set-Cookie':SESSION+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+maxAge+secure}});
+  return new Response(null,{status:303,headers:{...security,Location:'/admin', 'Set-Cookie':SESSION+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+maxAge+secure}});
 }
 async function login(req,env){
   if(!sameOrigin(req))return loginPage('请求来源异常，请重新打开登录页。',403);
@@ -60,7 +63,9 @@ async function body(req){if(!sameOrigin(req))throw Error('来源验证失败');i
 async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'login-v3',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v1',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(req.method==='GET'&&['/','/store.css','/store.js'].includes(path))return asset(req,env,path==='/'?'/store.html':path);
+  if(path.startsWith('/api/customer/'))return customer(req,env,{json,body});
   if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'请先在 Workers Settings 中配置至少16位的 SHOP_PASSWORD Secret'},503);
   if(path==='/login.css'&&req.method==='GET'){
     if(!env.ASSETS)return new Response('',{status:404,headers:security});
@@ -72,10 +77,13 @@ export default {async fetch(req,env){
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){
-    if((path==='/'||path==='/login')&&req.method==='GET')return loginPage();
+    if((path==='/admin'||path==='/admin/evolution'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
-  if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/'}});
+  if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin'}});
+  if(path.startsWith('/api/admin/evolution')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);await init(env.DB);return adminEvolution(req,env,{json,body});}
+  if(req.method==='GET'&&path==='/admin')return asset(req,env,'/index.html');
+  if(req.method==='GET'&&path==='/admin/evolution')return asset(req,env,'/evolution.html');
   if(!env.ASSETS&&!path.startsWith('/api/'))return json({error:'缺少静态资源 ASSETS 绑定'},503);
   if(!path.startsWith('/api/')){
     if(req.method!=='GET'&&req.method!=='HEAD')return json({error:'Method not allowed'},405);
@@ -128,4 +136,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await scanMarket(env.DB,env,record);}};

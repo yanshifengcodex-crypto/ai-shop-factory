@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{assert.equal((await worker.fetch(new Request(url+'/health'),{})).status,200);assert.equal((await worker.fetch(new Request(url+'/'),{})).status,503)});
-test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/'),env)).text(),/登录商品工厂/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
+test('public health, fail closed without secret',async()=>{assert.equal((await worker.fetch(new Request(url+'/health'),{})).status,200);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录商品工厂/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
 test('form login creates secure signed cookie, rejects tampering and password rotation',async()=>{
@@ -20,7 +20,7 @@ test('form login creates secure signed cookie, rejects tampering and password ro
 test('same-origin form provenance fallback never accepts explicit foreign or unproven origins',async()=>{
  const env={SHOP_PASSWORD:secret};
  const send=h=>worker.fetch(new Request(url+'/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',...h},body:new URLSearchParams({username:'shop',password:secret})}),env);
- const page=await worker.fetch(new Request(url+'/'),env);
+ const page=await worker.fetch(new Request(url+'/admin'),env);
  assert.equal(page.headers.get('Referrer-Policy'),'same-origin');
  assert.equal((await send({Origin:'null','Sec-Fetch-Site':'same-origin'})).status,303);
  assert.equal((await send({Referer:url+'/login'})).status,303);
@@ -29,4 +29,25 @@ test('same-origin form provenance fallback never accepts explicit foreign or unp
  assert.equal((await send({Origin:'https://evil.example','Sec-Fetch-Site':'same-origin'})).status,403);
  assert.equal((await send({Origin:'null',Referer:'https://evil.example/','Sec-Fetch-Site':'same-origin'})).status,403);
  assert.equal((await send({Origin:'null','Sec-Fetch-Site':'cross-site'})).status,403);
+});
+
+import {decide} from './evolution.mjs';
+import {chooseTopic,fetchAlternatives} from './market.mjs';
+test('evolution only selects copy with minimum samples and effect threshold',()=>{
+ const base={variants:[],votes:[],drafts:[],products:[],requests:[],trials:[],winner:null};
+ assert.equal(decide({...base,variants:[{variant:'A',delivered:29,claimed:29},{variant:'B',delivered:30,claimed:0}]}).winner,null);
+ assert.equal(decide({...base,variants:[{variant:'A',delivered:30,claimed:15},{variant:'B',delivered:30,claimed:14}]}).winner,null);
+ assert.equal(decide({...base,variants:[{variant:'A',delivered:30,claimed:24},{variant:'B',delivered:30,claimed:9}]}).winner,'A');
+ assert.equal(decide({...base,votes:[{topic:'career',count:2}]}).draft,null);
+ assert.equal(decide({...base,votes:[{topic:'career',count:3}]}).draft,'career');
+ assert.equal(decide({...base,votes:[{topic:'career',count:3}],drafts:[{pid:'career'}]}).draft,null);
+});
+test('market scan restricts to fixed public queries and unverified alternatives',async()=>{
+ assert.equal(chooseTopic([{topic:'career',count:5},{topic:'home',count:2}],'2026-12-06'),'career');
+ const rows=await fetchAlternatives('home',async(url,init)=>{
+   assert.equal(new URL(url).hostname,'api.github.com');assert.match(new URL(url).searchParams.get('q'),/home inspection/);assert.equal(init.redirect,'error');
+   return Response.json({items:[{full_name:'example/checklist',description:'alternative',license:{spdx_id:'MIT'},stargazers_count:2},{full_name:'bad/path/extra'}]})
+ });
+ assert.equal(rows.length,1);assert.equal(rows[0].verified,false);assert.equal(rows[0].url,'https://github.com/example/checklist');
+ await assert.rejects(()=>fetchAlternatives('arbitrary user topic'));
 });

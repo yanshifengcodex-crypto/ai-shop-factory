@@ -26,7 +26,7 @@ jobs:
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
       - run: npm test
-      - run: node --check public/app.js && node --check public/tracker.js && node --check public/store.js && node --check public/evolution.js && node --check public/operations.js && node --check public/goods-store.js && node --check public/goods-admin.js && node --check public/growth-admin.js && node --check public/ai-admin.js && node --check public/versions-admin.js && node --check public/cold-admin.js && node --check public/commerce-admin.js && node --check public/commerce-store.js
+      - run: node --check public/app.js && node --check public/tracker.js && node --check public/store.js && node --check public/evolution.js && node --check public/operations.js && node --check public/insights.js && node --check public/goods-store.js && node --check public/goods-admin.js && node --check public/growth-admin.js && node --check public/ai-admin.js && node --check public/versions-admin.js && node --check public/cold-admin.js && node --check public/commerce-admin.js && node --check public/commerce-store.js
       - run: |
           node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));delete c.ai;c.main='ci-ai-worker.mjs';c.d1_databases.push({binding:'COLD_DB',database_name:'shop-cold-ci'});fs.writeFileSync('wrangler.ci.json',JSON.stringify(c))"
           npx wrangler dev --config wrangler.ci.json --local --ip 127.0.0.1 --port 18765 --var SHOP_PASSWORD:ci-local-test-password-123 --var SHOP_MARKET_SCAN:off --var SHOP_COLD_START:off > /tmp/shop-worker.log 2>&1 &
@@ -42,6 +42,8 @@ jobs:
         if: always()
         with:
           name: operator-interface-preview-${{ github.run_id }}
-          path: cloudflare/operator-*.png
+          path: |
+            cloudflare/operator-*.png
+            cloudflare/insights-*.png
           retention-days: 30
           if-no-files-found: ignore

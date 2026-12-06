@@ -40,6 +40,9 @@ jobs:
             echo "First execution: no previous successful run"
           fi
       - name: Research public sources and generate actual candidate package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER: ${{ github.event_name }}
         run: |
           set -euo pipefail
           mkdir -p drive_loop/out
@@ -48,7 +51,10 @@ jobs:
             previous="$(python -c 'import json; print(json.load(open("prior/state.json"))["date"])')"
             if [ "$previous" = "$today" ]; then
               cp prior/state.json drive_loop/out/state.json
-              echo "Same-day run: preserved previous state; no repeat research or package."
+              echo "Same-day run: preserved previous state; no duplicate package."
+              if [ "$TRIGGER" = "push" ]; then
+                python drive_loop/build.py --date "$today" --output drive_loop/out --previous prior/state.json --research-only
+              fi
             else
               python drive_loop/build.py --date "$today" --output drive_loop/out --previous prior/state.json
             fi
@@ -67,5 +73,11 @@ jobs:
           path: |
             drive_loop/out/*.zip
             drive_loop/out/promotion-review.md
+          retention-days: 30
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-resource-research-${{ github.run_id }}
+          path: drive_loop/out/resource-research.json
           retention-days: 30
           if-no-files-found: ignore

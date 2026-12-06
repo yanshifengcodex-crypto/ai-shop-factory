@@ -29,6 +29,6 @@ export async function adminSources(db,path,method,d,json){
  if(method!=='POST'||path!=='/api/admin/evolution/materials')return json({error:'操作无效'},400);
  let source;try{source=validateSource(d)}catch(e){return json({error:e.message},400)}
  const now=Math.floor(Date.now()/1000);
- const result=await q(db,'INSERT INTO sf_material_sources SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM sf_material_sources)<300 ON CONFLICT(url) DO UPDATE SET title=excluded.title,kind=excluded.kind,rights=excluded.rights,evidence=excluded.evidence,updated=excluded.updated',crypto.randomUUID(),source.title,source.url,source.kind,source.rights,source.evidence,now,now).run();
+ const result=await q(db,'INSERT INTO sf_material_sources SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM sf_material_sources)<300 OR EXISTS(SELECT 1 FROM sf_material_sources WHERE url=?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,kind=excluded.kind,rights=excluded.rights,evidence=excluded.evidence,updated=excluded.updated',crypto.randomUUID(),source.title,source.url,source.kind,source.rights,source.evidence,now,now,source.url).run();
  return result.meta.changes?json({ok:true}):json({error:'材料库达到上限；请先整理来源'},409);
 }

@@ -38,7 +38,7 @@ function loginPage(error='',status=200){
 }
 function redirectWithCookie(req,value,maxAge){
   const secure=new URL(req.url).protocol==='https:'?'; Secure':'';
-  return new Response(null,{status:303,headers:{...security,Location:'/admin', 'Set-Cookie':SESSION+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+maxAge+secure}});
+  return new Response(null,{status:303,headers:{...security,Location:maxAge>0?'/admin/evolution':'/admin', 'Set-Cookie':SESSION+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+maxAge+secure}});
 }
 async function login(req,env){
   if(!sameOrigin(req))return loginPage('请求来源异常，请重新打开登录页。',403);
@@ -88,7 +88,7 @@ export default {async fetch(req,env){
     if((path==='/admin'||path==='/admin/evolution'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
-  if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin'}});
+  if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
   if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}
   if(path==='/api/admin/cold'||path.startsWith('/api/admin/cold/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);return await adminCold(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'冷启动操作失败'},400)}}
   if(path==='/api/admin/versions'||path.startsWith('/api/admin/versions/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);return await adminVersions(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'版本管理操作失败'},400)}}

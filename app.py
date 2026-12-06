@@ -1,6 +1,6 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
 import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
-import factory, radar, product_files, ledger, document_export
+import factory, radar, product_files, ledger, document_export, workflow
 WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
@@ -143,6 +143,30 @@ def report(p):
     t['decision']=radar.decision(p,t)
     return t
 
+def business_run(p,d):
+    opts=workflow.options(d)
+    if opts['generate'] and p.get('product'):
+        raise ValueError('已有商品内容，不自动覆盖；请使用商品编辑或新建项目')
+    started=now(); steps=[]; result='completed'
+    if opts['search']:
+        try:
+            p=search_evidence(p,{'query':opts['query']});steps.append({'stage':'搜索','state':'完成','detail':'新增 '+str(p['last_import_count'])+' 条待核实来源'})
+        except ValueError as e:
+            steps.append({'stage':'搜索','state':'失败','detail':str(e)});result='partial'
+    if opts['generate'] and result=='completed':
+        try:
+            p=generate(p,{'mode':opts['mode']});steps.append({'stage':'生产','state':'完成','detail':'已生成待审核草稿'})
+        except ValueError as e:
+            steps.append({'stage':'生产','state':'失败','detail':str(e)});result='partial'
+    elif opts['generate']:
+        steps.append({'stage':'生产','state':'跳过','detail':'上游搜索失败，未继续消耗额度'})
+    quality=workflow.quality(p['product']) if p.get('product') else None
+    if quality: steps.append({'stage':'质检','state':quality['status'],'detail':quality['note']})
+    plan=workflow.plan(p,research(p),report(p))
+    entry={'id':uuid.uuid4().hex,'started':started,'finished':now(),'status':result,'steps':steps,'quality':quality,'plan':plan}
+    workflow.record(p,entry)
+    return save(p)
+
 def export(p,preview=False):
     if not p['product'] or (not preview and not p['approved']): raise ValueError('正式导出需要人工审核通过')
     item=p['product']; esc=html.escape
@@ -169,17 +193,18 @@ class Handler(BaseHTTPRequestHandler):
         body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
-        if path=='/health': return self.reply({'ok':True,'version':'0.5','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if path=='/health': return self.reply({'ok':True,'version':'0.6','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
         if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')
             if path in ('/app.js','/style.css'): return self.reply((ROOT/'static'/path[1:]).read_bytes(),ctype='text/javascript; charset=utf-8' if path.endswith('js') else 'text/css; charset=utf-8')
             if path=='/api/projects': return self.reply(read_all())
             if path=='/api/config': return self.reply({'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL')),'search_configured':bool(os.getenv('SHOP_SEARCH_KEY'))})
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview|plan)',path)
             if m:
                 p=get(m[1]); action=m[2]
                 if action in ('export','preview'): return self.reply(export(p,action=='preview'),ctype='application/zip',filename=action+'.zip')
+                if action=='plan': return self.reply(workflow.plan(p,research(p),report(p)))
                 return self.reply(research(p) if action=='research' else report(p))
             self.reply({'error':'Not found'},404)
         except ValueError as e: self.reply({'error':str(e)},400)
@@ -196,9 +221,9 @@ class Handler(BaseHTTPRequestHandler):
             d=json.loads(self.rfile.read(n)); path=urlparse(self.path).path
             if not isinstance(d,dict): raise ValueError('JSON 对象必填')
             if path=='/api/projects': return self.reply(new(d),201)
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders|business_run)',path)
             if not m: return self.reply({'error':'Not found'},404)
-            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders}[m[2]](get(m[1]),d))
+            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders,'business_run':business_run}[m[2]](get(m[1]),d))
         except (ValueError,TypeError,AttributeError,KeyError) as e: self.reply({'error':str(e)},400)
         except Exception: self.reply({'error':'内部错误'},500)
 

@@ -1,0 +1,11 @@
+# AI Shop Factory 项目文档索引
+更新：2026-12-06
+本目录为项目长期上下文入口，不能仅依赖聊天记录。接手者先阅读：
+- [产品理念与商业模式](PRODUCT.md)
+- [系统架构与决策](ARCHITECTURE.md)
+- [版本记录与当前状态](STATUS.md)
+- [部署、排障与回滚](DEPLOYMENT.md)
+- [验收标准与后续任务](ACCEPTANCE.md)
+- [根目录开发说明](../README.md) / [Python 部署](../DEPLOYMENT.md) / [Cloudflare 预览](../cloudflare/README.md)
+
+每次提交涉及需求、设计、接口、部署、验证结论变更时同步更新对应文档。区分真实测试、模拟数据、人工记录、未验证假设；不得写入密码、API 密钥、客户个人信息。仓库为公开仓库。

@@ -83,6 +83,8 @@ jobs:
           state["demand_research"]=research
           path.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding="utf-8")
           PY
+      - name: Prepare AI side-business editorial review queue
+        run: python drive_loop/editorial.py --state drive_loop/out/state.json --output drive_loop/out/editorial-review.json
       - uses: actions/upload-artifact@v4
         with:
           name: drive-loop-state
@@ -107,5 +109,11 @@ jobs:
         with:
           name: drive-demand-research-${{ github.run_id }}
           path: drive_loop/out/demand-research.json
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-editorial-review-${{ github.run_id }}
+          path: drive_loop/out/editorial-review.json
           retention-days: 30
           if-no-files-found: error

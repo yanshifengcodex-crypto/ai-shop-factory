@@ -41,25 +41,27 @@ export function decide(s){
 }
 export async function snapshot(db){
  await initCustomers(db);
- const [products,variants,votes,drafts,winner,trials,requests]=await Promise.all([
-  db.prepare('SELECT pid,COUNT(*) delivered,SUM(claimed IS NOT NULL) claimed,SUM(CASE WHEN helpful=1 THEN 1 ELSE 0 END) helpful_yes,SUM(CASE WHEN helpful=0 THEN 1 ELSE 0 END) helpful_no FROM sf_events GROUP BY pid').all(),
-  db.prepare("SELECT variant,COUNT(*) delivered,SUM(claimed IS NOT NULL) claimed FROM sf_events WHERE pid='home' AND variant IN ('A','B') GROUP BY variant").all(),
-  db.prepare('SELECT topic,COUNT(*) count FROM sf_votes GROUP BY topic').all(),
-  db.prepare('SELECT pid,state,basis,created FROM sf_drafts').all(),
-  db.prepare("SELECT winner FROM sf_experiment WHERE pid='home'").first(),
-  db.prepare('SELECT p.topic,SUM(t.visits) visits,SUM(t.orders) orders,SUM(t.revenue-t.refund-t.spend) net,MAX(t.spend>t.budget) over_budget FROM trials t JOIN projects p ON p.id=t.project_id GROUP BY p.id ORDER BY p.created DESC LIMIT 50').all(),
-  db.prepare('SELECT topic,COUNT(*) count FROM sf_requests GROUP BY topic HAVING COUNT(*)>=2 ORDER BY count DESC LIMIT 10').all()
+ const [products,variants,votes,drafts,winner,trials,requests]=await db.batch([
+  db.prepare('SELECT pid,COUNT(*) delivered,SUM(claimed IS NOT NULL) claimed,SUM(CASE WHEN helpful=1 THEN 1 ELSE 0 END) helpful_yes,SUM(CASE WHEN helpful=0 THEN 1 ELSE 0 END) helpful_no FROM sf_events GROUP BY pid'),
+  db.prepare("SELECT variant,COUNT(*) delivered,SUM(claimed IS NOT NULL) claimed FROM sf_events WHERE pid='home' AND variant IN ('A','B') GROUP BY variant"),
+  db.prepare('SELECT topic,COUNT(*) count FROM sf_votes GROUP BY topic'),
+  db.prepare('SELECT pid,state,basis,created FROM sf_drafts'),
+  db.prepare("SELECT winner FROM sf_experiment WHERE pid='home'"),
+  db.prepare('SELECT p.topic,SUM(t.visits) visits,SUM(t.orders) orders,SUM(t.revenue-t.refund-t.spend) net,MAX(t.spend>t.budget) over_budget FROM trials t JOIN projects p ON p.id=t.project_id GROUP BY p.id ORDER BY p.created DESC LIMIT 50'),
+  db.prepare('SELECT topic,COUNT(*) count FROM sf_requests GROUP BY topic HAVING COUNT(*)>=2 ORDER BY count DESC LIMIT 10')
  ]);
  await initGoods(db);const growth=await growthSummary(db);
  const commerce=await commerceTotals(db);
  const versions=(await versionMetrics(db)).map(({payload,topic,mode,...m})=>({...m,decision:versionDecision(m)}));
- return {commerce,versions,growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
+ return {commerce,versions,growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner.results[0]?.winner||null,trials:trials.results,requests:requests.results};
 }
 export async function runCycle(db,now=new Date()){
  const day=now.toISOString().slice(0,10);
  await initCustomers(db);
  const existing=await stmt(db,'SELECT snapshot FROM sf_cycles WHERE day=?',day).first();
  if(existing)return {...JSON.parse(existing.snapshot),duplicate:true};
+ // Version metrics read sf_goods; initialize its schema before the first cycle.
+ await initGoods(db);
  await rememberVersions(db,day);
  const s=await snapshot(db),d=decide(s),created=Math.floor(now.getTime()/1000);
  const record={day,mode:'base-operations',snapshot:s,actions:d.actions.map(a=>a.status==='ready'?{...a,status:'executed',detail:a.detail.replace('可暂时采用','已暂时采用').replace('可创建','已创建')}:a),spend:0,generated_sales:0,note:'只统计用户真实操作与经营者录入试销；不自动付款、不自动上架未审产品；spend仅为基础循环，模型费用以实际账单为准'};

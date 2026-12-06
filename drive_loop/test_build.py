@@ -11,7 +11,7 @@ DAY = dt.date(2026, 12, 6)
 
 def item(name, license="MIT"):
     return {"full_name": name, "private": False, "archived": False,
-            "license": {"spdx_id": license}, "pushed_at": "2026-12-01T00:00:00Z"}
+            "license": {"spdx_id": license}, "stargazers_count": 150, "pushed_at": "2026-12-01T00:00:00Z"}
 
 def fake_fetch(path):
     if path.startswith("repos/"):
@@ -46,11 +46,21 @@ class DriveLoopTests(unittest.TestCase):
     def test_dedup_and_no_inferred_rights(self):
         rows, errors = discover(TOPICS[0], {"example/old-tool"}, fake_fetch)
         self.assertEqual(errors, [])
-        self.assertEqual(len(rows), 4)
-        self.assertEqual(len({r["name"].lower() for r in rows}), 4)
+        self.assertEqual(len(rows), len(TOPICS[0][3])+1)
+        self.assertEqual(len({r["name"].lower() for r in rows}), len(rows))
         self.assertTrue(all(r["rights"] == "link-only" and not r["redistribution_verified"] for r in rows))
         self.assertIsNone(source(item("bad/../name")))
         self.assertIsNone(source({**item("example/private"),"private":True}))
+    def test_discovery_filters_forks_and_low_metadata_signal(self):
+        def fetch(path):
+            if path.startswith("repos/"):
+                return item(path.removeprefix("repos/"))
+            return {"items": [dict(item("example/fork"), fork=True), dict(item("example/low"), stargazers_count=1), item("example/good")]}
+        rows, errors = discover(TOPICS[0], set(), fetch)
+        self.assertEqual(errors, [])
+        self.assertEqual([r["name"] for r in rows if r["kind"] == "discovered"], ["example/good"])
+        self.assertTrue(all(r["rights"] == "link-only" for r in rows))
+
     def test_memory_changes_topic_and_filters_discovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             a = build(DAY, Path(tmp)/"a", fetch=fake_fetch, opportunity_fetch=lambda q,d:[])

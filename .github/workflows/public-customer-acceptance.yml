@@ -1,0 +1,120 @@
+name: Public customer API acceptance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/public-customer-acceptance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-customer-acceptance
+  cancel-in-progress: false
+jobs:
+  customer-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Test existing public service with temporary customer accounts
+        shell: bash
+        run: |
+          python -u - <<'PY'
+          import json, urllib.request, urllib.error, http.cookiejar, uuid
+          from http.cookies import SimpleCookie
+          BASE = "https://ai-shop-factory.yanshifengcodex.workers.dev"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          def client():
+              return urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+          def call(c, path, expected, data=None):
+              headers = {"Accept": "application/json", "User-Agent": "AI-Shop-Factory-acceptance/1.0"}
+              if data is not None:
+                  headers.update({"Origin": BASE, "Content-Type": "application/json"})
+              req = urllib.request.Request(BASE + path, headers=headers, data=None if data is None else json.dumps(data).encode())
+              try:
+                  response = c.open(req, timeout=12)
+              except urllib.error.HTTPError as exc:
+                  response = exc
+              with response:
+                  status = response.code
+                  raw = response.read(1_000_001)
+              if status != expected:
+                  raise RuntimeError(f"{path}: expected HTTP {expected}, received {status}")
+              if len(raw) > 1_000_000:
+                  raise RuntimeError(f"{path}: response too large")
+              print(f"PASS {req.get_method()} {path}: HTTP {status}")
+              return json.loads(raw)
+          def require(condition, label):
+              if not condition:
+                  raise RuntimeError(label)
+              print("PASS " + label)
+          accounts = []
+          public = client()
+          failure = None
+          try:
+              h = call(public, "/health", 200)
+              require(all(h.get(k) is True for k in ("ok", "configured", "db_bound", "assets_bound")), "production bindings")
+              catalog = call(public, "/api/customer/catalog", 200)
+              require(catalog.get("registration_open") is True, "registration open")
+              print("CATALOG counts:", {k: len(catalog[k]) for k in ("products", "goods", "offers")})
+              call(public, "/api/customer/me", 401)
+              call(public, "/api/admin/evolution", 401)
+              call(public, "/api/admin/evolution/run", 401, {})
+              print("BLOCKED admin positive acceptance: no authorized production admin credential")
+              for suffix in ("A", "B"):
+                  c = client()
+                  r = call(c, "/api/customer/register", 201, {"nickname": "CI验收临时"+suffix+"-"+uuid.uuid4().hex[:8], "agree": True})
+                  accounts.append((c, r["access_key"], r["user"]["id"]))
+                  require(call(c, "/api/customer/me", 200)["user"]["id"] == r["user"]["id"], "temporary account identity "+suffix)
+              a, key, aid = accounts[0]
+              b, _, bid = accounts[1]
+              require(aid != bid, "independent customer IDs")
+              require(any(p["id"] == "home" for p in catalog["products"]), "starter home tool exists")
+              entry = {"product": "home", "label": "CI synthetic acceptance record", "note": "temporary; delete after test", "status": "待反馈"}
+              call(a, "/api/customer/entry", 403, entry)
+              call(a, "/api/customer/claim", 200, {"product": "home"})
+              call(a, "/api/customer/claim", 200, {"product": "home"})
+              call(a, "/api/customer/entry", 201, entry)
+              rows = call(a, "/api/customer/entries?product=home", 200)
+              require(len(rows) == 1 and rows[0]["label"] == entry["label"], "record creation and read")
+              rid = rows[0]["id"]
+              require(call(b, "/api/customer/entries?product=home", 200) == [], "account B cannot read A records")
+              call(b, "/api/customer/claim", 200, {"product": "home"})
+              call(b, "/api/customer/remove-entry", 404, {"product": "home", "id": rid})
+              call(a, "/api/customer/logout", 200, {})
+              call(a, "/api/customer/me", 401)
+              call(a, "/api/customer/login", 200, {"access_key": key})
+              require(call(a, "/api/customer/entries?product=home", 200)[0]["id"] == rid, "record persists after relogin")
+              call(a, "/api/customer/remove-entry", 200, {"product": "home", "id": rid})
+              require(call(a, "/api/customer/entries?product=home", 200) == [], "record removal")
+              if catalog["goods"]:
+                  gid = catalog["goods"][0]["id"]
+                  call(a, "/api/customer/goods-download", 403, {"id": gid})
+                  call(a, "/api/customer/goods-claim", 200, {"id": gid})
+                  result = call(a, "/api/customer/goods-download", 200, {"id": gid})
+                  require(result["id"] == gid and isinstance(result["kit"], dict), "published original goods delivery")
+                  call(b, "/api/customer/goods-download", 403, {"id": gid})
+              else:
+                  print("BLOCKED original goods delivery: no published original goods")
+              print("NOT TESTED live payment, external promotion, revenue; no financial actions")
+          except Exception as exc:
+              failure = type(exc).__name__ + ": " + (str(exc) if isinstance(exc, RuntimeError) else "request or response processing failed")
+          finally:
+              cleanup_failed = False
+              for idx, (c, key, uid) in enumerate(accounts):
+                  try:
+                      # Restore a session if the test failed after logout.
+                      call(c, "/api/customer/login", 200, {"access_key": key})
+                      call(c, "/api/customer/delete-account", 200, {"access_key": key, "confirm": "DELETE"})
+                      call(c, "/api/customer/me", 401)
+                      call(c, "/api/customer/login", 401, {"access_key": key})
+                      print("PASS temporary account deleted", idx+1)
+                  except Exception:
+                      cleanup_failed = True
+                      print("FAIL cleanup temporary account", idx+1)
+              if cleanup_failed:
+                  raise SystemExit("Temporary account cleanup failed; operator review required")
+              if failure:
+                  raise SystemExit(failure)
+              print("RESULT public customer API acceptance completed; admin and commerce remain unverified")
+          PY

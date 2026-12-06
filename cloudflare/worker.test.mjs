@@ -16,3 +16,17 @@ test('form login creates secure signed cookie, rejects tampering and password ro
  assert.equal((await worker.fetch(req(cookie),{...env,SHOP_PASSWORD:'different-password-123'})).status,401);
  const logout=await worker.fetch(new Request(url+'/logout',{method:'POST',headers:{Origin:url,Cookie:cookie}}),env);assert.equal(logout.status,303);assert.match(logout.headers.get('Set-Cookie'),/Max-Age=0/);
 });
+
+test('same-origin form provenance fallback never accepts explicit foreign or unproven origins',async()=>{
+ const env={SHOP_PASSWORD:secret};
+ const send=h=>worker.fetch(new Request(url+'/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',...h},body:new URLSearchParams({username:'shop',password:secret})}),env);
+ const page=await worker.fetch(new Request(url+'/'),env);
+ assert.equal(page.headers.get('Referrer-Policy'),'same-origin');
+ assert.equal((await send({Origin:'null','Sec-Fetch-Site':'same-origin'})).status,303);
+ assert.equal((await send({Referer:url+'/login'})).status,303);
+ assert.equal((await send({Origin:'null'})).status,403);
+ assert.equal((await send({})).status,403);
+ assert.equal((await send({Origin:'https://evil.example','Sec-Fetch-Site':'same-origin'})).status,403);
+ assert.equal((await send({Origin:'null',Referer:'https://evil.example/','Sec-Fetch-Site':'same-origin'})).status,403);
+ assert.equal((await send({Origin:'null','Sec-Fetch-Site':'cross-site'})).status,403);
+});

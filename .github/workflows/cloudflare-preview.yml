@@ -20,6 +20,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
       - run: npm test
       - run: node --check public/app.js && node --check public/tracker.js
       - run: |
@@ -31,3 +36,4 @@ jobs:
             sleep 1
           done
           node smoke.mjs
+          python browser-smoke.py

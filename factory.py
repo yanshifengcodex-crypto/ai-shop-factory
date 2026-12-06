@@ -1,5 +1,6 @@
 """V0.2 local-first product templates, radar, promotion and auth."""
 import base64,hmac,html,os
+import pilot
 from urllib.parse import urlparse
 TEMPLATES={
 'home':('精装房验收记录工具包',[
@@ -17,6 +18,8 @@ TEMPLATES={
 ('加法练习','计算：2+3，4+5，6+2，7+4，8+6，9+5，10+7，12+6。尝试凑十法。'),
 ('减法练习','计算：5-2，9-4，8-6，11-7，14-8，14-9，17-10，18-12。把减法和加法联系起来。'),
 ('答案与复习','加法：5，9，8，11，14，14，17，18。减法：3，5，2，4，6，5，7，6。记录错题，隔天复习，不以速度评价孩子。')],['完成加法','完成减法','对照答案','记录错题','隔日复习'])}
+TEMPLATES['home_pro']=pilot.HOME_PRO
+
 def template_product(p,key):
     if key not in TEMPLATES: raise ValueError('模板不存在')
     title,sections,rows=TEMPLATES[key]

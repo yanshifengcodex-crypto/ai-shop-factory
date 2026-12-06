@@ -1,6 +1,6 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
 import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
-import factory, radar, product_files, ledger, document_export, workflow
+import factory, radar, product_files, ledger, document_export, workflow, pilot
 WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,6 +45,15 @@ def number(d,k,maxval=1e8,integer=False):
 
 def new(d):
     return save(dict(id=uuid.uuid4().hex,topic=s(d,'topic',100),audience=s(d,'audience',200),problem=s(d,'problem',500),price=number(d,'price',10000),created=now(),evidence=[],product=None,approved=False,metrics=[]))
+def create_pilot():
+    existing=next((p for p in read_all() if p.get('pilot_id')==pilot.PILOT_ID),None)
+    if existing: return existing
+    p=new(dict(topic=pilot.TOPIC,audience=pilot.AUDIENCE,problem=pilot.PROBLEM,price=pilot.PRICE))
+    p['pilot_id']=pilot.PILOT_ID;p['pilot_brief']=pilot.brief()
+    p['evidence'],_=radar.merge([],pilot.rows(),now())
+    p=generate(p,{'mode':'home_pro'})
+    return save(p)
+
 def evidence(p,d):
     u=s(d,'url',1000); parsed=urlparse(u)
     if parsed.scheme not in ('http','https') or not parsed.netloc: raise ValueError('请输入真实来源链接')
@@ -88,7 +97,7 @@ def validate_product(d):
 
 def generate(p,d):
     mode=d.get('mode','offline')
-    if mode not in ('offline','ai','home','office','math'): raise ValueError('生成模式无效')
+    if mode not in ('offline','ai','home','office','math','home_pro'): raise ValueError('生成模式无效')
     item=model(p) if mode=='ai' else offline(p) if mode=='offline' else factory.template_product(p,mode); validate_product(item)
     p.update(product=item,mode=mode,approved=False,generated=now()); return save(p)
 
@@ -178,6 +187,7 @@ def export(p,preview=False):
         z.writestr('guide.html',page)
         z.writestr('guide.md','# '+title+'\n\n'+item['summary']+'\n\n'+'\n\n'.join('## '+x['heading']+'\n'+x['body'] for x in sections)+'\n\n'+item['limitations'])
         if not preview:
+            if p.get('mode')=='home_pro': z.writestr('defect_tracker.html',(ROOT/'static/defect_tracker.html').read_bytes())
             c=io.StringIO(); w=csv.writer(c); w.writerow(['任务','状态','证据','备注']); w.writerows([["'"+v if v.lstrip().startswith(('=','+','-','@')) else v for v in row] for row in item['rows']]); z.writestr('worksheet.csv','\ufeff'+c.getvalue())
             z.writestr('guide.pdf',document_export.pdf(item)); z.writestr('slides.pptx',document_export.pptx(item)); z.writestr('worksheet.xlsx',product_files.xlsx(item['rows'],title)); z.writestr('checklist.html',product_files.checklist(item)); z.writestr('listing.html',product_files.listing(item)); z.writestr('cover.svg',factory.cover_svg(item)); z.writestr('marketing.txt',item['marketing']); z.writestr('manifest.json',json.dumps({'title':title,'mode':p['mode'],'approved_at':p['approved_at'],'price':p['price']},ensure_ascii=False,indent=2))
     return buf.getvalue()
@@ -193,7 +203,7 @@ class Handler(BaseHTTPRequestHandler):
         body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
-        if path=='/health': return self.reply({'ok':True,'version':'0.6','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if path=='/health': return self.reply({'ok':True,'version':'0.7','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
         if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')
@@ -221,6 +231,7 @@ class Handler(BaseHTTPRequestHandler):
             d=json.loads(self.rfile.read(n)); path=urlparse(self.path).path
             if not isinstance(d,dict): raise ValueError('JSON 对象必填')
             if path=='/api/projects': return self.reply(new(d),201)
+            if path=='/api/pilot/home': return self.reply(create_pilot(),201)
             m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders|business_run)',path)
             if not m: return self.reply({'error':'Not found'},404)
             return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders,'business_run':business_run}[m[2]](get(m[1]),d))

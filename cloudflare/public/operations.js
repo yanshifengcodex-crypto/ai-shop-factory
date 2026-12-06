@@ -34,6 +34,8 @@
  };
  document.addEventListener('sf-overview-data',e=>{
   const d=e.detail,s=d.current,t=s.growth?.totals;
+  const p=d.loopPlan;
+  if(p){text('opsFocus','下一轮建议：'+p.reason);text('opsPrevious',p.previous_day?'继承 '+p.previous_day+' 的经营记录 · 当前仅决策建议，执行尚未接入通用调度':'首次规划 · 当前仅决策建议，执行尚未接入通用调度')}
   if(t){text('opsNet','¥'+(t.net/100).toFixed(2));text('opsSettlement','账本净额；'+t.settled_count+' 条结算流水，待结算 ¥'+(t.pending/100).toFixed(2));text('opsCampaignCount',s.growth.campaigns.length)}
   text('opsLast',d.history[0]?.day||'尚无记录');
   const sources=new Set(d.market.flatMap(m=>m.sources.map(x=>x.url)));

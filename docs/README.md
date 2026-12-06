@@ -25,3 +25,6 @@
 - [商业试验与自动付费交付 dual-v7](COMMERCE.md)
 
 - [中国大陆部署与商业化 dual-v8](CHINA_RUNTIME.md)
+
+## 当前优先级（覆盖早期开发顺序）
+- [探索优先、国内适配暂缓](EXPLORATION_FIRST.md)

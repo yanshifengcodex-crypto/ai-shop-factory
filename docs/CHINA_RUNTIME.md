@@ -32,3 +32,6 @@ https://pay.wechatpay.cn/doc/v3/merchant/4012791877
 https://pay.wechatpay.cn/doc/v3/merchant/4012365342
 https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm
 https://xzfg.moj.gov.cn/mobile/law/detail?LawID=1756
+
+## 优先级更新（2026-12-06）
+国内适配暂缓，先完成现有环境真实经营验证，详见 [EXPLORATION_FIRST.md](EXPLORATION_FIRST.md)。国内容器 CI 47635137760 失败：经营循环 HTTP 503，Docker 测试未执行，根因待定位。保留现有代码与资料，不将国内运行视为已通过。

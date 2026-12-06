@@ -1,6 +1,6 @@
 """Bounded, auditable business workflow. No autonomous spending or publishing."""
 import hashlib,json
-MODES=('offline','home','office','math','ai')
+MODES=('offline','home','office','math','ai','home_pro')
 def fingerprint(item):
     return hashlib.sha256(json.dumps(item,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
 def quality(item):

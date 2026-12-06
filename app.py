@@ -1,6 +1,6 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
 import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
-import factory, radar, product_files, ledger, document_export, workflow, pilot
+import factory, radar, product_files, ledger, document_export, workflow, pilot, opportunities
 WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,6 +52,25 @@ def create_pilot():
     p['pilot_id']=pilot.PILOT_ID;p['pilot_brief']=pilot.brief()
     p['evidence'],_=radar.merge([],pilot.rows(),now())
     p=generate(p,{'mode':'home_pro'})
+    return save(p)
+
+def create_opportunity(d):
+    x=opportunities.find(d.get('id'))
+    if x['id']==pilot.PILOT_ID:return create_pilot()
+    existing=next((p for p in read_all() if p.get('opportunity_id')==x['id']),None)
+    if existing:return existing
+    p=new(dict(topic=x['topic'],audience=x['audience'],problem=x['problem'],price=x['price']))
+    p['opportunity_id']=x['id'];p['opportunity_brief']=x
+    p['evidence'],_=radar.merge([],x['sources'],now())
+    return save(p)
+
+def add_experiment(p,d):
+    row=opportunities.experiment(d)
+    rows=p.get('experiments',[])
+    if len(rows)>=365:raise ValueError('试销实验记录达到上限')
+    # One snapshot per day, channel, variant. Reject duplicates rather than double count.
+    if any(all(r[k]==row[k] for k in ('date','channel','variant')) for r in rows):raise ValueError('同日同渠道同方案已有记录，不重复累计')
+    p['experiments']=rows+[row]
     return save(p)
 
 def evidence(p,d):
@@ -203,17 +222,19 @@ class Handler(BaseHTTPRequestHandler):
         body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
-        if path=='/health': return self.reply({'ok':True,'version':'0.7','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if path=='/health': return self.reply({'ok':True,'version':'0.8','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
         if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')
             if path in ('/app.js','/style.css'): return self.reply((ROOT/'static'/path[1:]).read_bytes(),ctype='text/javascript; charset=utf-8' if path.endswith('js') else 'text/css; charset=utf-8')
             if path=='/api/projects': return self.reply(read_all())
+            if path=='/api/opportunities': return self.reply(opportunities.catalog())
             if path=='/api/config': return self.reply({'ai_configured':all(os.getenv(k) for k in ('SHOP_AI_KEY','SHOP_AI_BASE','SHOP_AI_MODEL')),'search_configured':bool(os.getenv('SHOP_SEARCH_KEY'))})
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview|plan)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(research|report|export|preview|plan|experiments)',path)
             if m:
                 p=get(m[1]); action=m[2]
                 if action in ('export','preview'): return self.reply(export(p,action=='preview'),ctype='application/zip',filename=action+'.zip')
+                if action=='experiments': return self.reply(opportunities.review(p.get('experiments',[])))
                 if action=='plan': return self.reply(workflow.plan(p,research(p),report(p)))
                 return self.reply(research(p) if action=='research' else report(p))
             self.reply({'error':'Not found'},404)
@@ -231,10 +252,11 @@ class Handler(BaseHTTPRequestHandler):
             d=json.loads(self.rfile.read(n)); path=urlparse(self.path).path
             if not isinstance(d,dict): raise ValueError('JSON 对象必填')
             if path=='/api/projects': return self.reply(new(d),201)
+            if path=='/api/opportunities/select': return self.reply(create_opportunity(d),201)
             if path=='/api/pilot/home': return self.reply(create_pilot(),201)
-            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders|business_run)',path)
+            m=re.fullmatch(r'/api/projects/([a-f0-9]{32})/(evidence|generate|edit|approve|metric|promotion|import_evidence|search_evidence|verify_evidence|import_orders|business_run|add_experiment)',path)
             if not m: return self.reply({'error':'Not found'},404)
-            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders,'business_run':business_run}[m[2]](get(m[1]),d))
+            return self.reply({'evidence':evidence,'generate':generate,'edit':edit,'approve':approve,'metric':metric,'promotion':promotion,'import_evidence':import_evidence,'search_evidence':search_evidence,'verify_evidence':verify_evidence,'import_orders':import_orders,'business_run':business_run,'add_experiment':add_experiment}[m[2]](get(m[1]),d))
         except (ValueError,TypeError,AttributeError,KeyError) as e: self.reply({'error':str(e)},400)
         except Exception: self.reply({'error':'内部错误'},500)
 

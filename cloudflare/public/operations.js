@@ -2,7 +2,23 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const text=(id,value)=>{$(id).textContent=String(value)};
+ const views=[...document.querySelectorAll('[data-view]')],nav=[...document.querySelectorAll('[data-nav]')];
+ function navigate(){
+  const hash=location.hash.slice(1)||'overview';
+  const target=document.getElementById(hash);
+  const view=target?.closest('[data-view]')?.dataset.view||'overview';
+  for(const item of views)item.hidden=item.dataset.view!==view;
+  for(const a of nav){if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  if(target&&target!==target.closest('[data-view]'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+  else window.scrollTo(0,0);
+ }
+ window.addEventListener('hashchange',navigate);
+ navigate();
+ text('opsToday',new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date())+' · 北京时间');
+ document.addEventListener('sf-overview-error',()=>{text('opsConnection','经营数据读取失败');$('opsConnection').dataset.state='error'});
  let registeredURLs=new Set();
+ let sourceRows=[];
+
  const kinds={ai:'AI 资料',tutorial:'教程',template:'模板',tool:'工具',business:'副业案例',other:'其他'};
  const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
  function publicLink(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
@@ -10,20 +26,27 @@
   const r=await fetch('/api/admin/evolution/materials',data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const j=await r.json();if(!r.ok)throw Error(j.error||'材料接口暂不可用');return j;
  }
- async function load(){
-  try{
-   const d=await request(),sources=d.sources;
-   registeredURLs=new Set(sources.map(x=>x.url));
-   text('opsSourceCount',sources.length);text('opsRightsCount',sources.filter(x=>x.rights==='permission-recorded').length);
-   text('opsMaterialState','已登记 '+sources.length+' 条来源；自动采集待开发');
-   const rows=sources.map(x=>{
+ function renderSources(){
+   const query=$('materialSearch').value.trim().toLowerCase();
+   const rows=sourceRows.filter(x=>[x.title,x.url,kinds[x.kind],x.evidence,x.rights==='permission-recorded'?'已记录许可':'仅链接 待核验'].join(' ').toLowerCase().includes(query)).map(x=>{
     const box=node('div','');box.className='entry-row';
     const href=publicLink(x.url),title=node(href?'a':'span',x.title);
     if(href){title.href=href;title.target='_blank';title.rel='noopener noreferrer'}
     box.append(title,node('p',(kinds[x.kind]||x.kind)+' · '+(x.rights==='permission-recorded'?'经营者已记录许可':'仅链接 / 待核验')));
     if(x.evidence)box.append(node('p',x.evidence));return box;
    });
-   $('materialList').replaceChildren(...(rows.length?rows:[node('p','暂无登记来源。可先添加合法公开材料。')]));
+   $('materialList').replaceChildren(...(rows.length?rows:[node('p',(query?'没有符合筛选条件的来源。':'暂无登记来源。可先添加合法公开材料。'))]));
+
+ }
+ $('materialSearch').addEventListener('input',renderSources);
+ async function load(){
+  try{
+   const d=await request(),sources=d.sources;
+   registeredURLs=new Set(sources.map(x=>x.url));
+   text('opsSourceCount',sources.length);text('opsRightsCount',sources.filter(x=>x.rights==='permission-recorded').length);
+   text('opsMaterialState','已登记 '+sources.length+' 条来源；自动采集待开发');
+   sourceRows=sources;renderSources();
+   for(const b of document.querySelectorAll('#materialLeads button[data-source]'))if(registeredURLs.has(b.dataset.source)){b.textContent='已登记';b.disabled=true}
    text('materialMsg','');
   }catch(e){text('materialMsg',e.message);text('opsSourceCount','—');text('opsRightsCount','—');text('opsMaterialState','材料库读取失败，待核查')}
  }
@@ -34,6 +57,7 @@
  };
  document.addEventListener('sf-overview-data',e=>{
   const d=e.detail,s=d.current,t=s.growth?.totals;
+  text('opsConnection','经营数据已连接');$('opsConnection').dataset.state='connected';
   const p=d.loopPlan;
   if(p){text('opsFocus','下一轮建议：'+p.reason);text('opsPrevious',p.previous_day?'继承 '+p.previous_day+' 的经营记录 · 当前仅决策建议，执行尚未接入通用调度':'首次规划 · 当前仅决策建议，执行尚未接入通用调度')}
   if(t){text('opsNet','¥'+(t.net/100).toFixed(2));text('opsSettlement','账本净额；'+t.settled_count+' 条结算流水，待结算 ¥'+(t.pending/100).toFixed(2));text('opsCampaignCount',s.growth.campaigns.length)}
@@ -48,7 +72,7 @@
    const box=node('div','');box.className='entry-row';
    const content=node('div',''),a=node('a',x.name);a.href=publicLink(x.url);a.target='_blank';a.rel='noopener noreferrer';
    content.append(a,node('p','公开研究 · '+x.topic+' · 许可标识 '+(x.license||'unknown')+' · 待核验'));
-   const save=node('button',registeredURLs.has(x.url)?'已登记':'收录链接');save.type='button';save.disabled=registeredURLs.has(x.url);
+   const save=node('button',registeredURLs.has(x.url)?'已登记':'收录链接');save.type='button';save.dataset.source=x.url;save.disabled=registeredURLs.has(x.url);
    save.onclick=async()=>{save.disabled=true;try{
     if(registeredURLs.has(x.url)){save.textContent='已登记';return}
     await request({title:String(x.name).slice(0,120),url:x.url,kind:x.topic.startsWith('ai-')?'ai':'tool',rights:'link-only',evidence:'公开研究线索；原始许可仍须核实。'});

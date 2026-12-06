@@ -207,3 +207,24 @@ test('operator dashboard preserves both loops, unique element IDs and parseable 
  assert.ok(html.includes('/operations.css')&&html.includes('/operations.js'));
  assert.ok(html.includes('材料收集 → 渠道获客')&&html.includes('机会发现 → 实验进化'));
 });
+
+import {nextLoopPlan} from './loop-policy.mjs';
+test('next business loop preserves unknowns and treats pending payments as unverified',()=>{
+ const current={growth:{campaigns:[],totals:{net:0,settled_count:0,pending:200}},commerce:{paid_orders:1}};
+ const r=nextLoopPlan(current);
+ assert.equal(r.focus,'reconcile-settlement');assert.equal(r.execution,'advisory-only');
+ assert.equal(r.additional_spend_authorized,0);assert.equal(r.delta.settled_net,null);
+ assert.equal(nextLoopPlan({}).focus,'verify-observations');
+ assert.equal(nextLoopPlan({growth:{campaigns:[],totals:{net:0,settled_count:0,pending:0}}}).focus,'validate-distribution');
+});
+test('next business loop changes recommendations with recorded observations, not fictitious revenue',()=>{
+ const snapshot={growth:{campaigns:[{enabled:1,registrations:2,activated:1}],totals:{net:0,settled_count:0,pending:0}},commerce:{paid_orders:0}};
+ const prior={day:'2026-12-05',snapshot,loopPlan:{focus:'explore-and-observe'}};
+ const current={...snapshot,growth:{...snapshot.growth,campaigns:[{enabled:1,registrations:4,activated:2}]}};
+ const r=nextLoopPlan(current,prior);
+ assert.equal(r.previous_day,prior.day);assert.equal(r.previous_focus,'explore-and-observe');assert.equal(r.delta.registrations,2);
+ assert.equal(r.focus,'validate-conversion');
+ assert.equal(nextLoopPlan({...current,growth:{...current.growth,totals:{net:-100,settled_count:1,pending:0}}},prior).focus,'reconcile-costs');
+ assert.equal(nextLoopPlan({...current,growth:{...current.growth,totals:{net:100,settled_count:1,pending:0}}},prior).focus,'verify-and-repeat');
+ assert.equal(r.actions.filter(a=>a.strategy==='resources'||a.strategy==='opportunities').length,2);
+});

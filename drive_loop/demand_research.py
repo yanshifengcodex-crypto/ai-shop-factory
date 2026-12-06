@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import re
 import urllib.request
+import urllib.error
 import urllib.parse
 from pathlib import Path
 
@@ -34,7 +35,7 @@ def plan(day, categories, previous=None):
     return ranks
 
 def search_textbooks(query):
-    url=BASE+"/textbooks.json?"+urllib.parse.urlencode({"q":query,"format":"PDF","license":"Attribution","order_by":"rating","page":1})
+    url=BASE+"/textbooks.json?"+urllib.parse.urlencode([("term",query),("licenses[]","Attribution"),("formats[]","PDF"),("order_by","rating"),("page",1)])
     req=urllib.request.Request(url, headers={"Accept":"application/json","User-Agent":"AI-Shop-Factory-open-textbook-discovery/1.0"})
     with urllib.request.build_opener(NoRedirect()).open(req,timeout=15) as r:
         raw=r.read(2_000_001)
@@ -77,6 +78,8 @@ def run(day,out,previous=None,fetch=search_textbooks,categories=None):
     try:
         candidates=normalize(fetch(query))
         status="public-metadata" if candidates else "no-matching-metadata"
+    except urllib.error.HTTPError as exc:
+        candidates,status=[],"provider-http-"+str(exc.code)
     except (OSError,ValueError,TypeError,AttributeError):
         candidates,status=[],"provider-unavailable"
     result={"date":day.isoformat(),"selected":selected["id"],"audience":selected["audience"],"need":selected["need"],

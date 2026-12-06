@@ -2,12 +2,14 @@
 import {initCustomers,PRODUCTS,TOPICS} from './customer.mjs';
 import {produce,initGoods,validateKit} from './goods.mjs';
 import {runAI} from './ai.mjs';
+import {rememberVersions,versionMetrics,versionDecision} from './versions.mjs';
 import {growthSummary,growthActions} from './growth.mjs';
 import {scanMarket} from './market.mjs';
 export {scanMarket};
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export function decide(s){
  const actions=s.growth?growthActions(s.growth):[];
+ for(const m of s.versions||[])if(m.decision==='revise'||m.decision==='retain')actions.push({kind:'product-version',status:'recommendation',detail:m.title+' v'+m.version+'：'+(m.decision==='revise'?'负向反馈达到修订阈值，生成待审版本':'正向反馈达到保留阈值，继续观察')});
  const a=s.variants.find(x=>x.variant==='A')||{delivered:0,claimed:0};
  const b=s.variants.find(x=>x.variant==='B')||{delivered:0,claimed:0};
  let winner=null;
@@ -46,13 +48,15 @@ export async function snapshot(db){
   db.prepare('SELECT topic,COUNT(*) count FROM sf_requests GROUP BY topic HAVING COUNT(*)>=2 ORDER BY count DESC LIMIT 10').all()
  ]);
  await initGoods(db);const growth=await growthSummary(db);
- return {growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
+ const versions=(await versionMetrics(db)).map(({payload,topic,mode,...m})=>({...m,decision:versionDecision(m)}));
+ return {versions,growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
 }
 export async function runCycle(db,now=new Date()){
  const day=now.toISOString().slice(0,10);
  await initCustomers(db);
  const existing=await stmt(db,'SELECT snapshot FROM sf_cycles WHERE day=?',day).first();
  if(existing)return {...JSON.parse(existing.snapshot),duplicate:true};
+ await rememberVersions(db,day);
  const s=await snapshot(db),d=decide(s),created=Math.floor(now.getTime()/1000);
  const record={day,mode:'base-operations',snapshot:s,actions:d.actions.map(a=>a.status==='ready'?{...a,status:'executed',detail:a.detail.replace('可暂时采用','已暂时采用').replace('可创建','已创建')}:a),spend:0,generated_sales:0,note:'只统计用户真实操作与经营者录入试销；不自动付款、不自动上架未审产品；spend仅为基础循环，模型费用以实际账单为准'};
  const tasks=[stmt(db,'INSERT INTO sf_cycles VALUES(?,?,?) ON CONFLICT(day) DO NOTHING',day,JSON.stringify(record),created)];

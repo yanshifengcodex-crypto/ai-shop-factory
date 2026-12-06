@@ -1,4 +1,5 @@
 // Bounded, original, domain-specific artifact factory. No automatic paid calls.
+import {initVersions} from './versions.mjs';
 const q=(db,s,...v)=>db.prepare(s).bind(...v);
 const THEMES=[
  {id:'travel',match:/旅行|旅游|出游|行李|travel|packing/,name:'出行准备',tasks:[['出发前','核对日期、目的地、交通和住宿确认单'],['证件','核对证件有效期和入境要求；以官方渠道为准'],['行李','按天气、天数和活动列衣物及必需品'],['预算','记录已付款、预计支出和应急预留'],['离家','确认门窗、电器、钥匙及必要联络安排'],['返程','核对返程交通、退房和物品清点']]},
@@ -10,7 +11,7 @@ export async function initGoods(db){await db.batch([
  "CREATE TABLE IF NOT EXISTS sf_goods(id TEXT PRIMARY KEY, topic TEXT NOT NULL UNIQUE, title TEXT NOT NULL, summary TEXT NOT NULL, mode TEXT NOT NULL, state TEXT NOT NULL, version INTEGER NOT NULL, payload TEXT NOT NULL, basis TEXT NOT NULL, created INTEGER NOT NULL, published INTEGER)",
  "CREATE TABLE IF NOT EXISTS sf_goods_claims(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, gid TEXT NOT NULL REFERENCES sf_goods(id), claimed INTEGER NOT NULL, helpful INTEGER, PRIMARY KEY(uid,gid))",
  "CREATE TABLE IF NOT EXISTS sf_factory_runs(day TEXT PRIMARY KEY, status TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL)"
- ].map(s=>db.prepare(s)))}
+ ].map(s=>db.prepare(s)));await initVersions(db)}
 export function makeKit(topic){
  const t=THEMES.find(t=>t.match.test(topic));if(!t)return null;
  return {title:t.name+'行动工具包',summary:'用于'+t.name+'的独立原创清单及复盘表，帮助逐项记录和核对。',sections:t.tasks.map(([heading,body])=>({heading,body})),rows:t.tasks.map(([h,b])=>[h,b,'待完成','']),limitations:'一般个人整理工具，不构成专业意见。请核实适用规则和实际情况。'};
@@ -40,7 +41,7 @@ export async function produce(db,day,requests,now=Math.floor(Date.now()/1000)){
 }
 export async function listGoods(db,uid=null){
  await initGoods(db);
- return (await q(db,"SELECT g.id,g.title,g.summary,g.version,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,c.helpful FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? WHERE g.state='published' ORDER BY g.published DESC LIMIT 100",uid||'').all()).results;
+ return (await q(db,"SELECT g.id,g.title,g.summary,g.version,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' ORDER BY g.published DESC LIMIT 100",uid||'').all()).results;
 }
 export async function userGoods(db,uid,path,method,d,json){
  await initGoods(db);
@@ -50,14 +51,29 @@ export async function userGoods(db,uid,path,method,d,json){
  if(path==='goods-claim'&&method==='POST'){await q(db,'INSERT INTO sf_goods_claims(uid,gid,claimed) VALUES(?,?,?) ON CONFLICT(uid,gid) DO NOTHING',uid,g.id,Math.floor(Date.now()/1000)).run();return json({ok:true})}
  const c=await q(db,'SELECT * FROM sf_goods_claims WHERE uid=? AND gid=?',uid,g.id).first();
  if(!c)return json({error:'请先领取商品'},403);
- if(path==='goods-download'&&method==='POST')return json({id:g.id,version:g.version,kit:JSON.parse(g.payload)});
- if(path==='goods-feedback'&&method==='POST'&&typeof d.helpful==='boolean'){await q(db,'UPDATE sf_goods_claims SET helpful=? WHERE uid=? AND gid=?',d.helpful?1:0,uid,g.id).run();return json({ok:true})}
+ if(path==='goods-versions'&&method==='POST'){const old=(await q(db,'SELECT version,published FROM sf_goods_archive WHERE gid=? ORDER BY version DESC',g.id).all()).results;return json({versions:[{version:g.version,published:g.published},...old]})}
+ if(path==='goods-download'&&method==='POST'){
+  const version=d.version===undefined?g.version:d.version;
+  if(!Number.isSafeInteger(version))return json({error:'版本无效'},400);
+  const v=version===g.version?g:await q(db,'SELECT payload FROM sf_goods_archive WHERE gid=? AND version=?',g.id,version).first();
+  if(!v)return json({error:'版本不存在'},404);
+  await q(db,'INSERT INTO sf_version_events(uid,gid,version,delivered) VALUES(?,?,?,?) ON CONFLICT(uid,gid,version) DO NOTHING',uid,g.id,version,Math.floor(Date.now()/1000)).run();
+  return json({id:g.id,version,kit:JSON.parse(v.payload)});
+ }
+ if(path==='goods-feedback'&&method==='POST'&&typeof d.helpful==='boolean'){
+  if(!Number.isSafeInteger(d.version))return json({error:'请提供实际领取的版本'},400);
+  const updated=await q(db,'UPDATE sf_version_events SET helpful=? WHERE uid=? AND gid=? AND version=?',d.helpful?1:0,uid,g.id,d.version).run();
+  if(!updated.meta.changes)return json({error:'请先获取该版本内容'},403);
+  // Legacy summary remains a latest-current-version indicator, not historical evidence.
+  if(d.version===g.version)await q(db,'UPDATE sf_goods_claims SET helpful=? WHERE uid=? AND gid=? AND EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND version=?)',d.helpful?1:0,uid,g.id,g.id,d.version).run();
+  return json({ok:true});
+ }
  return json({error:'操作无效'},400);
 }
 export async function adminGoods(db,path,method,d,json){
  await initGoods(db);
  if(method==='GET'&&path==='/api/admin/goods'){
-  const goods=(await db.prepare('SELECT g.*, (SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id) claims,(SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id AND c.helpful=1) helpful_yes,(SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id AND c.helpful=0) helpful_no FROM sf_goods g ORDER BY created DESC LIMIT 200').all()).results.map(g=>({...g,kit:JSON.parse(g.payload),payload:undefined}));
+  const goods=(await db.prepare('SELECT g.*, (SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id) claims,(SELECT COUNT(*) FROM sf_version_events c WHERE c.gid=g.id AND c.version=g.version AND c.helpful=1) helpful_yes,(SELECT COUNT(*) FROM sf_version_events c WHERE c.gid=g.id AND c.version=g.version AND c.helpful=0) helpful_no FROM sf_goods g ORDER BY created DESC LIMIT 200').all()).results.map(g=>({...g,kit:JSON.parse(g.payload),payload:undefined}));
   const runs=(await db.prepare('SELECT * FROM sf_factory_runs ORDER BY day DESC LIMIT 14').all()).results;return json({goods,runs});
  }
  if(method!=='POST'||typeof d?.id!=='string')return json({error:'请求无效'},400);

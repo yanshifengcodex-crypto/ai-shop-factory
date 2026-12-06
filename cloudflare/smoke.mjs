@@ -79,7 +79,7 @@ assert.equal((await postCustomer('goods-claim',{id:g.id},ca.cookie)).status,200)
 assert.equal((await postCustomer('goods-claim',{id:g.id},ca.cookie)).status,200);
 const dl=await postCustomer('goods-download',{id:g.id},ca.cookie);assert.equal(dl.status,200);const kit=await dl.json();assert.equal(kit.version,2);assert.equal(kit.kit.sections.length,6);
 assert.equal((await postCustomer('goods-download',{id:g.id},cc.cookie)).status,403);
-assert.equal((await postCustomer('goods-feedback',{id:g.id,helpful:true},ca.cookie)).status,200);
+assert.equal((await postCustomer('goods-feedback',{id:g.id,version:2,helpful:true},ca.cookie)).status,200);
 const summary=await (await get('/api/admin/goods')).json();assert.equal(summary.goods[0].claims,1);assert.equal(summary.goods[0].helpful_yes,1);
 assert.equal((await post('/api/admin/goods/revise',{id:g.id,kit:g.kit})).status,409);
 console.log('Factory integration passed: real demand, generated artifact, review, release, claim isolation and feedback.');
@@ -113,3 +113,28 @@ assert.equal((await (await post('/api/admin/ai/run',{confirm:true})).json()).dup
 const aiGoods=await (await get('/api/admin/goods')).json();assert.ok(aiGoods.goods.some(x=>x.mode==='workers-ai'&&x.state==='draft'));
 assert.equal((await post('/api/admin/ai/settings',{enabled:false})).status,200);
 console.log('AI workflow passed using deterministic mock, NOT live inference.');
+
+const cd=await register('CI customer D');
+assert.equal((await postCustomer('goods-feedback',{id:g.id,version:2,helpful:false},cc.cookie)).status,403);
+for(const account of [ca,cc,cd]){
+ assert.equal((await postCustomer('goods-claim',{id:g.id},account.cookie)).status,200);
+ assert.equal((await postCustomer('goods-download',{id:g.id,version:2},account.cookie)).status,200);
+ assert.equal((await postCustomer('goods-feedback',{id:g.id,version:2,helpful:false},account.cookie)).status,200);
+}
+const vm0=await (await get('/api/admin/versions')).json();assert.ok(vm0.metrics.some(x=>x.id===g.id&&x.no===3&&x.decision==='revise'));
+assert.equal((await fetch(base+'/api/admin/versions',{headers:{Cookie:ca.cookie}})).status,401);
+assert.equal((await post('/api/admin/ai/settings',{enabled:true,confirm:true})).status,200);
+const next=await fetch(base+'/__ci/next-day',{headers:auth});assert.equal(next.status,200,await next.clone().text());
+const vm1=await (await get('/api/admin/versions')).json();assert.ok(vm1.memory.some(x=>x.gid===g.id&&x.no===3&&x.decision==='revise'));
+const draft=vm1.revisions.find(x=>x.gid===g.id&&x.base_version===2);assert.equal(draft.state,'draft');
+assert.equal((await postCustomer('goods-download',{id:g.id,version:3},ca.cookie)).status,404);
+const approval={id:g.id,version:2,original:true,quality:true,claims:true,platform:true};
+assert.equal((await post('/api/admin/versions/publish',{...approval,quality:false})).status,400);
+assert.equal((await post('/api/admin/versions/publish',approval)).status,200);
+assert.equal((await post('/api/admin/versions/publish',approval)).status,409);
+const oldKit=await (await postCustomer('goods-download',{id:g.id,version:2},ca.cookie)).json();assert.equal(oldKit.version,2);
+const currentKit=await (await postCustomer('goods-download',{id:g.id},ca.cookie)).json();assert.equal(currentKit.version,3);assert.notDeepEqual(currentKit.kit,oldKit.kit);
+assert.equal((await postCustomer('goods-feedback',{id:g.id,version:3,helpful:true},ca.cookie)).status,200);
+const vm2=await (await get('/api/admin/versions')).json();assert.ok(vm2.history.some(x=>x.gid===g.id&&x.version===2&&x.no===3));assert.ok(vm2.history.some(x=>x.gid===g.id&&x.version===3&&x.yes===1&&x.no===0));
+assert.equal((await post('/api/admin/ai/settings',{enabled:false})).status,200);
+console.log('Version evolution passed: actual version-specific feedback, mock AI revision, review, atomic promotion, preserved old downloads and memory.');

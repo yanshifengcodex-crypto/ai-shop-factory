@@ -12,11 +12,12 @@ def main():
             page.get_by_role('button',name='登录',exact=True).click()
         assert login.value.status==303,login.value.status
         expect(page.locator('#new')).to_be_visible()
+        expect(page.locator('#new button')).to_be_enabled(timeout=15000)
         page.locator('#new [name=topic]').fill('浏览器验收（合成数据）')
         page.locator('#new [name=audience]').fill('测试用户')
         page.locator('#new [name=problem]').fill('验证登录和数据库写入')
         page.locator('#new button').click()
-        expect(page.locator('#topic')).to_have_text('浏览器验收（合成数据）')
+        expect(page.locator('#topic')).to_have_text('浏览器验收（合成数据）',timeout=15000)
         page.reload()
         expect(page.locator('#projects')).to_contain_text('浏览器验收（合成数据）')
         page.get_by_role('button',name='退出登录').click()

@@ -79,3 +79,11 @@ test('AI adapter uses bounded requests and validates output without live provide
  await assert.rejects(()=>modelKit({run:async()=>({response:'not json'})},'会议工具包',validateKit));
  await assert.rejects(()=>modelKit({run:async()=>({response:JSON.stringify({...kit,summary:'https://example.com'})})},'会议工具包',validateKit));
 });
+
+import {versionDecision} from './versions.mjs';
+test('version decisions require minimum feedback and avoid repeating a reviewed revision',()=>{
+ assert.equal(versionDecision({no:2,yes:0,reviewed:false}),'collect');
+ assert.equal(versionDecision({no:3,yes:2,reviewed:false}),'revise');
+ assert.equal(versionDecision({no:3,yes:2,reviewed:true}),'revision-already-recorded');
+ assert.equal(versionDecision({no:0,yes:5,reviewed:false}),'retain');
+});

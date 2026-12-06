@@ -194,3 +194,16 @@ test('daily public alternative rotation covers broader resource and business dis
  const topics=new Set(Array.from({length:8},(_,i)=>chooseTopic([],new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10))));
  for(const topic of ['ai-learning','ai-automation','micro-business','freelance-tools','open-templates'])assert.ok(topics.has(topic));
 });
+
+import {readFileSync} from 'node:fs';
+import {Script} from 'node:vm';
+test('operator dashboard preserves both loops, unique element IDs and parseable local scripts',()=>{
+ const html=readFileSync(new URL('./public/evolution.html',import.meta.url),'utf8');
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
+ assert.equal(new Set(ids).size,ids.length);
+ for(const id of ['run','msg','materials','materialLeads','materialForm','materialList','channels','opportunities','production','cold-start','growth','learning','opsNet','opsLast','opsLeadCount','opsRightsCount','opsSourceCount','opsCampaignCount'])assert.ok(ids.includes(id),id);
+ const js=readFileSync(new URL('./public/operations.js',import.meta.url),'utf8');
+ assert.doesNotThrow(()=>new Script(js));
+ assert.ok(html.includes('/operations.css')&&html.includes('/operations.js'));
+ assert.ok(html.includes('材料收集 → 渠道获客')&&html.includes('机会发现 → 实验进化'));
+});

@@ -70,7 +70,7 @@ async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS p
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
-  if(req.method==='GET'&&['/','/store.css','/store.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,path==='/'?'/store.html':path);
+  if(req.method==='GET'&&['/','/insights','/insights.css','/insights.js','/store.css','/store.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,path==='/'?'/store.html':path==='/insights'?'/insights.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}
   if(path.startsWith('/api/customer/'))return customer(req,env,{json,body});

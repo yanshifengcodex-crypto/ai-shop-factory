@@ -1,4 +1,6 @@
-# AI Shop Factory / AI 商品工厂 v1.0-rc1
+# AI Shop Factory / AI 商品工厂
+
+> **新对话 / 新开发者入口（2026-12-06）**：[项目完整交接](docs/HANDOFF.md) · [全部剩余开发与验收任务](docs/BACKLOG.md) · [每日材料生产](daily_materials/README.md)。当前优先在 Cloudflare 体验环境跑通零用户自主经营及每日保底原创材料；中国大陆适配暂缓。以下 Python v1.0-RC1 运行说明及历史版本记录保留作参考，不代表最新双平台的全部能力。
 
 单人经营验证 MVP：市场证据 → 原创商品 → 人工审核 → 资料包 → 经营复盘。先获得真实订单，不以虚构销量或自动铺货作为目标。
 

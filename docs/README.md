@@ -28,3 +28,10 @@
 
 ## 当前优先级（覆盖早期开发顺序）
 - [探索优先、国内适配暂缓](EXPLORATION_FIRST.md)
+
+## 新对话接手（最新）
+- [完整项目交接](HANDOFF.md)（先读，覆盖旧状态）
+- [全部未完成任务与验收清单](BACKLOG.md)
+- [每日保底材料流水线](../daily_materials/README.md)
+- [独立商业线索研究](../research/README.md)
+- [未集成草稿归档](../pending/README.md)

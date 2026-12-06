@@ -23,3 +23,5 @@
 - [零用户冷启动经营 dual-v6](COLD_START.md)
 
 - [商业试验与自动付费交付 dual-v7](COMMERCE.md)
+
+- [中国大陆部署与商业化 dual-v8](CHINA_RUNTIME.md)

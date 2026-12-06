@@ -34,7 +34,7 @@ async function validSession(req,password){
 }
 async function equalPassword(a,b){const x=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(a))),y=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(b)));let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0}
 function loginPage(error='',status=200){
-  return new Response('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Shop Factory · 登录</title><link rel="stylesheet" href="/login.css"></head><body><main><small>AI SHOP FACTORY / CLOUD PREVIEW</small><h1>登录商品工厂</h1><p>使用 Cloudflare 中设置的访问密码。</p>'+(error?'<p role="alert" class="error">'+error+'</p>':'')+'<form action="/login" method="post"><label>账号<input name="username" value="shop" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label><button>登录</button></form><p class="note">登录有效期 8 小时。</p></main></body></html>',{status,headers:{...security,'Content-Type':'text/html; charset=utf-8'}});
+  return new Response('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Shop Factory · 登录</title><link rel="stylesheet" href="/login.css"></head><body><main><small>AI SHOP FACTORY / CLOUD PREVIEW</small><h1>登录商品工厂</h1><p>使用服务器中设置的访问密码。</p>'+(error?'<p role="alert" class="error">'+error+'</p>':'')+'<form action="/login" method="post"><label>账号<input name="username" value="shop" autocomplete="username" required></label><label>密码<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label><button>登录</button></form><p class="note">登录有效期 8 小时。</p></main></body></html>',{status,headers:{...security,'Content-Type':'text/html; charset=utf-8'}});
 }
 function redirectWithCookie(req,value,maxAge){
   const secure=new URL(req.url).protocol==='https:'?'; Secure':'';
@@ -46,7 +46,7 @@ async function login(req,env){
   if(Number(req.headers.get('Content-Length')||0)>4096)return loginPage('请求过大。',400);
   const raw=await req.text();if(raw.length>4096)return loginPage('请求过大。',400);
   const f=new URLSearchParams(raw),pw=f.get('password')||'';
-  if(f.get('username')!=='shop'||pw.length>512||!await equalPassword(pw,env.SHOP_PASSWORD))return loginPage('账号或密码错误，请核对 Cloudflare Secret。',401);
+  if(f.get('username')!=='shop'||pw.length>512||!await equalPassword(pw,env.SHOP_PASSWORD))return loginPage('账号或密码错误，请核对服务器访问密码。',401);
   return redirectWithCookie(req,await sessionToken(env.SHOP_PASSWORD),TTL);
 }
 async function auth(req,env){
@@ -69,7 +69,7 @@ async function body(req){if(!sameOrigin(req))throw Error('来源验证失败');i
 async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v7',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/','/store.css','/store.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,path==='/'?'/store.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}

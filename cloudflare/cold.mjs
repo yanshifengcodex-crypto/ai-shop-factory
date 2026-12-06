@@ -52,7 +52,7 @@ export async function runCold(db,env,day,validate,fetcher=fetch,now=Math.floor(D
  const seed=candidates[0];if(!seed)return {state:'cooldown'};
  const lock=await q(db,"INSERT INTO sf_cold_runs VALUES(?,?,'reserved','[]','一次公开研究，失败不重试',?) ON CONFLICT(day) DO NOTHING",day,seed.id,now).run();if(!lock.meta.changes)return {state:'duplicate'};
  let evidence=[],state='research-failed',detail='公开研究失败；未生成假线索或假用户';
- try{evidence=await research(seed,day,fetcher);state=evidence.length>=2?'research-leads':'hypothesis';detail=evidence.length>=2?'找到相关公开讨论线索；不是已核验需求或付费证据':'公开讨论线索不足；仅作为零成本探索假设'}catch{}
+ if(env.SHOP_COLD_RESEARCH==='off'){state='hypothesis';detail='当前运行环境未启用海外研究来源；仅生成待验证原创探索样品'}else try{evidence=await research(seed,day,fetcher);state=evidence.length>=2?'research-leads':'hypothesis';detail=evidence.length>=2?'找到相关公开讨论线索；不是已核验需求或付费证据':'公开讨论线索不足；仅作为零成本探索假设'}catch{}
  // Even absent signals, one low-risk original pilot is allowed. Failure is visible.
  const basis=detail,kit=validate(coldKit(seed)),gid=crypto.randomUUID();
  const setting=await db.prepare('SELECT auto_publish FROM sf_cold_settings WHERE id=1').first();

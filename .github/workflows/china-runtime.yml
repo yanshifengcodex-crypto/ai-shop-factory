@@ -1,0 +1,26 @@
+name: China container runtime
+on:
+  push:
+    paths:
+      - 'cloudflare/**'
+      - '.github/workflows/china-runtime.yml'
+  pull_request:
+    paths:
+      - 'cloudflare/**'
+      - '.github/workflows/china-runtime.yml'
+jobs:
+  china:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node domestic/smoke.mjs
+        working-directory: cloudflare
+      - run: docker build -f cloudflare/domestic/Dockerfile -t shop-cn-ci .
+      - run: |
+          docker run -d --name shop-cn-ci -p 127.0.0.1:18767:8000 -e SHOP_PASSWORD=ci-local-test-password-123 -e SHOP_CRON=off shop-cn-ci
+          trap 'docker logs shop-cn-ci; docker rm -f shop-cn-ci' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:18767/health | grep -q china-container; then exit 0; fi; sleep 1; done
+          exit 1

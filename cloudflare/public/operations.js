@@ -2,6 +2,7 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const text=(id,value)=>{$(id).textContent=String(value)};
+ let registeredURLs=new Set();
  const kinds={ai:'AI 资料',tutorial:'教程',template:'模板',tool:'工具',business:'副业案例',other:'其他'};
  const node=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
  function publicLink(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null}catch{return null}}
@@ -12,6 +13,7 @@
  async function load(){
   try{
    const d=await request(),sources=d.sources;
+   registeredURLs=new Set(sources.map(x=>x.url));
    text('opsSourceCount',sources.length);text('opsRightsCount',sources.filter(x=>x.rights==='permission-recorded').length);
    text('opsMaterialState','已登记 '+sources.length+' 条来源；自动采集待开发');
    const rows=sources.map(x=>{
@@ -44,8 +46,9 @@
    const box=node('div','');box.className='entry-row';
    const content=node('div',''),a=node('a',x.name);a.href=publicLink(x.url);a.target='_blank';a.rel='noopener noreferrer';
    content.append(a,node('p','公开研究 · '+x.topic+' · 许可标识 '+(x.license||'unknown')+' · 待核验'));
-   const save=node('button','收录链接');save.type='button';
+   const save=node('button',registeredURLs.has(x.url)?'已登记':'收录链接');save.type='button';save.disabled=registeredURLs.has(x.url);
    save.onclick=async()=>{save.disabled=true;try{
+    if(registeredURLs.has(x.url)){save.textContent='已登记';return}
     await request({title:String(x.name).slice(0,120),url:x.url,kind:x.topic.startsWith('ai-')?'ai':'tool',rights:'link-only',evidence:'公开研究线索；原始许可仍须核实。'});
     await load();save.textContent='已登记';
    }catch(err){text('materialMsg',err.message);save.disabled=false}};

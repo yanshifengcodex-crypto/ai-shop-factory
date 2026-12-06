@@ -1,6 +1,6 @@
 """AI Shop Factory — local-first single operator MVP, Python 3.11+."""
 import csv, html, io, json, os, re, sqlite3, uuid, zipfile, threading
-import factory, radar
+import factory, radar, product_files
 WRITE_LOCK=threading.Lock()
 from datetime import datetime, timezone
 from pathlib import Path
@@ -146,7 +146,7 @@ def export(p,preview=False):
         z.writestr('guide.md','# '+title+'\n\n'+item['summary']+'\n\n'+'\n\n'.join('## '+x['heading']+'\n'+x['body'] for x in sections)+'\n\n'+item['limitations'])
         if not preview:
             c=io.StringIO(); w=csv.writer(c); w.writerow(['任务','状态','证据','备注']); w.writerows([["'"+v if v.lstrip().startswith(('=','+','-','@')) else v for v in row] for row in item['rows']]); z.writestr('worksheet.csv','\ufeff'+c.getvalue())
-            z.writestr('cover.svg',factory.cover_svg(item)); z.writestr('marketing.txt',item['marketing']); z.writestr('manifest.json',json.dumps({'title':title,'mode':p['mode'],'approved_at':p['approved_at'],'price':p['price']},ensure_ascii=False,indent=2))
+            z.writestr('worksheet.xlsx',product_files.xlsx(item['rows'],title)); z.writestr('checklist.html',product_files.checklist(item)); z.writestr('listing.html',product_files.listing(item)); z.writestr('cover.svg',factory.cover_svg(item)); z.writestr('marketing.txt',item['marketing']); z.writestr('manifest.json',json.dumps({'title':title,'mode':p['mode'],'approved_at':p['approved_at'],'price':p['price']},ensure_ascii=False,indent=2))
     return buf.getvalue()
 
 class Handler(BaseHTTPRequestHandler):
@@ -160,7 +160,7 @@ class Handler(BaseHTTPRequestHandler):
         body=b'Authentication required'; self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="AI Shop Factory", charset="UTF-8"'); self.send_header('Content-Type','text/plain'); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.end_headers(); self.wfile.write(body); return False
     def do_GET(self):
         path=urlparse(self.path).path
-        if path=='/health': return self.reply({'ok':True,'version':'0.3','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
+        if path=='/health': return self.reply({'ok':True,'version':'0.4','auth_required':bool(os.getenv('SHOP_PASSWORD') or os.getenv('RAILWAY_ENVIRONMENT_ID') or os.getenv('SHOP_REQUIRE_AUTH')=='1')})
         if not self.guard(): return
         try:
             if path=='/': return self.reply((ROOT/'static/index.html').read_bytes(),ctype='text/html; charset=utf-8')

@@ -168,3 +168,29 @@ test('cold inventory cap still prevents research or new drafts',async()=>{
  const r=await runCold(DB,{},'2026-12-06',()=>{throw Error('must not produce')},async()=>{calls++;throw Error('must not research')});
  assert.equal(r.state,'pilot-cap');assert.equal(calls,0);
 });
+
+import {validateSource,adminSources} from './materials.mjs';
+test('material sources are link-only unless commercial redistribution permission is explicitly recorded',()=>{
+ const source={title:'Open tutorial',url:'https://example.org/tutorial',kind:'tutorial'};
+ assert.equal(validateSource(source).rights,'link-only');
+ assert.throws(()=>validateSource({...source,rights:'permission-recorded'}));
+ assert.throws(()=>validateSource({...source,rights:'permission-recorded',evidence:'License reviewed: commercial redistribution allowed'}));
+ assert.equal(validateSource({...source,rights:'permission-recorded',evidence:'License reviewed: commercial redistribution allowed',confirm:true}).rights,'permission-recorded');
+ for(const url of ['http://example.org','javascript:alert(1)','https://user:password@example.org','https://example.org/?token=private','https://example.org/#secret'])assert.throws(()=>validateSource({...source,url}));
+});
+test('source registry stays behind administrator authentication',async()=>{
+ const env={SHOP_PASSWORD:secret};
+ for(const method of ['GET','POST']){
+  const request=new Request(url+'/api/admin/evolution/materials',{method,...(method==='POST'?{body:'{}'}:{})});
+  assert.equal((await worker.fetch(request,env)).status,401);
+ }
+});
+test('source registry returns explicit not-authorized distribution channels',async()=>{
+ const DB={prepare(sql){return {run:async()=>({meta:{changes:1}}),all:async()=>({results:[]})}}};
+ const r=await adminSources(DB,'/api/admin/evolution/materials','GET',null,(data,status=200)=>({data,status}));
+ assert.deepEqual(r.data.sources,[]);assert.equal(r.data.channels.cloud,'not-authorized');assert.equal(r.data.channels.xiaohongshu,'not-authorized');
+});
+test('daily public alternative rotation covers broader resource and business discovery',()=>{
+ const topics=new Set(Array.from({length:8},(_,i)=>chooseTopic([],new Date(Date.UTC(2026,11,1+i)).toISOString().slice(0,10))));
+ for(const topic of ['ai-learning','ai-automation','micro-business','freelance-tools','open-templates'])assert.ok(topics.has(topic));
+});

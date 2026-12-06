@@ -1,0 +1,70 @@
+name: Drive-first business loop
+on:
+  schedule:
+    - cron: '30 0 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'drive_loop/**'
+      - '.github/workflows/drive-first.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: drive-first-business-loop
+  cancel-in-progress: false
+jobs:
+  resource-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests
+        working-directory: drive_loop
+        run: python -m unittest -v
+      - name: Restore last successful loop memory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          previous="$(gh run list --workflow drive-first.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "$previous" ]; then
+            gh run download "$previous" --name drive-loop-state --dir prior
+            test -s prior/state.json
+            echo "Restored previous state from run $previous"
+          else
+            echo "First execution: no previous successful run"
+          fi
+      - name: Research public sources and generate actual candidate package
+        run: |
+          set -euo pipefail
+          mkdir -p drive_loop/out
+          today="$(TZ=Asia/Shanghai date +%F)"
+          if [ -f prior/state.json ]; then
+            previous="$(python -c 'import json; print(json.load(open("prior/state.json"))["date"])')"
+            if [ "$previous" = "$today" ]; then
+              cp prior/state.json drive_loop/out/state.json
+              echo "Same-day run: preserved previous state; no repeat research or package."
+            else
+              python drive_loop/build.py --date "$today" --output drive_loop/out --previous prior/state.json
+            fi
+          else
+            python drive_loop/build.py --date "$today" --output drive_loop/out
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-loop-state
+          path: drive_loop/out/state.json
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-resource-candidate-${{ github.run_id }}
+          path: |
+            drive_loop/out/*.zip
+            drive_loop/out/promotion-review.md
+          retention-days: 30
+          if-no-files-found: ignore

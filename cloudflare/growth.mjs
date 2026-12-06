@@ -19,11 +19,12 @@ export function validateMoney(d){
 }
 export async function growthSummary(db){
  await initGrowth(db);
- const [campaigns,money,totals]=await Promise.all([
- db.prepare("SELECT c.*, (SELECT COUNT(*) FROM sf_attribution a WHERE a.code=c.code) registrations,(SELECT COUNT(*) FROM sf_attribution a WHERE a.code=c.code AND (EXISTS(SELECT 1 FROM sf_events e WHERE e.uid=a.uid AND e.claimed IS NOT NULL) OR EXISTS(SELECT 1 FROM sf_goods_claims g WHERE g.uid=a.uid))) activated, COALESCE((SELECT SUM(CASE WHEN kind IN ('sale','commission') THEN amount ELSE -amount END) FROM sf_money m WHERE m.code=c.code AND m.status='settled'),0) net FROM sf_campaigns c ORDER BY c.created DESC LIMIT 100").all(),
- db.prepare('SELECT platform,ref,kind,status,amount,code,day,evidence FROM sf_money ORDER BY day DESC,created DESC LIMIT 100').all(),
- db.prepare("SELECT COALESCE(SUM(CASE WHEN status='settled' AND kind IN ('sale','commission') THEN amount ELSE 0 END),0) inflow,COALESCE(SUM(CASE WHEN status='settled' AND kind IN ('refund','fee','cost') THEN amount ELSE 0 END),0) outflow,COALESCE(SUM(CASE WHEN status='pending' AND kind IN ('sale','commission') THEN amount ELSE 0 END),0) pending,COUNT(CASE WHEN status='settled' THEN 1 END) settled_count FROM sf_money").first()
+ const [campaigns,money,totalRows]=await db.batch([
+ db.prepare("SELECT c.*, (SELECT COUNT(*) FROM sf_attribution a WHERE a.code=c.code) registrations,(SELECT COUNT(*) FROM sf_attribution a WHERE a.code=c.code AND (EXISTS(SELECT 1 FROM sf_events e WHERE e.uid=a.uid AND e.claimed IS NOT NULL) OR EXISTS(SELECT 1 FROM sf_goods_claims g WHERE g.uid=a.uid))) activated, COALESCE((SELECT SUM(CASE WHEN kind IN ('sale','commission') THEN amount ELSE -amount END) FROM sf_money m WHERE m.code=c.code AND m.status='settled'),0) net FROM sf_campaigns c ORDER BY c.created DESC LIMIT 100"),
+ db.prepare('SELECT platform,ref,kind,status,amount,code,day,evidence FROM sf_money ORDER BY day DESC,created DESC LIMIT 100'),
+ db.prepare("SELECT COALESCE(SUM(CASE WHEN status='settled' AND kind IN ('sale','commission') THEN amount ELSE 0 END),0) inflow,COALESCE(SUM(CASE WHEN status='settled' AND kind IN ('refund','fee','cost') THEN amount ELSE 0 END),0) outflow,COALESCE(SUM(CASE WHEN status='pending' AND kind IN ('sale','commission') THEN amount ELSE 0 END),0) pending,COUNT(CASE WHEN status='settled' THEN 1 END) settled_count FROM sf_money")
  ]);
+ const totals=totalRows.results[0];
  return {campaigns:campaigns.results,money:money.results,totals:{...totals,net:totals.inflow-totals.outflow}};
 }
 export function growthActions(s){

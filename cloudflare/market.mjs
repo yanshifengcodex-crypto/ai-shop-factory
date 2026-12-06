@@ -3,12 +3,17 @@
 const QUERIES={
  home:'home inspection checklist in:name,description',
  renovation:'renovation budget tracker in:name,description',
- career:'job application tracker in:name,description'
+ career:'job application tracker in:name,description',
+ 'ai-learning':'AI learning resources in:name,description',
+ 'ai-automation':'AI workflow automation in:name,description',
+ 'micro-business':'micro saas starter in:name,description',
+ 'freelance-tools':'freelance invoice tracker in:name,description',
+ 'open-templates':'open source templates in:name,description'
 };
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export function chooseTopic(votes,day){
  const sorted=(votes||[]).filter(x=>Object.hasOwn(QUERIES,x.topic)).sort((a,b)=>b.count-a.count||a.topic.localeCompare(b.topic));
- return sorted[0]?.topic||Object.keys(QUERIES)[Math.floor(Date.parse(day+'T00:00:00Z')/86400000)%3];
+ return sorted[0]?.topic||Object.keys(QUERIES)[Math.floor(Date.parse(day+'T00:00:00Z')/86400000)%Object.keys(QUERIES).length];
 }
 export async function fetchAlternatives(topic,fetcher=fetch){
  if(!Object.hasOwn(QUERIES,topic))throw Error('invalid topic');

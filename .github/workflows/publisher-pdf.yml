@@ -1,0 +1,46 @@
+name: Publisher PDF collection acceptance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'drive_loop/collect_pdf.py'
+      - 'drive_loop/test_collect_pdf.py'
+      - '.github/workflows/publisher-pdf.yml'
+permissions:
+  contents: read
+concurrency:
+  group: publisher-pdf-acceptance
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test collection boundary
+        run: |
+          cd drive_loop
+          python -m unittest -v test_collect_pdf
+      - name: Verify PDF tools and collect reviewed publisher source
+        run: |
+          command -v pdfinfo
+          command -v pdftoppm
+          python drive_loop/collect_pdf.py --date "$(TZ=Asia/Shanghai date +%F)" --output drive_loop/pdf-review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: publisher-pdf-review-${{ github.run_id }}
+          path: drive_loop/pdf-review/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Verify at least one real PDF was collected
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("drive_loop/pdf-review/collection.json").read_text())
+          if not any(x["state"]=="downloaded-review-required" for x in r["materials"]):
+              raise SystemExit("No real publisher PDF collected; review report is retained")
+          PY

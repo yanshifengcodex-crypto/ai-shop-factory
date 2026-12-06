@@ -1,5 +1,6 @@
 // Bounded daily zero-cost evolution. Actual delivered-catalog/claim counts are not revenue.
 import {initCustomers,PRODUCTS,TOPICS} from './customer.mjs';
+import {produce} from './goods.mjs';
 import {scanMarket} from './market.mjs';
 export {scanMarket};
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
@@ -70,7 +71,7 @@ export async function adminEvolution(req,env,{json,body}){
    const market=(await db.prepare('SELECT day,topic,state,sources FROM sf_market ORDER BY day DESC LIMIT 14').all()).results.map(x=>({...x,sources:JSON.parse(x.sources)}));
    return json({current,market,history:rows.map(x=>JSON.parse(x.snapshot)),plan:decide(current),catalog:PRODUCTS.map(({id,name,description})=>({id,name,description})),topics:TOPICS});
   }
-  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);await scanMarket(db,env,record);return json(record)}
+  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);await scanMarket(db,env,record);return json({...record,factory})}
   if(req.method==='POST'&&path==='/api/admin/evolution/publish'){
    const d=await body(req);
    if(d.product!=='career'||d.original!==true||d.quality!==true||d.claims!==true||d.platform!==true)return json({error:'仅可发布已生成的原创草稿，须完成四项人工审核'},400);

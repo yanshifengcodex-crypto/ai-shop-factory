@@ -16,7 +16,7 @@ function cards(){
  if(!products.some(p=>p.claimed))$('claimed').append(el('p','还没有领取工具，去工具集选一个开始使用吧。','muted'));
  $('votes').replaceChildren();for(const t of topics)$('votes').append(button(t.name+(votes.includes(t.id)?' · 已投票':''),()=>run(async()=>{if(!user){location.hash='my';say('登录后可以投票。');return}await api('vote',{topic:t.id});await refresh();say('需求已记录')}),votes.includes(t.id)?'active':'secondary'))
 }
-async function refresh(){const d=await api('catalog');products=d.products;topics=d.topics;let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}user=u;votes=v;$('register').hidden=!d.registration_open;account();cards()}
+async function refresh(){const d=await api('catalog');products=d.products;topics=d.topics;let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}user=u;votes=v;$('register').hidden=!d.registration_open;account();cards();document.dispatchEvent(new Event('sf-account-change'))}
 function editClear(){const f=$('entry');f.reset();f.elements.id.value=''}
 const cash=n=>'¥'+(n/100).toFixed(2);
 async function openTool(id){const p=products.find(x=>x.id===id&&x.claimed);if(!p)return;active=id;editClear();$('tool').hidden=false;$('toolName').textContent=p.name;$('toolDesc').textContent=p.description;$('labelText').firstChild.textContent=p.fields[0];$('noteText').firstChild.textContent=p.fields[1];$('statusWrap').hidden=p.kind==='money';$('moneyWrap').hidden=p.kind!=='money';const s=$('entry').elements.status;s.replaceChildren(...(p.statuses||[]).map(x=>el('option',x)));s.required=p.kind!=='money';$('yes').textContent=p.helpful===1?'有帮助 ✓':'有帮助';$('no').textContent=p.helpful===0?'需要改进 ✓':'需要改进';cards();await loadEntries()}

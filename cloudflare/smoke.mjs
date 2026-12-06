@@ -35,7 +35,7 @@ assert.equal((await postCustomer('entry',{product:'home',label:'before claim',no
 for(const account of [ca,cb,cc]){
  assert.equal((await postCustomer('claim',{product:'home'},account.cookie)).status,200);
  assert.equal((await postCustomer('vote',{topic:'career'},account.cookie)).status,200);
- assert.equal((await postCustomer('request',{topic:'CI custom demand',consent:true},account.cookie)).status,200);
+ assert.equal((await postCustomer('request',{topic:'家庭旅行行李清单',consent:true},account.cookie)).status,200);
 }
 const er=await postCustomer('entry',{product:'home',label:'only A',note:'private',status:'待反馈'},ca.cookie);assert.equal(er.status,201,await er.clone().text());
 const ae=await (await cust('entries?product=home',{headers:{Cookie:ca.cookie}})).json();assert.equal(ae.length,1);
@@ -49,7 +49,7 @@ const relog=await postCustomer('login',{access_key:ca.key});assert.equal(relog.s
 ca.cookie=relog.headers.get('Set-Cookie').split(';')[0];
 assert.equal((await (await cust('entries?product=home',{headers:{Cookie:ca.cookie}})).json())[0].label,'only A');
 const evolution=await post('/api/admin/evolution/run',{});assert.equal(evolution.status,200,await evolution.clone().text());
-const result=await evolution.json();assert.equal(result.spend,0);assert.equal(result.generated_sales,0);
+const result=await evolution.json();assert.equal(result.factory.status,'draft-created');assert.equal(result.spend,0);assert.equal(result.generated_sales,0);
 assert.ok(result.actions.some(x=>x.kind==='draft'&&x.status==='executed'));
 assert.equal((await (await post('/api/admin/evolution/run',{})).json()).duplicate,true);
 assert.equal((await postCustomer('claim',{product:'career'},ca.cookie)).status,400);
@@ -60,3 +60,24 @@ assert.equal((await postCustomer('delete-account',{confirm:'DELETE',access_key:c
 assert.equal((await postCustomer('login',{access_key:cb.key})).status,401);
 const adminSnapshot=await (await get('/api/admin/evolution')).json();assert.ok(adminSnapshot.history.length);assert.ok(adminSnapshot.current.drafts.some(x=>x.pid==='career'&&x.state==='published'));
 console.log('Dual platform integration passed: customer access, ownership, session revocation, demand-driven draft, approval, daily idempotency, account deletion.');
+
+const goodsAdmin=await get('/api/admin/goods');assert.equal(goodsAdmin.status,200);
+const gd=await goodsAdmin.json();assert.equal(gd.goods.length,1);
+const g=gd.goods[0];assert.equal(g.state,'draft');assert.equal(g.kit.rows.length,6);
+assert.equal((await fetch(base+'/api/admin/goods',{headers:{Cookie:ca.cookie}})).status,401);
+assert.equal((await (await cust('catalog')).json()).goods.length,0);
+assert.equal((await postCustomer('goods-download',{id:g.id},ca.cookie)).status,404);
+assert.equal((await post('/api/admin/goods/revise',{id:g.id,kit:{}})).status,400);
+assert.equal((await post('/api/admin/goods/revise',{id:g.id,kit:{...g.kit,title:'出行准备行动工具包 · 修订'}})).status,200);
+assert.equal((await post('/api/admin/goods/publish',{id:g.id,original:true,quality:true,claims:true,platform:false})).status,400);
+assert.equal((await post('/api/admin/goods/publish',{id:g.id,original:true,quality:true,claims:true,platform:true})).status,200);
+assert.equal((await (await cust('catalog')).json()).goods.length,1);
+assert.equal((await postCustomer('goods-download',{id:g.id},ca.cookie)).status,403);
+assert.equal((await postCustomer('goods-claim',{id:g.id},ca.cookie)).status,200);
+assert.equal((await postCustomer('goods-claim',{id:g.id},ca.cookie)).status,200);
+const dl=await postCustomer('goods-download',{id:g.id},ca.cookie);assert.equal(dl.status,200);const kit=await dl.json();assert.equal(kit.version,2);assert.equal(kit.kit.sections.length,6);
+assert.equal((await postCustomer('goods-download',{id:g.id},cc.cookie)).status,403);
+assert.equal((await postCustomer('goods-feedback',{id:g.id,helpful:true},ca.cookie)).status,200);
+const summary=await (await get('/api/admin/goods')).json();assert.equal(summary.goods[0].claims,1);assert.equal(summary.goods[0].helpful_yes,1);
+assert.equal((await post('/api/admin/goods/revise',{id:g.id,kit:g.kit})).status,409);
+console.log('Factory integration passed: real demand, generated artifact, review, release, claim isolation and feedback.');

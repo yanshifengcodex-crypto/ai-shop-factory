@@ -51,3 +51,12 @@ test('market scan restricts to fixed public queries and unverified alternatives'
  assert.equal(rows.length,1);assert.equal(rows[0].verified,false);assert.equal(rows[0].url,'https://github.com/example/checklist');
  await assert.rejects(()=>fetchAlternatives('arbitrary user topic'));
 });
+
+import {makeKit,validateKit} from './goods.mjs';
+test('factory generates distinct domain-specific deliverables, rejects unsupported demand and invalid artifacts',()=>{
+ const travel=validateKit(makeKit('家庭旅行行李清单')),moving=validateKit(makeKit('搬家计划'));
+ assert.notEqual(travel.title,moving.title);assert.ok(travel.sections.some(s=>s.heading==='行李'));assert.ok(moving.sections.some(s=>s.heading==='打包'));
+ assert.equal(makeKit('not-a-supported-topic'),null);
+ assert.throws(()=>validateKit({title:'fake'}));
+ assert.throws(()=>validateKit({...travel,sections:Array(4).fill(travel.sections[0])}));
+});

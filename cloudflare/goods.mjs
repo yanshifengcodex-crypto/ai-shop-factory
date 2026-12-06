@@ -1,0 +1,76 @@
+// Bounded, original, domain-specific artifact factory. No automatic paid calls.
+const q=(db,s,...v)=>db.prepare(s).bind(...v);
+const THEMES=[
+ {id:'travel',match:/旅行|旅游|出游|行李|travel|packing/,name:'出行准备',tasks:[['出发前','核对日期、目的地、交通和住宿确认单'],['证件','核对证件有效期和入境要求；以官方渠道为准'],['行李','按天气、天数和活动列衣物及必需品'],['预算','记录已付款、预计支出和应急预留'],['离家','确认门窗、电器、钥匙及必要联络安排'],['返程','核对返程交通、退房和物品清点']]},
+ {id:'moving',match:/搬家|搬迁|moving/,name:'搬家交接',tasks:[['计划','确定搬运日期，确认新旧住处交接时间'],['分类','按房间整理保留、捐赠、丢弃物品'],['打包','为箱子编号并记录房间和易碎提醒'],['搬运','核对报价包含项目及增项确认方式'],['交接','核对钥匙、表计读数及书面交接记录'],['入住','检查物品是否到齐，记录遗失或损坏情况']]},
+ {id:'learning',match:/学习|复习|阅读|考试|study|reading/,name:'学习复盘',tasks:[['目标','选择一个可检验的知识点或阅读目标'],['诊断','不看答案完成一道代表性练习，记录错误'],['拆解','将目标拆成可在一段学习时间内完成的小任务'],['练习','先独立完成，再核对来源可靠的答案'],['复盘','用自己的话解释错误原因并记录疑问'],['复测','安排下一次复习，比较是否能独立完成']]},
+ {id:'household',match:/家庭预算|记账|家庭开支|收支|household budget/,name:'家庭开支整理',tasks:[['范围','确定统计周期及需要纳入的家庭开支'],['固定支出','整理租金、物业及已确认账单'],['可变支出','按用途记录日常开支及实际金额'],['核对','检查退款、重复记账和未结算项目'],['差额','比较计划预算与实际支出，记录原因'],['复盘','选一个可调整的支出项目，设定下一周期目标']]}
+];
+export async function initGoods(db){await db.batch([
+ "CREATE TABLE IF NOT EXISTS sf_goods(id TEXT PRIMARY KEY, topic TEXT NOT NULL UNIQUE, title TEXT NOT NULL, summary TEXT NOT NULL, mode TEXT NOT NULL, state TEXT NOT NULL, version INTEGER NOT NULL, payload TEXT NOT NULL, basis TEXT NOT NULL, created INTEGER NOT NULL, published INTEGER)",
+ "CREATE TABLE IF NOT EXISTS sf_goods_claims(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, gid TEXT NOT NULL REFERENCES sf_goods(id), claimed INTEGER NOT NULL, helpful INTEGER, PRIMARY KEY(uid,gid))",
+ "CREATE TABLE IF NOT EXISTS sf_factory_runs(day TEXT PRIMARY KEY, status TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL)"
+ ].map(s=>db.prepare(s)))}
+export function makeKit(topic){
+ const t=THEMES.find(t=>t.match.test(topic));if(!t)return null;
+ return {title:t.name+'行动工具包',summary:'用于'+t.name+'的独立原创清单及复盘表，帮助逐项记录和核对。',sections:t.tasks.map(([heading,body])=>({heading,body})),rows:t.tasks.map(([h,b])=>[h,b,'待完成','']),limitations:'一般个人整理工具，不构成专业意见。请核实适用规则和实际情况。'};
+}
+export function validateKit(x){
+ const str=(v,n,min=1)=>typeof v==='string'&&v.trim().length>=min&&v.length<=n;
+ if(!x||!str(x.title,80)||!str(x.summary,300)||!str(x.limitations,400)||!Array.isArray(x.sections)||x.sections.length<4||x.sections.length>10||!Array.isArray(x.rows)||x.rows.length<4||x.rows.length>30)throw Error('商品结构无效');
+ if(x.sections.some(s=>!str(s?.heading,60)||!str(s?.body,1200,12))||new Set(x.sections.map(s=>s.heading.trim())).size!==x.sections.length||x.rows.some(r=>!Array.isArray(r)||r.length!==4||!r.every((s,i)=>str(s,500,i===3?0:1))))throw Error('商品内容不完整或重复');
+ return {title:x.title,summary:x.summary,sections:x.sections.map(s=>({heading:s.heading,body:s.body})),rows:x.rows,limitations:x.limitations};
+}
+export async function produce(db,day,requests,now=Math.floor(Date.now()/1000)){
+ await initGoods(db);
+ const before=await q(db,'SELECT status,detail FROM sf_factory_runs WHERE day=?',day).first();if(before)return {...before,duplicate:true};
+ const total=await db.prepare('SELECT COUNT(*) n FROM sf_goods').first();
+ const sources=(total.n>=200?[]:requests||[]).filter(r=>typeof r.topic==='string'&&r.topic.length<=80&&r.count>=2).sort((a,b)=>b.count-a.count||a.topic.localeCompare(b.topic));
+ let candidate=null,kit=null;
+ for(const s of sources){
+  const k=makeKit(s.topic);if(!k)continue;
+  const exists=await q(db,'SELECT id FROM sf_goods WHERE topic=? OR title=?',s.topic,k.title).first();if(!exists){candidate=s;kit=validateKit(k);break}
+ }
+ const state=candidate?'draft-created':'no-supported-new-demand',detail=candidate?kit.title+'：'+candidate.count+'个账号提出重复需求，生成待审交付物':'暂无可生产的新需求或已达库存上限；未编造市场数据';
+ const id=crypto.randomUUID();
+ const tasks=[q(db,'INSERT INTO sf_factory_runs VALUES(?,?,?,?) ON CONFLICT(day) DO NOTHING',day,state,detail,now)];
+ if(candidate)tasks.push(q(db,"INSERT INTO sf_goods SELECT ?,?,?,?,'template','draft',1,?,?,?,NULL WHERE (SELECT COUNT(*) FROM sf_goods)<200 ON CONFLICT(topic) DO NOTHING",id,candidate.topic,kit.title,kit.summary,JSON.stringify(kit),candidate.count+'个注册账号重复需求；尚非付款证据',now));
+ await db.batch(tasks);
+ return {status:state,detail,duplicate:false};
+}
+export async function listGoods(db,uid=null){
+ await initGoods(db);
+ return (await q(db,"SELECT g.id,g.title,g.summary,g.version,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,c.helpful FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? WHERE g.state='published' ORDER BY g.published DESC LIMIT 100",uid||'').all()).results;
+}
+export async function userGoods(db,uid,path,method,d,json){
+ await initGoods(db);
+ if(path==='goods'&&method==='GET')return json(await listGoods(db,uid));
+ if(typeof d?.id!=='string'||! /^[a-f0-9-]{36}$/.test(d.id))return json({error:'商品编号无效'},400);
+ const g=await q(db,"SELECT * FROM sf_goods WHERE id=? AND state='published'",d.id).first();if(!g)return json({error:'商品未开放'},404);
+ if(path==='goods-claim'&&method==='POST'){await q(db,'INSERT INTO sf_goods_claims(uid,gid,claimed) VALUES(?,?,?) ON CONFLICT(uid,gid) DO NOTHING',uid,g.id,Math.floor(Date.now()/1000)).run();return json({ok:true})}
+ const c=await q(db,'SELECT * FROM sf_goods_claims WHERE uid=? AND gid=?',uid,g.id).first();
+ if(!c)return json({error:'请先领取商品'},403);
+ if(path==='goods-download'&&method==='POST')return json({id:g.id,version:g.version,kit:JSON.parse(g.payload)});
+ if(path==='goods-feedback'&&method==='POST'&&typeof d.helpful==='boolean'){await q(db,'UPDATE sf_goods_claims SET helpful=? WHERE uid=? AND gid=?',d.helpful?1:0,uid,g.id).run();return json({ok:true})}
+ return json({error:'操作无效'},400);
+}
+export async function adminGoods(db,path,method,d,json){
+ await initGoods(db);
+ if(method==='GET'&&path==='/api/admin/goods'){
+  const goods=(await db.prepare('SELECT g.*, (SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id) claims,(SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id AND c.helpful=1) helpful_yes,(SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id AND c.helpful=0) helpful_no FROM sf_goods g ORDER BY created DESC LIMIT 200').all()).results.map(g=>({...g,kit:JSON.parse(g.payload),payload:undefined}));
+  const runs=(await db.prepare('SELECT * FROM sf_factory_runs ORDER BY day DESC LIMIT 14').all()).results;return json({goods,runs});
+ }
+ if(method!=='POST'||typeof d?.id!=='string')return json({error:'请求无效'},400);
+ const g=await q(db,'SELECT * FROM sf_goods WHERE id=?',d.id).first();if(!g)return json({error:'商品不存在'},404);
+ if(path==='/api/admin/goods/publish'){
+  if(g.state!=='draft'||!['original','quality','claims','platform'].every(k=>d[k]===true))return json({error:'必须完成四项人工审核'},400);
+  validateKit(JSON.parse(g.payload));
+  const r=await q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state='draft' AND version=?",Math.floor(Date.now()/1000),g.id,g.version).run();return json({ok:!!r.meta.changes});
+ }
+ if(path==='/api/admin/goods/revise'){
+  if(g.state!=='draft')return json({error:'只能修改未发布草稿'},409);
+  const kit=validateKit(d.kit);
+  const r=await q(db,"UPDATE sf_goods SET title=?,summary=?,payload=?,version=version+1 WHERE id=? AND state='draft' AND version=?",kit.title,kit.summary,JSON.stringify(kit),g.id,g.version).run();return r.meta.changes?json({ok:true}):json({error:'版本冲突'},409);
+ }
+ return json({error:'操作无效'},400);
+}

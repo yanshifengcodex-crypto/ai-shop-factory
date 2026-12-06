@@ -1,4 +1,5 @@
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
+import {listGoods,userGoods} from './goods.mjs';
 const COOKIE='sf_user',SESSION_TTL=7*86400,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const randomHex=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -80,7 +81,7 @@ export async function customer(req,env,{json,body}){
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
  try{
   await initCustomers(db);
-  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off'})}
+  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off'})}
   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'auth:'+ip,20,900))return json({error:'尝试过多，请15分钟后重试'},429);
@@ -101,6 +102,7 @@ export async function customer(req,env,{json,body}){
   const user=await current(db,req);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
+  if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
   if(method==='GET'&&path==='me'){
    const votes=(await stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',uid).all()).results.map(x=>x.topic);
    return json({user,votes});
@@ -123,6 +125,7 @@ export async function customer(req,env,{json,body}){
    return response(json,{ok:true},200,cookie(req,'',0));
   }
   if(!await limit(db,'write:'+uid,100,3600))return json({error:'本小时操作次数达到上限'},429);
+  if(path.startsWith('goods-'))return userGoods(db,uid,path,method,d,json);
   if(path==='request'){
    const topic=field(d,'topic',80,3).normalize('NFKC').replace(/\s+/g,' ').toLowerCase();
    if(d.consent!==true||/[\r\n<>]/.test(topic))throw Error('需求分类无效，请勿填写个人信息');

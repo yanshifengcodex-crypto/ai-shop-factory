@@ -26,6 +26,9 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest -v
       - run: python build.py --output out --prepare
+      - run: python discover.py --output out/research-candidate.json
+        env:
+          TZ: Asia/Shanghai
       - uses: actions/upload-artifact@v4
         with:
           name: daily-material-pack-${{ github.run_id }}

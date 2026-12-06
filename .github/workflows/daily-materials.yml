@@ -1,0 +1,34 @@
+name: Daily original material pack
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'daily_materials/**'
+      - '.github/workflows/daily-materials.yml'
+permissions:
+  contents: read
+concurrency:
+  group: daily-original-materials
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: daily_materials
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v
+      - run: python build.py --output out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-material-pack-${{ github.run_id }}
+          path: daily_materials/out/
+          retention-days: 30
+          if-no-files-found: error

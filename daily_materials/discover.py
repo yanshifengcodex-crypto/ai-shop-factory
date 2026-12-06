@@ -19,6 +19,11 @@ DIRECTIONS = [
     ("household-maintenance", "家庭日常维修事项记录表", "home maintenance checklist"),
     ("software-release", "独立开发者版本发布检查表", "software release checklist"),
     ("research-organization", "公开资料来源与事实核对记录表", "research source organization"),
+    ("ai-learning-resources", "AI 学习资源与实际使用案例", "AI learning resources"),
+    ("solo-business", "独立开发与小型产品商业案例", "side project revenue"),
+    ("freelance-automation", "自由职业与自动化服务机会", "freelance automation"),
+    ("micro-saas", "小型软件服务市场研究", "micro SaaS"),
+    ("open-source-business", "开源产品商业模式研究", "open source business model"),
 ]
 MAX_BYTES = 262144
 MAX_RESULTS = 6

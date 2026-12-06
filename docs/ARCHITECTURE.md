@@ -22,3 +22,5 @@ cloudflare/public/ → cloudflare/worker.mjs → D1 projects、evidence、trials
 单人内部候选版，不是多租户或公开销售服务。禁止提交真实密钥；公开健康检查仅为状态信号。尚缺正式生产的限流、备份恢复、审计和隐私流程；部署后先以合成数据验证，不能记录客户敏感信息。D1 初始化在请求中执行，后续应采用迁移脚本与容量治理。
 
 登录更新：浏览器使用 login-v2 原生 POST 表单及 8 小时 HMAC 签名 HttpOnly Cookie，密码轮换使旧令牌无效。保留 API Basic 兼容，移除浏览器挑战头。未认证仅公开登录页、登录 CSS 和 /health；私有资源/API 继续鉴权。正式经营前补充登录限流及服务端即时会话撤销。
+
+login-v3：Referrer-Policy 改为 same-origin，写请求对明确跨源 Origin 或 cross-site/same-site Fetch Metadata 拒绝；Origin 不可用时须有同源 Referer 或 Sec-Fetch-Site。增加 CSP form-action self，保留密码与会话保护。

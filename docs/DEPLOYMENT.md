@@ -21,3 +21,6 @@ DB 绑定名 DB，数据库 shop-factory-preview；Wrangler 当前配置无 data
 
 ### 首页登录异常（2026-12-06）
 用户报告 /health 正常但首页异常，确切 HTTP 状态未能独立获取。login-v2（6a501c7）使用原 Secret、普通登录表单、8小时 HMAC 签名 HttpOnly Cookie，HTTPS 下 Secure。退出清除浏览器 Cookie，密码轮换使旧会话失效。API 保留 Basic Auth 兼容但不再弹窗。/health 增加 revision、db_bound、assets_bound（仅表示绑定存在）。正式经营前仍需登录限流与服务端会话撤销。
+
+### 登录来源异常（login-v3）
+2026-12-06 用户报告内置浏览器提交 /login 返回「请求来源异常」。login-v2 的 Referrer-Policy: no-referrer 可能导致浏览器表单 Origin 为 null，与强制 Origin 完全匹配冲突。7b7b936 改为 same-origin，并仅在 Origin 缺失或 null 时接受同源 Referer / Sec-Fetch-Site；明确跨源或缺乏证明仍拒绝。新增真实 Chromium 表单登录、D1 写入、刷新与退出测试。公网复验未完成。通过 /health revision=login-v3 确认活动代码。

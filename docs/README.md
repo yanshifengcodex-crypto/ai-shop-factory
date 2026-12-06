@@ -21,3 +21,5 @@
 - [商品版本进化与经营记忆 dual-v5](PRODUCT_EVOLUTION.md)
 
 - [零用户冷启动经营 dual-v6](COLD_START.md)
+
+- [商业试验与自动付费交付 dual-v7](COMMERCE.md)

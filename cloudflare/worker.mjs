@@ -5,6 +5,7 @@ import {adminAI,runAI} from './ai.mjs';
 import {adminVersions} from './versions.mjs';
 import {adminGrowth,initGrowth} from './growth.mjs';
 import {runCold,adminCold,initCold,publicContent} from './cold.mjs';
+import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 // no-referrer on a form document can cause browsers to send Origin: null.
@@ -68,9 +69,10 @@ async function body(req){if(!sameOrigin(req))throw Error('来源验证失败');i
 async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v6',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
-  if(req.method==='GET'&&['/','/store.css','/store.js','/goods-store.js'].includes(path))return asset(req,env,path==='/'?'/store.html':path);
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v7',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(req.method==='GET'&&['/','/store.css','/store.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,path==='/'?'/store.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
+  if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}
   if(path.startsWith('/api/customer/'))return customer(req,env,{json,body});
   if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'请先在 Workers Settings 中配置至少16位的 SHOP_PASSWORD Secret'},503);
   if(path==='/login.css'&&req.method==='GET'){
@@ -87,6 +89,7 @@ export default {async fetch(req,env){
     return json({error:'请先登录'},401);
   }
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin'}});
+  if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}
   if(path==='/api/admin/cold'||path.startsWith('/api/admin/cold/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);return await adminCold(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'冷启动操作失败'},400)}}
   if(path==='/api/admin/versions'||path.startsWith('/api/admin/versions/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);return await adminVersions(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'版本管理操作失败'},400)}}
   if(path==='/api/admin/ai'||path.startsWith('/api/admin/ai/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);return await adminAI(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'AI 生产操作失败'},400)}}
@@ -147,4 +150,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

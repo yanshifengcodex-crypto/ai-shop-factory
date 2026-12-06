@@ -144,3 +144,43 @@ assert.equal(cold.users,0);assert.equal(cold.receipts,0);assert.equal(cold.resul
 assert.equal((await get('/p/'+g.id,false)).status,200);
 assert.equal((await get('/api/admin/cold',false)).status,401);
 console.log('Cold-start passed in a separate empty local DB: zero users, mocked public leads, published preapproved sample, campaign, public page, no fake income.');
+
+const cbx=base+'/__ci/commerce';
+const ch={...auth,Origin:base,'Content-Type':'application/json'};
+const cadmin=(p,d)=>fetch(cbx+p,d===undefined?{headers:auth}:{method:'POST',headers:ch,body:JSON.stringify(d)});
+assert.equal((await cadmin('/api/admin/commerce/prepare',{})).status,200);
+const shop=(await (await cadmin('/api/admin/commerce')).json());assert.equal(shop.offers.length,1);
+const offer=shop.offers[0];assert.equal(offer.state,'draft');
+const activate={id:offer.id,kit:offer.kit,price:990,checkout:'https://buy.stripe.com/CIFixtureNotARealLink',link_id:'plink_CIFixture',terms:'CI only, no real payment or customer',original:true,quality:true,price_confirmed:true,terms_confirmed:true,merchant_authorized:true};
+assert.equal((await cadmin('/api/admin/commerce/activate',{...activate,merchant_authorized:false})).status,400);
+assert.equal((await cadmin('/api/admin/commerce/activate',{...activate,checkout:'https://buy.stripe.com.evil.invalid/fixture'})).status,400);
+assert.equal((await cadmin('/api/admin/commerce/activate',activate)).status,200);
+async function commerceCustomer(n){
+ const r=await fetch(cbx+'/api/customer/register',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({nickname:n,agree:true})});assert.equal(r.status,201,await r.clone().text());return r.headers.get('Set-Cookie').split(';')[0];
+}
+const buyer=await commerceCustomer('CI buyer'),other=await commerceCustomer('CI other');
+const cp=(cookie,p,d)=>fetch(cbx+'/api/customer/'+p,{method:'POST',headers:{Cookie:cookie,Origin:base,'Content-Type':'application/json'},body:JSON.stringify(d)});
+const o=await cp(buyer,'order-create',{id:offer.id});assert.equal(o.status,200,await o.clone().text());const order=await o.json();assert.equal(new URL(order.checkout).searchParams.get('client_reference_id'),order.id);
+const again=await (await cp(buyer,'order-create',{id:offer.id})).json();assert.equal(again.id,order.id);
+assert.equal((await cp(buyer,'order-download',{id:order.id})).status,403);
+const event={id:'evt_CIFixturePaid',livemode:true,type:'checkout.session.completed',data:{object:{id:'cs_live_CIFixture',mode:'payment',payment_status:'paid',client_reference_id:order.id,payment_intent:'pi_CIFixture',currency:'cny',amount_total:990,payment_link:'plink_CIFixture'}}};
+async function notify(e,valid=true){
+ const raw=JSON.stringify(e),t=Math.floor(Date.now()/1000),key=await crypto.subtle.importKey('raw',new TextEncoder().encode('whsec_CI_fixture_not_a_real_secret'),{name:'HMAC',hash:'SHA-256'},false,['sign']),sig=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(t+'.'+raw))),x=>x.toString(16).padStart(2,'0')).join('');
+ return fetch(cbx+'/api/payments/stripe',{method:'POST',headers:{'Stripe-Signature':'t='+t+',v1='+(valid?sig:'0'.repeat(64)),'Content-Type':'application/json'},body:raw});
+}
+assert.equal((await notify(event,false)).status,400);
+assert.equal((await notify({...event,livemode:false})).status,400);
+const wrong=structuredClone(event);wrong.id='evt_CIFixtureWrong';wrong.data.object.amount_total=100;assert.equal((await (await notify(wrong)).json()).review,true);
+assert.equal((await cp(buyer,'order-download',{id:order.id})).status,403);
+assert.equal((await notify(event)).status,200);
+assert.equal((await (await notify(event)).json()).duplicate,true);
+assert.equal((await cp(buyer,'order-download',{id:order.id})).status,200);
+assert.equal((await cp(other,'order-download',{id:order.id})).status,403);
+const dup=structuredClone(event);dup.id='evt_CIFixtureDuplicatePayment';dup.data.object.id='cs_live_CIFixtureDuplicate';dup.data.object.payment_intent='pi_CIFixtureDuplicate';assert.equal((await (await notify(dup)).json()).review,true);
+const status=await (await cadmin('/api/admin/commerce')).json();assert.equal(status.totals.paid_orders,1);assert.equal(status.totals.paid_gross,990);
+assert.equal((await (await cadmin('/api/admin/growth')).json()).totals.inflow,0);
+assert.equal((await notify({id:'evt_CIFixtureRefund',livemode:true,type:'charge.refunded',data:{object:{payment_intent:'pi_CIFixture',currency:'cny',amount:990,amount_refunded:990}}})).status,200);
+assert.equal((await cp(buyer,'order-download',{id:order.id})).status,403);
+assert.equal((await cadmin('/api/admin/commerce/pause',{id:offer.id})).status,200);
+assert.equal((await cp(other,'order-create',{id:offer.id})).status,503);
+console.log('Commerce integration passed using signed synthetic provider events, NOT real checkout or money.');

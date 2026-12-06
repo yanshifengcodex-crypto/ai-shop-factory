@@ -5,11 +5,13 @@ import {runAI} from './ai.mjs';
 import {rememberVersions,versionMetrics,versionDecision} from './versions.mjs';
 import {growthSummary,growthActions} from './growth.mjs';
 import {scanMarket} from './market.mjs';
-import {runCold} from './cold.mjs';
+import {runCold,initCold} from './cold.mjs';
+import {prepareOffers,commerceTotals} from './commerce.mjs';
 export {scanMarket};
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export function decide(s){
  const actions=s.growth?growthActions(s.growth):[];
+ if(s.commerce){if(s.commerce.paid_orders>0)actions.push({kind:'commerce',status:'needs-review',detail:'已有签名确认付款订单，核对实际结算及退款，不把支付金额直接算利润'});else actions.push({kind:'commerce',status:'recommendation',detail:'尚无签名确认付款；验证付费升级商品的价值与真实购买意愿'});}
  for(const m of s.versions||[])if(m.decision==='revise'||m.decision==='retain')actions.push({kind:'product-version',status:'recommendation',detail:m.title+' v'+m.version+'：'+(m.decision==='revise'?'负向反馈达到修订阈值，生成待审版本':'正向反馈达到保留阈值，继续观察')});
  const a=s.variants.find(x=>x.variant==='A')||{delivered:0,claimed:0};
  const b=s.variants.find(x=>x.variant==='B')||{delivered:0,claimed:0};
@@ -49,8 +51,9 @@ export async function snapshot(db){
   db.prepare('SELECT topic,COUNT(*) count FROM sf_requests GROUP BY topic HAVING COUNT(*)>=2 ORDER BY count DESC LIMIT 10').all()
  ]);
  await initGoods(db);const growth=await growthSummary(db);
+ const commerce=await commerceTotals(db);
  const versions=(await versionMetrics(db)).map(({payload,topic,mode,...m})=>({...m,decision:versionDecision(m)}));
- return {versions,growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
+ return {commerce,versions,growth:{campaigns:growth.campaigns,totals:growth.totals},products:products.results,variants:variants.results,votes:votes.results,drafts:drafts.results,winner:winner?.winner||null,trials:trials.results,requests:requests.results};
 }
 export async function runCycle(db,now=new Date()){
  const day=now.toISOString().slice(0,10);
@@ -79,7 +82,7 @@ export async function adminEvolution(req,env,{json,body}){
    const market=(await db.prepare('SELECT day,topic,state,sources FROM sf_market ORDER BY day DESC LIMIT 14').all()).results.map(x=>({...x,sources:JSON.parse(x.sources)}));
    return json({current,market,history:rows.map(x=>JSON.parse(x.snapshot)),plan:decide(current),catalog:PRODUCTS.map(({id,name,description})=>({id,name,description})),topics:TOPICS});
   }
-  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);const ai=await runAI(db,env,record.day,validateKit);await scanMarket(db,env,record);const cold=await runCold(db,env,record.day,validateKit);return json({...record,factory,ai,cold})}
+  if(req.method==='POST'&&path==='/api/admin/evolution/run'){await body(req);const record=await runCycle(db);const factory=await produce(db,record.day,record.snapshot.requests);const ai=await runAI(db,env,record.day,validateKit);await scanMarket(db,env,record);const cold=await runCold(db,env,record.day,validateKit);await initCold(db);await prepareOffers(db,validateKit);return json({...record,factory,ai,cold})}
   if(req.method==='POST'&&path==='/api/admin/evolution/publish'){
    const d=await body(req);
    if(d.product!=='career'||d.original!==true||d.quality!==true||d.claims!==true||d.platform!==true)return json({error:'仅可发布已生成的原创草稿，须完成四项人工审核'},400);

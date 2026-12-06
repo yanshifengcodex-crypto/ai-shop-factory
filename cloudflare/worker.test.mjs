@@ -93,3 +93,10 @@ test('cold research restricts query source and deduplicates public leads',async(
  const seed=SEEDS[0];const rows=await research(seed,'2026-12-06',async(url)=>{assert.equal(new URL(url).hostname,'hn.algolia.com');assert.equal(new URL(url).searchParams.get('query'),seed.query);return Response.json({hits:[{objectID:'12',title:'Sample public discussion',num_comments:2},{objectID:'12',title:'duplicate',num_comments:3},{objectID:'bad',title:'bad',num_comments:2}]})});
  assert.equal(rows.length,1);assert.equal(rows[0].verified,false);assert.equal(validateKit(coldKit(seed)).rows.length,6);
 });
+
+import {checkoutLink,premiumDraft,verifyStripe} from './commerce.mjs';
+test('commercial checkout requires official live host and safe fixed path',()=>{
+ assert.equal(checkoutLink('https://buy.stripe.com/CIFixture'),'https://buy.stripe.com/CIFixture');
+ for(const u of ['http://buy.stripe.com/CIFixture','https://buy.stripe.com.evil.invalid/CIFixture','https://buy.stripe.com/test_fixture','https://buy.stripe.com/CIFixture?client_reference_id=bad'])assert.throws(()=>checkoutLink(u));
+ const source=coldKit(SEEDS[0]),draft=premiumDraft({payload:JSON.stringify(source)},validateKit);assert.ok(draft.rows.length>source.rows.length);
+});

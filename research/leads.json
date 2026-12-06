@@ -1,0 +1,74 @@
+[
+  {
+    "id": "custom-tracker-service",
+    "title": "小型团队定制任务及对账工具服务",
+    "distinct_deliverable": true,
+    "next_action": "先制作完全离线的演示工具，验证匿名样例的导入、计算、导出与明确验收条件；仅在授权渠道测试需求，不处理真实客户敏感文件。",
+    "evidence": [
+      {
+        "kind": "problem",
+        "url": "https://www.reddit.com/r/TranslationStudies/comments/1r2hfd7/client_assignment_tracker/",
+        "observed": "2026-12-06",
+        "note": "公开讨论反映手工跟踪客户和任务的负担；单一讨论不能证明市场规模。"
+      },
+      {
+        "kind": "service_offer",
+        "url": "https://www.fiverr.com/cooluche/design-a-microsoft-excel-spreadsheet-for-you",
+        "observed": "2026-12-06",
+        "note": "搜索所见基础服务标价40美元，非本项目成交。"
+      },
+      {
+        "kind": "service_offer",
+        "url": "https://www.fiverr.com/ola_adu/build-finance-tracker-custom-excel-trackers-for-business-students-spreadsheet",
+        "observed": "2026-12-06",
+        "note": "搜索所见基础服务标价10美元；价格及范围需要重新核验。"
+      }
+    ]
+  },
+  {
+    "id": "freelance-workflow",
+    "title": "自由职业者项目交付与跟进工具",
+    "distinct_deliverable": true,
+    "next_action": "验证客户资料缺失提醒、任务证据和交付状态，避免做另一个普通CRM模板。",
+    "evidence": [
+      {
+        "kind": "problem",
+        "url": "https://www.reddit.com/r/smallbusiness/comments/1tmxosp/onboarding_process_for_clients/",
+        "observed": "2026-12-06",
+        "note": "公开讨论描述客户入驻资料跟进问题。"
+      },
+      {
+        "kind": "paid_offer",
+        "url": "https://fabianalejandro02.gumroad.com/l/fsvwh",
+        "observed": "2026-12-06",
+        "note": "搜索摘要显示19美元标价，直接打开失败，尚需核验。"
+      },
+      {
+        "kind": "free_alternative",
+        "url": "https://intajstudio.gumroad.com/l/invoice-tracker-lite",
+        "observed": "2026-12-06",
+        "note": "搜索摘要显示免费替代，直接打开失败，尚需核验。"
+      }
+    ]
+  },
+  {
+    "id": "renovation-change",
+    "title": "装修变更与预算差额工具",
+    "distinct_deliverable": true,
+    "next_action": "核实真实增项痛点，使用模拟报价测试变更确认与差额追踪；不重复生产普通预算表。",
+    "evidence": [
+      {
+        "kind": "paid_offer",
+        "url": "https://www.etsy.com/listing/4511927344/home-renovation-budget-tracker",
+        "observed": "2026-12-06",
+        "note": "公开商品列表线索，未核验价格或成交。"
+      },
+      {
+        "kind": "paid_offer",
+        "url": "https://www.etsy.com/listing/4529538163/home-renovation-budget-planner-excel",
+        "observed": "2026-12-06",
+        "note": "公开同类预算和报价比较工具列表，未核验成交。"
+      }
+    ]
+  }
+]

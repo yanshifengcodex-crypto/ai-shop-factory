@@ -45,5 +45,6 @@ jobs:
           path: |
             cloudflare/operator-*.png
             cloudflare/insights-*.png
+            cloudflare/home-*.png
           retention-days: 30
           if-no-files-found: ignore

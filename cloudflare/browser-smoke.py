@@ -224,8 +224,8 @@ def main():
         expect(page.locator('#catalogRows article')).to_have_count(9)
         page.locator('#catalogNew').click()
         form=page.locator('#benefitDraft')
-        for key,value in {'id':'browser-fixture','provider':'本地合成测试','title':'浏览器福利发布测试','url':'https://developers.cloudflare.com/workers/platform/limits/','quota':'合成测试，不是真实权益','use':'验证平台发布流程','steps':'检查草稿与发布状态','risk':'仅本地测试，不可作为真实福利'}.items():
-            form.locator('[name="'+key+'"]').fill(value)
+        for field_name,value in {'id':'browser-fixture','provider':'本地合成测试','title':'浏览器福利发布测试','url':'https://developers.cloudflare.com/workers/platform/limits/','quota':'合成测试，不是真实权益','use':'验证平台发布流程','steps':'检查草稿与发布状态','risk':'仅本地测试，不可作为真实福利'}.items():
+            form.locator('[name="'+field_name+'"]').fill(value)
         form.locator('button[type=submit]').click()
         row=page.locator('[data-catalog-id="browser-fixture"]')
         expect(row).to_contain_text('未发布')
@@ -280,6 +280,19 @@ def main():
             welfare.set_viewport_size({'width':width,'height':height})
             assert welfare.evaluate('document.documentElement.scrollWidth <= innerWidth')
             capture(welfare,'benefits-'+label+'.png')
+        # Guest saved collection, direct share URL and persistence.
+        welfare.goto(BASE+'/benefits?id=cloudflare-workers')
+        expect(welfare.locator('.benefit-card')).to_have_count(1)
+        expect(welfare.locator('#benefitStorage')).to_contain_text('游客收藏')
+        welfare.locator('[data-benefit="cloudflare-workers"]').get_by_role('button',name='收藏',exact=True).click()
+        expect(welfare.locator('#benefitSavedCount')).to_have_text('1')
+        welfare.reload()
+        expect(welfare.locator('[data-benefit="cloudflare-workers"]').get_by_role('button',name='已收藏',exact=True)).to_be_visible()
+        welfare.locator('#benefitSaved').click()
+        expect(welfare.locator('.benefit-card')).to_have_count(1)
+        welfare.locator('[data-benefit="cloudflare-workers"]').get_by_role('button',name='已收藏',exact=True).click()
+        expect(welfare.locator('#benefitEmpty')).to_be_visible()
+        print('PASS guest treasure collection, shared detail URL and reload persistence')
         welfare.close()
         print('PASS public benefits routing, source links, filter intersection, empty state, refresh and 320px/mobile/desktop layout')
         # Public editorial entry, no user or operator login required.

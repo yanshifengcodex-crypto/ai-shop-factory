@@ -117,3 +117,9 @@ jobs:
           path: drive_loop/out/editorial-review.json
           retention-days: 30
           if-no-files-found: error
+
+      - name: Sync verified research artifacts to private review queue (optional)
+        env:
+          SHOP_SYNC_ORIGIN: ${{ vars.SHOP_SYNC_ORIGIN }}
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: python drive_loop/sync.py daily --root drive_loop/out

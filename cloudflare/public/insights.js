@@ -48,7 +48,7 @@
  function render(){let count=0;const sort=document.getElementById('intelSort');const grid=document.querySelector('.intel-grid');const ordered=cards().map((c,i)=>{if(!c.dataset.originalOrder)c.dataset.originalOrder=String(i+1);return c});if(sort){ordered.sort((a,b)=>sort.value==='title'?(a.querySelector('h2')?.textContent||'').localeCompare(b.querySelector('h2')?.textContent||'','zh-CN'):((Number(b.dataset.published)||0)-(Number(a.dataset.published)||0)||Number(a.dataset.originalOrder)-Number(b.dataset.originalOrder)));for(const c of ordered)grid.append(c)}const query=search.value.trim().toLowerCase();
   for(const c of cards()){const b=c.querySelector('[data-save]'),on=saved.has(b.dataset.save);b.setAttribute('aria-pressed',String(on));b.textContent=on?'已收藏':'收藏';b.disabled=busy||!['account','guest'].includes(mode);
    const matches=filter==='all'||filter===c.dataset.category||filter==='saved'&&on;
-   c.hidden=!(matches&&(!focus||c.id===focus)&&c.textContent.toLowerCase().includes(query));if(!c.hidden)count++;
+   c.hidden=!(matches&&(!focus||c.id===focus)&&c.textContent.toLowerCase().includes(query));if(!c.hidden){count++;if(focus&&!c.dataset.focusExpanded){const d=c.querySelector('.intel-action');if(d)d.open=true;c.dataset.focusExpanded='1'}}
   }
   for(const b of filters)b.setAttribute('aria-pressed',String(b.dataset.filter===filter));
   document.getElementById('intelCount').textContent=count+' 条精选';document.getElementById('intelEmpty').hidden=count>0;

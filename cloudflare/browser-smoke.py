@@ -1,6 +1,13 @@
 """Exercise actual Chromium form POST, cookie, API write, refresh and logout."""
 from playwright.sync_api import sync_playwright,expect
 BASE='http://127.0.0.1:18765'
+def capture(page,path):
+    # Screenshots must start at the actual document top, not the prior focused anchor.
+    # Preserve semantic keyboard testing separately; remove transient focus from visual records.
+    page.evaluate("document.activeElement?.blur();window.scrollTo({top:0,left:0,behavior:'instant'})")
+    page.evaluate("document.fonts.ready")
+    page.screenshot(path=path,full_page=True,animations='disabled')
+
 def main():
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -9,10 +16,10 @@ def main():
         expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()
         # Operator login screen and wrong-password rejection, no production credentials.
         page.set_viewport_size({'width':1440,'height':1080})
-        page.screenshot(path='operator-login-desktop.png',full_page=True)
+        capture(page,'operator-login-desktop.png')
         page.set_viewport_size({'width':390,'height':844})
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-        page.screenshot(path='operator-login-mobile.png',full_page=True)
+        capture(page,'operator-login-mobile.png')
         page.locator('input[name=password]').fill('ci-synthetic-wrong-password')
         with page.expect_response(lambda r:r.url==BASE+'/login' and r.request.method=='POST') as wrong:
             page.get_by_role('button',name='登录',exact=True).click()
@@ -35,7 +42,7 @@ def main():
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
             page.set_viewport_size({'width':width,'height':height})
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            page.screenshot(path='operator-legacy-'+label+'.png',full_page=True)
+            capture(page,'operator-legacy-'+label+'.png')
         page.set_viewport_size({'width':1440,'height':1080})
         expect(page.locator('#new button')).to_be_enabled(timeout=15000)
         page.locator('#new [name=topic]').fill('浏览器验收（合成数据）')
@@ -64,7 +71,7 @@ def main():
             assert resp.status==200 and "image/webp" in resp.headers.get("content-type","")
             assert hashlib.sha256(resp.body()).hexdigest()==sha
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-        page.screenshot(path='operator-desktop.png',full_page=True)
+        capture(page,'operator-desktop.png')
         page.locator('[data-nav="materials"]').click()
         expect(page.locator('#view-materials')).to_be_visible()
         expect(page.locator('#overview')).to_be_hidden()
@@ -78,7 +85,7 @@ def main():
         expect(page.locator('#materialList')).to_contain_text('没有符合筛选条件')
         page.locator('#materialSearch').fill('合成教材')
         expect(page.locator('#materialList')).to_contain_text('资料库测试合成教材')
-        page.screenshot(path='operator-library.png',full_page=True)
+        capture(page,'operator-library.png')
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
             page.set_viewport_size({'width':width,'height':height})
             for section in ('materials','channels','opportunities','learning','growth','overview'):
@@ -89,7 +96,9 @@ def main():
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),section+' '+label
                 if section!='overview':
                     expect(view.locator('.sf-module-intro')).to_be_visible()
-                page.screenshot(path='operator-'+section+'-'+label+'.png',full_page=True)
+                if label=='mobile':
+                    assert page.locator('.ops-sidebar nav').evaluate("n=>n.scrollWidth<=n.clientWidth && Array.from(n.querySelectorAll('a')).every(a=>{const r=a.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>=44})")
+                capture(page,'operator-'+section+'-'+label+'.png')
         page.locator('[data-nav="channels"]').click()
         page.locator('#view-channels .sf-module-intro a[href="#growth"]').click()
         expect(page.locator('#view-growth')).to_be_visible()
@@ -102,7 +111,7 @@ def main():
         page.set_viewport_size({'width':390,'height':844})
         expect(page.locator('#overview')).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-        page.screenshot(path='operator-mobile.png',full_page=True)
+        capture(page,'operator-mobile.png')
         page.locator('[data-nav="materials"]').click()
         expect(page.locator('#view-materials')).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -224,6 +233,8 @@ def main():
         a.emulate_media(reduced_motion='no-preference')
         a.set_viewport_size({'width':320,'height':740})
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        assert a.locator('.nav nav').evaluate("n=>n.scrollWidth<=n.clientWidth && Array.from(n.querySelectorAll('a')).every(a=>{const r=a.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.height>=44})")
+        print('PASS 320px navigation: every public destination visible without horizontal scroll')
         a.set_viewport_size({'width':390,'height':844})
         print('PASS V1.1 sticky navigation, current page, 44px touch target, keyboard skip link, press feedback, reduced motion and 320px layout')
         expect(a.locator('.intel-home-item')).to_have_count(6)
@@ -244,13 +255,19 @@ def main():
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
         assert a.locator('.sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===450 && img.currentSrc.endsWith('/approved-hero.webp')")
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-        a.screenshot(path='home-mobile.png',full_page=True)
+        capture(a,'home-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
-        a.screenshot(path='home-desktop.png',full_page=True)
+        capture(a,'home-desktop.png')
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.locator('.intel-home-item a').first.click()
         expect(a.locator('.intel-card:visible')).to_have_count(1)
         expect(a.locator('#intelBack')).to_be_visible()
+        expect(a.locator('.intel-card:visible .intel-action')).to_have_attribute('open','')
+        for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
+            a.set_viewport_size({'width':width,'height':height})
+            assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            capture(a,'insights-detail-'+label+'.png')
+        a.set_viewport_size({'width':1440,'height':1080})
         a.locator('#intelBack').click()
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.goto(BASE+'/')
@@ -278,9 +295,9 @@ def main():
         a.locator('.intel-card:visible [data-save]').click()
         expect(a.locator('#intelEmpty')).to_be_visible()
         a.locator('[data-filter="all"]').click()
-        a.screenshot(path='insights-mobile.png',full_page=True)
+        capture(a,'insights-mobile.png')
         a.set_viewport_size({'width':1440,'height':1000})
-        a.screenshot(path='insights-desktop.png',full_page=True)
+        capture(a,'insights-desktop.png')
         for width,height in [(1280,800),(768,1024)]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -300,9 +317,9 @@ def main():
         expect(a.locator('#catalogConnection')).to_be_hidden()
         expect(a.locator('#login button.primary')).to_be_enabled()
         assert len(requests)==1,requests
-        a.screenshot(path='home-account-guest-mobile.png',full_page=True)
+        capture(a,'home-account-guest-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
-        a.screenshot(path='home-account-guest-desktop.png',full_page=True)
+        capture(a,'home-account-guest-desktop.png')
         a.set_viewport_size({'width':390,'height':844})
         # Existing published fixture from smoke.mjs: a guest must authenticate before claiming.
         a.goto(BASE+'/resources')
@@ -323,7 +340,7 @@ def main():
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            a.screenshot(path='home-product-'+label+'.png',full_page=True)
+            capture(a,'home-product-'+label+'.png')
         a.get_by_role('link',name='进入商城领取').click()
         expect(a.locator('#goodsClearFocus')).to_be_visible()
         expect(a.locator('#goodsCards .card')).to_have_count(1)
@@ -407,7 +424,7 @@ def main():
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            a.screenshot(path='home-tools-'+label+'.png',full_page=True)
+            capture(a,'home-tools-'+label+'.png')
         a.locator('#cards .card').first.locator('button').click()
         expect(a.locator('#tool')).to_be_visible()
         a.locator('#entry [name=label]').fill('浏览器私有记录')
@@ -425,16 +442,22 @@ def main():
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         a.locator('#claimed button').first.click()
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
-        a.screenshot(path='home-tool-records-mobile.png',full_page=True)
+        capture(a,'home-tool-records-mobile.png')
         for route,section in [('resources','goods'),('orders','premium'),('request','demand')]:
             a.goto(BASE+'/'+route)
             expect(a.locator('#'+section)).to_be_visible()
             expect(a.locator('#my')).to_be_hidden()
+            expect(a.locator('body')).to_have_attribute('data-catalog-state','ready')
+            if route=='resources':
+                expect(a.locator('#goodsCount')).to_contain_text('显示')
+                expect(a.locator('#goodsCards .card').first).to_be_visible()
+            elif route=='orders':
+                expect(a.locator('#commerceCount')).to_contain_text('显示')
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            a.screenshot(path='home-'+route+'-mobile.png',full_page=True)
+            capture(a,'home-'+route+'-mobile.png')
             a.set_viewport_size({'width':1440,'height':1080})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            a.screenshot(path='home-'+route+'-desktop.png',full_page=True)
+            capture(a,'home-'+route+'-desktop.png')
             a.set_viewport_size({'width':390,'height':844})
             if route=='orders':
                 expect(a.locator('#commerceCount')).to_contain_text('显示')
@@ -488,9 +511,9 @@ def main():
         key=new_key
         print('PASS private library history, wrong old key rejection, atomic key rotation and old device revocation')
         a.set_viewport_size({'width':1440,'height':1080})
-        a.screenshot(path='home-account-member-desktop.png',full_page=True)
+        capture(a,'home-account-member-desktop.png')
         a.set_viewport_size({'width':390,'height':844})
-        a.screenshot(path='home-account-member-mobile.png',full_page=True)
+        capture(a,'home-account-member-mobile.png')
         # Delete only the temporary test account created in this browser run.
         a.locator('.danger summary').click()
         a.locator('#deleteAccount [name=access_key]').fill(key)

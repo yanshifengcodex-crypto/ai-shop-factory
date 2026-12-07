@@ -638,3 +638,72 @@ html:has(.sf-public){scroll-padding-top:100px}
 @media(max-width:720px){.sf-page-intro{flex-wrap:wrap;padding:14px;gap:10px}.sf-page-symbol{width:44px;height:44px;border-radius:12px}.sf-page-symbol svg{width:24px;height:24px}.sf-page-intro h3{font-size:17px}.sf-page-intro>a{flex-basis:100%;justify-content:center}.sf-order-guide{gap:6px}.sf-order-guide>div{padding:10px;flex-direction:column;align-items:flex-start;gap:2px}.sf-order-guide span{font-size:12px}.sf-demand-layout{grid-template-columns:1fr}.sf-demand-layout>section{padding:14px}.sf-tool-workspace{padding:12px}.sf-product-layout{grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}.sf-product-layout h1{font-size:23px}.sf-product-layout .primary{width:100%}.sf-product-section{gap:10px}.sf-module-intro{padding:12px}.sf-module-intro nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.sf-module-intro nav a{padding:10px 22px 10px 9px}.sf-module-intro nav a b{font-size:13px}.sf-v1 .ops-dashboard .ops-view:not([data-view=overview]) .panel{padding:14px}.sf-v1 .ops-dashboard .ops-view:not([data-view=overview]) .ops-page-heading h1{font-size:26px}.sf-v1 .ops-dashboard .panel h2{font-size:19px}.sf-v1 .ops-dashboard form :is(input:not([type=checkbox]),textarea,select){font-size:16px;min-height:44px}.sf-v1 .ops-dashboard :is(.ops-disclosure,.sf-ops-form-disclosure,#fileLibrary details,#editorial details)>summary{min-height:44px;align-content:center}.sf-v1 .ops-dashboard .panel{scroll-margin-top:125px}}
 
 .sf-connection-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f4ecd9;border:1px solid #e5d6b7;border-radius:14px;padding:12px 16px;margin:12px 0;color:#674d22}.sf-connection-banner p{font-size:12px;margin:2px 0 0;color:#6c5735}.sf-connection-banner b{font-size:14px}.sf-connection-banner button{flex:none}@media(max-width:480px){.sf-connection-banner{align-items:flex-start;flex-wrap:wrap}.sf-connection-banner button{min-height:44px}}
+
+/* V1.3: screenshot-led refinements. Preserve approved art, avoid over-enlargement.
+   Keep the navigation complete on a narrow screen, and keep content visually calm. */
+.sf-public{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.sf-public>.nav{width:100%;flex:none}
+.sf-public>main{width:100%;flex:1;min-width:0}
+.sf-public>footer{width:100%;max-width:1440px;margin:auto auto 0;border-top:1px solid #e3e5db;color:#53635a;padding-block:22px}
+.sf-public .nav .brand[aria-current=page]{text-decoration:none}
+.sf-public .nav .brand small{font-weight:550}
+.sf-public .intel-hero{background:linear-gradient(108deg,#f1eee6 0%,#f1eee6 68%,#e9e7da 100%);align-items:center}
+.sf-public .intel-hero .sf-reference-art{justify-self:center;align-self:center;object-fit:contain;object-position:center;width:calc(100% - 24px);max-width:510px;height:auto;min-height:0;max-height:220px;margin-right:12px;border-radius:12px;mask-image:none}
+.sf-public .intel-hero h1{font-size:clamp(30px,3.05vw,44px);text-wrap:pretty}
+.sf-public .intel-hero p:not(.eyebrow){max-width:590px}
+.sf-public .intel-home-item .sf-card-footer{min-height:30px;align-items:center}
+.sf-public .intel-home-item .sf-card-footer a{display:inline-flex;align-items:center;min-height:30px}
+.sf-public .intel-home-item{align-items:start}
+.sf-public .intel-home-item .sf-illustration{align-self:start;margin-top:3px}
+.sf-public .intel-home-item .intel-card-meta{gap:4px 8px}
+.sf-public .sf-resources a{box-shadow:none}
+.sf-public .sf-member-links a{background:#f3f5ef;border:1px solid #dce4d8}
+.sf-public .sf-account-intro img{object-fit:contain;max-width:450px;height:auto;min-height:0;align-self:center;justify-self:center;mask-image:none}
+.sf-public #notice:empty,.sf-public #goodsMsg:empty,.sf-public #commerceMsg:empty{display:none}
+.sf-public #notice:not(:empty){margin:12px 0;padding:10px 14px;background:#e8eee2;border-radius:12px;line-height:1.55}
+.sf-public .sf-page-intro{background:#eef1e8}
+.sf-public .sf-empty-state{min-height:190px}
+.sf-public .sf-list-count{font-variant-numeric:tabular-nums}
+.sf-public[data-catalog-state=loading] :is(#goodsCards,#commerceCards,#cards):empty{min-height:106px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sf-public[data-catalog-state=loading] :is(#goodsCards,#commerceCards,#cards):empty::before,.sf-public[data-catalog-state=loading] :is(#goodsCards,#commerceCards,#cards):empty::after{content:"";display:block;border-radius:14px;background:linear-gradient(#e5e9df,#e5e9df) 15px 16px/48px 48px no-repeat,linear-gradient(#e5e9df,#e5e9df) 78px 18px/calc(100% - 96px) 13px no-repeat,linear-gradient(#eaede5,#eaede5) 78px 42px/55% 10px no-repeat,#f7f8f3;border:1px solid #e3e7de;min-height:105px}
+.sf-public.sf-detail-mode .sf-inner-hero{min-height:0;grid-template-columns:1fr;box-shadow:none;background:transparent;border:0;border-radius:0;margin:8px 0 0}
+.sf-public.sf-detail-mode .sf-inner-hero>div{padding:10px 0}
+.sf-public.sf-detail-mode .sf-inner-hero h1{font-size:23px;margin:4px 0 0}
+.sf-public.sf-detail-mode .sf-inner-hero p:not(.eyebrow),.sf-public.sf-detail-mode .sf-edition-line,.sf-public.sf-detail-mode .sf-inner-hero .sf-reference-art,.sf-public.sf-detail-mode .sf-toolbar,.sf-public.sf-detail-mode #intel-list>.section-head{display:none}
+.sf-public.sf-detail-mode #intel-list{margin-top:8px}
+.sf-public.sf-detail-mode .intel-card{padding:clamp(17px,3vw,30px);border-radius:20px;line-height:1.8}
+.sf-public.sf-detail-mode .intel-card h2{font-size:clamp(23px,2.5vw,32px);line-height:1.35}
+.sf-public.sf-detail-mode .intel-card .intel-fact{font-size:16px;color:#425347;line-height:1.8}
+.sf-public.sf-detail-mode .intel-card .intel-action{padding:15px 16px}
+.sf-public.sf-detail-mode .intel-card .intel-action summary{font-size:14px;font-weight:700}
+.sf-public.sf-detail-mode .intel-card .intel-action p{font-size:15px;line-height:1.8}
+.sf-public.sf-detail-mode .sf-bookmark-state,#intel-list:has(+.sf-resource-cta) #editorialFeedStatus{max-width:860px;margin-inline:auto}
+.sf-v1 .ops-dashboard .ops-view:not([data-view=overview]){min-width:0}
+.sf-v1 .ops-dashboard .panel>p,.sf-v1 .ops-dashboard .entry-row p{line-height:1.65}
+.sf-v1 .ops-dashboard .panel .entry-row .buttons{flex-wrap:wrap}
+.sf-v1 .ops-sidebar nav a[aria-current=page]{box-shadow:inset 0 0 0 1px #c4d9c5}
+@media(min-width:721px){.sf-public .intel-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:230px}.sf-public .intel-hero>div{padding-block:32px}.sf-public .sf-inner-hero{min-height:180px}.sf-public .sf-inner-hero>div{padding-block:26px}.sf-public .intel-home-item{min-height:142px}.sf-public .sf-detail-mode .intel-card{min-height:0}}
+@media(max-width:720px){
+ html:has(.sf-public){scroll-padding-top:118px}
+ .sf-public .nav nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;width:100%;padding:0;flex-basis:100%}
+ .sf-public .nav nav a,.sf-public .nav nav a:first-child{display:flex;justify-content:center;text-align:center;white-space:normal;font-size:12px;line-height:1.25;padding:5px 2px;min-width:0;min-height:44px;overflow-wrap:anywhere}
+ .sf-public .intel-hero{min-height:0;gap:0}
+ .sf-public .intel-hero>div{padding:20px 17px 12px}
+ .sf-public .intel-hero .sf-reference-art{width:calc(100% - 22px);height:auto;max-height:152px;margin:0 0 10px;object-fit:contain}
+ .sf-public .sf-account-intro img{width:calc(100% - 20px);max-height:120px;margin:0 0 10px;object-fit:contain}
+ .sf-public .sf-empty-state{min-height:160px}
+ .sf-public .sf-home-filters{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .sf-public .sf-home-filters a{display:flex;min-height:44px;justify-content:center;align-items:center}
+ .sf-public[data-catalog-state=loading] :is(#goodsCards,#commerceCards,#cards):empty{grid-template-columns:1fr}
+ .sf-public[data-catalog-state=loading] :is(#goodsCards,#commerceCards,#cards):empty::after{display:none}
+ .sf-v1 .ops-sidebar{position:static;overflow:visible;padding:7px 10px}
+ .sf-v1 .ops-sidebar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:4px}
+ .sf-v1 .ops-sidebar nav a{min-width:0;min-height:44px;justify-content:center;white-space:normal;font-size:12px;line-height:1.3;gap:4px;padding:5px}
+ .sf-v1 .ops-sidebar nav a .sf-nav-icon{flex:none;width:18px;height:18px}
+ .sf-v1 .ops-dashboard .panel{scroll-margin-top:76px}
+ .sf-v1 .ops-topbar{position:sticky;top:0}
+ .sf-public.sf-detail-mode .sf-inner-hero>div{padding:10px 0}
+ .sf-public.sf-detail-mode .intel-card .sf-card-head{grid-template-columns:54px minmax(0,1fr);gap:10px}
+ .sf-public.sf-detail-mode .intel-card .sf-illustration{width:54px;height:54px}
+}
+@media(max-width:360px){.sf-public .nav nav a,.sf-public .nav nav a:first-child{font-size:11px}.sf-v1 .ops-sidebar nav a{font-size:11px}.sf-public .intel-hero h1{font-size:28px}}

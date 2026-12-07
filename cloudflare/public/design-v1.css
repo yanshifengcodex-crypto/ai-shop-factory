@@ -174,3 +174,10 @@
 }
 @media(max-width:720px){.sf-public .nav{gap:8px;padding:10px 12px}.sf-public .nav nav{gap:10px;flex-wrap:wrap}.sf-public .nav nav a{font-size:12px}.sf-public .nav .brand small{display:block}.sf-public .intel-hero{grid-template-columns:1fr}.sf-public .intel-hero>div{padding:18px}.sf-public .intel-hero h1{font-size:29px}.sf-public .sf-desk{height:155px;object-fit:contain}.sf-public .sf-inner-hero h1{font-size:31px}.sf-public footer{display:block;padding:16px}.sf-public footer p{margin-top:10px}.sf-account-page{padding:16px!important}.sf-public .auth-grid{gap:12px}.sf-public .auth-grid form{padding:16px}.sf-public .sf-member-links{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-public .sf-subnav{gap:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.sf-public .sf-endnote{border:1px solid var(--sf-border);border-radius:10px;background:#f5f3ed;padding:14px;text-align:center;font-size:13px;color:var(--sf-muted)}
+.sf-public.sf-detail-mode .intel-grid{grid-template-columns:minmax(0,1fr);max-width:860px;margin:auto}
+.sf-public.sf-detail-mode .intel-card{padding:22px;gap:14px}.sf-public.sf-detail-mode .intel-card h2{font-size:24px}.sf-public.sf-detail-mode .intel-card .intel-fact{font-size:16px}
+.sf-public.sf-detail-mode #intelBack{margin-bottom:16px}.sf-public.sf-detail-mode .sf-card-head{grid-template-columns:88px minmax(0,1fr)}
+.sf-public.sf-detail-page main{max-width:1000px;padding-top:22px}
+@media(max-width:720px){.sf-public.sf-detail-mode .intel-card{padding:14px}.sf-public.sf-detail-mode .intel-card h2{font-size:19px}.sf-public.sf-detail-mode .sf-card-head{grid-template-columns:64px minmax(0,1fr)}}

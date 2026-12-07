@@ -1,11 +1,11 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let user=null,products=[],topics=[],votes=[],active=null,entries=[],busy=false,key='',ready=false,resumeView=null,historyEpoch=0;
+let user=null,products=[],topics=[],votes=[],active=null,entries=[],busy=false,key='',ready=false,resumeView=null,historyEpoch=0,emailAuthReady=false,emailAuthMode='legacy',registrationOpen=false;
 async function api(path,data){const r=await fetch('/api/customer/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j;try{j=await r.json()}catch{throw Error('服务返回异常，请稍后重试')}if(!r.ok){const e=Error(j.error||'操作失败');e.status=r.status;throw e}return j}
 function el(tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e}
 function button(s,fn,cls='secondary'){const b=el('button',s,cls);b.type='button';b.onclick=fn;return b}
 function say(s){$('notice').textContent=s}
-function accountButtons(){$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}
+function accountButtons(){for(const b of document.querySelectorAll('#emailAuth form button[type=submit]'))b.disabled=busy||!ready||!emailAuthReady||(!registrationOpen&&['emailRegister','emailVerify'].includes(b.form.id));$('emailResend').disabled=busy||!ready||!emailAuthReady||!registrationOpen;$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}
 const routes={'/account':'my','/resources':'goods','/tools':'catalog','/orders':'premium','/request':'demand'};
 const sections=new Set(['my','goods','catalog','premium','demand']);
 function routeView(){const hash=location.hash.slice(1);if(hash==='sf-main'&&document.body.dataset.storeView)return;const view=sections.has(hash)?hash:routes[location.pathname]||'home';const main=document.querySelector('main');document.body.dataset.storeView=view;document.title=({home:'拾用 · AI Shop Factory',my:'个人空间',goods:'资料库',catalog:'实用工具',premium:'订单与交付',demand:'需求征集'})[view]+(view==='home'?'':' · 拾用');for(const child of main.children)if(!['notice','catalogConnection'].includes(child.id))child.hidden=sections.has(child.id)?child.id!==view:view!=='home';if(view==='home'){const demand=main.querySelector('.sf-demand-strip');if(demand)demand.after($('notice'))}else main.prepend($('notice'));for(const a of document.querySelectorAll('.nav nav a')){const target=a.getAttribute('href');if(target==='#'+view||target===Object.keys(routes).find(k=>routes[k]===view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}const brand=document.querySelector('.nav .brand');if(view==='home')brand?.setAttribute('aria-current','page');else brand?.removeAttribute('aria-current');if(view!=='home'&&hash!=='sf-main')window.scrollTo({top:0,behavior:'instant'});document.dispatchEvent(new CustomEvent('sf-store-view',{detail:{view}}));}
@@ -19,7 +19,7 @@ let homeFilter='all';function renderHomeFilter(){const grid=document.querySelect
 for(const b of document.querySelectorAll('[data-home-filter]'))b.onclick=()=>{homeFilter=b.dataset.homeFilter;renderHomeFilter()};document.addEventListener('sf-editorial-loaded',renderHomeFilter);
 async function run(fn){if(busy){say('正在处理，请勿重复提交。');return}busy=true;accountButtons();try{say('');await fn()}catch(e){if(e.status===401&&user){user=null;votes=[];ready=false;products=[];key='';$('newKey').textContent='';account();cards();counts({});document.dispatchEvent(new CustomEvent('sf-account-change',{detail:{goods:[],offers:[],registered:false}}));offline();location.hash='my';routeView();say('登录已失效，请重试连接后重新登录。')}else say(e.message)}finally{busy=false;accountButtons()}}
 const data=id=>Object.fromEntries(new FormData($(id)));
-function account(){const on=!!user;const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
+function account(){const on=!!user;const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';const emailMember=on&&user.auth_method==='email';$('emailMemberSettings').hidden=!emailMember;$('rotateKey').closest('details').hidden=!!emailMember;$('deleteAccount').closest('details').hidden=!!emailMember;$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
 let toolFilter='all';
 const toolSearch=$('toolSearch'),toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
 toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
@@ -55,11 +55,53 @@ function renderHistory(library,orders){
 $('loadHistory').onclick=()=>run(async()=>{const epoch=++historyEpoch,uid=user?.id;$('historyStatus').textContent='正在读取个人记录…';try{const [library,orders]=await Promise.all([api('library-history'),api('orders')]);if(historyEpoch===epoch&&user?.id===uid)renderHistory(library,orders)}catch(e){if(historyEpoch===epoch){clearHistory();$('historyStatus').textContent='读取失败，请重试。'}throw e}});
 function counts(d){$('myToolCount').textContent=(d.products||[]).filter(x=>x.claimed).length;$('myGoodsCount').textContent=(d.goods||[]).filter(x=>x.claimed).length;$('myOrderCount').textContent=(d.offers||[]).filter(x=>x.order_id).length}
 document.addEventListener('sf-catalog-counts',e=>{if(ready&&!!e.detail?.registered===!!user){counts(e.detail);if(user)clearHistory()}});
-async function refresh(){document.body.dataset.catalogState='loading';const d=await api('catalog');let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}products=d.products;topics=d.topics;user=u;votes=v;ready=true;document.body.dataset.catalogState='ready';$('catalogConnection').hidden=true;$('accountRetry').hidden=true;$('register').hidden=!d.registration_open;$('accountReady').textContent=d.registration_open?'账号服务已就绪 · 专属密钥登录':'暂时停止新用户注册，已有账号仍可登录';counts(d);account();cards();document.dispatchEvent(new CustomEvent('sf-account-change',{detail:d}))}
+async function refresh(){document.body.dataset.catalogState='loading';const d=await api('catalog');let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}products=d.products;topics=d.topics;user=u;votes=v;ready=true;document.body.dataset.catalogState='ready';$('catalogConnection').hidden=true;$('accountRetry').hidden=true;emailAuthMode=d.auth_mode||'legacy';emailAuthReady=d.email_auth_ready===true;registrationOpen=d.registration_open===true;$('register').hidden=!registrationOpen||emailAuthMode==='email';$('legacyAuth').classList.toggle('v2-legacy-only',emailAuthMode==='email');$('emailAuthHint').textContent=emailAuthReady?'使用邮箱和密码访问你的账号。':'邮箱账号服务尚未完成配置，暂不能发送真实邮件。';$('accountReady').textContent=emailAuthMode==='email'?'旧版用户仍可使用原密钥访问历史资料。':'旧版兼容体验模式（不代表邮箱认证已上线）。';counts(d);account();cards();document.dispatchEvent(new CustomEvent('sf-account-change',{detail:d}))}
 function offline(){ready=false;document.body.dataset.catalogState='error';$('catalogConnection').hidden=false;$('toolCount').textContent='目录连接失败，请重试';$('accountRetry').hidden=false;$('accountReady').textContent='账号服务暂不可用，请重试连接。';accountButtons()}
 async function refreshOrRetry(){try{await refresh()}catch(e){offline();throw e}}
 async function afterAuth(message){try{await refresh();say(message)}catch{offline();say(message+'；个人空间暂未同步，请重试连接。')}}
 $('accountRetry').onclick=()=>run(refreshOrRetry);$('catalogRetry').onclick=()=>run(refreshOrRetry);
+
+let emailView='login';
+function emailMessage(s){$('emailAuthMessage').textContent=s}
+function showEmailView(view,carry=''){
+ const titles={login:'登录拾用',register:'创建账号',verify:'验证邮箱',recover:'找回密码',reset:'设置新密码'};
+ if(!Object.hasOwn(titles,view))return;
+ emailView=view;$('emailFormTitle').textContent=titles[view];
+ for(const form of document.querySelectorAll('[data-email-form]')){
+  const show=form.dataset.emailForm===view;form.hidden=!show;
+  for(const i of form.querySelectorAll('input[type=password]')){i.type='password';i.value=''}
+  for(const b of form.querySelectorAll('[data-password-toggle]')){b.setAttribute('aria-pressed','false');b.textContent='显示'}
+  if(show&&carry&&form.elements.email)form.elements.email.value=carry;
+ }
+ for(const b of document.querySelectorAll('.v2-auth-tabs [data-email-view]'))b.setAttribute('aria-pressed',String(b.dataset.emailView===view));
+ emailMessage('');accountButtons();
+}
+for(const b of document.querySelectorAll('[data-email-view]'))b.addEventListener('click',()=>{
+ const form=document.querySelector('[data-email-form="'+emailView+'"]');
+ showEmailView(b.dataset.emailView,form?.elements.email?.value||'');
+});
+for(const b of document.querySelectorAll('[data-password-toggle]'))b.addEventListener('click',()=>{
+ const i=b.parentElement.querySelector('input');const visible=i.type==='password';i.type=visible?'text':'password';b.textContent=visible?'隐藏':'显示';b.setAttribute('aria-pressed',String(visible));
+});
+function emailAction(form,endpoint,done){
+ form.onsubmit=e=>{e.preventDefault();if(busy||!emailAuthReady)return;run(async()=>{
+  const payload=Object.fromEntries(new FormData(form));
+  if(endpoint==='email-register')payload.agree=form.elements.agree.checked;
+  if(endpoint==='email-register'||endpoint==='email-login'||endpoint==='email-verify')payload.ref=new URL(location.href).searchParams.get('ref')||'';
+  emailMessage('正在处理…');
+  try{const result=await api(endpoint,payload);await done(result,payload)}
+  catch(error){emailMessage(error.message);throw error}
+  finally{for(const p of form.querySelectorAll('input[type=password],input[autocomplete=new-password],input[autocomplete=current-password]')){p.value='';p.type='password'}for(const b of form.querySelectorAll('[data-password-toggle]')){b.textContent='显示';b.setAttribute('aria-pressed','false')}}
+ })};
+}
+async function finishEmailAuth(r){user=r.user;key='';votes=[];ready=false;account();for(const f of document.querySelectorAll('[data-email-form]'))f.reset();await afterAuth('登录成功');showEmailView('login')}
+emailAction($('emailLogin'),'email-login',finishEmailAuth);
+emailAction($('emailRegister'),'email-register',async(r,p)=>{showEmailView('verify',p.email);emailMessage(r.message)});
+emailAction($('emailVerify'),'email-verify',finishEmailAuth);
+emailAction($('emailRecover'),'email-recover',async(r,p)=>{showEmailView('reset',p.email);emailMessage(r.message)});
+emailAction($('emailReset'),'email-reset',async(r,p)=>{showEmailView('login',p.email);emailMessage(r.message)});
+$('emailResend').onclick=()=>run(async()=>{if(!emailAuthReady)return;const email=$('emailVerify').elements.email;if(!email.reportValidity())return;try{const r=await api('email-resend',{email:email.value});emailMessage(r.message)}catch(e){emailMessage(e.message);throw e}});
+
 const keyInput=$('loginKey'),toggle=$('toggleLoginKey');
 function hideLoginKey(){keyInput.type='password';toggle.textContent='显示';toggle.setAttribute('aria-pressed','false')}
 toggle.onclick=()=>{const show=keyInput.type==='password';keyInput.type=show?'text':'password';toggle.textContent=show?'隐藏':'显示';toggle.setAttribute('aria-pressed',String(show))};

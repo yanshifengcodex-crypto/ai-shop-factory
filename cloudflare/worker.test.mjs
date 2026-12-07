@@ -609,3 +609,28 @@ test('benefits SQLite lifecycle: create, read, edit, expire, withdraw, isolate a
   assert.equal((await (await get('/api/admin/benefits',headers)).json()).items.length,1);
  }finally{DB.close()}
 });
+
+test('personal benefit records use current account, persist across sessions, and cannot mark withdrawn resources',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const post=(path,data,h={})=>worker.fetch(new Request(url+path,{method:'POST',headers:{Origin:url,'Content-Type':'application/json',...h},body:JSON.stringify(data)}),env);
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ const reg=async(nickname)=>{const r=await post('/api/customer/register',{nickname,agree:true});assert.equal(r.status,201);const d=await r.json();return {cookie:r.headers.get('Set-Cookie').split(';')[0],id:d.user.id,key:d.access_key}};
+ const mine=async(c)=>{const r=await get('/api/customer/benefit-personal',{Cookie:c});assert.equal(r.status,200);return r.json()};
+ try{
+  const a=await reg('Benefits Alpha'),b=await reg('Benefits Beta');
+  const d={title:'Synthetic offer',provider:'Example',summary:'Test fixture',conditions:'No actual offer',category:'ai',source:'https://example.com',claim:'https://example.com/claim',reviewed:true,promoted:false};
+  const offer=await post('/api/admin/benefits/save',d,headers);assert.equal(offer.status,201);const {id}=await offer.json();
+  assert.equal((await get('/api/customer/benefit-personal')).status,401);
+  assert.equal((await post('/api/customer/benefit-save',{id,enabled:true,uid:b.id},{Cookie:a.cookie})).status,200);
+  assert.equal((await post('/api/customer/benefit-save',{id,enabled:true},{Cookie:a.cookie})).status,200);
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:a.cookie})).status,200);
+  assert.deepEqual(await mine(a.cookie),{saved:[id],marked:[id]});
+  assert.deepEqual(await mine(b.cookie),{saved:[],marked:[]});
+  const login=await post('/api/customer/login',{access_key:a.key});assert.equal(login.status,200);
+  const newCookie=login.headers.get('Set-Cookie').split(';')[0];assert.deepEqual(await mine(newCookie),{saved:[id],marked:[id]});
+  assert.equal((await post('/api/admin/benefits/status',{id,active:false},headers)).status,200);
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:b.cookie})).status,404);
+  assert.equal((await post('/api/customer/benefit-save',{id,enabled:false},{Cookie:newCookie})).status,200);
+  assert.deepEqual(await mine(a.cookie),{saved:[],marked:[id]});
+ }finally{DB.close()}
+});

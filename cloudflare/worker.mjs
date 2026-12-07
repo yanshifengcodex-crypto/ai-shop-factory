@@ -1,5 +1,5 @@
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
-import {publicBenefits,adminBenefits} from './benefits.mjs';
+import {publicBenefits,adminBenefits,recordBenefitClick} from './benefits.mjs';
 import {customer,initCustomers} from './customer.mjs';
 import {adminGoods,produce,initGoods,validateKit} from './goods.mjs';
 import {adminAI,runAI} from './ai.mjs';
@@ -75,6 +75,13 @@ export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',ui_release:'v1-apple-final-r13',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
+  if(path==='/api/benefits/click'){
+    if(req.method!=='POST')return json({error:'不支持此操作'},405);
+    if(!sameOrigin(req))return json({error:'来源验证失败'},403);
+    if(!env.DB)return json({error:'福利统计暂不可用'},503);
+    let d;try{d=await body(req)}catch{return json({error:'请求无效'},400)}
+    try{return await recordBenefitClick(env.DB,d,json)}catch{return json({error:'福利统计暂不可用'},503)}
+  }
   if(path==='/api/benefits'&&req.method==='GET'){if(!env.DB)return json({error:'福利目录暂不可用'},503);try{return await publicBenefits(env.DB,json)}catch{return json({error:'福利目录暂不可用'},503)}}
   if(req.method==='GET'&&['/','/account','/resources','/tools','/orders','/request','/insights','/insights.css','/insights.js','/editorial-public.js','/design-v1.css','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/approved-thumbs.webp','/store.css','/store.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,['/','/account','/resources','/tools','/orders','/request'].includes(path)?'/store.html':path==='/insights'?'/insights.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}

@@ -586,8 +586,11 @@ def main():
         expect(bookmark_device.locator('[data-event-kind="benefit"]')).to_contain_text(inbox_fixture['title'])
         expect(bookmark_device.locator('[data-event-kind="expiry"]')).to_contain_text(inbox_fixture['title'])
         expect(bookmark_device.locator('#inboxUnread')).to_have_text('3')
+        expect(bookmark_device.locator('.sf-unread-count')).to_have_text('3')
+        expect(bookmark_device.locator('.sf-unread-count')).to_be_visible()
         bookmark_device.locator('#inboxReadAll').click()
         expect(bookmark_device.locator('#inboxUnread')).to_have_text('0')
+        expect(bookmark_device.locator('.sf-unread-count')).to_be_hidden()
         assert a.request.get(BASE+'/api/customer/inbox').json()['unread']==0
         bookmark_device.locator('#inboxOnlyUnread').click()
         expect(bookmark_device.locator('#inboxEmpty')).to_have_text('没有未读消息。')
@@ -759,6 +762,23 @@ def main():
         bookmark_device.locator('#externalResumeContinue').click()
         expect(bookmark_device).to_have_url(BASE+'/benefits?id=cloudflare-workers')
         print('PASS safe login return context, external redirect rejection and authenticated continuation')
+        bookmark_device.goto(BASE+'/account')
+        expect(bookmark_device.locator('#profileAvatar')).to_be_visible()
+        bookmark_device.locator('#profileForm label').filter(has_text='月亮').click()
+        bookmark_device.locator('#profileForm button[type=submit]').click()
+        expect(bookmark_device.locator('#profileStatus')).to_have_text('个人资料已保存')
+        expect(bookmark_device.locator('#profileAvatar')).to_have_attribute('data-avatar','moon')
+        expect(bookmark_device.locator('.sf-avatar-face')).to_have_attribute('data-avatar','moon')
+        assert a.request.get(BASE+'/api/customer/me').json()['user']['avatar']=='moon'
+        bookmark_device.goto(BASE+'/benefits')
+        expect(bookmark_device.locator('.sf-avatar-face')).to_have_attribute('data-avatar','moon')
+        guest_avatar=browser.new_page()
+        guest_avatar.goto(BASE+'/benefits')
+        expect(guest_avatar.locator('.sf-avatar-face')).to_be_hidden()
+        expect(guest_avatar.locator('.sf-unread-count')).to_be_hidden()
+        guest_avatar.close()
+        print('PASS profile avatar save, cross-device private profile, shared navigation and guest isolation')
+
 
 
         reviewer.close()

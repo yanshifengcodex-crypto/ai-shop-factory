@@ -38,6 +38,17 @@ jobs:
           done
           node smoke.mjs
           python browser-smoke.py
+      - name: Production email-only configuration gate (local)
+        run: |
+          node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));delete c.ai;c.vars={...c.vars,SHOP_AUTH_SMTP_READY:'0'};fs.writeFileSync('wrangler.release-ci.json',JSON.stringify(c))"
+          npx wrangler dev --config wrangler.release-ci.json --local --persist-to /tmp/shop-release-ci --ip 127.0.0.1 --port 18767 --var SHOP_PASSWORD:ci-local-test-password-123 --var SHOP_MARKET_SCAN:off --var SHOP_COLD_START:off > /tmp/shop-release-ci.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/shop-release-ci.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:18767/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          python email-only-smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

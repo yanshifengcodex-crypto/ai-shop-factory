@@ -50,3 +50,10 @@
 - 仍待：邮箱注销及密码重置并发/安全专项、真实邮箱与中国网络可用性、完整浏览器验收及公网部署、正式支付与售后；此前受限的 smoke 断言修改不重试。继续保留主分支既有版本及两个真实经营闭环。
 
 - 第五轮最终 CI 已核验：Cloudflare 47786589227 的 Worker 单元测试 37/37、0 failure（迁移流程与前端静态检查通过），完整流程仍因旧首页标题断言失败，未进入新版浏览器验收；MVP 47786589363、国内容器 47786589234 均 success。此轮认证测试为真实本地 SQLite + 模拟 provider，不等于真实邮箱联调。继续保留主分支与公网版本。
+
+
+## 2026-12-07 第六轮：真实认证基础设施已创建
+- 用户已连接 Supabase，明确允许在 yanshifengcodex-crypto's Org 下创建免费独立项目。实际 get_cost 返回 0 USD/month；创建 ai-shop-factory-auth，东京 ap-northeast-1，项目 ref aedntklzkqaltjgbysxz。get_project 复核 ACTIVE_HEALTHY（Postgres 17），get_project_url 返回 https://aedntklzkqaltjgbysxz.supabase.co；可获取 publishable keys，未写入仓库或聊天。public schema 无业务表，security advisors 返回空告警列表。业务数据继续使用原 Cloudflare D1，不迁移现有数据库。
+- 现有 Supabase connector 不提供 Auth configuration/SMTP/templates 修改工具；未修改真实 Auth 设置、未开通 SMTP、未发送邮件。官方默认 SMTP 仅组织团队预授权地址，2 封/小时，不能用于公开注册。Brevo 免费事务邮件为候选，官方每日 300 封免费额度，实际账号与发件人/域名验证、事务发送资格尚未确认；不擅自购买域名或套餐。参考 https://supabase.com/docs/guides/auth/auth-smtp 、 https://supabase.com/docs/guides/auth/auth-email-templates 、 https://www.brevo.com/products/transactional-email/ 。
+- 手工配置入口：https://supabase.com/dashboard/project/aedntklzkqaltjgbysxz/auth 。需要启用 email provider、Confirm email、设置最少12字符密码、配置6位 email OTP、限制 OTP 时效及发送频率；注册确认与找回密码邮件模板使用 {{ .Token }}；配置合法 custom SMTP、发件人验证。保持邮箱确认，不使用数据库直写 auth.users 冒充邮箱验证。
+- Cloudflare 原 Worker 无已连接的生产配置能力。最终验收后在原 Worker Settings / Variables and Secrets 配置 SHOP_AUTH_URL=https://aedntklzkqaltjgbysxz.supabase.co、SHOP_AUTH_PUBLIC_KEY（仅 publishable key），正式 mail 流程验证后再切换 SHOP_AUTH_MODE=email、SHOP_AUTH_SMTP_READY=1。不要在前期误设 ready；不用 service_role key。保留原 D1 与原 SHOP_PASSWORD。未合并 main 或部署 V2。

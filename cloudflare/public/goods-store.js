@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const $=id=>document.getElementById(id),msg=s=>$('goodsMsg').textContent=s;
+const $=id=>document.getElementById(id),msg=(s,kind='info')=>{$('goodsMsg').textContent=s;if(s)document.dispatchEvent(new CustomEvent('sf-feedback',{detail:{message:s,kind}}))};
 const node=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 let busy=false,epoch=0,snapshot=null,filter='all';
 const query=new URLSearchParams(location.search);if(query.get('view')==='claimed')filter='claimed';let focus=query.get('kit')||'';if(!/^[a-f0-9-]{36}$/.test(focus))focus='';
@@ -10,7 +10,7 @@ function setLibraryFilter(next){filter=next;clearFocus();render(snapshot)}
 for(const b of filters)b.onclick=()=>setLibraryFilter(b.dataset.goodsFilter);
 search.oninput=()=>{clearFocus();render(snapshot)};$('goodsClearFocus').onclick=()=>{clearFocus();filter='all';search.value='';render(snapshot)};
 async function api(path,d){const r=await fetch('/api/customer/'+path,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Error(r.status===401?'请先注册或登录个人空间':j.error||'操作失败');return j}
-async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message)}finally{busy=false}}
+async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message,'error')}finally{busy=false}}
 function btn(t,fn,cls='secondary'){const b=node('button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}

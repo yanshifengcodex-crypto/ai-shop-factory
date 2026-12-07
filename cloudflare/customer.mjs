@@ -1,3 +1,4 @@
+import {userDiscovery} from './personal-discovery.mjs';
 import {userInbox} from './inbox.mjs';
 import {benefitBookmarks,userBenefitActivity} from './benefits.mjs';
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
@@ -280,6 +281,7 @@ export async function customer(req,env,{json,body}){
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='personal-discovery')return userDiscovery(db,uid,path,method,null,json);
   if(method==='GET'&&path==='inbox')return userInbox(db,uid,path,method,null,json);
   if(method==='GET'&&path==='benefit-activity')return userBenefitActivity(db,uid,path,method,null,json);
   if(method==='GET'&&path==='benefit-bookmarks')return benefitBookmarks(db,uid,path,method,null,json);
@@ -354,6 +356,7 @@ export async function customer(req,env,{json,body}){
   }
   if(!await limit(db,'write:'+uid,100,3600))return json({error:'本小时操作次数达到上限'},429);
   if(path==='editorial-bookmarks'||path==='editorial-bookmarks-import')return editorialBookmarks(db,uid,path,method,d,json);
+  if(['discovery-preferences','discovery-view','discovery-clear'].includes(path))return userDiscovery(db,uid,path,method,d,json);
   if(path==='inbox-preferences'||path==='inbox-read')return userInbox(db,uid,path,method,d,json);
   if(path==='benefit-progress'||path==='benefit-report')return userBenefitActivity(db,uid,path,method,d,json);
   if(path==='benefit-bookmarks'||path==='benefit-bookmarks-import')return benefitBookmarks(db,uid,path,method,d,json);

@@ -57,6 +57,7 @@
  function official(raw){try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password&&allowedHosts.has(u.hostname)&&!u.port)return u.href}catch{}return null}
  function render(){
   cards.replaceChildren();empty.hidden=true;if(!available)return;
+  document.body.classList.toggle('benefit-detail-mode',!!focusId);$('benefitTitle').textContent=focusId?'宝藏详情':'小拾的宝藏清单';
   const q=$('benefitSearch').value.trim().toLowerCase(),category=$('benefitCategory').value,type=$('benefitType').value,sort=$('benefitSort').value;
   updateCollection();
   const filtered=items.filter(x=>(!focusId||x.id===focusId)&&(!savedOnly||saved.has(x.id))&&(!category||x.category===category)&&(!type||x.type===type)&&(!q||[x.provider,x.title,x.quota,x.use,categories[x.category],types[x.type]].some(v=>String(v).toLowerCase().includes(q))));
@@ -69,7 +70,13 @@
    const tag=make('div',null,'benefit-card-tags');tag.append(make('span',categories[x.category]),make('span',types[x.type],'benefit-type'));
    article.append(tag,make('p',x.provider,'benefit-provider'),make('h3',x.title),make('p',x.quota,'benefit-quota'),make('p',x.use));
    if(x.expires)article.append(make('p','活动截至：'+x.expires));
-   const dl=make('dl');for(const [label,value] of [['如何领取',x.steps],['费用与限制',x.risk]])dl.append(make('dt',label),make('dd',value));article.append(dl);
+   const dl=make('dl');
+   for(const [label,value] of (focusId?[['适用条件',x.eligibility||'需核对官方当前账户资格。'],['领取前准备',x.requirements||'核对地区、账户验证、费用与期限。'],['如何领取',x.steps],['小拾的避坑提醒',x.risk]]:[['如何领取',x.steps],['费用与限制',x.risk]]))dl.append(make('dt',label),make('dd',value));article.append(dl);
+   if(focusId){
+    const guide=make('section',null,'benefit-claim-guide');guide.append(make('h4','一步步领取'));
+    const list=make('ol');for(const line of (x.guide||x.steps).split('\n').filter(Boolean))list.append(make('li',line));guide.append(list);
+    guide.append(make('p','领取前先确认账户实际显示的资格、免费费用与续费规则。这里是操作参考，不代表小拾已替你领取。'));article.append(guide);
+   }
    const proof=make('div',null,'benefit-proof');const observation=observations[x.id]||x.source_check;proof.append(make('p','官方资料核对：'+x.reviewed+(x.review_status==='review_due'?' · 待重新核对':'')),make('p',observation?(states[observation.state]||'需复核')+' · '+observation.checked:'尚无自动来源观察记录'));
    article.append(proof);
    const referral=referrals[x.id];
@@ -78,6 +85,7 @@
     const a=make('a','通过小拾的推广入口领取 →','primary');a.href=referral.path;a.rel='nofollow sponsored noopener';a.target='_blank';article.append(a);
    }
    const href=official(x.url);if(href){const a=make('a','查看官方条件 →','primary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';article.append(a)}
+   if(!focusId){const details=make('a','领取指南与详情 →','benefit-detail-link');details.href='/benefits?id='+encodeURIComponent(x.id);article.append(details)}
    const actions=make('div',null,'benefit-card-actions');
    const save=make('button',saved.has(x.id)?'已收藏':'收藏','secondary');save.type='button';save.setAttribute('aria-pressed',String(saved.has(x.id)));save.disabled=writing||!['guest','account'].includes(mode);save.onclick=()=>toggleSaved(x.id);
    const copy=make('button','分享','secondary');copy.type='button';copy.onclick=()=>share(x);actions.append(save,copy);article.append(actions);

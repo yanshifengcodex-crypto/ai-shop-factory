@@ -722,3 +722,28 @@ test('Benefit catalog separates drafts from published snapshots, enforces review
   assert.equal((await get()).some(x=>x.id==='cloudflare-workers'),false);
  }finally{DB.close()}
 });
+
+
+test('Treasure bookmarks are account-private, explicitly imported, idempotent and exclude withdrawn benefits',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const list=async c=>(await (await send('benefit-bookmarks',undefined,c)).json()).items;
+ try{
+  assert.equal((await send('benefit-bookmarks')).status,401);
+  const a=cookie(await send('register',{nickname:'Fixture A',agree:true})),b=cookie(await send('register',{nickname:'Fixture B',agree:true}));
+  assert.deepEqual(await list(a),[]);
+  assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,200);
+  assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,200);
+  assert.deepEqual(await list(a),['cloudflare-workers']);assert.deepEqual(await list(b),[]);
+  assert.equal((await send('benefit-bookmarks-import',{ids:['oracle-compute'],confirm:false},b)).status,400);
+  const imported=await (await send('benefit-bookmarks-import',{ids:['oracle-compute','nonexistent-fixture'],confirm:true},b)).json();
+  assert.equal(imported.accepted,1);assert.equal(imported.requested,2);assert.deepEqual(await list(b),['oracle-compute']);
+  assert.equal((await send('benefit-bookmarks',{id:'nonexistent-fixture',saved:true},a)).status,409);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/catalog/withdraw',{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify({id:'cloudflare-workers',version:0,confirm:true})}),env)).status,200);
+  assert.deepEqual(await list(a),[]);assert.deepEqual(await list(b),['oracle-compute']);
+  assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,409);
+  assert.equal((await send('benefit-bookmarks',{id:'oracle-compute',saved:false},b)).status,200);
+  assert.deepEqual(await list(b),[]);
+ }finally{DB.close()}
+});

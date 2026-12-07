@@ -29,3 +29,14 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #88a6
 .customer-link{font-size:13px;font-weight:650;color:var(--green)}
 footer{text-align:center;color:#788479;font-size:12px;padding:20px}
 @media(max-width:720px){.login-nav{padding:14px 18px}.login-layout{width:calc(100% - 26px);margin:16px auto;grid-template-columns:1fr}.login-art{padding:18px 0 10px}.login-art>div{padding:0 20px}.login-art h2{font-size:27px;margin:5px 0}.login-art img{height:100px;mask-image:none}.login-art .art-note{margin:7px 20px}.login-form{padding:23px 20px}h1{font-size:25px}}
+
+/* Shared V1.1 interaction feel, deliberately no external fonts or animated glass. */
+body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f5f1}
+.login-layout{border-radius:24px;background:#fffefa;box-shadow:0 12px 48px #263a2710}
+.login-art h2,h1{font-weight:740;letter-spacing:-.035em}
+.login-form input{border-radius:12px;min-height:44px;background:#fffefa}
+.login-form button{border-radius:12px;min-height:44px;background:#195439;touch-action:manipulation;transition:transform 180ms cubic-bezier(.2,.75,.25,1),opacity 120ms ease}
+.login-form button:active{transform:scale(.97);transition-duration:75ms}
+.login-form input:focus-visible,.login-form button:focus-visible{outline:2px solid #276d50;outline-offset:3px}
+@media(max-width:720px){.login-form input{font-size:16px}.login-back,.customer-link{display:inline-flex;min-height:44px;align-items:center}}
+@media(prefers-reduced-motion:reduce){.login-form button{transition:none!important;transform:none!important}}

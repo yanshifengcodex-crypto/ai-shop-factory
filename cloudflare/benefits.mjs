@@ -23,7 +23,12 @@ export async function publicBenefits(db,json,t=now()){
 }
 export async function adminBenefits(db,path,method,d,json,t=now()){
  await init(db);
- if(path==='/api/admin/benefits'&&method==='GET')return json({items:(await db.prepare('SELECT * FROM sf_benefits ORDER BY reviewed DESC,id LIMIT 200').all()).results});
+ if(path==='/api/admin/benefits'&&method==='GET'){
+  await initClicks(db);
+  const cutoff=new Date((t-29*86400)*1000).toISOString().slice(0,10);
+  const rows=await q(db,'SELECT b.*,COALESCE((SELECT SUM(c.clicks) FROM sf_benefit_click_days c WHERE c.bid=b.id AND c.day>=?),0) clicks_30d FROM sf_benefits b ORDER BY b.reviewed DESC,b.id LIMIT 200',cutoff).all();
+  return json({items:rows.results,metric:'Recorded outbound click events; not unique people, confirmed claims or commissions'});
+ }
  if(method!=='POST')return json({error:'不支持此操作'},405);
  if(path==='/api/admin/benefits/save'){
    let b;try{b=validateBenefit(d,t)}catch(e){return json({error:e.message},400)}
@@ -62,4 +67,17 @@ export async function personalBenefits(db,uid,path,method,d,json,t=now()){
  const result=await q(db,'INSERT INTO '+table+'(uid,bid,'+stamp+') SELECT ?,id,? FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(uid,bid) DO NOTHING',uid,t,d.id,t).run();
  if(!result.meta.changes&&!await q(db,'SELECT bid FROM '+table+' WHERE uid=? AND bid=?',uid,d.id).first())return json({error:'福利已失效或不存在'},404);
  return json({ok:true,enabled:true});
+}
+
+async function initClicks(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS sf_benefit_click_days(bid TEXT NOT NULL REFERENCES sf_benefits(id) ON DELETE CASCADE,day TEXT NOT NULL,clicks INTEGER NOT NULL,PRIMARY KEY(bid,day))').run();
+}
+// Store only per-resource daily aggregates. No visitor identifier, IP, or arbitrary destination.
+export async function recordBenefitClick(db,d,json,t=now()){
+ if(typeof d.id!=='string'||!idPattern.test(d.id))return json({error:'资源编号无效'},400);
+ await init(db);await initClicks(db);
+ const day=new Date(t*1000).toISOString().slice(0,10);
+ const result=await q(db,'INSERT INTO sf_benefit_click_days(bid,day,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,day) DO UPDATE SET clicks=MIN(clicks+1,1000000)',day,d.id,t).run();
+ if(!result.meta.changes)return json({error:'福利已失效或不存在'},404);
+ return json({ok:true});
 }

@@ -1,5 +1,5 @@
 // Community leads are private until an operator reviews a separate catalog draft.
-import {BENEFITS,catalogAdmin,validateBenefitDraft,initBenefitCatalog} from './benefits.mjs';
+import {BENEFITS,validateBenefitDraft,initBenefitCatalog,publicBenefits} from './benefits.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const CAT=new Set(['cloud','ai','data','dev','learn']);
@@ -21,7 +21,13 @@ export async function initContributions(db){
 const fields='id,provider,title,category,url,note,state,decision,benefit_id,version,created,updated';
 export async function userContributions(db,uid,path,method,d,json){
  await initContributions(db);
- if(method==='GET'&&path==='benefit-leads')return json({items:(await q(db,'SELECT '+fields+' FROM sf_benefit_leads WHERE uid=? ORDER BY updated DESC LIMIT 30',uid).all()).results});
+ if(method==='GET'&&path==='benefit-leads'){
+  const rows=(await q(db,'SELECT '+fields+' FROM sf_benefit_leads WHERE uid=? ORDER BY updated DESC LIMIT 30',uid).all()).results;
+  const live=new Set((await publicBenefits(db)).items.map(x=>x.id));
+  const published=(await db.prepare('SELECT id,withdrawn,published FROM sf_benefit_catalog WHERE published IS NOT NULL').all()).results;
+  const prior=new Set(published.map(x=>x.id));
+  return json({items:rows.map(x=>({...x,catalog_state:x.benefit_id?(live.has(x.benefit_id)?'published':prior.has(x.benefit_id)?'unavailable':'draft'):null}))});
+ }
  if(method!=='POST')return json({error:'操作无效'},405);
  if(path==='benefit-lead-create'){
   const url=source(d?.url);

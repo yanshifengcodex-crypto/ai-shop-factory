@@ -936,3 +936,37 @@ test('Private support tickets enforce ownership, duplicate protection, replies a
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_pay_refunds').first()).n,0);
  }finally{DB.close()}
 });
+
+
+test('Community contributions remain private until independently reviewed and published',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path,data)=>worker.fetch(new Request(url+'/api/admin/benefits/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{...headers,Origin:url,'Content-Type':'application/json'}}),env);
+ const catalog=async()=>(await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items;
+ try{
+  assert.equal((await send('benefit-leads')).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/leads'),env)).status,401);
+  const a=cookie(await send('register',{nickname:'Lead A',agree:true})),b=cookie(await send('register',{nickname:'Lead B',agree:true}));
+  const input={provider:'Synthetic fixture',title:'PRIVATE_LEAD_FIXTURE',category:'cloud',url:'https://developers.cloudflare.com/workers/platform/limits/?ref=fixture#sample',note:'Synthetic local-only lead',confirm:true};
+  assert.equal((await send('benefit-lead-create',{...input,url:'http://localhost/'},a)).status,400);
+  const created=await send('benefit-lead-create',input,a);assert.equal(created.status,201);
+  const x=await created.json();assert.equal(x.url,'https://developers.cloudflare.com/workers/platform/limits/');
+  assert.equal((await send('benefit-lead-create',input,a)).status,409);
+  assert.deepEqual((await (await send('benefit-leads',undefined,b)).json()).items,[]);
+  assert.equal((await send('benefit-lead-withdraw',{id:x.id,version:1,confirm:true},b)).status,409);
+  assert.ok(!(await catalog()).some(y=>y.title===input.title));
+  const draft={id:'lead-test-fixture',provider:input.provider,title:input.title,category:'cloud',type:'trial',quota:'Synthetic fixture only',use:'Local testing',steps:'Check official source',risk:'Not a real offer',url:x.url};
+  assert.equal((await admin('leads/draft',{id:x.id,version:1,confirm:true,source_checked:false,draft})).status,400);
+  assert.equal((await admin('leads/draft',{id:x.id,version:1,confirm:true,source_checked:true,draft})).status,200);
+  assert.equal((await (await send('benefit-leads',undefined,a)).json()).items[0].state,'drafted');
+  assert.ok(!(await catalog()).some(y=>y.id===draft.id));
+  assert.equal((await admin('catalog/publish',{id:draft.id,version:1,source_checked:true,quota_checked:true,cost_checked:true})).status,200);
+  assert.ok((await catalog()).some(y=>y.id===draft.id));
+  const second=await (await send('benefit-lead-create',{...input,url:'https://supabase.com/pricing'},a)).json();
+  assert.equal((await send('benefit-lead-withdraw',{id:second.id,version:1,confirm:true},a)).status,200);
+  const third=await (await send('benefit-lead-create',{...input,url:'https://aws.amazon.com/free/'},a)).json();
+  assert.equal((await admin('leads/reject',{id:third.id,version:1,confirm:true,reason:'Synthetic local review'})).status,200);
+  assert.ok((await (await send('benefit-leads',undefined,a)).json()).items.some(y=>y.state==='rejected'));
+ }finally{DB.close()}
+});

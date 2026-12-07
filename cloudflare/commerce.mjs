@@ -42,7 +42,7 @@ export async function publicOffers(db,uid){
 }
 export async function customerCommerce(db,env,uid,path,method,d,json){
  await initCommerce(db);
- if(path==='orders'&&method==='GET')return json((await q(db,'SELECT r.id,r.offer_id,r.state,r.price,r.created,r.paid,o.title FROM sf_orders r JOIN sf_offers o ON o.id=r.offer_id WHERE r.uid=? ORDER BY r.created DESC LIMIT 50',uid).all()).results);
+ if(path==='orders'&&method==='GET')return json((await q(db,'SELECT r.id,r.offer_id,r.state,r.price,r.created,r.paid,o.title,o.summary,o.terms,o.state offer_state FROM sf_orders r JOIN sf_offers o ON o.id=r.offer_id WHERE r.uid=? ORDER BY r.created DESC,r.id LIMIT 50',uid).all()).results);
  if(method!=='POST'||!UUID.test(d?.id||''))return json({error:'请求无效'},400);
  if(path==='order-create'){
   const o=await q(db,"SELECT * FROM sf_offers WHERE id=? AND state='active'",d.id).first();

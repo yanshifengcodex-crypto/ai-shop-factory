@@ -15,6 +15,7 @@
    const article=make('article',null,'benefit-card');article.dataset.benefit=x.id;
    const tag=make('div',null,'benefit-card-tags');tag.append(make('span',categories[x.category]),make('span',types[x.type],'benefit-type'));
    article.append(tag,make('p',x.provider,'benefit-provider'),make('h3',x.title),make('p',x.quota,'benefit-quota'),make('p',x.use));
+   if(x.expires)article.append(make('p','活动截至：'+x.expires));
    const dl=make('dl');for(const [label,value] of [['如何领取',x.steps],['费用与限制',x.risk]])dl.append(make('dt',label),make('dd',value));article.append(dl);
    const proof=make('div',null,'benefit-proof');const observation=observations[x.id]||x.source_check;proof.append(make('p','官方资料核对：'+x.reviewed+(x.review_status==='review_due'?' · 待重新核对':'')),make('p',observation?(states[observation.state]||'需复核')+' · '+observation.checked:'尚无自动来源观察记录'));
    article.append(proof);

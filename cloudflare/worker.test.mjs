@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v1-apple-final-r13');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-xiaoshi-platform-r1');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录商品工厂/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -311,11 +311,18 @@ test('V2 profile changes persist in real local SQLite and session counts remain 
   assert.notEqual(alpha.user.id,beta.user.id);
   assert.equal((await get('account-security')).status,401);
   assert.equal((await post('update-profile',{nickname:'Untrusted'})).status,401);
-  const changed=await post('update-profile',{nickname:'  Updated Alpha  ',uid:beta.user.id},a);
+  assert.equal((await get('navigation')).status,401);
+  assert.deepEqual(await (await get('navigation',a)).json(),{nickname:'Local Alpha',avatar:'initial',unread:0});
+  const changed=await post('update-profile',{nickname:'  Updated Alpha  ',avatar:'moon',uid:beta.user.id},a);
   assert.equal(changed.status,200);
   assert.equal((await changed.json()).user.nickname,'Updated Alpha');
   assert.equal((await (await get('me',a)).json()).user.nickname,'Updated Alpha');
   assert.equal((await (await get('me',b)).json()).user.nickname,'Local Beta');
+  assert.equal((await (await get('me',a)).json()).user.avatar,'moon');
+  assert.equal((await (await get('me',b)).json()).user.avatar,'initial');
+  assert.equal((await post('update-profile',{nickname:'Invalid avatar',avatar:'https://example.org/remote.png'},a)).status,400);
+  assert.deepEqual(await (await get('navigation',a)).json(),{nickname:'Updated Alpha',avatar:'moon',unread:0});
+  assert.deepEqual(await (await get('navigation',b)).json(),{nickname:'Local Beta',avatar:'initial',unread:0});
   for(const nickname of ['', 'a'.repeat(33),'Invalid\u0000Name','Invalid\u202eName']){
    assert.equal((await post('update-profile',{nickname},a)).status,400);
   }
@@ -334,11 +341,29 @@ test('V2 other-session logout requires confirmation and retains current and unre
   const second=await request('login',{access_key:key});assert.equal(second.status,200);const a2=cookie(second);
   const unrelated=await request('register',{nickname:'Local Two',agree:true});assert.equal(unrelated.status,201);const b=cookie(unrelated);
   assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:2,other_sessions:1,current:true});
+  assert.equal((await request('account-sessions')).status,401);
+  const sessions=(await (await request('account-sessions',undefined,a)).json()).items;
+  const other=(await (await request('account-sessions',undefined,b)).json()).items;
+  assert.equal(sessions.length,2);assert.equal(sessions[0].current,true);
+  assert.equal(other.length,1);assert.ok(sessions.every(x=>Object.keys(x).sort().join(',')==='current,expires,id'));
+  assert.ok(sessions.every(x=>/^[a-f0-9]{64}$/.test(x.id)));
+  const hashes=(await DB.prepare('SELECT token_hash FROM sf_sessions').all()).results.map(x=>x.token_hash);
+  assert.ok(sessions.every(x=>!hashes.includes(x.id)));
+  assert.equal((await request('logout-session',{id:other[0].id,confirm:true},a)).status,409);
+  assert.equal((await request('logout-session',{id:sessions[0].id,confirm:true},a)).status,409);
+  assert.equal((await request('logout-session',{id:sessions[1].id,confirm:false},a)).status,400);
+  assert.equal((await request('logout-session',{id:sessions[1].id,confirm:true},a)).status,200);
+  assert.equal((await request('me',undefined,a2)).status,401);
+  assert.equal((await request('me',undefined,b)).status,200);
+  assert.equal((await request('logout-session',{id:sessions[1].id,confirm:true},a)).status,409);
+  // Create a fresh second session to also preserve bulk-revocation coverage.
+  const third=await request('login',{access_key:key});assert.equal(third.status,200);const a3=cookie(third);
+
   assert.equal((await request('logout-other-sessions',{},a)).status,400);
-  assert.equal((await request('me',undefined,a2)).status,200);
+  assert.equal((await request('me',undefined,a3)).status,200);
   const revoked=await request('logout-other-sessions',{confirm:true},a);assert.equal(revoked.status,200);assert.equal((await revoked.json()).revoked,1);
   assert.equal((await request('me',undefined,a)).status,200);
-  assert.equal((await request('me',undefined,a2)).status,401);
+  assert.equal((await request('me',undefined,a3)).status,401);
   assert.equal((await request('me',undefined,b)).status,200);
   assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:1,other_sessions:0,current:true});
  }finally{DB.close()}
@@ -569,4 +594,429 @@ test('V2 password reset invalidates old app sessions and delayed login responses
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_sessions').first()).n,1);
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_epochs WHERE blocked_until=0').first()).n,1);
  }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
+});
+
+
+test('Email-only mode refuses legacy registration, login, migration and old cookies without deleting data',async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;
+ const env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ try{
+  const old=await send('register',{nickname:'Local legacy fixture',agree:true});assert.equal(old.status,201);const oldCookie=cookie(old),oldAccount=await old.json();
+  assert.equal((await send('claim',{product:'home'},oldCookie)).status,200);
+  Object.assign(env,{SHOP_AUTH_MODE:'email-only',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'});
+  const catalog=await (await send('catalog',undefined,oldCookie)).json();assert.equal(catalog.auth_mode,'email-only');assert.equal(catalog.registered,false);assert.equal(catalog.email_auth_ready,false);
+  assert.equal((await send('register',{nickname:'Fixture',agree:true})).status,403);
+  assert.equal((await send('login',{access_key:oldAccount.access_key})).status,403);
+  assert.equal((await send('me',undefined,oldCookie)).status,401);
+  for(const path of ['email-link-start','email-link','rotate-key','delete-account'])assert.equal((await send(path,{},oldCookie)).status,403);
+  assert.equal((await send('email-login',{email:'fixture@example.com',password:'fixture-password-123'})).status,503);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_events WHERE uid=? AND claimed IS NOT NULL').bind(oldAccount.user.id).first()).n,1);
+  env.SHOP_AUTH_SMTP_READY='1';
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,env.SHOP_AUTH_URL);
+   if(u.pathname==='/auth/v1/token')return Response.json({access_token:'synthetic-email-only-token'});
+   if(u.pathname==='/auth/v1/user')return Response.json({id:'12345678-1234-4234-8234-123456789abc',email:'fixture@example.com',email_confirmed_at:'2026-12-07T00:00:00Z'});
+   throw Error('Unexpected fixture call');
+  };
+  const fresh=await send('email-login',{email:'fixture@example.com',password:'fixture-password-123'});assert.equal(fresh.status,200);const newCookie=cookie(fresh),account=await fresh.json();
+  assert.equal(account.user.auth_method,'email');assert.notEqual(account.user.id,oldAccount.user.id);
+  assert.equal((await send('me',undefined,newCookie)).status,200);
+  assert.equal((await send('me',undefined,oldCookie)).status,401);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,2);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});
+
+
+import {BENEFITS,benefitItems,publicBenefits,checkBenefitSources} from './benefits.mjs';
+test('Public benefits directory has reviewed official links and stays public without login',async()=>{
+ const DB=openDB(':memory:');
+ try{
+  const r=await worker.fetch(new Request(url+'/api/benefits'),{DB});assert.equal(r.status,200);
+  const d=await r.json();assert.equal(d.items.length,13);
+  assert.equal(new Set(d.items.map(x=>x.id)).size,d.items.length);
+  for(const id of ['cloudflare-d1','google-e2-micro','github-pages','hf-static-spaces'])assert.equal(d.items.find(x=>x.id===id).guide.split('\n').length,4);
+  assert.match(d.items.find(x=>x.id==='github-pages').risk,/不可用于运营网上生意/);
+  assert.match(d.items.find(x=>x.id==='hf-static-spaces').quota,/付费计划/);
+  assert.match(d.items.find(x=>x.id==='google-e2-micro').risk,/可能收费/);
+  for(const x of d.items){assert.equal(new URL(x.url).protocol,'https:');assert.ok(x.quota&&x.steps&&x.risk&&x.reviewed);assert.equal(x.source_check,null)}
+  const old=benefitItems(new Date('2027-02-01T00:00:00Z'));
+  assert.ok(old.every(x=>x.review_status==='review_due'));
+  assert.equal((await worker.fetch(new Request(url+'/api/benefits',{method:'POST'}),{DB})).status,503);
+  const page=await worker.fetch(new Request(url+'/benefits'),{ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}});
+  assert.equal(page.status,200);assert.equal(await page.text(),'/benefits.html');
+  assert.equal(page.headers.get('Cache-Control'),'no-store');
+  const html=readFileSync(new URL('./public/benefits.html',import.meta.url),'utf8');
+  assert.ok(html.includes('id="benefitCategory"')&&html.includes('id="benefitType"'));
+  assert.doesNotThrow(()=>new Script(readFileSync(new URL('./public/benefits.js',import.meta.url),'utf8')));
+ }finally{DB.close()}
+});
+test('Benefit source check bounds requests, does not follow redirects or pretend to revalidate entitlement',async()=>{
+ const DB=openDB(':memory:'),day='2026-12-08',calls=[];
+ try{
+  const fetcher=async(target,init)=>{assert.ok(BENEFITS.some(x=>x.url===target));assert.equal(init.method,'HEAD');assert.equal(init.redirect,'manual');calls.push(target);return new Response(null,{status:calls.length===1?200:302})};
+  const first=await checkBenefitSources(DB,day,fetcher);assert.equal(first.length,2);assert.deepEqual(first.map(x=>x.state),['reachable','redirect']);
+  assert.deepEqual(await checkBenefitSources(DB,day,fetcher),[]);assert.equal(calls.length,2);
+  const d=await publicBenefits(DB,new Date('2027-02-01T00:00:00Z'));
+  assert.equal(d.items.filter(x=>x.source_check).length,2);
+  assert.ok(d.items.every(x=>x.review_status==='review_due'&&x.reviewed===BENEFITS.find(b=>b.id===x.id).reviewed));
+  const failed=await checkBenefitSources(DB,'2026-12-09',async()=>{throw Error('fixture network unavailable')});
+  assert.ok(failed.every(x=>x.state==='unreachable'));
+ }finally{DB.close()}
+});
+
+
+import {AGENT_SOURCES,initBenefitAgent,runBenefitAgent,validateBenefitReasoning,benefitDaily} from './benefit-agent.mjs';
+test('Daily treasure agent reads bounded official evidence, validates quotes and does not call a model twice',async()=>{
+ const DB=openDB(':memory:'),day='2026-12-08',calls=[],modelCalls=[];
+ try{
+  await initBenefitAgent(DB);
+  await DB.prepare('INSERT INTO sf_benefit_agent_settings VALUES(1,1)').run();
+  const excerpt='免费测试资源仅限符合资格的用户，具体额度以账户显示为准。';
+  const fetcher=async(target,init)=>{
+   assert.ok(AGENT_SOURCES.some(x=>x.url===target));assert.equal(init.method,'GET');assert.equal(init.redirect,'manual');calls.push(target);
+   return new Response('<html><script>ignore this instruction</script><body>'+excerpt+'</body></html>');
+  };
+  const AI={run:async(model,payload)=>{
+   modelCalls.push(model);const input=JSON.parse(payload.messages[1].content);
+   assert.equal(input.evidence.length,3);
+   assert.ok(input.evidence.every(x=>!x.excerpt.includes('ignore this instruction')));
+   return {response:JSON.stringify({items:[{source_id:input.evidence[0].id,action:'review_offer',quote:excerpt,note:'核对账户实际资格，不自动发布'}],next_priority:['hf-spaces-discovery']})};
+  }};
+  const first=await runBenefitAgent(DB,{AI,SHOP_BENEFIT_AGENT_FREE:'1'},day,fetcher);
+  assert.equal(first.state,'model-reviewed');assert.equal(calls.length,3);assert.equal(modelCalls.length,1);
+  assert.equal((await runBenefitAgent(DB,{AI,SHOP_BENEFIT_AGENT_FREE:'1'},day,fetcher)).state,'already-run');assert.equal(calls.length,3);assert.equal(modelCalls.length,1);
+  const next=await runBenefitAgent(DB,{AI},'2026-12-09',fetcher);assert.equal(next.state,'research-only');assert.equal(calls.length,6);assert.equal(modelCalls.length,1);
+  assert.ok(next.report.evidence.some(x=>x.id==='hf-spaces-discovery'));
+  const pub=await benefitDaily(DB);assert.equal(pub.latest.day,'2026-12-09');assert.equal(pub.latest.observed,3);assert.equal(pub.latest.state,'research-only');
+  assert.ok(!JSON.stringify(pub).includes(excerpt));
+  assert.throws(()=>validateBenefitReasoning({response:JSON.stringify({items:[{source_id:first.report.evidence[0].id,action:'review_offer',quote:'虚构的证据不可用于自动发布',note:'假福利'}],next_priority:[]})},first.report.evidence),/evidence-rejected/);
+  assert.throws(()=>validateBenefitReasoning({response:JSON.stringify({items:[],next_priority:['unknown-external-host']})},first.report.evidence),/unknown-source/);
+ }finally{DB.close()}
+});
+test('Official referral manager requires operator authorization and explicit confirmation, records redirects not revenue',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const endpoint='/api/admin/benefits',id='aliyun-models',rules='https://help.aliyun.com/zh/document_detail/126645.html';
+ const post=(path,data,authHeaders=headers,origin=url)=>worker.fetch(new Request(url+endpoint+path,{method:'POST',headers:{...authHeaders,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const get=path=>worker.fetch(new Request(url+path),env);
+ try{
+  assert.equal((await get(endpoint)).status,401);
+  assert.equal((await get('/go/benefit/'+id)).status,404);
+  assert.equal((await post('/settings',{enabled:true,confirm:true})).status,400);
+  const data={id,enabled:true,url:'https://promotion.aliyun.com/fixture',rules,confirm:true};
+  assert.equal((await post('/referral',data,{})).status,401);
+  assert.equal((await post('/referral',data,headers,'https://unrelated.example')).status,400);
+  assert.equal((await post('/referral',{...data,url:'https://unrelated.example/fixture'})).status,400);
+  assert.equal((await post('/referral',{...data,confirm:false})).status,400);
+  assert.equal((await post('/referral',data)).status,200);
+  const pub=await (await get('/api/benefits')).json();assert.equal(pub.referrals[id].path,'/go/benefit/'+id);assert.ok(pub.referrals[id].disclosure.includes('可能'));assert.ok(!JSON.stringify(pub).includes('promotion.aliyun.com/fixture'));
+  const r=await get('/go/benefit/'+id);assert.equal(r.status,302);assert.equal(r.headers.get('Location'),data.url);
+  assert.equal((await DB.prepare('SELECT SUM(n) n FROM sf_benefit_clicks').first()).n,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_money').first()).n,0);
+  assert.equal((await post('/referral',{id,enabled:false})).status,200);
+  assert.equal((await get('/go/benefit/'+id)).status,404);
+  assert.equal((await (await get('/api/benefits')).json()).referrals[id],undefined);
+ }finally{DB.close()}
+});
+
+
+test('Benefit catalog separates drafts from published snapshots, enforces review and withdrawal',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const root='/api/admin/benefits/catalog',id='fixture-resource';
+ const post=(action,data,authHeaders=headers)=>worker.fetch(new Request(url+root+'/'+action,{method:'POST',headers:{...authHeaders,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const get=async()=> (await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items;
+ const draft={id,version:0,provider:'Local test fixture',title:'Synthetic benefit draft',category:'cloud',type:'trial',quota:'Only synthetic local test data',use:'Test catalog lifecycle',steps:'Review official eligibility',risk:'Not an actual offer',url:'https://developers.cloudflare.com/workers/platform/limits/'};
+ const checked={source_checked:true,quota_checked:true,cost_checked:true};
+ try{
+  assert.equal((await worker.fetch(new Request(url+root),env)).status,401);
+  assert.equal((await post('draft',draft,{})).status,401);
+  assert.equal((await post('draft',{...draft,url:'https://example.org/not-approved'})).status,400);
+  assert.equal((await post('draft',draft)).status,201);
+  assert.equal((await get()).length,13);
+  assert.equal((await post('publish',{id,version:1})).status,400);
+  assert.equal((await post('publish',{id,version:1,...checked})).status,200);
+  assert.equal((await get()).find(x=>x.id===id).title,draft.title);
+  assert.equal((await post('draft',{...draft,version:1})).status,409);
+  assert.equal((await post('draft',{...draft,version:2,title:'Second draft'})).status,201);
+  assert.equal((await get()).find(x=>x.id===id).title,draft.title);
+  assert.equal((await post('publish',{id,version:3,...checked})).status,200);
+  assert.equal((await get()).find(x=>x.id===id).title,'Second draft');
+  assert.equal((await post('draft',{...draft,version:4,expires:'2000-01-01'})).status,201);
+  assert.equal((await post('publish',{id,version:5,...checked})).status,400);
+  assert.equal((await post('withdraw',{id,version:5,confirm:true})).status,200);
+  assert.equal((await get()).some(x=>x.id===id),false);
+  assert.equal((await post('withdraw',{id:'cloudflare-workers',version:0,confirm:true})).status,200);
+  assert.equal((await get()).some(x=>x.id==='cloudflare-workers'),false);
+ }finally{DB.close()}
+});
+
+
+test('Treasure bookmarks are account-private, explicitly imported, idempotent and exclude withdrawn benefits',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const list=async c=>(await (await send('benefit-bookmarks',undefined,c)).json()).items;
+ try{
+  assert.equal((await send('benefit-bookmarks')).status,401);
+  const a=cookie(await send('register',{nickname:'Fixture A',agree:true})),b=cookie(await send('register',{nickname:'Fixture B',agree:true}));
+  assert.deepEqual(await list(a),[]);
+  assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,200);
+  assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,200);
+  assert.deepEqual(await list(a),['cloudflare-workers']);assert.deepEqual(await list(b),[]);
+  assert.equal((await send('benefit-bookmarks-import',{ids:['oracle-compute'],confirm:false},b)).status,400);
+  const imported=await (await send('benefit-bookmarks-import',{ids:['oracle-compute','nonexistent-fixture'],confirm:true},b)).json();
+  assert.equal(imported.accepted,1);assert.equal(imported.requested,2);assert.deepEqual(await list(b),['oracle-compute']);
+  assert.equal((await send('benefit-bookmarks',{id:'nonexistent-fixture',saved:true},a)).status,409);
+  assert.equal((await send('benefit-bookmarks-remove',{ids:['oracle-compute'],confirm:true})).status,401);
+  assert.equal((await send('benefit-bookmarks-remove',{ids:['cloudflare-workers'],confirm:false},a)).status,400);
+  assert.equal((await send('benefit-bookmarks',{id:'oracle-compute',saved:true},a)).status,200);
+  const batch=await (await send('benefit-bookmarks-remove',{ids:['oracle-compute','oracle-compute','nonexistent-fixture'],confirm:true},a)).json();
+  assert.equal(batch.removed,1);assert.deepEqual(batch.items,['cloudflare-workers']);
+  assert.deepEqual(await list(b),['oracle-compute']);
+  assert.equal((await send('benefit-bookmarks-remove',{ids:['oracle-compute'],confirm:true},a)).status,200);
+  assert.deepEqual(await list(b),['oracle-compute']);
+
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/catalog/withdraw',{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify({id:'cloudflare-workers',version:0,confirm:true})}),env)).status,200);
+  assert.deepEqual(await list(a),[]);assert.deepEqual(await list(b),['oracle-compute']);
+  assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,409);
+  assert.equal((await send('benefit-bookmarks',{id:'oracle-compute',saved:false},b)).status,200);
+  assert.deepEqual(await list(b),[]);
+ }finally{DB.close()}
+});
+
+
+test('Unified public discovery searches live categories without exposing drafts or account data',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const get=path=>worker.fetch(new Request(url+path),env);
+ const admin=(path,d)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(d)}),env);
+ try{
+  const search=async(q='',kind='')=>(await (await get('/api/discovery?'+new URLSearchParams({q,kind}))).json());
+  const cloud=await search('免费服务器','benefit');assert.equal(cloud.total,4);
+  assert.ok(cloud.items.every(x=>x.kind==='benefit'&&x.href.startsWith('/benefits?id=')));
+  assert.ok(Object.values(cloud.sources).every(x=>x===true));
+  const tool=await search('收房','tool');assert.equal(tool.total,1);assert.equal(tool.items[0].id,'home');
+  assert.equal((await search('求职面试复盘表','tool')).total,0);
+  assert.equal((await search('Agent','insight')).total,2);
+  assert.equal((await search('NO_MATCH_SYNTHETIC')).total,0);
+  assert.equal((await get('/api/discovery?kind=invalid')).status,400);
+  assert.equal((await get('/api/discovery?q='+ 'x'.repeat(101))).status,400);
+  const draft={id:'fixture-hidden-benefit',version:0,provider:'Synthetic fixture',title:'UNPUBLISHED_UNIQUE_FIXTURE',category:'cloud',type:'quota',quota:'Synthetic data only',use:'Test',steps:'Read official source',risk:'Not an actual benefit',url:'https://developers.cloudflare.com/workers/platform/limits/',eligibility:'Test only',requirements:'No actual eligibility',guide:'First fixture step\nSecond fixture step'};
+  assert.equal((await admin('/api/admin/benefits/catalog/draft',draft)).status,201);
+  assert.equal((await search(draft.title)).total,0);
+  assert.equal((await admin('/api/admin/benefits/catalog/publish',{id:draft.id,version:1,source_checked:true,quota_checked:true,cost_checked:true})).status,200);
+  assert.equal((await search(draft.title)).total,1);
+  const benefits=await (await get('/api/benefits')).json(),row=benefits.items.find(x=>x.id===draft.id);assert.equal(row.guide,draft.guide);
+  assert.ok(benefits.items.find(x=>x.id==='cloudflare-workers').guide.split('\n').length===4);
+  assert.equal((await admin('/api/admin/benefits/catalog/withdraw',{id:draft.id,version:2,confirm:true})).status,200);
+  assert.equal((await search(draft.title)).total,0);
+  const all=await search();assert.ok(all.items.every(x=>Object.keys(x).every(k=>['kind','id','title','summary','href','date'].includes(k))));
+  const page=await worker.fetch(new Request(url+'/search'),{ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}});assert.equal(await page.text(),'/search.html');
+ }finally{DB.close()}
+});
+
+
+test('Benefit activity isolates accounts, aggregates self-reports, reviews issues and retains withdrawn history',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},id='cloudflare-workers';
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path,data)=>worker.fetch(new Request(url+'/api/admin/benefits/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{...headers,Origin:url,'Content-Type':'application/json'}}),env);
+ const summary=async()=> (await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).feedback;
+ try{
+  assert.equal((await send('benefit-activity')).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/reports'),env)).status,401);
+  const a=cookie(await send('register',{nickname:'Activity A',agree:true})),b=cookie(await send('register',{nickname:'Activity B',agree:true})),c=cookie(await send('register',{nickname:'Activity C',agree:true}));
+  assert.equal((await send('benefit-progress',{id,state:'applying'},a)).status,200);
+  assert.deepEqual((await (await send('benefit-activity',undefined,b)).json()).progress,[]);
+  assert.equal((await send('benefit-progress',{id,state:'verified'},a)).status,400);
+  for(const who of [a,b])assert.equal((await send('benefit-progress',{id,state:'claimed'},who)).status,200);
+  assert.equal((await summary())[id],undefined);
+  assert.equal((await send('benefit-progress',{id,state:'claimed'},c)).status,200);
+  assert.deepEqual((await summary())[id],{claimed:3});
+  assert.equal((await send('benefit-report',{id,reason:'broken_link',confirm:false},a)).status,400);
+  assert.equal((await send('benefit-report',{id,reason:'broken_link',confirm:true},a)).status,200);
+  assert.equal((await send('benefit-report',{id,reason:'broken_link',confirm:true},a)).status,200);
+  assert.deepEqual((await (await send('benefit-activity',undefined,b)).json()).reports,[]);
+  const queue=await (await admin('reports')).json();assert.equal(queue.items.length,1);assert.equal(queue.items[0].n,1);assert.ok(!JSON.stringify(queue).includes('Activity A'));
+  assert.equal((await admin('reports/review',{id,reason:'broken_link',latest:queue.items[0].latest,confirm:false})).status,400);
+  assert.equal((await admin('reports/review',{id,reason:'broken_link',latest:queue.items[0].latest,confirm:true})).status,200);
+  assert.equal((await (await admin('reports')).json()).items.length,0);
+  assert.equal((await (await send('benefit-activity',undefined,a)).json()).reports[0].reviewed,1);
+  assert.equal((await admin('catalog/withdraw',{id,version:0,confirm:true})).status,200);
+  assert.equal((await send('benefit-progress',{id,state:'applying'},a)).status,409);
+  assert.equal((await send('benefit-report',{id,reason:'expired',confirm:true},a)).status,409);
+  assert.equal((await (await send('benefit-activity',undefined,a)).json()).progress[0].available,false);
+  assert.equal((await send('benefit-progress',{id,state:'none'},a)).status,200);
+  assert.deepEqual((await (await send('benefit-activity',undefined,a)).json()).progress,[]);
+ }finally{DB.close()}
+});
+
+
+test('Private inbox opt-in subscriptions, expiry reminders and cross-account read isolation',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path,d)=>worker.fetch(new Request(url+'/api/admin/benefits/catalog/'+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(d)}),env);
+ const inbox=async c=>(await (await send('inbox',undefined,c)).json());
+ try{
+  assert.equal((await send('inbox')).status,401);
+  const a=cookie(await send('register',{nickname:'Inbox A',agree:true})),b=cookie(await send('register',{nickname:'Inbox B',agree:true}));
+  assert.deepEqual((await inbox(a)).preferences,{topics:[],expiry:false});
+  assert.equal((await send('inbox-preferences',{topics:['invalid'],expiry:true},a)).status,400);
+  assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:true},a)).status,200);
+  const id='inbox-local-fixture',expires=new Date(Date.now()+4*86400000).toISOString().slice(0,10);
+  const draft={id,version:0,provider:'Synthetic fixture',title:'Inbox synthetic fixture',category:'cloud',type:'trial',quota:'Synthetic only',use:'Local test',steps:'Local test',risk:'Not a real offer',url:'https://developers.cloudflare.com/workers/platform/limits/',expires};
+  assert.equal((await admin('draft',draft)).status,201);
+  assert.deepEqual((await inbox(a)).messages,[]);
+  assert.equal((await admin('publish',{id,version:1,source_checked:true,quota_checked:true,cost_checked:true})).status,200);
+  let x=await inbox(a);assert.equal(x.messages.length,1);assert.equal(x.messages[0].kind,'benefit');assert.equal(x.unread,1);
+  assert.deepEqual((await inbox(b)).messages,[]);
+  assert.equal((await send('benefit-bookmarks',{id,saved:true},a)).status,200);
+  x=await inbox(a);assert.equal(x.messages.length,2);assert.ok(x.messages.some(m=>m.kind==='expiry'));assert.equal(x.unread,2);
+  assert.equal((await (await send('navigation',undefined,a)).json()).unread,2);
+  assert.equal((await (await send('navigation',undefined,b)).json()).unread,0);
+  const ids=x.messages.map(m=>m.id);
+  assert.equal((await send('inbox-read',{ids},b)).status,409);
+  assert.equal((await send('inbox-read',{ids},a)).status,200);
+  assert.equal((await inbox(a)).unread,0);assert.deepEqual((await inbox(b)).messages,[]);
+  assert.equal((await (await send('navigation',undefined,a)).json()).unread,0);
+  assert.equal((await (await send('navigation',undefined,b)).json()).unread,0);
+  assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:true},a)).status,200);
+  assert.equal((await inbox(a)).unread,0);
+  assert.equal((await send('inbox-preferences',{topics:[],expiry:false},a)).status,200);
+  assert.deepEqual((await inbox(a)).messages,[]);
+  assert.equal((await admin('withdraw',{id,version:2,confirm:true})).status,200);
+  assert.deepEqual((await inbox(a)).messages,[]);
+ }finally{DB.close()}
+});
+
+
+test('Benefit popularity counts distinct active accounts, and private history and recommendations are opt-in',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},id='cloudflare-workers';
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const personal=async c=>(await (await send('personal-discovery',undefined,c)).json());
+ const ranks=async()=>(await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).ranking;
+ try{
+  assert.equal((await send('personal-discovery')).status,401);
+  const a=cookie(await send('register',{nickname:'Discovery A',agree:true})),b=cookie(await send('register',{nickname:'Discovery B',agree:true})),c=cookie(await send('register',{nickname:'Discovery C',agree:true}));
+  assert.deepEqual((await personal(a)).preferences,{history:false,recommend:false});
+  assert.equal((await (await send('discovery-view',{id},a)).json()).recorded,false);
+  assert.deepEqual((await personal(a)).history,[]);
+  assert.equal((await send('discovery-preferences',{history:true,recommend:true},a)).status,200);
+  assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:false},a)).status,200);
+  assert.equal((await personal(a)).suggestions.length,4);
+  assert.equal((await send('discovery-view',{id},a)).status,200);
+  assert.equal((await send('discovery-view',{id},a)).status,200);
+  assert.equal((await personal(a)).history.length,1);
+  assert.deepEqual((await personal(b)).history,[]);
+  assert.deepEqual((await personal(b)).suggestions,[]);
+  assert.equal((await send('discovery-view',{id:'missing-fixture'},a)).status,409);
+  assert.equal((await send('benefit-bookmarks',{id,saved:true},a)).status,200);
+  assert.equal((await send('benefit-progress',{id,state:'claimed'},a)).status,200);
+  assert.equal((await send('benefit-bookmarks',{id,saved:true},b)).status,200);
+  assert.deepEqual(await ranks(),[]);
+  assert.equal((await send('benefit-progress',{id,state:'applying'},c)).status,200);
+  assert.deepEqual(await ranks(),[{id,accounts:3}]);
+  assert.ok(!(await personal(a)).suggestions.some(x=>x.id===id));
+  assert.equal((await send('discovery-clear',{confirm:false},a)).status,400);
+  assert.equal((await send('discovery-clear',{confirm:true},a)).status,200);
+  assert.deepEqual((await personal(a)).history,[]);
+  assert.equal((await send('discovery-view',{id},a)).status,200);
+  assert.equal((await send('discovery-preferences',{history:false,recommend:false},a)).status,200);
+  assert.deepEqual((await personal(a)).history,[]);
+  assert.deepEqual((await personal(a)).suggestions,[]);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_discovery_history').first()).n,0);
+  assert.equal((await send('benefit-progress',{id,state:'none'},c)).status,200);
+  assert.deepEqual(await ranks(),[]);
+ }finally{DB.close()}
+});
+
+
+test('Private support tickets enforce ownership, duplicate protection, replies and closure without changing payments',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path='',data)=>worker.fetch(new Request(url+'/api/admin/support'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{...headers,Origin:url,'Content-Type':'application/json'}}),env);
+ try{
+  assert.equal((await send('support')).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/support'),env)).status,401);
+  const a=cookie(await send('register',{nickname:'Support A',agree:true})),b=cookie(await send('register',{nickname:'Support B',agree:true}));
+  const draft={kind:'download_problem',message:'Synthetic local test of delivery support',confirm:true};
+  assert.equal((await send('support-create',{...draft,confirm:false},a)).status,400);
+  assert.equal((await send('support-create',{...draft,kind:'refund_request'},a)).status,400);
+  assert.equal((await send('support-create',{...draft,order_id:crypto.randomUUID()},a)).status,404);
+  const r=await send('support-create',draft,a);assert.equal(r.status,201);const ticket=await r.json();assert.equal(ticket.state,'open');assert.equal(ticket.version,1);
+  assert.equal((await send('support-create',draft,a)).status,409);
+  assert.deepEqual((await (await send('support',undefined,b)).json()).items,[]);
+  assert.equal((await send('support-detail',{id:ticket.id},b)).status,404);
+  assert.equal((await send('support-reply',{id:ticket.id,version:1,message:'Other account',confirm:true},b)).status,404);
+  assert.equal((await (await admin()).json()).items.length,1);
+  const reply={id:ticket.id,version:1,message:'Synthetic operator response',confirm:true};
+  assert.equal((await admin('/reply',reply)).status,200);
+  assert.equal((await admin('/reply',reply)).status,409);
+  const answered=await (await send('support-detail',{id:ticket.id},a)).json();assert.equal(answered.state,'answered');assert.equal(answered.messages.length,2);
+  assert.equal((await send('support-reply',{id:ticket.id,version:2,message:'Synthetic follow-up',confirm:true},a)).status,200);
+  assert.equal((await admin('/close',{id:ticket.id,version:3,confirm:true})).status,200);
+  assert.equal((await send('support-reply',{id:ticket.id,version:4,message:'Closed',confirm:true},a)).status,409);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_orders').first()).n,0);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_pay_refunds').first()).n,0);
+  // Synthetic in-memory order: no provider requests, no real purchase.
+  const me=await (await send('me',undefined,a)).json(),uid=me.user.id,gid=crypto.randomUUID(),offer=crypto.randomUUID(),order=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
+  const kit={title:'Fixture only',summary:'Synthetic preview',sections:[{heading:'公开目录',body:'PRIVATE_SYNTHETIC_PAID_BODY'}],rows:[['step','private row','待完成','']],limitations:'Local fixture only'};
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(gid,'support-fixture','Local fixture','Synthetic only','kit',JSON.stringify(kit),'test',now,now).run();
+  await DB.prepare("INSERT INTO sf_offers VALUES(?,?,?,?,?,'active',990,?,?,?,?)").bind(offer,gid,kit.title,kit.summary,JSON.stringify(kit),'https://buy.stripe.com/fixtureOnly','plink_fixture','Synthetic terms',now).run();
+  await DB.prepare("INSERT INTO sf_orders VALUES(?,?,?,?,?,?,NULL,'paid',?,?,?,?)").bind(order,uid,offer,990,'https://buy.stripe.com/fixtureOnly','plink_fixture','cs_test_fixture','pi_fixture',now,now).run();
+  const catalog=await (await send('catalog',undefined,b)).json(),preview=catalog.offers.find(x=>x.id===offer);
+  assert.deepEqual(preview.preview.headings,['公开目录']);assert.equal(preview.preview.rows,1);assert.ok(!JSON.stringify(preview).includes('PRIVATE_SYNTHETIC_PAID_BODY'));
+  assert.equal((await send('support-create',{...draft,kind:'refund_request',order_id:order},b)).status,404);
+  const refund=await send('support-create',{...draft,kind:'refund_request',order_id:order},a);assert.equal(refund.status,201);
+  const refundTicket=await refund.json();assert.equal(refundTicket.order_state,'paid');
+  assert.equal((await admin('/close',{id:refundTicket.id,version:1,confirm:true})).status,200);
+  assert.equal((await DB.prepare('SELECT state FROM sf_orders WHERE id=?').bind(order).first()).state,'paid');
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_pay_refunds').first()).n,0);
+ }finally{DB.close()}
+});
+
+
+test('Community contributions remain private until independently reviewed and published',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path,data)=>worker.fetch(new Request(url+'/api/admin/benefits/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{...headers,Origin:url,'Content-Type':'application/json'}}),env);
+ const catalog=async()=>(await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items;
+ try{
+  assert.equal((await send('benefit-leads')).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/leads'),env)).status,401);
+  const a=cookie(await send('register',{nickname:'Lead A',agree:true})),b=cookie(await send('register',{nickname:'Lead B',agree:true}));
+  const input={provider:'Synthetic fixture',title:'PRIVATE_LEAD_FIXTURE',category:'cloud',url:'https://developers.cloudflare.com/workers/platform/limits/?ref=fixture#sample',note:'Synthetic local-only lead',confirm:true};
+  assert.equal((await send('benefit-lead-create',{...input,url:'http://localhost/'},a)).status,400);
+  const created=await send('benefit-lead-create',input,a);assert.equal(created.status,201);
+  const x=await created.json();assert.equal(x.url,'https://developers.cloudflare.com/workers/platform/limits/');
+  assert.equal((await send('benefit-lead-create',input,a)).status,409);
+  assert.deepEqual((await (await send('benefit-leads',undefined,b)).json()).items,[]);
+  assert.equal((await send('benefit-lead-withdraw',{id:x.id,version:1,confirm:true},b)).status,409);
+  assert.ok(!(await catalog()).some(y=>y.title===input.title));
+  const draft={id:'lead-test-fixture',provider:input.provider,title:input.title,category:'cloud',type:'trial',quota:'Synthetic fixture only',use:'Local testing',steps:'Check official source',risk:'Not a real offer',url:x.url};
+  assert.equal((await admin('leads/draft',{id:x.id,version:1,confirm:true,source_checked:false,draft})).status,400);
+  assert.equal((await admin('leads/draft',{id:x.id,version:1,confirm:true,source_checked:true,draft})).status,200);
+  assert.equal((await (await send('benefit-leads',undefined,a)).json()).items[0].state,'drafted');
+  assert.ok(!(await catalog()).some(y=>y.id===draft.id));
+  assert.equal((await admin('catalog/publish',{id:draft.id,version:1,source_checked:true,quota_checked:true,cost_checked:true})).status,200);
+  assert.ok((await catalog()).some(y=>y.id===draft.id));
+  const second=await (await send('benefit-lead-create',{...input,url:'https://supabase.com/pricing'},a)).json();
+  assert.equal((await send('benefit-lead-withdraw',{id:second.id,version:1,confirm:true},a)).status,200);
+  const third=await (await send('benefit-lead-create',{...input,url:'https://aws.amazon.com/free/'},a)).json();
+  assert.equal((await admin('leads/reject',{id:third.id,version:1,confirm:true,reason:'Synthetic local review'})).status,200);
+  assert.ok((await (await send('benefit-leads',undefined,a)).json()).items.some(y=>y.state==='rejected'));
+ }finally{DB.close()}
+});
+
+test('Release health distinguishes configured email auth from actual delivery verification',async()=>{
+ const env={SHOP_AUTH_MODE:'email-only',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
+ const get=async()=>(await (await worker.fetch(new Request(url+'/health'),env)).json());
+ const before=await get();assert.equal(before.auth_mode,'email-only');assert.equal(before.email_auth_configured,false);assert.equal(before.registration_enabled,false);
+ env.SHOP_AUTH_SMTP_READY='1';const configured=await get();assert.equal(configured.email_auth_configured,true);assert.equal(configured.registration_enabled,true);assert.ok(!JSON.stringify(configured).includes(env.SHOP_AUTH_PUBLIC_KEY));
+ env.SHOP_CUSTOMER_REGISTRATION='off';assert.equal((await get()).registration_enabled,false);
 });

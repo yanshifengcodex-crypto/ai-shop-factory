@@ -11,7 +11,7 @@ const dir=await mkdtemp(join(tmpdir(),'shop-cn-')),base='http://127.0.0.1:18766'
 const researchToken='ci-local-research-only-token-123456789';
 let proc;
 async function start(){
- proc=spawn(process.execPath,['domestic/server.mjs'],{env:{...process.env,SHOP_PASSWORD:password,PORT:'18766',HOST:'127.0.0.1',SHOP_PUBLIC_ORIGIN:base,SHOP_DB:dbpath,SHOP_CRON:'off',SHOP_CUSTOMER_REGISTRATION:'on',SHOP_CN_AI_ALLOW:'0',SHOP_RESEARCH_TOKEN:researchToken},stdio:['ignore','inherit','inherit']});
+ proc=spawn(process.execPath,['domestic/server.mjs'],{env:{...process.env,SHOP_PASSWORD:password,PORT:'18766',HOST:'127.0.0.1',SHOP_PUBLIC_ORIGIN:base,SHOP_DB:dbpath,SHOP_CRON:'off',SHOP_CUSTOMER_REGISTRATION:'on',SHOP_AUTH_MODE:'legacy',SHOP_AUTH_SMTP_READY:'0',SHOP_CN_AI_ALLOW:'0',SHOP_RESEARCH_TOKEN:researchToken},stdio:['ignore','inherit','inherit']});
  for(let i=0;i<100;i++){try{const r=await fetch(base+'/health');if(r.ok)return await r.json()}catch{}if(proc.exitCode!==null)throw Error('server exited');await new Promise(r=>setTimeout(r,100))}
  throw Error('server not ready');
 }
@@ -20,7 +20,7 @@ const auth={Authorization:'Basic '+btoa('shop:'+password)};
 const get=(path,cookie)=>fetch(base+path,{headers:cookie?{Cookie:cookie}:auth});
 const post=(path,data,cookie)=>fetch(base+path,{method:'POST',headers:{...(cookie?{Cookie:cookie}:auth),Origin:base,'Content-Type':'application/json'},body:JSON.stringify(data)});
 try{
- const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v8');assert.equal(h.ui_release,'v1-apple-final-r13');
+ const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v8');assert.equal(h.ui_release,'v2-xiaoshi-platform-r1');
  assert.equal((await fetch(base+'/')).status,200);
  assert.equal((await fetch(base+'/api/admin/growth')).status,401);
  const r=await post('/api/customer/register',{nickname:'本地测试A',agree:true});assert.equal(r.status,201,await r.clone().text());const cookie=r.headers.get('set-cookie').split(';')[0];

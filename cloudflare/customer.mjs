@@ -1,3 +1,8 @@
+import {userContributions} from './contributions.mjs';
+import {userSupport} from './support.mjs';
+import {userDiscovery} from './personal-discovery.mjs';
+import {userInbox,inboxSnapshot} from './inbox.mjs';
+import {benefitBookmarks,userBenefitActivity} from './benefits.mjs';
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
 import {listGoods,userGoods,initGoods} from './goods.mjs';
 import {attributionStatement} from './growth.mjs';
@@ -29,6 +34,7 @@ export async function initCustomers(db){
  'CREATE TABLE IF NOT EXISTS sf_email_identities(subject TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE REFERENCES sf_users(id) ON DELETE CASCADE)',
  'CREATE TABLE IF NOT EXISTS sf_sessions(token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, expires INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS sf_sessions_uid ON sf_sessions(uid)',
+ 'CREATE TABLE IF NOT EXISTS sf_profiles(uid TEXT PRIMARY KEY REFERENCES sf_users(id) ON DELETE CASCADE,avatar TEXT NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_email_epochs(k TEXT PRIMARY KEY, generation TEXT NOT NULL, blocked_until INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_limits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_events(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, pid TEXT NOT NULL, variant TEXT NOT NULL, delivered INTEGER NOT NULL, claimed INTEGER, helpful INTEGER, PRIMARY KEY(uid,pid))',
@@ -61,9 +67,9 @@ async function session(db,req,uid,keyHash,epoch=null){
  const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)'+(epoch?epochGuard:''),...args,...(epoch?[epoch.k,epoch.generation,now]:[]))]);
  return result[1].meta.changes===1?cookie(req,value,SESSION_TTL):null;
 }
-async function current(db,req){
+async function current(db,req,emailOnly=false){
  const t=token(req);if(!t)return null;
- return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?",await digest(t),Math.floor(Date.now()/1000)).first();
+ return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?"+(emailOnly?' AND e.uid IS NOT NULL':''),await digest(t),Math.floor(Date.now()/1000)).first();
 }
 function product(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)throw Error('商品不存在');return p}
 async function available(db,id){
@@ -95,7 +101,7 @@ const response=(json,data,status=200,setCookie)=>{const r=json(data,status);if(s
 // provider acceptance have passed. No credentials or provider access tokens are stored in D1.
 export function emailAuthConfig(env){
  const url=env.SHOP_AUTH_URL,key=env.SHOP_AUTH_PUBLIC_KEY;
- if(env.SHOP_AUTH_MODE!=='email'||env.SHOP_AUTH_SMTP_READY!=='1'||typeof url!=='string'||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/?$/.test(url)||typeof key!=='string'||key.length<20||key.length>4096||/[\r\n]/.test(key))return null;
+ if(!['email','email-only'].includes(env.SHOP_AUTH_MODE)||env.SHOP_AUTH_SMTP_READY!=='1'||typeof url!=='string'||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/?$/.test(url)||typeof key!=='string'||key.length<20||key.length>4096||/[\r\n]/.test(key))return null;
  return {origin:url.replace(/\/$/,''),key};
 }
 function authEmail(d){const email=field(d,'email',254).toLowerCase();if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Error('字段无效：email');return email}
@@ -246,14 +252,15 @@ async function linkEmailFlow(req,env,db,user,path,d,json){
 }
 
 export async function customer(req,env,{json,body}){
- const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method;
+ const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method,emailOnly=env.SHOP_AUTH_MODE==='email-only';
  if(!db)return json({error:'用户数据库未配置'},503);
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
  try{
   await initCustomers(db);
-  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),checkout_configured:commerceConfigured(env)})}
+  if(method==='GET'&&path==='catalog'){const u=await current(db,req,emailOnly);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:emailOnly?'email-only':env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),checkout_configured:commerceConfigured(env)})}
   if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json);
-  if(method==='POST'&&['register','login'].includes(path)){
+  if(emailOnly&&method==='POST'&&['register','login','email-link-start','email-link','rotate-key','delete-account'].includes(path))return json({error:'请使用新版邮箱账号服务'},403);
+   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'auth:'+ip,20,900))return json({error:'尝试过多，请15分钟后重试'},429);
    if(path==='register'){
@@ -273,16 +280,30 @@ export async function customer(req,env,{json,body}){
    const signed=await session(db,req,u.id,keyHash);if(!signed)return json({error:'密钥已变更，请重新登录'},409);
    return response(json,{user:u},200,signed);
   }
-  const user=await current(db,req);
+  const user=await current(db,req,emailOnly);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='benefit-leads')return userContributions(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='support')return userSupport(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='personal-discovery')return userDiscovery(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='navigation'){const profile=await stmt(db,'SELECT avatar FROM sf_profiles WHERE uid=?',uid).first();let unread=null;try{unread=(await inboxSnapshot(db,uid)).unread}catch{}return json({nickname:user.nickname,avatar:profile?.avatar||'initial',unread})}
+  if(method==='GET'&&path==='inbox')return userInbox(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='benefit-activity')return userBenefitActivity(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='benefit-bookmarks')return benefitBookmarks(db,uid,path,method,null,json);
   if(method==='GET'&&path==='orders')return customerCommerce(db,env,uid,path,method,null,json);
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
   if(method==='GET'&&path==='library-history'){
    await initGoods(db);
    const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state='published' ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
    return json({items:rows,limit:100,note:'获取内容记录，不代表设备已保存文件'});
+  }
+  if(method==='GET'&&path==='account-sessions'){
+   const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   const rows=(await stmt(db,'SELECT token_hash,expires FROM sf_sessions WHERE uid=? AND expires>? ORDER BY (token_hash=?) DESC,expires DESC,token_hash LIMIT 50',uid,now,sessionHash).all()).results;
+   if(!rows.some(x=>x.token_hash===sessionHash))return json({error:'登录已失效'},401);
+   const items=await Promise.all(rows.map(async x=>({id:await digest('sf-session-view-v1:'+x.token_hash),current:x.token_hash===sessionHash,expires:x.expires})));
+   return json({items,limit:50});
   }
   if(method==='GET'&&path==='account-security'){
    const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
@@ -292,7 +313,8 @@ export async function customer(req,env,{json,body}){
   }
   if(method==='GET'&&path==='me'){
    const votes=(await stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',uid).all()).results.map(x=>x.topic);
-   return json({user,votes});
+   const profile=await stmt(db,'SELECT avatar FROM sf_profiles WHERE uid=?',uid).first();
+   return json({user:{...user,avatar:profile?.avatar||'initial'},votes});
   }
   if(method==='GET'&&path==='entries'){
    const pid=new URL(req.url).searchParams.get('product');await available(db,pid);
@@ -305,15 +327,35 @@ export async function customer(req,env,{json,body}){
    await stmt(db,'DELETE FROM sf_sessions WHERE token_hash=?',await digest(token(req))).run();
    return response(json,{ok:true},200,cookie(req,'',0));
   }
+  if(path==='logout-session'){
+   if(d?.confirm!==true||typeof d.id!=='string'||!/^[a-f0-9]{64}$/.test(d.id))return json({error:'请确认要退出的会话'},400);
+   if(!await limit(db,'account-settings:'+uid,20,3600))return json({error:'操作过多，请稍后再试'},429);
+   const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   const rows=(await stmt(db,'SELECT token_hash FROM sf_sessions WHERE uid=? AND expires>? ORDER BY (token_hash=?) DESC,expires DESC,token_hash LIMIT 50',uid,now,sessionHash).all()).results;
+   if(!rows.some(x=>x.token_hash===sessionHash))return json({error:'登录已失效'},401);
+   let target=null;for(const row of rows)if(await digest('sf-session-view-v1:'+row.token_hash)===d.id){target=row.token_hash;break}
+   if(!target||target===sessionHash)return json({error:'该会话不可单独退出，请刷新列表'},409);
+   const result=await db.batch([
+    stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND token_hash=? AND token_hash<>? AND expires>? AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?)',uid,target,sessionHash,now,uid,sessionHash,now),
+    stmt(db,'SELECT COUNT(*) n FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?',uid,sessionHash,now)
+   ]);
+   if(Number(result[1].results?.[0]?.n)!==1)return json({error:'登录已失效'},401);
+   if(!result[0].meta.changes)return json({error:'会话已变化，请刷新列表'},409);
+   return json({ok:true});
+  }
   if(path==='update-profile'||path==='logout-other-sessions'){
    if(!await limit(db,'account-settings:'+uid,20,3600))return json({error:'操作过多，请稍后再试'},429);
    const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
    if(path==='update-profile'){
     const nickname=field(d,'nickname',32).normalize('NFC');
     if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(nickname))return json({error:'昵称不能包含控制字符'},400);
-    const changed=await stmt(db,'UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',nickname,uid,sessionHash,uid,now).run();
-    if(changed.meta.changes!==1)return json({error:'登录已失效'},401);
-    return json({user:{id:uid,nickname,created:user.created,auth_method:user.auth_method}});
+    const allowed=new Set(['initial','sky','leaf','sun','moon','spark','wave']);
+    if(d.avatar!==undefined&&!allowed.has(d.avatar))return json({error:'头像样式无效'},400);
+    const changes=[stmt(db,'UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',nickname,uid,sessionHash,uid,now)];
+    if(d.avatar!==undefined)changes.push(stmt(db,'INSERT INTO sf_profiles SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?) ON CONFLICT(uid) DO UPDATE SET avatar=excluded.avatar',uid,d.avatar,sessionHash,uid,now));
+    const result=await db.batch(changes);if(result[0].meta.changes!==1)return json({error:'登录已失效'},401);
+    const profile=await stmt(db,'SELECT avatar FROM sf_profiles WHERE uid=?',uid).first();
+    return json({user:{id:uid,nickname,created:user.created,auth_method:user.auth_method,avatar:profile?.avatar||'initial'}});
    }
    if(d.confirm!==true)return json({error:'请确认退出其他会话'},400);
    const results=await db.batch([
@@ -348,7 +390,13 @@ export async function customer(req,env,{json,body}){
   }
   if(!await limit(db,'write:'+uid,100,3600))return json({error:'本小时操作次数达到上限'},429);
   if(path==='editorial-bookmarks'||path==='editorial-bookmarks-import')return editorialBookmarks(db,uid,path,method,d,json);
+  if(['discovery-preferences','discovery-view','discovery-clear'].includes(path))return userDiscovery(db,uid,path,method,d,json);
+  if(path==='inbox-preferences'||path==='inbox-read')return userInbox(db,uid,path,method,d,json);
+  if(path==='benefit-progress'||path==='benefit-report')return userBenefitActivity(db,uid,path,method,d,json);
+  if(['benefit-bookmarks','benefit-bookmarks-import','benefit-bookmarks-remove'].includes(path))return benefitBookmarks(db,uid,path,method,d,json);
   if(path==='editorial-feedback')return recordEditorialFeedback(db,uid,d,json);
+  if(['benefit-lead-create','benefit-lead-withdraw'].includes(path))return userContributions(db,uid,path,method,d,json);
+  if(['support-create','support-detail','support-reply','support-close'].includes(path))return userSupport(db,uid,path,method,d,json);
   if(path.startsWith('order-'))return customerCommerce(db,env,uid,path,method,d,json);
   if(path.startsWith('goods-'))return userGoods(db,uid,path,method,d,json);
   if(path==='request'){

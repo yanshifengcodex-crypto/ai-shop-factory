@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const $=id=>document.getElementById(id),msg=s=>$('commerceMsg').textContent=s,el=(tag,t,cls)=>{const x=document.createElement(tag);x.textContent=t;if(cls)x.className=cls;return x};
+const $=id=>document.getElementById(id),msg=(s,kind='info')=>{$('commerceMsg').textContent=s;if(s)document.dispatchEvent(new CustomEvent('sf-feedback',{detail:{message:s,kind}}))},el=(tag,t,cls)=>{const x=document.createElement(tag);x.textContent=t;if(cls)x.className=cls;return x};
 const cash=n=>'¥'+(n/100).toFixed(2),date=n=>Number.isFinite(n)&&n>0?new Date(n*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
 const query=new URLSearchParams(location.search),uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 let busy=false,epoch=0,snapshot=null,filter='all',view='orders',focus=uuid.test(query.get('order')||'')?query.get('order'):'',orders=null,orderError=false,requestEpoch=0;
@@ -11,7 +11,7 @@ for(const b of tabs)b.onclick=()=>viewSet(b.dataset.commerceView);
 for(const b of filters)b.onclick=()=>{filter=b.dataset.orderFilter;focus='';render()};
 $('orderClearFocus').onclick=()=>{focus='';filter='all';render()};
 async function api(path,d){const r=await fetch('/api/customer/'+path,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Error(j.error||'请求失败');return j}
-async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message)}finally{busy=false}}
+async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message,'error')}finally{busy=false}}
 function btn(t,fn,cls='secondary'){const b=el('button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
@@ -47,8 +47,9 @@ function render(){
   if(!isShop){
    const details=el('dl','','v2-order-details');
    for(const [k,v] of [['订单编号',o.id],['创建时间',date(o.created)],['付款时间',date(o.paid)]]){const row=el('div','');row.append(el('dt',k),el('dd',v));details.append(row)}
-   box.append(details);
+   box.append(details);const help=el('a','订单问题 / 售后 →','secondary');help.href='/support?order='+encodeURIComponent(o.id);box.append(help);
   }
+  if(isShop&&o.preview){const preview=el('details','','v2-order-details');preview.append(el('summary','查看交付内容与目录'));const list=el('ol','');for(const heading of o.preview.headings||[])list.append(el('li',heading));preview.append(list,el('p','包含 '+o.preview.rows+' 条行动表格记录；提供在线阅读、Markdown 与 CSV 格式。'),el('p',o.preview.limitations||''));const sample=el('a','先查看免费样品 →');sample.href='/p/'+encodeURIComponent(o.gid);preview.append(sample);box.append(preview)}
   if(o.terms)box.append(el('p',o.terms,'muted'));
   if(!isShop&&o.state==='paid'){box.append(el('p','付款已确认，可下载已购内容。'),btn('在线阅读已购内容',()=>deliver(o.id,'read'),'primary'),btn('下载完整版指南',()=>deliver(o.id,'md')),btn('下载完整版表格',()=>deliver(o.id,'csv')))}
   else if(!isShop&&o.state==='refunded')box.append(el('p','已全额退款，后续下载关闭。'));

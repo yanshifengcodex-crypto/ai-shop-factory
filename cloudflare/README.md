@@ -17,3 +17,8 @@
 用户要求沿用已有 Cloudflare 服务，不切换 Render 或新增付费资源。既有 Worker ai-shop-factory，D1 shop-factory-preview，GitHub main，根目录 cloudflare。公网入口 https://ai-shop-factory.yanshifengcodex.workers.dev/ ，后台 /admin/evolution。登录 shop，使用原有 SHOP_PASSWORD Secret。
 - GitHub Cloudflare preview CI 通过只说明本地运行与测试通过，不代表生产部署。原站使用已有 Cloudflare Git 集成或 Dashboard 中既有 Worker 的 Builds/Deployments 发布 main 最新版本；保持当前 D1 数据库绑定与 Secret，核对 D1 ID 后再部署，不自动创建替代数据库、不覆盖数据。新版文件库 R2 绑定 MATERIAL_FILES 尚未配置，先保留真实未配置状态；不升级付费方案。真实生产发布权限目前未连接 ChatGPT。
 - GitHub Actions Public preview smoke 新增 V1 首页、资讯、CSS、SVG 和动态资讯 API 的原域名检查。仅在实际成功后告知新版可访问；它不验证精确 SHA、管理员登录、支付、网盘或 Cron。Render 未创建服务，domestic/ui-preview.mjs 是未启用的独立只读备用方案，不是部署目标。
+
+## V2 正式账号发布门禁
+正式 `wrangler.jsonc` 固定 `SHOP_AUTH_MODE=email-only`，不提供旧密钥注册、登录或迁移。既有 D1 数据保留。CI 和 `npm run dev:fixture` 是明确的本地测试环境，不用于公网。国内容器 HTTPS 部署固定纯邮箱模式，传入 SHOP_AUTH_URL、SHOP_AUTH_PUBLIC_KEY、SHOP_AUTH_SMTP_READY；仅本机 HTTP 可显式选择 legacy 合成测试。
+
+先在既有 Supabase 项目检查自定义 SMTP、邮箱确认和重设密码模板使用六位 Token（不是跳转链接），完成真实邮箱收信与验证。未验证前保持 SHOP_AUTH_SMTP_READY 未设置；不能以模拟测试替代真实邮件。正式环境验证通过后配置该就绪标记，再核对 /health 的 auth_mode、email_auth_configured、registration_enabled、D1/ASSETS 和发布标记。health 只报告配置，不代表邮件已送达。使用本人控制的邮箱在真实 HTTPS 页面验证注册、登录、找回密码、退出、收藏和交付，严禁将密码、验证码或服务端密钥写入日志或聊天。未确认邮件与生产发布时不得宣布正式可交付。

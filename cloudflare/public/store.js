@@ -83,7 +83,7 @@ async function readSecurity(){
  const root=$('sessionList');root.replaceChildren();root.hidden=true;$('sessionStatus').textContent='正在读取登录会话…';securitySnapshot=null;
  try{const [r,list]=await Promise.all([api('account-security'),api('account-sessions')]);securitySnapshot=r;
  $('sessionStatus').textContent='当前 '+r.active_sessions+' 个有效会话，其中 '+r.other_sessions+' 个为其他会话。';
- for(const item of list.items){const row=el('div','','sf-session-row'),info=el('div','');info.append(el('strong',item.current?'本次登录':'其他登录会话'),el('small','有效期至 '+new Date(item.expires*1000).toLocaleString('zh-CN')));row.append(info);if(!item.current){const b=button('退出此会话',()=>run(async()=>{if(!confirm('确认退出这个登录会话？'))return;await api('logout-session',{id:item.id,confirm:true});await readSecurity();say('该登录会话已退出')}));b.dataset.sessionRevoke='true';row.append(b)}root.append(row)}
+ for(const item of list.items){const row=el('div','','sf-session-row'),info=el('div','');info.append(el('strong',item.current?'本次登录':'其他登录会话'),el('small','有效期至 '+new Date(item.expires*1000).toLocaleString('zh-CN')));row.dataset.sessionId=item.id;row.append(info);if(!item.current){const b=button('退出此会话',()=>run(async()=>{if(!confirm('确认退出这个登录会话？'))return;await api('logout-session',{id:item.id,confirm:true});await readSecurity();say('该登录会话已退出')}));b.dataset.sessionRevoke='true';row.append(b)}root.append(row)}
  root.hidden=false;accountButtons();
  }catch(e){$('sessionStatus').textContent='会话读取失败，请重试。';throw e}
 }

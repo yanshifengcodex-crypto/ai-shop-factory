@@ -3,7 +3,7 @@
  const categories={cloud:'云服务器 / 部署',ai:'AI 模型 / 算力',data:'数据库 / 存储',dev:'开发 / 自动化',learn:'学习 / 学生'},types={ongoing:'长期免费',quota:'限量免费',trial:'限时试用',eligible:'资格专享'};
  const states={reachable:'来源可访问',redirect:'来源发生跳转，需复核',review_needed:'来源响应异常，需复核',unreachable:'来源暂不可访问'};
  const allowedHosts=new Set(['developers.cloudflare.com','docs.oracle.com','cloud.tencent.com','help.aliyun.com','ai.google.dev','modelscope.cn','supabase.com','docs.github.com','education.github.com']);
- let items=[],loading=false,available=false;
+ let items=[],loading=false,available=false,referrals={};
  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n};
  function official(raw){try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password&&allowedHosts.has(u.hostname)&&!u.port)return u.href}catch{}return null}
  function render(){
@@ -18,14 +18,26 @@
    const dl=make('dl');for(const [label,value] of [['如何领取',x.steps],['费用与限制',x.risk]])dl.append(make('dt',label),make('dd',value));article.append(dl);
    const proof=make('div',null,'benefit-proof');proof.append(make('p','官方资料核对：'+x.reviewed+(x.review_status==='review_due'?' · 待重新核对':'')),make('p',x.source_check?(states[x.source_check.state]||'需复核')+' · '+x.source_check.checked:'尚无自动链接检测记录'));
    article.append(proof);
+   const referral=referrals[x.id];
+   if(referral&&referral.path==='/go/benefit/'+x.id){
+    article.append(make('p',referral.disclosure,'benefit-disclosure'));
+    const a=make('a','通过小拾的推广入口领取 →','primary');a.href=referral.path;a.rel='nofollow sponsored noopener';a.target='_blank';article.append(a);
+   }
    const href=official(x.url);if(href){const a=make('a','查看官方条件 →','primary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';article.append(a)}
    cards.append(article);
   }
  }
+ function renderDaily(latest){
+  const list=$('benefitDailyItems');list.replaceChildren();
+  if(!latest){$('benefitDaily').textContent='今天的寻宝记录还没有生成，先逛逛已核对的宝藏吧。';return}
+  $('benefitDaily').textContent=latest.day+' · 已观察 '+latest.observed+' 个官方来源，'+latest.changed+' 个来源文本变化（不代表优惠变化）。'+(latest.state==='model-reviewed'?' AI 已完成证据梳理，候选待复核。':' 今日以来源观察为准。');
+  const labels={first_observation:'首次观察',unchanged:'片段未变',changed:'片段有变化，待核对',redirect:'跳转，待核对',unreachable:'暂不可访问',review_needed:'待核对'};
+  for(const item of latest.items||[])list.append(make('p',item.provider+' · '+(labels[item.state]||'待核对')));
+ }
  async function load(){
   if(loading)return;loading=true;available=false;cards.replaceChildren();empty.hidden=true;$('benefitRefresh').disabled=true;status.textContent='正在读取福利目录…';
-  try{const r=await fetch('/api/benefits',{cache:'no-store'});if(!r.ok)throw Error('unavailable');const d=await r.json();if(!Array.isArray(d.items))throw Error('invalid');items=d.items.filter(x=>x&&categories[x.category]&&types[x.type]&&official(x.url));available=true;render()}
-  catch{items=[];status.textContent='暂时无法读取福利目录，请刷新重试。'}
+  try{const r=await fetch('/api/benefits',{cache:'no-store'});if(!r.ok)throw Error('unavailable');const d=await r.json();if(!Array.isArray(d.items))throw Error('invalid');items=d.items.filter(x=>x&&categories[x.category]&&types[x.type]&&official(x.url));referrals=d.referrals&&typeof d.referrals==='object'?d.referrals:{};renderDaily(d.latest);available=true;render()}
+  catch{items=[];referrals={};renderDaily(null);status.textContent='暂时无法读取福利目录，请刷新重试。'}
   finally{loading=false;$('benefitRefresh').disabled=false}
  }
  $('benefitSearch').addEventListener('input',render);$('benefitCategory').addEventListener('change',render);$('benefitType').addEventListener('change',render);$('benefitRefresh').addEventListener('click',load);load();

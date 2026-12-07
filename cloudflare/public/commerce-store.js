@@ -15,7 +15,7 @@ async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){
 function btn(t,fn,cls='secondary'){const b=el('button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
-async function deliver(id,format){const n=epoch,{kit:k}=await api('order-download',{id});if(n!==epoch)return;if(format==='csv')download('premium-'+id.slice(0,8)+'.csv','\ufeff'+[['阶段','行动事项','状态','备注'],...k.rows].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');else download('premium-'+id.slice(0,8)+'.md','# '+k.title+'\n\n'+k.summary+'\n\n'+k.sections.map(s=>'## '+s.heading+'\n\n'+s.body).join('\n\n')+'\n\n## 使用限制\n\n'+k.limitations+'\n','text/plain;charset=utf-8');msg('已请求下载内容，请检查浏览器下载记录。')}
+async function deliver(id,format){const n=epoch,{kit:k}=await api('order-download',{id});if(n!==epoch)return;if(format==='read'){if(visible())window.SFKitReader.open(k,'premium-'+id.slice(0,8),'已购资料');return}if(format==='csv')download('premium-'+id.slice(0,8)+'.csv','\ufeff'+[['阶段','行动事项','状态','备注'],...k.rows].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');else download('premium-'+id.slice(0,8)+'.md','# '+k.title+'\n\n'+k.summary+'\n\n'+k.sections.map(s=>'## '+s.heading+'\n\n'+s.body).join('\n\n')+'\n\n## 使用限制\n\n'+k.limitations+'\n','text/plain;charset=utf-8');msg('已请求下载内容，请检查浏览器下载记录。')}
 function visible(){return document.body.dataset.storeView==='premium'}
 async function readOrders(){
  if(!snapshot?.registered){orders=[];orderError=false;render();return}
@@ -50,7 +50,7 @@ function render(){
    box.append(details);
   }
   if(o.terms)box.append(el('p',o.terms,'muted'));
-  if(!isShop&&o.state==='paid'){box.append(el('p','付款已确认，可下载已购内容。'),btn('下载完整版指南',()=>deliver(o.id,'md'),'primary'),btn('下载完整版表格',()=>deliver(o.id,'csv')))}
+  if(!isShop&&o.state==='paid'){box.append(el('p','付款已确认，可下载已购内容。'),btn('在线阅读已购内容',()=>deliver(o.id,'read'),'primary'),btn('下载完整版指南',()=>deliver(o.id,'md')),btn('下载完整版表格',()=>deliver(o.id,'csv')))}
   else if(!isShop&&o.state==='refunded')box.append(el('p','已全额退款，后续下载关闭。'));
   else if(isShop||o.state==='pending'&&o.offer_state==='active'){
    if(!isShop)box.append(el('p','已有待确认订单。若已付款，请勿重复支付，等待回调或核对订单状态。','muted'));

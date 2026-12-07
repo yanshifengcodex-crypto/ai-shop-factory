@@ -552,6 +552,13 @@ def main():
         assert len(history)==1 and history[0]['delivered']>0
         # Benefits: exercise actual UI and account-scoped storage, with synthetic CI-only data.
         page.goto(BASE+'/admin/benefits')
+        expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()
+        page.locator('input[name=password]').fill('ci-local-test-password-123')
+        with page.expect_response(lambda r:r.url==BASE+'/login' and r.request.method=='POST') as benefit_login:
+            page.get_by_role('button',name='登录',exact=True).click()
+        assert benefit_login.value.status==303
+        expect(page).to_have_url(BASE+'/admin/evolution')
+        page.goto(BASE+'/admin/benefits')
         expect(page.locator('#benefitAdmin')).to_be_visible()
         form=page.locator('#benefitForm')
         form.locator('[name=title]').fill('浏览器福利验收')
@@ -580,6 +587,7 @@ def main():
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             capture(a,'benefits-'+label+'.png')
+        a.set_viewport_size({'width':390,'height':844})
         a.goto(BASE+'/account')
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')

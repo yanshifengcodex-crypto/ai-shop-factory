@@ -311,11 +311,18 @@ test('V2 profile changes persist in real local SQLite and session counts remain 
   assert.notEqual(alpha.user.id,beta.user.id);
   assert.equal((await get('account-security')).status,401);
   assert.equal((await post('update-profile',{nickname:'Untrusted'})).status,401);
-  const changed=await post('update-profile',{nickname:'  Updated Alpha  ',uid:beta.user.id},a);
+  assert.equal((await get('navigation')).status,401);
+  assert.deepEqual(await (await get('navigation',a)).json(),{nickname:'Local Alpha',avatar:'initial',unread:0});
+  const changed=await post('update-profile',{nickname:'  Updated Alpha  ',avatar:'moon',uid:beta.user.id},a);
   assert.equal(changed.status,200);
   assert.equal((await changed.json()).user.nickname,'Updated Alpha');
   assert.equal((await (await get('me',a)).json()).user.nickname,'Updated Alpha');
   assert.equal((await (await get('me',b)).json()).user.nickname,'Local Beta');
+  assert.equal((await (await get('me',a)).json()).user.avatar,'moon');
+  assert.equal((await (await get('me',b)).json()).user.avatar,'initial');
+  assert.equal((await post('update-profile',{nickname:'Invalid avatar',avatar:'https://example.org/remote.png'},a)).status,400);
+  assert.deepEqual(await (await get('navigation',a)).json(),{nickname:'Updated Alpha',avatar:'moon',unread:0});
+  assert.deepEqual(await (await get('navigation',b)).json(),{nickname:'Local Beta',avatar:'initial',unread:0});
   for(const nickname of ['', 'a'.repeat(33),'Invalid\u0000Name','Invalid\u202eName']){
    assert.equal((await post('update-profile',{nickname},a)).status,400);
   }
@@ -840,10 +847,14 @@ test('Private inbox opt-in subscriptions, expiry reminders and cross-account rea
   assert.deepEqual((await inbox(b)).messages,[]);
   assert.equal((await send('benefit-bookmarks',{id,saved:true},a)).status,200);
   x=await inbox(a);assert.equal(x.messages.length,2);assert.ok(x.messages.some(m=>m.kind==='expiry'));assert.equal(x.unread,2);
+  assert.equal((await (await send('navigation',undefined,a)).json()).unread,2);
+  assert.equal((await (await send('navigation',undefined,b)).json()).unread,0);
   const ids=x.messages.map(m=>m.id);
   assert.equal((await send('inbox-read',{ids},b)).status,409);
   assert.equal((await send('inbox-read',{ids},a)).status,200);
   assert.equal((await inbox(a)).unread,0);assert.deepEqual((await inbox(b)).messages,[]);
+  assert.equal((await (await send('navigation',undefined,a)).json()).unread,0);
+  assert.equal((await (await send('navigation',undefined,b)).json()).unread,0);
   assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:true},a)).status,200);
   assert.equal((await inbox(a)).unread,0);
   assert.equal((await send('inbox-preferences',{topics:[],expiry:false},a)).status,200);

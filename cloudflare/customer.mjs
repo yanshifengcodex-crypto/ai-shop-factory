@@ -220,6 +220,12 @@ export async function customer(req,env,{json,body}){
    const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state='published' ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
    return json({items:rows,limit:100,note:'获取内容记录，不代表设备已保存文件'});
   }
+  if(method==='GET'&&path==='account-security'){
+   const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   const counts=await stmt(db,'SELECT COUNT(*) total,COALESCE(SUM(CASE WHEN token_hash=? THEN 1 ELSE 0 END),0) current FROM sf_sessions WHERE uid=? AND expires>?',sessionHash,uid,now).first();
+   if(!counts?.current)return json({error:'登录已失效'},401);
+   return json({active_sessions:Number(counts.total),other_sessions:Math.max(0,Number(counts.total)-1),current:true});
+  }
   if(method==='GET'&&path==='me'){
    const votes=(await stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',uid).all()).results.map(x=>x.topic);
    return json({user,votes});
@@ -233,6 +239,24 @@ export async function customer(req,env,{json,body}){
   if(path==='logout'){
    await stmt(db,'DELETE FROM sf_sessions WHERE token_hash=?',await digest(token(req))).run();
    return response(json,{ok:true},200,cookie(req,'',0));
+  }
+  if(path==='update-profile'||path==='logout-other-sessions'){
+   if(!await limit(db,'account-settings:'+uid,20,3600))return json({error:'操作过多，请稍后再试'},429);
+   const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   if(path==='update-profile'){
+    const nickname=field(d,'nickname',32).normalize('NFC');
+    if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(nickname))return json({error:'昵称不能包含控制字符'},400);
+    const changed=await stmt(db,'UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',nickname,uid,sessionHash,uid,now).run();
+    if(changed.meta.changes!==1)return json({error:'登录已失效'},401);
+    return json({user:{id:uid,nickname,created:user.created,auth_method:user.auth_method}});
+   }
+   if(d.confirm!==true)return json({error:'请确认退出其他会话'},400);
+   const results=await db.batch([
+    stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND token_hash<>? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',uid,sessionHash,sessionHash,uid,now),
+    stmt(db,'SELECT COUNT(*) n FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?',uid,sessionHash,now)
+   ]);
+   if(Number(results[1].results?.[0]?.n)!==1)return json({error:'登录已失效'},401);
+   return json({ok:true,revoked:Number(results[0].meta.changes),current:true});
   }
   if(path==='rotate-key'){
    if(user.auth_method==='email')return json({error:'邮箱账号请通过密码找回流程修改密码'},403);

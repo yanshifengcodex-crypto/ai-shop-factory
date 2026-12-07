@@ -298,6 +298,13 @@ export async function customer(req,env,{json,body}){
    const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state='published' ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
    return json({items:rows,limit:100,note:'获取内容记录，不代表设备已保存文件'});
   }
+  if(method==='GET'&&path==='account-sessions'){
+   const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   const rows=(await stmt(db,'SELECT token_hash,expires FROM sf_sessions WHERE uid=? AND expires>? ORDER BY (token_hash=?) DESC,expires DESC,token_hash LIMIT 50',uid,now,sessionHash).all()).results;
+   if(!rows.some(x=>x.token_hash===sessionHash))return json({error:'登录已失效'},401);
+   const items=await Promise.all(rows.map(async x=>({id:await digest('sf-session-view-v1:'+x.token_hash),current:x.token_hash===sessionHash,expires:x.expires})));
+   return json({items,limit:50});
+  }
   if(method==='GET'&&path==='account-security'){
    const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
    const counts=await stmt(db,'SELECT COUNT(*) total,COALESCE(SUM(CASE WHEN token_hash=? THEN 1 ELSE 0 END),0) current FROM sf_sessions WHERE uid=? AND expires>?',sessionHash,uid,now).first();
@@ -319,6 +326,22 @@ export async function customer(req,env,{json,body}){
   if(path==='logout'){
    await stmt(db,'DELETE FROM sf_sessions WHERE token_hash=?',await digest(token(req))).run();
    return response(json,{ok:true},200,cookie(req,'',0));
+  }
+  if(path==='logout-session'){
+   if(d?.confirm!==true||typeof d.id!=='string'||!/^[a-f0-9]{64}$/.test(d.id))return json({error:'请确认要退出的会话'},400);
+   if(!await limit(db,'account-settings:'+uid,20,3600))return json({error:'操作过多，请稍后再试'},429);
+   const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   const rows=(await stmt(db,'SELECT token_hash FROM sf_sessions WHERE uid=? AND expires>? ORDER BY (token_hash=?) DESC,expires DESC,token_hash LIMIT 50',uid,now,sessionHash).all()).results;
+   if(!rows.some(x=>x.token_hash===sessionHash))return json({error:'登录已失效'},401);
+   let target=null;for(const row of rows)if(await digest('sf-session-view-v1:'+row.token_hash)===d.id){target=row.token_hash;break}
+   if(!target||target===sessionHash)return json({error:'该会话不可单独退出，请刷新列表'},409);
+   const result=await db.batch([
+    stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND token_hash=? AND token_hash<>? AND expires>? AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?)',uid,target,sessionHash,now,uid,sessionHash,now),
+    stmt(db,'SELECT COUNT(*) n FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?',uid,sessionHash,now)
+   ]);
+   if(Number(result[1].results?.[0]?.n)!==1)return json({error:'登录已失效'},401);
+   if(!result[0].meta.changes)return json({error:'会话已变化，请刷新列表'},409);
+   return json({ok:true});
   }
   if(path==='update-profile'||path==='logout-other-sessions'){
    if(!await limit(db,'account-settings:'+uid,20,3600))return json({error:'操作过多，请稍后再试'},429);

@@ -221,6 +221,25 @@ def main():
         else:
             expect(page.locator('#agentRuns')).to_contain_text('暂无每日运行记录')
         expect(page.locator('#referralRows')).to_contain_text('还没有专属推广链接')
+        expect(page.locator('#catalogRows article')).to_have_count(9)
+        page.locator('#catalogNew').click()
+        form=page.locator('#benefitDraft')
+        for key,value in {'id':'browser-fixture','provider':'本地合成测试','title':'浏览器福利发布测试','url':'https://developers.cloudflare.com/workers/platform/limits/','quota':'合成测试，不是真实权益','use':'验证平台发布流程','steps':'检查草稿与发布状态','risk':'仅本地测试，不可作为真实福利'}.items():
+            form.locator('[name="'+key+'"]').fill(value)
+        form.locator('button[type=submit]').click()
+        row=page.locator('[data-catalog-id="browser-fixture"]')
+        expect(row).to_contain_text('未发布')
+        assert not any(x['id']=='browser-fixture' for x in page.request.get(BASE+'/api/benefits').json()['items'])
+        for check in row.locator('form input[type=checkbox]').all():check.check()
+        row.get_by_role('button',name='审核并发布').click()
+        expect(row).to_contain_text('已发布')
+        assert any(x['id']=='browser-fixture' for x in page.request.get(BASE+'/api/benefits').json()['items'])
+        page.once('dialog',lambda dialog:dialog.accept())
+        row.get_by_role('button',name='撤回福利').click()
+        expect(row).to_contain_text('已撤回')
+        assert not any(x['id']=='browser-fixture' for x in page.request.get(BASE+'/api/benefits').json()['items'])
+        print('PASS platform catalog editor: draft, verified publish, public API and withdrawal')
+
         for width,height,label in [(390,844,'mobile'),(1440,1080,'desktop')]:
             page.set_viewport_size({'width':width,'height':height})
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

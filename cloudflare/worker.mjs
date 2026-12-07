@@ -1,4 +1,5 @@
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
+import {publicBenefits,adminBenefits} from './benefits.mjs';
 import {customer,initCustomers} from './customer.mjs';
 import {adminGoods,produce,initGoods,validateKit} from './goods.mjs';
 import {adminAI,runAI} from './ai.mjs';
@@ -73,6 +74,8 @@ async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS p
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',ui_release:'v1-apple-final-r13',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
+  if(path==='/api/benefits'&&req.method==='GET'){if(!env.DB)return json({error:'福利目录暂不可用'},503);try{return await publicBenefits(env.DB,json)}catch{return json({error:'福利目录暂不可用'},503)}}
   if(req.method==='GET'&&['/','/account','/resources','/tools','/orders','/request','/insights','/insights.css','/insights.js','/editorial-public.js','/design-v1.css','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/approved-thumbs.webp','/store.css','/store.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,['/','/account','/resources','/tools','/orders','/request'].includes(path)?'/store.html':path==='/insights'?'/insights.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}
@@ -98,10 +101,12 @@ export default {async fetch(req,env){
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){
-    if((path==='/admin'||path==='/admin/evolution'||path==='/login')&&req.method==='GET')return loginPage();
+    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
+  if(req.method==='GET'&&path==='/admin/benefits')return asset(req,env,'/benefits.html');
+  if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'福利操作失败'},400)}}
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);if(req.method==='PUT'&&!sameOrigin(req))return json({error:'来源验证失败'},403);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
   if(path==='/api/admin/editorial/feedback'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{await initCustomers(env.DB);return json(await editorialFeedbackSummary(env.DB))}catch{return json({error:'反馈读取失败'},503)}}
   if(path==='/api/admin/editorial'||path.startsWith('/api/admin/editorial/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminEditorial(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'资讯操作失败'},400)}}

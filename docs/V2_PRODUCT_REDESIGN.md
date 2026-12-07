@@ -14,3 +14,11 @@
 3. 核验普通用户全流程：浏览→搜索/分类→商品详情和内容预览→注册/登录→免费领取/实际下载→个人资料库→反馈；购买前合法支付资格、退款/售后/订单查询、真实到账另验，未配置时不显示虚假付款。新增明确隐私及服务规则、产品帮助、支持入口及真实空状态。
 4. 核验经营后台两条 Loop、研究同步、授权网盘交付与真实渠道增长。功能与数据均保留，视觉重构不改变真实性口径。
 5. 完成后再合并 main、原 Cloudflare 公网独立验收、核验真实发布标记；不购买资源、不迁移平台、不暴露密码/Token、不重复此前被阻断操作。参考：https://developer.apple.com/design/human-interface-guidelines/  https://gumroad.com/help/article/198-your-gumroad-library  https://supabase.com/docs/guides/auth/passwords  https://supabase.com/docs/guides/auth/auth-smtp  https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+
+
+## 2026-12-07 第二轮：账号管理与用户帮助
+- e261761 新增 GET account-security、POST update-profile、POST logout-other-sessions。服务端仅使用当前认证 uid，更新昵称时校验有效会话，退出其他会话须明确确认，不返回 token/hash，不影响其他账号；现有 legacy/email 账号统一使用。仅统计拾用有效会话，不是第三方登录或物理设备清单。
+- 5344437 / b1f9cbf / 1902ec1 个人中心增加真实昵称编辑、会话查询、退出其他会话及对应灰白蓝响应式布局；切换账号时清理会话显示。
+- 81e9d48 实际本地 SQLite 两项专项测试，覆盖昵称持久化、跨用户隔离、无效昵称、匿名/跨源拦截、其他会话撤销和当前会话保留。Cloudflare 47780430980 日志明确 31 tests / 31 pass / 0 fail；完整工作流仍因既有 smoke.mjs 旧首页文案断言失败，之前修正该断言的提交受工具限制，不重试该操作。MVP 47780430973、China 47780431060 实际成功。
+- 7c4a65d / 5eff1a4 / 63cba14 增加 /#help、/#privacy 两个用户帮助与数据使用说明视图及页脚导航，连接现有资料、订单、账号和需求建议入口；没有虚构客服、退款、邮件或正式法律合规承诺。最新帮助增量容器 47780594263 success；Cloudflare 47780594250、MVP 47780594130 查询时尚在运行。尚未取得新版 Chromium 全页截图验收。
+- V2 仍为独立开发分支，未合并 main、未部署生产。未开通认证服务或发送真实邮件、未改生产数据、未增加费用。后续优先完成真实邮箱认证、旧账号安全迁移、邮箱账号注销、真实客服/支付/交付与完整公网验证。继续保留经营闭环，不虚报收入。

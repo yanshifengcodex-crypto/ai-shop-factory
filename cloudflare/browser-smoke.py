@@ -591,6 +591,19 @@ def main():
         a.goto(BASE+'/account')
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
+        # Withdraw and verify private history still permits cleanup but no old claim links.
+        page.locator('#benefitAdminList .benefit-card').filter(has_text='浏览器福利验收').get_by_role('button',name='撤回').click()
+        expect(page.locator('#benefitAdminList')).to_contain_text('已撤回')
+        a.goto(BASE+'/benefits?view=marked')
+        old=a.locator('#benefitList .benefit-card').filter(has_text='浏览器福利验收')
+        expect(old).to_contain_text('福利已撤回')
+        expect(old.locator('a')).to_have_count(0)
+        old.get_by_role('button',name='取消领取标记').click()
+        expect(old).to_have_count(0)
+        a.goto(BASE+'/account')
+        expect(a.locator('#accountBadge')).to_have_text('已登录')
+        print('PASS withdrawn benefits remain in private history with no stale links and can be removed')
+
         # A second device of the same synthetic account, then atomic key rotation.
         device=browser.new_page()
         device.goto(BASE+'/account')

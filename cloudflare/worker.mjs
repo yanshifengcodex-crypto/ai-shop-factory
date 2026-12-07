@@ -8,11 +8,12 @@ import {runCold,adminCold,initCold,publicContent} from './cold.mjs';
 import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,adminEditorial} from './editorial.mjs';
+import {adminLibrary} from './library.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 // no-referrer on a form document can cause browsers to send Origin: null.
 // Send same-origin only referrers. If Origin is unavailable, require browser-provided
 // same-origin evidence; never accept an explicit foreign Origin or cross-site request.
-function sameOrigin(req){
+export function sameOrigin(req){
   const expected=new URL(req.url).origin,origin=req.headers.get('Origin'),site=req.headers.get('Sec-Fetch-Site'),ref=req.headers.get('Referer');
   if(site==='cross-site'||site==='same-site')return false;
   if(origin&&origin!=='null')return origin===expected;
@@ -50,7 +51,7 @@ async function login(req,env){
   if(f.get('username')!=='shop'||pw.length>512||!await equalPassword(pw,env.SHOP_PASSWORD))return loginPage('账号或密码错误，请核对服务器访问密码。',401);
   return redirectWithCookie(req,await sessionToken(env.SHOP_PASSWORD),TTL);
 }
-async function auth(req,env){
+export async function auth(req,env){
   if(typeof env.SHOP_PASSWORD!=='string'||env.SHOP_PASSWORD.length<16)return false;
   if(await validSession(req,env.SHOP_PASSWORD))return true;
   const h=req.headers.get('Authorization')||'';
@@ -91,6 +92,7 @@ export default {async fetch(req,env){
     return json({error:'请先登录'},401);
   }
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
+  if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);if(req.method==='PUT'&&!sameOrigin(req))return json({error:'来源验证失败'},403);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
   if(path==='/api/admin/editorial'||path.startsWith('/api/admin/editorial/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminEditorial(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'资讯操作失败'},400)}}
   if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}
   if(path==='/api/admin/cold'||path.startsWith('/api/admin/cold/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);return await adminCold(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'冷启动操作失败'},400)}}

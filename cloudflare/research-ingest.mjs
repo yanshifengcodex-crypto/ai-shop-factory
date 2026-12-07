@@ -1,6 +1,6 @@
 // Narrow research ingestion capability: cannot publish, read private records or authorize delivery.
 import {validateSource,initSources} from './materials.mjs';
-import {adminEditorial} from './editorial.mjs';
+import {adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {importCollection,initLibrary} from './library.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 export async function researchAuth(req,env){
@@ -18,6 +18,7 @@ export async function researchBody(req){
  const d=JSON.parse(new TextDecoder().decode(bytes));if(!d||typeof d!=='object'||Array.isArray(d))throw Error('invalid json');return d;
 }
 export async function ingestResearch(db,path,d,json){
+ if(path==='/api/research/feedback')return json(await editorialFeedbackSummary(db));
  if(path==='/api/research/editorial')return adminEditorial(db,'/api/admin/editorial/import','POST',d,json);
  if(path==='/api/research/collection')return importCollectionAfterInit(db,d,json);
  if(path!=='/api/research/sources')return json({error:'Not found'},404);

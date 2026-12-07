@@ -604,6 +604,46 @@ def main():
         expect(bookmark_device.locator('[data-event-kind="expiry"]')).to_have_count(0)
         assert reviewer.request.post(BASE+'/api/admin/benefits/catalog/withdraw',data={'id':inbox_fixture['id'],'version':2,'confirm':True},headers={'Origin':BASE}).status==200
         print('PASS private inbox preferences, publication, expiry reminder, cross-device read and unsubscribe')
+        # User-controlled discovery is disabled by default and never uses browsing for recommendations.
+        bookmark_device.goto(BASE+'/account')
+        bookmark_device.locator('.sf-member-links a[href="/my-discovery"]').click()
+        expect(bookmark_device.locator('#personalWorkspace')).to_be_visible()
+        expect(bookmark_device.locator('#personalPreferences input:checked')).to_have_count(0)
+        assert bookmark_device.request.post(BASE+'/api/customer/inbox-preferences',data={'topics':['cloud'],'expiry':False},headers={'Origin':BASE}).status==200
+        bookmark_device.locator('#personalPreferences [name=history]').check()
+        bookmark_device.locator('#personalPreferences [name=recommend]').check()
+        bookmark_device.locator('#personalPreferences button').click()
+        expect(bookmark_device.locator('#personalStatus')).to_have_text('偏好已保存。')
+        expect(bookmark_device.locator('#personalSuggestions article')).to_have_count(3)
+        bookmark_device.goto(BASE+'/benefits?id=cloudflare-workers')
+        expect(bookmark_device.locator('.benefit-claim-guide li')).to_have_count(4)
+        with bookmark_device.expect_response(lambda r:r.url==BASE+'/api/customer/discovery-view' and r.request.method=='POST') as viewed:
+            bookmark_device.reload()
+        assert viewed.value.status==200
+        bookmark_device.goto(BASE+'/my-discovery')
+        expect(bookmark_device.locator('#personalHistory article')).to_have_count(1)
+        assert len(a.request.get(BASE+'/api/customer/personal-discovery').json()['history'])==1
+        for width,height,label in [(320,740,'small'),(390,844,'mobile'),(1440,1080,'desktop')]:
+            bookmark_device.set_viewport_size({'width':width,'height':height})
+            assert bookmark_device.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            capture(bookmark_device,'personal-discovery-'+label+'.png')
+        bookmark_device.once('dialog',lambda dialog:dialog.accept())
+        bookmark_device.locator('#personalClear').click()
+        expect(bookmark_device.locator('#personalHistory article')).to_have_count(0)
+        bookmark_device.locator('#personalPreferences [name=history]').uncheck()
+        bookmark_device.locator('#personalPreferences [name=recommend]').uncheck()
+        bookmark_device.once('dialog',lambda dialog:dialog.accept())
+        bookmark_device.locator('#personalPreferences button').click()
+        expect(bookmark_device.locator('#personalStatus')).to_have_text('偏好已保存。')
+        expect(bookmark_device.locator('#personalSuggestions article')).to_have_count(0)
+        assert bookmark_device.request.post(BASE+'/api/customer/inbox-preferences',data={'topics':[],'expiry':False},headers={'Origin':BASE}).status==200
+        bookmark_device.goto(BASE+'/benefits')
+        bookmark_device.locator('#benefitSort').select_option('popular')
+        expect(bookmark_device.locator('#benefitRankNote')).to_be_visible()
+        rank_data=bookmark_device.request.get(BASE+'/api/benefits').json()['ranking']
+        expect(bookmark_device.locator('#benefitCards .benefit-card')).to_have_count(len(rank_data))
+        print('PASS private discovery controls, cross-device history, interest recommendations and real popularity view')
+
         reviewer.close()
         bookmark_device.goto(BASE+'/benefits?view=progress')
         bookmark_device.reload()

@@ -257,6 +257,22 @@ def main():
         # Existing published fixture from smoke.mjs: a guest must authenticate before claiming.
         a.goto(BASE+'/resources')
         expect(a.locator('#goodsCards .card').first).to_be_visible()
+        expect(a.locator('#goodsCount')).to_contain_text('显示')
+        a.locator('#goodsSearch').fill('NO_MATCH_CI_ONLY')
+        expect(a.locator('#goodsEmpty')).to_be_visible()
+        expect(a.locator('#goodsCards .card')).to_have_count(0)
+        a.locator('#goodsSearch').fill('')
+        a.locator('[data-goods-filter="claimed"]').click()
+        expect(a.locator('#goodsEmpty')).to_contain_text('登录个人空间')
+        a.locator('[data-goods-filter="all"]').click()
+        first=a.locator('#goodsCards .card').first
+        kit=first.get_attribute('data-kit')
+        first.get_by_role('link',name='查看商品内容预览').click()
+        expect(a.locator('h1')).to_be_visible()
+        a.get_by_role('link',name='进入商城领取').click()
+        expect(a.locator('#goodsClearFocus')).to_be_visible()
+        expect(a.locator('#goodsCards .card')).to_have_count(1)
+        assert a.locator('#goodsCards .card').first.get_attribute('data-kit')==kit
         a.locator('#goodsCards .card').first.get_by_role('button',name='免费领取').click()
         expect(a.locator('#my')).to_be_visible()
         expect(a.locator('#notice')).to_contain_text('登录后即可领取资料')
@@ -299,6 +315,10 @@ def main():
         card.get_by_role('button',name='免费领取').click()
         expect(a.locator('#goodsMsg')).to_contain_text('领取成功')
         expect(a.locator('#myGoodsCount')).to_have_text('1')
+        a.locator('#goodsClearFocus').click()
+        a.locator('[data-goods-filter="claimed"]').click()
+        expect(a.locator('#goodsCards .card')).to_have_count(1)
+        expect(a.locator('#goodsCards .sf-kit-state')).to_have_text('已领取')
         with a.expect_download() as guide_download:
             card.get_by_role('button',name='下载使用指南 (.md)',exact=True).click()
         assert guide_download.value.suggested_filename.endswith('.md')

@@ -1,3 +1,4 @@
+import {adminSupport} from './support.mjs';
 import {benefitRanking} from './personal-discovery.mjs';
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
 import {customer,initCustomers} from './customer.mjs';
@@ -78,6 +79,7 @@ export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(req.method==='GET'&&['/benefits','/benefits.js','/benefits.css'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&['/my-discovery','/personal-discovery.js'].includes(path))return asset(req,env,path==='/my-discovery'?'/personal-discovery.html':path);
+  if(req.method==='GET'&&['/support','/support.js'].includes(path))return asset(req,env,path==='/support'?'/support.html':path);
   if(req.method==='GET'&&['/inbox','/inbox.js','/inbox.css'].includes(path))return asset(req,env,path==='/inbox'?'/inbox.html':path);
   if(req.method==='GET'&&['/search','/discovery.js','/discovery.css'].includes(path))return asset(req,env,path==='/search'?'/search.html':path);
   if(path==='/api/discovery'&&req.method==='GET'){if(!env.DB)return json({error:'搜索服务暂不可用'},503);const p=new URL(req.url).searchParams,q=p.get('q')||'',kind=p.get('kind')||'';if(q.length>100||!['','benefit','insight','resource','tool'].includes(kind))return json({error:'搜索条件无效'},400);try{return json(searchDiscovery(await discovery(env.DB),q,kind))}catch{return json({error:'搜索暂不可用'},503)}}
@@ -116,6 +118,8 @@ export default {async fetch(req,env){
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);if(req.method==='PUT'&&!sameOrigin(req))return json({error:'来源验证失败'},403);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
   if(path==='/api/admin/editorial/feedback'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{await initCustomers(env.DB);return json(await editorialFeedbackSummary(env.DB))}catch{return json({error:'反馈读取失败'},503)}}
   if(path==='/api/admin/editorial'||path.startsWith('/api/admin/editorial/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminEditorial(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'资讯操作失败'},400)}}
+  if(req.method==='GET'&&path==='/admin/support')return asset(req,env,'/support-admin.html');
+  if(path==='/api/admin/support'||path.startsWith('/api/admin/support/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{await initCustomers(env.DB);return await adminSupport(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'服务工单操作失败'},400)}}
   if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}
   if(path==='/api/admin/cold'||path.startsWith('/api/admin/cold/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);return await adminCold(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'冷启动操作失败'},400)}}
   if(path==='/api/admin/versions'||path.startsWith('/api/admin/versions/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);return await adminVersions(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'版本管理操作失败'},400)}}

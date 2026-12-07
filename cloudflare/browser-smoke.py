@@ -215,6 +215,37 @@ def main():
         assert page.request.get(BASE+'/api/projects').status==401
         # Real user-facing browser, distinct from the admin session.
         a=browser.new_page(viewport={'width':390,'height':844})
+        # The benefits directory is public, source-backed and usable on small screens.
+        welfare=browser.new_page(viewport={'width':320,'height':740})
+        welfare.goto(BASE+'/')
+        expect(welfare.get_by_role('link',name='免费福利',exact=True)).to_be_visible()
+        welfare.get_by_role('link',name='免费福利',exact=True).click()
+        expect(welfare.locator('h1')).to_contain_text('副业起步')
+        expect(welfare.locator('.benefit-card')).to_have_count(9)
+        assert welfare.request.get(BASE+'/api/customer/me').status==401
+        assert welfare.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert welfare.locator('.nav nav a').evaluate_all("links=>links.every(a=>{const r=a.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>=44})")
+        welfare.locator('#benefitCategory').select_option('cloud')
+        expect(welfare.locator('.benefit-card')).to_have_count(3)
+        welfare.locator('#benefitType').select_option('trial')
+        expect(welfare.locator('.benefit-card')).to_have_count(1)
+        expect(welfare.locator('.benefit-card h3')).to_contain_text('免费试用')
+        expect(welfare.locator('.benefit-card a')).to_have_attribute('href','https://cloud.tencent.com/act/pro/free')
+        welfare.locator('#benefitSearch').fill('NO_MATCH_CI_ONLY')
+        expect(welfare.locator('#benefitEmpty')).to_be_visible()
+        welfare.locator('#benefitSearch').fill('')
+        welfare.locator('#benefitCategory').select_option('')
+        welfare.locator('#benefitType').select_option('')
+        expect(welfare.locator('.benefit-card')).to_have_count(9)
+        welfare.locator('#benefitRefresh').click()
+        expect(welfare.locator('.benefit-card')).to_have_count(9)
+        assert welfare.locator('.benefit-card a').evaluate_all("links=>links.every(a=>a.protocol==='https:'&&a.rel.includes('noopener'))")
+        for width,height,label in [(320,740,'small'),(390,844,'mobile'),(1440,1080,'desktop')]:
+            welfare.set_viewport_size({'width':width,'height':height})
+            assert welfare.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            capture(welfare,'benefits-'+label+'.png')
+        welfare.close()
+        print('PASS public benefits routing, source links, filter intersection, empty state, refresh and 320px/mobile/desktop layout')
         # Public editorial entry, no user or operator login required.
         a.goto(BASE+'/')
         expect(a.locator('#insights-home')).to_be_visible()
@@ -368,7 +399,7 @@ def main():
         first.get_by_role('link',name='查看商品内容预览').click()
         expect(a.locator('h1')).to_be_visible()
         expect(a.locator('.sf-product-section')).to_have_count(2)
-        expect(a.locator('.nav nav a')).to_have_count(5)
+        expect(a.locator('.nav nav a')).to_have_count(6)
         expect(a.locator('.nav nav [aria-current=page]')).to_have_attribute('href','/resources')
         expect(a.locator('.sf-nav-avatar')).to_be_visible()
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:

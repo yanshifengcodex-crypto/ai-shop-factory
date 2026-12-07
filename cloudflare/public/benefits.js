@@ -75,14 +75,16 @@
  }
  async function toggleSaved(id){
   if(writing||!available||!['guest','account'].includes(mode))return;
+  const wasSaved=saved.has(id),hadFocus=document.activeElement?.dataset.saveBenefit===id;
   writing=true;updateCollection();let message='';
   try{
    if(mode==='guest'){
     if(localSaved.has(id))localSaved.delete(id);else if(localSaved.size<100)localSaved.add(id);else throw Error('本机收藏已达100条上限');
     persist();saved=new Set(localSaved);
    }else saved=new Set((await bookmarkApi('benefit-bookmarks',{id,saved:!saved.has(id)})).items);
+   message=wasSaved?'已取消收藏。':'已收藏到我的宝藏。';
   }catch(e){message=e.message;if(e.status===401){mode='error';saved=new Set();savedOnly=false}}
-  finally{writing=false;render();updateCollection(message)}
+  finally{writing=false;render();updateCollection(message);if(hadFocus){const next=[...cards.querySelectorAll('[data-save-benefit]')].find(b=>b.dataset.saveBenefit===id&&!b.disabled);(next||$('benefitSaved')).focus({preventScroll:true})}}
  }
  async function importSaved(){
   const valid=new Set(items.map(x=>x.id)),ids=[...localSaved].filter(id=>valid.has(id)&&!saved.has(id)).slice(0,20);
@@ -139,7 +141,7 @@
    const href=official(x.url);if(href){const a=make('a','查看官方条件 →','primary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';article.append(a)}
    if(!focusId){const details=make('a','领取指南与详情 →','benefit-detail-link');details.href='/benefits?id='+encodeURIComponent(x.id);article.append(details)}
    const actions=make('div',null,'benefit-card-actions');
-   const save=make('button',saved.has(x.id)?'已收藏':'收藏','secondary');save.type='button';save.setAttribute('aria-pressed',String(saved.has(x.id)));save.disabled=writing||managing||!['guest','account'].includes(mode);save.onclick=()=>toggleSaved(x.id);
+   const save=make('button',saved.has(x.id)?'已收藏':'收藏','secondary');save.type='button';save.dataset.saveBenefit=x.id;save.setAttribute('aria-pressed',String(saved.has(x.id)));save.disabled=writing||managing||!['guest','account'].includes(mode);save.onclick=()=>toggleSaved(x.id);
    const copy=make('button','分享','secondary');copy.type='button';copy.onclick=()=>share(x);actions.append(save,copy);article.append(actions);
    cards.append(article);
   }

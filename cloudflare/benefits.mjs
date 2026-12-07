@@ -77,7 +77,10 @@ export async function recordBenefitClick(db,d,json,t=now()){
  if(typeof d.id!=='string'||!idPattern.test(d.id))return json({error:'资源编号无效'},400);
  await init(db);await initClicks(db);
  const day=new Date(t*1000).toISOString().slice(0,10);
- const result=await q(db,'INSERT INTO sf_benefit_click_days(bid,day,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,day) DO UPDATE SET clicks=MIN(clicks+1,1000000)',day,d.id,t).run();
- if(!result.meta.changes)return json({error:'福利已失效或不存在'},404);
+ // A fixed daily resource cap bounds count inflation; these events remain unverified.
+ const cutoff=new Date((t-89*86400)*1000).toISOString().slice(0,10);
+ await q(db,'DELETE FROM sf_benefit_click_days WHERE day<?',cutoff).run();
+ const result=await q(db,'INSERT INTO sf_benefit_click_days(bid,day,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,day) DO UPDATE SET clicks=clicks+1 WHERE clicks<10000',day,d.id,t).run();
+ if(!result.meta.changes){const row=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();return row?json({error:'当日统计已达上限'},429):json({error:'福利已失效或不存在'},404)}
  return json({ok:true});
 }

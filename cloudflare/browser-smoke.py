@@ -7,6 +7,19 @@ def main():
         page=browser.new_page()
         page.goto(BASE+'/admin')
         expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()
+        # Operator login screen and wrong-password rejection, no production credentials.
+        page.set_viewport_size({'width':1440,'height':1080})
+        page.screenshot(path='operator-login-desktop.png',full_page=True)
+        page.set_viewport_size({'width':390,'height':844})
+        assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        page.screenshot(path='operator-login-mobile.png',full_page=True)
+        page.locator('input[name=password]').fill('ci-synthetic-wrong-password')
+        with page.expect_response(lambda r:r.url==BASE+'/login' and r.request.method=='POST') as wrong:
+            page.get_by_role('button',name='登录',exact=True).click()
+        assert wrong.value.status==401
+        expect(page.get_by_role('alert')).to_contain_text('账号或密码错误')
+        assert page.request.get(BASE+'/api/admin/evolution').status==401
+        page.set_viewport_size({'width':1440,'height':1080})
         page.locator('input[name=password]').fill('ci-local-test-password-123')
         with page.expect_response(lambda r:r.url==BASE+'/login' and r.request.method=='POST') as login:
             page.get_by_role('button',name='登录',exact=True).click()
@@ -219,7 +232,10 @@ def main():
         expect(a.locator('#accountReady')).to_contain_text('账号服务已就绪')
         expect(a.locator('#login button.primary')).to_be_enabled()
         assert len(requests)==1,requests
-        a.screenshot(path='account-mobile.png',full_page=True)
+        a.screenshot(path='home-account-guest-mobile.png',full_page=True)
+        a.set_viewport_size({'width':1440,'height':1080})
+        a.screenshot(path='home-account-guest-desktop.png',full_page=True)
+        a.set_viewport_size({'width':390,'height':844})
         # Existing published fixture from smoke.mjs: a guest must authenticate before claiming.
         a.goto(BASE+'/resources')
         expect(a.locator('#goodsCards .card').first).to_be_visible()
@@ -288,19 +304,21 @@ def main():
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         a.locator('#claimed button').first.click()
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
-        a.screenshot(path='customer-preview.png',full_page=True)
+        a.screenshot(path='home-tool-records-mobile.png',full_page=True)
         for route,section in [('resources','goods'),('orders','premium'),('request','demand')]:
             a.goto(BASE+'/'+route)
             expect(a.locator('#'+section)).to_be_visible()
             expect(a.locator('#my')).to_be_hidden()
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            a.screenshot(path=route+'-mobile.png',full_page=True)
+            a.screenshot(path='home-'+route+'-mobile.png',full_page=True)
         a.goto(BASE+'/account')
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         expect(a.locator('#myToolCount')).to_have_text('1')
         expect(a.locator('#myGoodsCount')).to_have_text('1')
         a.set_viewport_size({'width':1440,'height':1080})
-        a.screenshot(path='account-desktop.png',full_page=True)
+        a.screenshot(path='home-account-member-desktop.png',full_page=True)
+        a.set_viewport_size({'width':390,'height':844})
+        a.screenshot(path='home-account-member-mobile.png',full_page=True)
         # Delete only the temporary test account created in this browser run.
         a.locator('.danger summary').click()
         a.locator('#deleteAccount [name=access_key]').fill(key)

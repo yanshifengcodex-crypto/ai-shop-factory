@@ -24,7 +24,7 @@ const ASSETS={async fetch(req){
  if(!/^\/[A-Za-z0-9_-]+\.(html|css|js|svg|webp)$/.test(p))return new Response('Not found',{status:404});
  try{return new Response(await readFile(resolve(base,p.slice(1))),{headers:{'Content-Type':mime[extname(p)]||'application/octet-stream'}})}catch{return new Response('Not found',{status:404})}
 }};
-const env={DB,ASSETS,AI,MATERIAL_FILES,SHOP_RESEARCH_TOKEN:process.env.SHOP_RESEARCH_TOKEN,SHOP_PASSWORD:password,SHOP_RUNTIME:'china-container',SHOP_BENEFIT_AGENT_FREE:process.env.SHOP_BENEFIT_AGENT_FREE,SHOP_MARKET_SCAN:'off',SHOP_COLD_RESEARCH:'off',SHOP_COLD_START:process.env.SHOP_COLD_START||'on',SHOP_CUSTOMER_REGISTRATION:process.env.SHOP_CUSTOMER_REGISTRATION||'off'};
+const env={DB,ASSETS,AI,MATERIAL_FILES,SHOP_RESEARCH_TOKEN:process.env.SHOP_RESEARCH_TOKEN,SHOP_PASSWORD:password,SHOP_RUNTIME:'china-container',SHOP_AUTH_MODE:origin.protocol==='http:'&&process.env.SHOP_AUTH_MODE==='legacy'?'legacy':'email-only',SHOP_AUTH_URL:process.env.SHOP_AUTH_URL,SHOP_AUTH_PUBLIC_KEY:process.env.SHOP_AUTH_PUBLIC_KEY,SHOP_AUTH_SMTP_READY:process.env.SHOP_AUTH_SMTP_READY,SHOP_BENEFIT_AGENT_FREE:process.env.SHOP_BENEFIT_AGENT_FREE,SHOP_MARKET_SCAN:'off',SHOP_COLD_RESEARCH:'off',SHOP_COLD_START:process.env.SHOP_COLD_START||'on',SHOP_CUSTOMER_REGISTRATION:process.env.SHOP_CUSTOMER_REGISTRATION||'off'};
 // No Stripe secrets are passed in China mode. Overseas checkout is disabled even if inherited in process.env.
 async function collect(req,limit=131072){
  const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>limit)throw Error('body-limit');chunks.push(chunk)}return Buffer.concat(chunks)

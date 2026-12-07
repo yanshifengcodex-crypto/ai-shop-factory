@@ -355,7 +355,7 @@ def main():
         expect(a).to_have_url(BASE+'/benefits')
         expect(a.locator('.benefit-card')).to_have_count(9)
         a.goto(BASE+'/')
-        a.locator('.intel-hero a[href="/insights"]').click()
+        a.get_by_role('link',name='查看本期情报',exact=True).click()
         expect(a).to_have_url(BASE+'/insights')
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.locator('#intelSort').select_option('title')

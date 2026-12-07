@@ -36,7 +36,7 @@ function render(){
  $('commerceEmptyAction').textContent=isShop?'探索免费资料':d.registered?'浏览付费资料':'登录个人空间';
  let items=isShop?offers.filter(o=>o.state==='active'&&!o.order_id):(orders||[]);
  const shown=items.filter(o=>isShop||(!focus||o.id===focus)&&(filter==='all'||o.state===filter));
- $('commerceCount').textContent=isShop?'显示 '+shown.length+' 条可购买资料':!d.registered?'登录后查看个人订单':orderError?'订单读取失败':orders===null?'正在读取个人订单…':'显示 '+shown.length+' / '+items.length+' 条订单（最近 50 条）';
+ $('commerceCount').textContent=isShop?'显示 '+shown.length+' 条付费资料':!d.registered?'登录后查看个人订单':orderError?'订单读取失败':orders===null?'正在读取个人订单…':'显示 '+shown.length+' / '+items.length+' 条订单（最近 50 条）';
  $('commerceEmpty').hidden=shown.length>0||(!isShop&&d.registered&&orders===null&&!orderError);
  $('commerceEmptyTitle').textContent=isShop?'暂无可购买资料':!d.registered?'登录后查看订单':orderError?'订单暂时无法读取':focus?'当前订单不可见':items.length?'暂无符合条件的订单':'还没有订单';
  $('commerceEmptyText').textContent=isShop?'暂未开放更多付费商品，仍可体验免费资料。':!d.registered?'你的购买和交付记录仅本人可见。':orderError?'请点击刷新订单后重试，不代表订单被删除。':focus?'仅显示当前账号最近 50 条订单。请确认账号及订单编号。':items.length?'切换筛选条件查看其他订单。':'购买完成后可在这里查看订单状态、下载已付款内容。';
@@ -52,6 +52,7 @@ function render(){
   if(o.terms)box.append(el('p',o.terms,'muted'));
   if(!isShop&&o.state==='paid'){box.append(el('p','付款已确认，可下载已购内容。'),btn('在线阅读已购内容',()=>deliver(o.id,'read'),'primary'),btn('下载完整版指南',()=>deliver(o.id,'md')),btn('下载完整版表格',()=>deliver(o.id,'csv')))}
   else if(!isShop&&o.state==='refunded')box.append(el('p','已全额退款，后续下载关闭。'));
+  else if((isShop||o.state==='pending'&&o.offer_state==='active')&&d.checkout_configured!==true){box.append(el('p','当前收款服务尚未开放，暂不能购买或继续付款。已有订单仍可查询。','muted'))}
   else if(isShop||o.state==='pending'&&o.offer_state==='active'){
    if(!isShop)box.append(el('p','已有待确认订单。若已付款，请勿重复支付，等待回调或核对订单状态。','muted'));
    box.append(btn(isShop?'创建购买订单':'查看原待付款订单',async()=>{

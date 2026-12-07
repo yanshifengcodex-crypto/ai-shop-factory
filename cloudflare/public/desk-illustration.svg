@@ -1,25 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300">
 <defs>
-<linearGradient id="wall" x2="1" y2="1"><stop stop-color="#faf6ed"/><stop offset="1" stop-color="#e3e6d5"/></linearGradient>
-<linearGradient id="screen" x2="1" y2="1"><stop stop-color="#123c2d"/><stop offset="1" stop-color="#54896b"/></linearGradient>
-<linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#8caa65"/><stop offset="1" stop-color="#315b35"/></linearGradient>
-<linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e1d5bc"/><stop offset="1" stop-color="#f1e7d5"/></linearGradient>
-<filter id="shadow" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+<linearGradient id="bg" x1="0" x2="1" y1="0" y2=".7"><stop stop-color="#f8f5ed"/><stop offset=".56" stop-color="#dfdbc8"/><stop offset="1" stop-color="#f5f1e3"/></linearGradient>
+<linearGradient id="table" x2="0" y2="1"><stop stop-color="#c5ae87"/><stop offset=".13" stop-color="#eee0c5"/><stop offset="1" stop-color="#f8f0df"/></linearGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b6b97a"/><stop offset=".35" stop-color="#72934a"/><stop offset=".7" stop-color="#375d2e"/><stop offset="1" stop-color="#1f492d"/></linearGradient>
+<linearGradient id="leaf2" x1="1" x2="0" y1="0" y2="1"><stop stop-color="#a6b26a"/><stop offset=".6" stop-color="#49713b"/><stop offset="1" stop-color="#27442c"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14352a"/><stop offset=".65" stop-color="#2b5c46"/><stop offset="1" stop-color="#75916a"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#faf8e9"/><stop offset=".42" stop-color="#b7b4a3"/><stop offset=".72" stop-color="#716f61"/><stop offset="1" stop-color="#d0cabb"/></linearGradient>
+<linearGradient id="cup"><stop stop-color="#b7a789"/><stop offset=".2" stop-color="#e8dcc5"/><stop offset=".62" stop-color="#f8efda"/><stop offset="1" stop-color="#c6b597"/></linearGradient>
+<linearGradient id="pages" x2="0" y2="1"><stop stop-color="#fcf6df"/><stop offset=".5" stop-color="#d9ccb0"/><stop offset="1" stop-color="#fcf4dc"/></linearGradient>
+<linearGradient id="book"><stop stop-color="#284d33"/><stop offset=".35" stop-color="#61805a"/><stop offset="1" stop-color="#2c4e33"/></linearGradient>
+<linearGradient id="pot"><stop stop-color="#c0b69d"/><stop offset=".48" stop-color="#f1e8d6"/><stop offset="1" stop-color="#b5a98e"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#fffdf2" stop-opacity=".95"/><stop offset="1" stop-color="#fff8dd" stop-opacity="0"/></radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="12"/></filter><filter id="shadow"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="fade"><stop stop-color="#f8f5ee"/><stop offset="1" stop-color="#f8f5ee" stop-opacity="0"/></linearGradient>
 </defs>
-<rect width="720" height="340" rx="12" fill="url(#wall)"/>
-<path d="M0 0H240L475 256H280Z" fill="#fffdf5" opacity=".55"/><path d="M300 0H340L576 258H535Z" fill="#b5bc9e" opacity=".18"/>
-<path d="M0 263H720V340H0Z" fill="url(#wood)"/><ellipse cx="400" cy="299" rx="295" ry="17" fill="#7c775d" opacity=".19" filter="url(#shadow)"/>
-<!-- Botanical illustration -->
-<path d="M624 239Q631 120 601 35M625 210Q640 103 695 60M623 164Q586 102 553 76M632 200Q661 160 711 145" stroke="#607949" stroke-width="4"/>
-<path d="M602 53Q552 59 548 14Q595 5 602 53ZM612 105Q557 115 543 63Q592 56 612 105ZM645 126Q634 65 694 49Q711 103 645 126ZM635 169Q584 185 565 135Q612 121 635 169ZM650 188Q662 141 718 137Q714 189 650 188ZM626 78Q612 29 642 1Q674 44 626 78Z" fill="url(#leaf)"/>
-<path d="M590 212H665L657 264Q630 276 598 264Z" fill="#ddd5bd"/><ellipse cx="627" cy="213" rx="38" ry="9" fill="#a5a183"/>
-<!-- Books -->
-<g transform="translate(515 242)"><rect x="0" y="38" width="153" height="20" rx="4" fill="#4c6a4a"/><rect x="5" y="41" width="142" height="12" rx="2" fill="#e7e3cc"/><rect x="5" y="18" width="142" height="20" rx="4" fill="#a3af7b"/><rect x="10" y="21" width="131" height="12" rx="2" fill="#f4edda"/><rect x="12" y="0" width="130" height="18" rx="3" fill="#ded1ae"/><path d="M25 8H113M23 28H120M17 48H132" stroke="#698263" stroke-width="2" opacity=".6"/></g>
-<!-- Laptop -->
-<g transform="translate(142 42)"><path d="M46 5H350Q362 5 360 20L330 226H9L32 20Q34 5 46 5Z" fill="#232e27" stroke="#a5aa9e" stroke-width="3"/><path d="M49 17H347L319 215H22Z" fill="url(#screen)"/><path d="M22 215L49 17H347L319 215Z" stroke="#111b17" stroke-width="2"/>
-<path d="M43 195Q118 138 176 176T332 78L319 215H22Z" fill="#a2c7a1" opacity=".13"/><path d="M120 209Q192 151 233 176T333 99" stroke="#bcdfb3" stroke-width="2" opacity=".45"/>
-<g fill="#cfe6cc"><rect x="56" y="42" width="103" height="9" rx="4"/><rect x="56" y="57" width="66" height="4" rx="2" opacity=".6"/><rect x="50" y="86" width="11" height="11" rx="2" fill="none" stroke="#d5ead0"/><rect x="50" y="113" width="11" height="11" rx="2" fill="none" stroke="#d5ead0"/><rect x="50" y="140" width="11" height="11" rx="2" fill="none" stroke="#d5ead0"/><path d="m52 90 3 4 7-9m-10 32 3 4 7-9m-10 32 3 4 7-9" stroke="#e0edcf" stroke-width="2"/><rect x="70" y="89" width="77" height="5" rx="2"/><rect x="70" y="116" width="61" height="5" rx="2"/><rect x="70" y="143" width="83" height="5" rx="2"/></g>
-<g fill="#c3d5a1"><rect x="189" y="150" width="20" height="40" rx="2" opacity=".5"/><rect x="219" y="129" width="20" height="61" rx="2" opacity=".65"/><rect x="249" y="107" width="20" height="83" rx="2" opacity=".8"/><rect x="279" y="76" width="20" height="114" rx="2"/></g>
-<path d="M9 226H330L373 245Q375 250 362 252H-40Q-54 249-45 243Z" fill="#b6b9af" stroke="#797f76"/><path d="M-4 232H325L348 241H-28Z" fill="#d5d8ce"/><path d="M103 233H214L221 240H96Z" fill="#a1a69d"/></g>
-<!-- Mug -->
-<g transform="translate(54 207)"><ellipse cx="48" cy="76" rx="49" ry="8" fill="#95886a" opacity=".16"/><path d="M64 15Q99 8 99 37Q99 64 68 57" stroke="#c9b99c" stroke-width="9"/><path d="M14 7H76L71 64Q46 82 19 64Z" fill="#e9dfc8"/><ellipse cx="45" cy="7" rx="31" ry="9" fill="#f8f1e1"/><ellipse cx="45" cy="8" rx="25" ry="5" fill="#8b7151"/></g></svg>
+<rect width="760" height="300" fill="url(#bg)"/>
+<ellipse cx="270" cy="80" rx="320" ry="200" fill="url(#light)"/>
+<g fill="#fffdf0" opacity=".64" filter="url(#blur)" transform="rotate(-15 380 100)"><rect x="155" y="-60" width="103" height="390"/><rect x="276" y="-60" width="72" height="390"/><rect x="369" y="-60" width="42" height="390"/></g>
+<g opacity=".11" fill="#736e4e" filter="url(#blur)"><ellipse cx="600" cy="58" rx="86" ry="40" transform="rotate(-22 600 58)"/><ellipse cx="680" cy="95" rx="64" ry="35"/></g>
+<path d="M0 263H760V300H0Z" fill="url(#table)"/>
+<ellipse cx="450" cy="276" rx="300" ry="15" fill="#6c5a3a" opacity=".25" filter="url(#shadow)"/>
+<!-- Leaf veins and curved botanical forms -->
+<g stroke="#667348" stroke-linecap="round" fill="none"><path d="M650 226Q654 105 628 9M651 215Q666 109 731 55M652 211Q626 119 552 86M654 219Q689 166 750 156M650 213Q641 132 683 20" stroke-width="4"/><path d="M650 213Q623 167 586 152" stroke-width="3"/></g>
+<g stroke="#4d6a3c" stroke-width=".7">
+<path d="M634 67Q575 75 548 17Q605 8 634 67Z" fill="url(#leaf)"/><path d="M649 108Q646 48 694 2Q713 62 649 108Z" fill="url(#leaf2)"/>
+<path d="M671 116Q681 52 750 42Q752 99 671 116Z" fill="url(#leaf)"/><path d="M631 137Q563 143 526 78Q592 59 631 137Z" fill="url(#leaf2)"/>
+<path d="M676 180Q704 122 759 138Q752 181 676 180Z" fill="url(#leaf)"/><path d="M643 173Q585 189 561 145Q608 129 643 173Z" fill="url(#leaf)"/>
+<path d="M630 47Q628 11 652 -22Q680 13 630 47Z" fill="url(#leaf2)"/>
+</g><g stroke="#c3ce91" opacity=".53" fill="none"><path d="M634 67 558 25M649 108 692 10M671 116 741 50M631 137 537 85M676 180 752 144M643 173 569 151"/><path d="M592 44l-1-16m23 31 7-18m85 48 5-19m-131 44-4-20m27 36-5-24m113 50 5-16"/></g>
+<ellipse cx="650" cy="222" rx="52" ry="9" fill="#7c7459"/><path d="M598 221h104l-10 47q-42 14-84 0Z" fill="url(#pot)"/><ellipse cx="650" cy="221" rx="49" ry="7" fill="#dfd1b3"/><ellipse cx="650" cy="222" rx="42" ry="4" fill="#777052"/>
+<!-- Layered books; no factual content on covers -->
+<g transform="translate(565 186)">
+<rect x="4" y="59" width="174" height="27" rx="3" fill="#b2a680"/><path d="M9 64h169v18H9Z" fill="url(#pages)"/><path d="M4 60h94v26H4Z" fill="#6e794d"/><path d="M10 61h88m-88 23h88" stroke="#d6d3a6"/><text x="53" y="76" font-size="13" fill="#f7efdc" text-anchor="middle" font-family="sans-serif">工具与资源</text>
+<rect x="0" y="29" width="174" height="29" rx="3" fill="#4e6a3d"/><path d="M7 34h167v19H7Z" fill="url(#pages)"/><path d="M0 29h101v29H0Z" fill="url(#book)"/><text x="51" y="47" fill="#f8f0d5" text-anchor="middle" font-size="14" font-family="sans-serif">实操指南</text>
+<rect x="11" y="0" width="165" height="28" rx="3" fill="#d9cba9"/><path d="M17 4h159v20H17Z" fill="url(#pages)"/><path d="M11 0h103v28H11Z" fill="#eee2c5"/><text x="62" y="18" fill="#34563b" text-anchor="middle" font-size="14" font-family="sans-serif">AI 副业</text>
+<g stroke="#b8aa8e" stroke-width=".6" opacity=".7"><path d="M118 7h54m-54 5h54m-54 5h54m-54 20h52m-52 5h52m-52 5h52m-65 21h66m-66 5h66"/></g>
+</g>
+<!-- Front-facing laptop -->
+<g transform="translate(183 46)">
+<ellipse cx="184" cy="222" rx="192" ry="9" fill="#554d37" opacity=".3" filter="url(#shadow)"/>
+<path d="M25 0H343Q355 0 353 14L333 201H4L15 12Q16 0 25 0Z" fill="#26392d" stroke="#b6b6a0" stroke-width="3"/>
+<path d="M27 9H342L325 191H16Z" fill="url(#glass)" stroke="#101d17" stroke-width="2"/>
+<path d="M19 173Q94 133 156 150T264 94T337 63L325 191H16Z" fill="#b3d2aa" opacity=".28"/>
+<path d="M18 188Q95 163 161 169T241 143T330 125L325 191H16Z" fill="#c0d5a6" opacity=".14"/>
+<path d="M27 9H342L329 59Q244 44 187 70T23 92Z" fill="#fff" opacity=".06"/>
+<g font-family="sans-serif" fill="#f3f6e9"><text x="45" y="42" font-size="23" font-weight="700">AI 副业情报库</text><g font-size="15"><text x="68" y="78">机会趋势</text><text x="68" y="112">实践方法</text><text x="68" y="146">资源工具</text></g></g>
+<g stroke="#e3f2d4" fill="none" stroke-width="1.4"><rect x="44" y="65" width="14" height="14" rx="2"/><rect x="44" y="99" width="14" height="14" rx="2"/><rect x="44" y="133" width="14" height="14" rx="2"/><path d="m46 72 4 4 9-11m-13 41 4 4 9-11m-13 41 4 4 9-11"/></g>
+<g fill="#bbce94"><path d="M207 165v-27h14v27Z" opacity=".6"/><path d="M231 165v-46h14v46Z" opacity=".7"/><path d="M255 165v-69h14v69Z" opacity=".82"/><path d="M279 165v-93h14v93Z"/></g>
+<path d="M4 201H333l30 15q2 7-10 9H-20q-15-3-8-9Z" fill="url(#metal)" stroke="#8a8473"/><path d="M0 205h335l17 9H-15Z" fill="#c4c2ad"/><path d="M114 205h105l9 8H105Z" fill="#999d8e"/><path d="M-23 220H359" stroke="#ede8cf" opacity=".7"/>
+</g>
+<!-- Ceramic coffee mug -->
+<g transform="translate(107 203)"><ellipse cx="42" cy="67" rx="45" ry="6" fill="#695b40" opacity=".22" filter="url(#shadow)"/><path d="M12 16Q-13 14-10 36Q-8 54 16 50" fill="none" stroke="#c4b291" stroke-width="8"/><path d="M11 6h62l-5 51q-25 16-51 0Z" fill="url(#cup)"/><ellipse cx="42" cy="6" rx="31" ry="8" fill="#f7eedc"/><ellipse cx="42" cy="7" rx="24" ry="4" fill="#87704e"/><path d="M18 15l3 37" stroke="#fff9e8" stroke-width="3" opacity=".4"/></g>
+<rect width="100" height="300" fill="url(#fade)"/>
+</svg>

@@ -12,7 +12,10 @@ export const BENEFITS=[
     "steps": "注册后选择 Workers Free，使用 workers.dev 域名；勿升级付费套餐。",
     "risk": "海外服务；中国大陆访问质量需实测。",
     "url": "https://developers.cloudflare.com/workers/platform/limits/",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合需要轻量网站、API 或自动化入口的开发者；须符合 Cloudflare 账户及服务条款。",
+    "requirements": "先核对支持地区、Free 套餐及 CPU、请求量限制；是否需要额外验证以账户页面为准。",
+    "guide": "进入官方限制说明，确认免费计划与所需功能。\n在控制台创建 Worker，选择 Free 计划并核对计费选项。\n使用 workers.dev 提供的地址部署最小测试服务。\n查看用量统计与限制，确认未添加需要单独计费的产品。"
   },
   {
     "id": "oracle-compute",
@@ -25,7 +28,10 @@ export const BENEFITS=[
     "steps": "注册并完成身份/付款方式验证（如要求）；只选 Always Free 合格资源。",
     "risk": "区域容量可能不足，闲置资源可能被回收；不承诺一定领到。",
     "url": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合能够管理 Linux 云主机、符合账户与区域资格的用户；不保证有可用库存。",
+    "requirements": "提前核对身份及支付方式验证要求、主区域与 Always Free 合格资源。",
+    "guide": "阅读 Always Free 官方文档，核对当前合格规格和配额。\n注册并按照官方要求完成验证，选择符合条件的主区域。\n创建实例前确认计算、存储和网络均在免费范围内。\n设置用量监控并备份数据，核对闲置回收与超额收费条款。"
   },
   {
     "id": "tencent-trial",
@@ -38,7 +44,10 @@ export const BENEFITS=[
     "steps": "进入免费体验馆，登录、核对新用户资格、试用期与续费设置后领取。",
     "risk": "试用并非长期免费；到期前备份并核对续费。",
     "url": "https://cloud.tencent.com/act/pro/free",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合国内开发测试，是否属于可领取的新用户以官方活动及账户资格为准。",
+    "requirements": "登录腾讯云账户，核对实名认证、活动资格、免费期限和续费规则。",
+    "guide": "进入官方免费体验馆，选择需要的云产品。\n核对账户实际可领取规格、期限、流量和费用条件。\n确认订单费用与续费选项后按官方流程开通。\n记录到期日、备份数据，避免到期后产生未预期费用。"
   },
   {
     "id": "aliyun-models",
@@ -51,7 +60,10 @@ export const BENEFITS=[
     "steps": "在百炼控制台查看模型免费额度，确认支持并启用用完即停。",
     "risk": "未启用用完即停或额度耗尽可能计费；以当期价格页为准。",
     "url": "https://help.aliyun.com/zh/model-studio/new-free-quota",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合做 AI 原型的开发者；实际赠送额度与模型、账户和开通时间有关。",
+    "requirements": "使用合规账户开通百炼；先核对免费额度、有效期和用完即停设置。",
+    "guide": "在官方额度说明中找到计划使用的模型。\n进入控制台确认当前账户可用额度与到期时间。\n确认用完即停等费用保护后，再创建 API Key 并妥善保管。\n用小请求验证功能，持续检查用量和账单；不要在公开网页粘贴密钥。"
   },
   {
     "id": "gemini-api",
@@ -64,7 +76,10 @@ export const BENEFITS=[
     "steps": "核对支持地区与免费层模型，再创建项目；不要默认启用付费计费。",
     "risk": "中国大陆可用性、数据处理条款及配额需核实。",
     "url": "https://ai.google.dev/gemini-api/docs/pricing",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合在官方支持地区开展原型实验的开发者；不同模型免费层与条款不同。",
+    "requirements": "核对支持地区、模型价格、速率限制及数据处理条款。",
+    "guide": "阅读官方价格页，区分免费层和付费层。\n确认账户所在地及项目符合官方支持条件。\n选择免费层可用模型，使用最小测试请求验证；避免启用未确认的付费计费。\n查看额度和数据使用条款，不发送未经授权的敏感信息。"
   },
   {
     "id": "modelscope-cpu",
@@ -77,7 +92,10 @@ export const BENEFITS=[
     "steps": "登录魔搭，查看资源使用页及账户的当前资格、限额。",
     "risk": "GPU 不保证立即可用；不要把免费计算资源当成生产 SLA。",
     "url": "https://modelscope.cn/magicube/usage",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合学习、模型体验与低成本实验；免费 GPU 资源受资格和配额限制。",
+    "requirements": "准备魔搭账户，查看资源管理页中的可用 CPU、GPU 与使用限制。",
+    "guide": "进入官方资源使用页，确认当前账户实际配额。\n根据任务选择可用的 CPU 或限额 GPU 资源。\n先运行小规模样例，记录资源占用和剩余时长。\n停止不再使用的任务，保存产物，避免把限额资源当生产服务。"
   },
   {
     "id": "supabase-free",
@@ -90,7 +108,10 @@ export const BENEFITS=[
     "steps": "选择 Free 项目，核对数据库、流量和停用政策。",
     "risk": "海外服务；免费项目存在限额与暂停政策。",
     "url": "https://supabase.com/pricing",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合验证小型应用、数据库和认证功能；免费项目资源受额度及停用政策限制。",
+    "requirements": "先核对免费计划项目数、数据库容量、流量以及暂停政策。",
+    "guide": "打开官方价格页，确认 Free 计划的适用范围。\n创建免费项目前确认套餐及是否需要额外付费功能。\n创建最小数据库与测试应用，配置正确的数据访问权限。\n监控容量、流量及项目活动状态，定期导出重要数据。"
   },
   {
     "id": "github-actions",
@@ -103,7 +124,10 @@ export const BENEFITS=[
     "steps": "创建仓库和 Actions 工作流，检查 runner、存储和计费设置。",
     "risk": "非标准 runner、私有仓库超额及部分存储可能收费；遵守使用条款。",
     "url": "https://docs.github.com/en/actions/concepts/billing-and-usage",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "适合自动化构建与测试；公开仓库的标准 GitHub 托管 runner 与私有仓库计费规则不同。",
+    "requirements": "准备仓库并阅读 Actions 计费说明，确认代码公开不会泄露个人信息或密钥。",
+    "guide": "确认仓库可见性及所需 runner 的官方计费规则。\n先创建简单的构建或测试工作流。\n使用标准 runner 验证一次任务并查看运行时间和存储用量。\n避免将密钥写进代码或日志，控制产物保留时间与任务频率。"
   },
   {
     "id": "github-student",
@@ -116,7 +140,10 @@ export const BENEFITS=[
     "steps": "使用真实学生资格申请 Education 验证，核对各权益激活条件。",
     "risk": "仅符合资格者；伙伴权益、期限与地域可能变化。",
     "url": "https://education.github.com/pack",
-    "reviewed": "2026-12-07"
+    "reviewed": "2026-12-07",
+    "eligibility": "仅适用于符合 GitHub Education 官方学生资格及各合作伙伴条件的用户。",
+    "requirements": "准备真实有效的学生证明；不符合资格者不应申请。",
+    "guide": "阅读 GitHub Education 官方福利包与资格条件。\n按官方流程使用真实学生身份申请验证。\n通过后逐项阅读合作伙伴的地区、期限与激活规则。\n只领取实际需要的权益，到期前复核续费及迁移安排。"
   }
 ];
 export function benefitItems(now=new Date()){
@@ -182,7 +209,14 @@ export function validateBenefitDraft(d){
  let url;try{url=new URL(d.url)}catch{throw Error('官方地址无效')}
  if(url.protocol!=='https:'||url.username||url.password||url.port||!HOSTS.has(url.hostname))throw Error('仅支持已登记的官方来源');
  const expires=d.expires||null;if(expires&&!dayFormat(expires))throw Error('到期日期无效');
- return {id:d.id,provider:d.provider.trim(),title:d.title.trim(),category:d.category,type:d.type,quota:d.quota.trim(),use:d.use.trim(),steps:d.steps.trim(),risk:d.risk.trim(),url:url.href,expires};
+ const optional={};for(const [key,max] of [['eligibility',300],['requirements',400]]){
+  const v=d[key]??'';if(typeof v!=='string'||v.trim()&&!validString(v,max))throw Error('资源字段无效：'+key);optional[key]=v.trim();
+ }
+ const rawGuide=d.guide??'';if(typeof rawGuide!=='string'||rawGuide.length>1800)throw Error('领取指南过长或格式无效');
+ const lines=rawGuide.replace(/\r\n/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
+ if(lines.length>8||lines.some(x=>!validString(x,300)))throw Error('领取指南最多8步，每步最多300字');
+ optional.guide=lines.join('\n');
+ return {id:d.id,provider:d.provider.trim(),title:d.title.trim(),category:d.category,type:d.type,quota:d.quota.trim(),use:d.use.trim(),steps:d.steps.trim(),risk:d.risk.trim(),url:url.href,expires,...optional};
 }
 export async function catalogAdmin(db){
  await initBenefitCatalog(db);

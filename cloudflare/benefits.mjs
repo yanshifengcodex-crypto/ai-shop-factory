@@ -50,13 +50,15 @@ async function initPersonal(db){
 export async function personalBenefits(db,uid,path,method,d,json,t=now()){
  await initPersonal(db);
  if(method==='GET'&&path==='benefit-personal'){
-  const [saved,marked]=await db.batch([q(db,'SELECT bid FROM sf_benefit_saves WHERE uid=? ORDER BY saved DESC LIMIT 200',uid),q(db,'SELECT bid FROM sf_benefit_claim_notes WHERE uid=? ORDER BY marked DESC LIMIT 200',uid)]);
-  return json({saved:saved.results.map(x=>x.bid),marked:marked.results.map(x=>x.bid)});
+  const [saved,marked,unavailable]=await db.batch([q(db,'SELECT bid FROM sf_benefit_saves WHERE uid=? ORDER BY saved DESC LIMIT 200',uid),q(db,'SELECT bid FROM sf_benefit_claim_notes WHERE uid=? ORDER BY marked DESC LIMIT 200',uid),q(db,'SELECT b.id,b.title,b.provider,b.category,b.expires,b.reviewed,b.active FROM sf_benefits b WHERE (b.active=0 OR (b.expires IS NOT NULL AND b.expires<=?)) AND (EXISTS(SELECT 1 FROM sf_benefit_saves s WHERE s.uid=? AND s.bid=b.id) OR EXISTS(SELECT 1 FROM sf_benefit_claim_notes n WHERE n.uid=? AND n.bid=b.id)) ORDER BY b.reviewed DESC LIMIT 200',t,uid,uid)]);
+  return json({saved:saved.results.map(x=>x.bid),marked:marked.results.map(x=>x.bid),unavailable:unavailable.results});
  }
  if(method!=='POST'||!['benefit-save','benefit-mark'].includes(path))return json({error:'操作不存在'},404);
  if(typeof d.id!=='string'||!idPattern.test(d.id)||typeof d.enabled!=='boolean')return json({error:'请求无效'},400);
  const save=path==='benefit-save',table=save?'sf_benefit_saves':'sf_benefit_claim_notes',stamp=save?'saved':'marked';
  if(!d.enabled){await q(db,'DELETE FROM '+table+' WHERE uid=? AND bid=?',uid,d.id).run();return json({ok:true,enabled:false})}
+ const available=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();
+ if(!available)return json({error:'福利已失效或不存在'},404);
  const result=await q(db,'INSERT INTO '+table+'(uid,bid,'+stamp+') SELECT ?,id,? FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(uid,bid) DO NOTHING',uid,t,d.id,t).run();
  if(!result.meta.changes&&!await q(db,'SELECT bid FROM '+table+' WHERE uid=? AND bid=?',uid,d.id).first())return json({error:'福利已失效或不存在'},404);
  return json({ok:true,enabled:true});

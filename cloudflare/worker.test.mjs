@@ -603,3 +603,37 @@ test('Email-only mode refuses legacy registration, login, migration and old cook
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,2);
  }finally{globalThis.fetch=originalFetch;DB.close()}
 });
+
+
+import {BENEFITS,benefitItems,publicBenefits,checkBenefitSources} from './benefits.mjs';
+test('Public benefits directory has reviewed official links and stays public without login',async()=>{
+ const DB=openDB(':memory:');
+ try{
+  const r=await worker.fetch(new Request(url+'/api/benefits'),{DB});assert.equal(r.status,200);
+  const d=await r.json();assert.equal(d.items.length,9);
+  assert.equal(new Set(d.items.map(x=>x.id)).size,d.items.length);
+  for(const x of d.items){assert.equal(new URL(x.url).protocol,'https:');assert.ok(x.quota&&x.steps&&x.risk&&x.reviewed);assert.equal(x.source_check,null)}
+  const old=benefitItems(new Date('2027-02-01T00:00:00Z'));
+  assert.ok(old.every(x=>x.review_status==='review_due'));
+  assert.equal((await worker.fetch(new Request(url+'/api/benefits',{method:'POST'}),{DB})).status,503);
+  const page=await worker.fetch(new Request(url+'/benefits'),{ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}});
+  assert.equal(page.status,200);assert.equal(await page.text(),'/benefits.html');
+  assert.equal(page.headers.get('Cache-Control'),'no-store');
+  const html=readFileSync(new URL('./public/benefits.html',import.meta.url),'utf8');
+  assert.ok(html.includes('id="benefitCategory"')&&html.includes('id="benefitType"'));
+  assert.doesNotThrow(()=>new Script(readFileSync(new URL('./public/benefits.js',import.meta.url),'utf8')));
+ }finally{DB.close()}
+});
+test('Benefit source check bounds requests, does not follow redirects or pretend to revalidate entitlement',async()=>{
+ const DB=openDB(':memory:'),day='2026-12-08',calls=[];
+ try{
+  const fetcher=async(target,init)=>{assert.ok(BENEFITS.some(x=>x.url===target));assert.equal(init.method,'HEAD');assert.equal(init.redirect,'manual');calls.push(target);return new Response(null,{status:calls.length===1?200:302})};
+  const first=await checkBenefitSources(DB,day,fetcher);assert.equal(first.length,2);assert.deepEqual(first.map(x=>x.state),['reachable','redirect']);
+  assert.deepEqual(await checkBenefitSources(DB,day,fetcher),[]);assert.equal(calls.length,2);
+  const d=await publicBenefits(DB,new Date('2027-02-01T00:00:00Z'));
+  assert.equal(d.items.filter(x=>x.source_check).length,2);
+  assert.ok(d.items.every(x=>x.review_status==='review_due'&&x.reviewed==='2026-12-07'));
+  const failed=await checkBenefitSources(DB,'2026-12-09',async()=>{throw Error('fixture network unavailable')});
+  assert.ok(failed.every(x=>x.state==='unreachable'));
+ }finally{DB.close()}
+});

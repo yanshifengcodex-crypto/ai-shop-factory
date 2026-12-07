@@ -848,3 +848,45 @@ test('Private inbox opt-in subscriptions, expiry reminders and cross-account rea
   assert.deepEqual((await inbox(a)).messages,[]);
  }finally{DB.close()}
 });
+
+
+test('Benefit popularity counts distinct active accounts, and private history and recommendations are opt-in',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},id='cloudflare-workers';
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const personal=async c=>(await (await send('personal-discovery',undefined,c)).json());
+ const ranks=async()=>(await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).ranking;
+ try{
+  assert.equal((await send('personal-discovery')).status,401);
+  const a=cookie(await send('register',{nickname:'Discovery A',agree:true})),b=cookie(await send('register',{nickname:'Discovery B',agree:true})),c=cookie(await send('register',{nickname:'Discovery C',agree:true}));
+  assert.deepEqual((await personal(a)).preferences,{history:false,recommend:false});
+  assert.equal((await (await send('discovery-view',{id},a)).json()).recorded,false);
+  assert.deepEqual((await personal(a)).history,[]);
+  assert.equal((await send('discovery-preferences',{history:true,recommend:true},a)).status,200);
+  assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:false},a)).status,200);
+  assert.equal((await personal(a)).suggestions.length,3);
+  assert.equal((await send('discovery-view',{id},a)).status,200);
+  assert.equal((await send('discovery-view',{id},a)).status,200);
+  assert.equal((await personal(a)).history.length,1);
+  assert.deepEqual((await personal(b)).history,[]);
+  assert.deepEqual((await personal(b)).suggestions,[]);
+  assert.equal((await send('discovery-view',{id:'missing-fixture'},a)).status,409);
+  assert.equal((await send('benefit-bookmarks',{id,saved:true},a)).status,200);
+  assert.equal((await send('benefit-progress',{id,state:'claimed'},a)).status,200);
+  assert.equal((await send('benefit-bookmarks',{id,saved:true},b)).status,200);
+  assert.deepEqual(await ranks(),[]);
+  assert.equal((await send('benefit-progress',{id,state:'applying'},c)).status,200);
+  assert.deepEqual(await ranks(),[{id,accounts:3}]);
+  assert.ok(!(await personal(a)).suggestions.some(x=>x.id===id));
+  assert.equal((await send('discovery-clear',{confirm:false},a)).status,400);
+  assert.equal((await send('discovery-clear',{confirm:true},a)).status,200);
+  assert.deepEqual((await personal(a)).history,[]);
+  assert.equal((await send('discovery-view',{id},a)).status,200);
+  assert.equal((await send('discovery-preferences',{history:false,recommend:false},a)).status,200);
+  assert.deepEqual((await personal(a)).history,[]);
+  assert.deepEqual((await personal(a)).suggestions,[]);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_discovery_history').first()).n,0);
+  assert.equal((await send('benefit-progress',{id,state:'none'},c)).status,200);
+  assert.deepEqual(await ranks(),[]);
+ }finally{DB.close()}
+});

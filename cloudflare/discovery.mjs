@@ -16,12 +16,13 @@ const normalized=x=>String(x??'').normalize('NFKC').trim().toLowerCase();
 const item=(kind,id,title,summary,href,keywords='',date=null)=>({kind,id,title,summary,href,keywords,date});
 export async function discovery(db){
  const b=await publicBenefits(db);
- const benefits=b.items.map(x=>item('benefit',x.id,x.provider+' · '+x.title,x.quota,'/benefits?id='+encodeURIComponent(x.id),[x.category,x.type,x.use,x.steps,x.risk].join(' '),x.reviewed));
+ const words={cloud:'免费服务器 云服务器 云主机 网站部署 Serverless VPS',ai:'AI模型 AI 模型 免费API 免费算力 GPU CPU',data:'免费数据库 存储 数据库 后端',dev:'开发工具 免费自动化 CI CD',learn:'学生福利 免费课程 学习 开发者'};
+ const benefits=b.items.map(x=>item('benefit',x.id,x.provider+' · '+x.title,x.quota,'/benefits?id='+encodeURIComponent(x.id),[words[x.category]||'',x.type,x.use,x.steps,x.risk,x.eligibility,x.requirements].join(' '),x.reviewed));
  const insights=seed.map(([id,title,summary,words])=>item('insight',id,title,summary,'/insights?article='+id+'#'+id,words));
  const sources={benefit:true,insight:false,resource:false,tool:false};
  const goods=[],tools=[];
  if(db){
-  const attempts=await Promise.allSettled([
+  await Promise.allSettled([
    (async()=>{await initEditorial(db);const r=await db.prepare("SELECT id,title,summary,category,source_label,day FROM sf_editorial WHERE state='published' ORDER BY published DESC,id LIMIT 60").all();for(const x of r.results)insights.push(item('insight','edition-'+x.id,x.title,x.summary,'/insights?article=edition-'+x.id+'#edition-'+x.id,x.category+' '+x.source_label,x.day));sources.insight=true})(),
    (async()=>{await initCustomers(db);const r=await listGoods(db);for(const x of r)goods.push(item('resource',x.id,x.title,x.summary,'/p/'+x.id));sources.resource=true})(),
    (async()=>{await initCustomers(db);const r=await db.prepare("SELECT pid FROM sf_drafts WHERE state='published'").all();const published=new Set(r.results.map(x=>x.pid));for(const x of PRODUCTS.filter(p=>!p.draft||published.has(p.id)))tools.push(item('tool',x.id,x.name,x.description,'/tools?q='+encodeURIComponent(x.name),x.tag));sources.tool=true})()

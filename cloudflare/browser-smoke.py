@@ -574,6 +574,17 @@ def main():
         expect(a.locator('#benefitIdentity')).to_contain_text('账号收藏')
         card=a.locator('#benefitList .benefit-card').filter(has_text='浏览器福利验收')
         expect(card).to_be_visible()
+        # Intercept the synthetic external destination; verify actual browser click and aggregate only.
+        a.context.route('https://example.com/claim',lambda route:route.fulfill(status=200,body='CI fixture'))
+        with a.expect_response(lambda r:r.url==BASE+'/api/benefits/click' and r.request.method=='POST') as click_event:
+            with a.expect_popup() as popup:
+                card.get_by_role('link',name='前往领取',exact=True).click()
+        assert click_event.value.status==200
+        popup.value.close()
+        page.reload()
+        expect(page.locator('#benefitAdminList')).to_contain_text('近30天记录点击：1')
+        assert a.request.get(BASE+'/api/admin/benefits').status==401
+        print('PASS actual outbound click, aggregate admin metric and access isolation')
         card.get_by_role('button',name='收藏',exact=True).click()
         expect(card.get_by_role('button',name='取消收藏')).to_be_visible()
         card.get_by_role('button',name='我已领取（自行标记）').click()

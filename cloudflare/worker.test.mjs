@@ -291,3 +291,55 @@ test('V2 email route fails closed when provider or mail delivery is not configur
  // The legacy registration gate is exercised in the real D1 regression separately.
  assert.ok(legacy.url.endsWith('/register'));
 });
+
+
+
+import {openDB} from './domestic/sqlite.mjs';
+test('V2 profile changes persist in real local SQLite and session counts remain private',async()=>{
+ const DB=openDB(':memory:');
+ const env={SHOP_PASSWORD:secret,DB};
+ const post=async(path,data,cookie,origin=url)=>worker.fetch(new Request(url+'/api/customer/'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(data)}),env);
+ const get=async(path,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{headers:cookie?{Cookie:cookie}:{}}),env);
+ const sessionCookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ try{
+  const r1=await post('register',{nickname:'Local Alpha',agree:true});
+  assert.equal(r1.status,201);
+  const a=sessionCookie(r1),alpha=await r1.json();
+  const r2=await post('register',{nickname:'Local Beta',agree:true});
+  assert.equal(r2.status,201);
+  const b=sessionCookie(r2),beta=await r2.json();
+  assert.notEqual(alpha.user.id,beta.user.id);
+  assert.equal((await get('account-security')).status,401);
+  assert.equal((await post('update-profile',{nickname:'Untrusted'})).status,401);
+  const changed=await post('update-profile',{nickname:'  Updated Alpha  ',uid:beta.user.id},a);
+  assert.equal(changed.status,200);
+  assert.equal((await changed.json()).user.nickname,'Updated Alpha');
+  assert.equal((await (await get('me',a)).json()).user.nickname,'Updated Alpha');
+  assert.equal((await (await get('me',b)).json()).user.nickname,'Local Beta');
+  for(const nickname of ['', 'a'.repeat(33),'Invalid\u0000Name','Invalid\u202eName']){
+   assert.equal((await post('update-profile',{nickname},a)).status,400);
+  }
+  assert.equal((await post('update-profile',{nickname:'Foreign origin'},a,'https://example.org')).status,400);
+  const summary=await (await get('account-security',a)).json();
+  assert.deepEqual(summary,{active_sessions:1,other_sessions:0,current:true});
+  assert.deepEqual(await (await get('account-security',b)).json(),{active_sessions:1,other_sessions:0,current:true});
+ }finally{DB.close()}
+});
+test('V2 other-session logout requires confirmation and retains current and unrelated sessions',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const request=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ try{
+  const first=await request('register',{nickname:'Local One',agree:true});assert.equal(first.status,201);const a=cookie(first),key=(await first.json()).access_key;
+  const second=await request('login',{access_key:key});assert.equal(second.status,200);const a2=cookie(second);
+  const unrelated=await request('register',{nickname:'Local Two',agree:true});assert.equal(unrelated.status,201);const b=cookie(unrelated);
+  assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:2,other_sessions:1,current:true});
+  assert.equal((await request('logout-other-sessions',{},a)).status,400);
+  assert.equal((await request('me',undefined,a2)).status,200);
+  const revoked=await request('logout-other-sessions',{confirm:true},a);assert.equal(revoked.status,200);assert.equal((await revoked.json()).revoked,1);
+  assert.equal((await request('me',undefined,a)).status,200);
+  assert.equal((await request('me',undefined,a2)).status,401);
+  assert.equal((await request('me',undefined,b)).status,200);
+  assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:1,other_sessions:0,current:true});
+ }finally{DB.close()}
+});

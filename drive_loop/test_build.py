@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
-from build import build, discover, TOPICS, choose_topic, source, make_files
+from build import build, discover, TOPICS, choose_topic, source, make_files, choose_research
 
 DAY = dt.date(2026, 12, 6)
 
@@ -69,6 +69,19 @@ class DriveLoopTests(unittest.TestCase):
             self.assertEqual(b["previous_date"], a["date"])
             self.assertNotIn("example/new-tool", [r["name"] for r in b["sources"]])
             self.assertIn("example/new-tool", b["known_sources"])
+    def test_actual_query_changes_only_with_sufficient_feedback(self):
+        default, plan = choose_research(DAY, None)
+        self.assertEqual(plan["mode"], "explore")
+        choice, plan = choose_research(DAY, {"categories":[{"category":"resource","voters":3,"interested":3,"not_interested":0}]})
+        self.assertEqual(choice[2],"AI learning course resources")
+        self.assertEqual(plan["mode"],"feedback-priority")
+        self.assertEqual(choose_research(DAY,{"categories":[{"category":"resource","voters":2,"interested":2,"not_interested":0}]})[0],default)
+        queries=[]
+        with tempfile.TemporaryDirectory() as tmp:
+            r=build(DAY,tmp,fetch=fake_fetch,opportunity_fetch=lambda q,d:queries.append(q) or [],feedback={"categories":[{"category":"guide","voters":4,"interested":4,"not_interested":0}]})
+            self.assertEqual(queries,["AI workflow practical tutorial"])
+            self.assertEqual(r["research_selection"]["mode"],"feedback-priority")
+
     def test_failure_is_not_a_fake_pack(self):
         def fail(path):
             raise OSError("offline")

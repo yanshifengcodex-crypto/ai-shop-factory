@@ -26,6 +26,7 @@
     "binding": "AI"
   },
   "vars": {
+    "SHOP_AUTH_MODE": "email-only",
     "SHOP_AUTH_URL": "https://aedntklzkqaltjgbysxz.supabase.co",
     "SHOP_AUTH_PUBLIC_KEY": "sb_publishable_-4d3Ls4A15vJ3M5H0uUHOw_fkVbAL3H"
   }

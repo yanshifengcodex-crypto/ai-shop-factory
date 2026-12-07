@@ -5,7 +5,7 @@
  const allowedHosts=new Set(['developers.cloudflare.com','docs.oracle.com','cloud.tencent.com','help.aliyun.com','ai.google.dev','modelscope.cn','supabase.com','docs.github.com','education.github.com','aws.amazon.com','developers.google.com','huggingface.co']);
  let items=[],loading=false,available=false,referrals={},observations={};
  const savedKey='sf-benefit-saved-v1',idPattern=/^[a-z0-9][a-z0-9-]{2,39}$/;
- let localSaved=new Set(),saved=new Set(),mode='loading',savedOnly=false,writing=false,storageOK=true;
+ let localSaved=new Set(),saved=new Set(),mode='loading',savedOnly=new URL(location.href).searchParams.get('view')==='saved',writing=false,storageOK=true;
  let focusId=new URL(location.href).searchParams.get('id');if(!idPattern.test(focusId||''))focusId=null;
  try{const d=JSON.parse(localStorage.getItem(savedKey)||'[]');if(Array.isArray(d))localSaved=new Set(d.filter(x=>typeof x==='string'&&idPattern.test(x)).slice(0,100))}catch{storageOK=false}
  function persist(){try{localStorage.setItem(savedKey,JSON.stringify([...localSaved]))}catch{storageOK=false}}
@@ -16,6 +16,7 @@
   $('benefitSaved').disabled=mode==='loading'||mode==='error'||writing;
   $('benefitImport').hidden=mode!=='account'||![...localSaved].some(id=>active.has(id)&&!saved.has(id));$('benefitImport').disabled=writing;
   $('benefitResetFocus').hidden=!focusId;
+  $('benefitSignIn').hidden=mode!=='guest';
   $('benefitStorage').textContent=message||(mode==='account'?'收藏已连接当前账号，可跨设备同步。':mode==='guest'?(storageOK?'游客收藏仅保存在此浏览器，登录后可选择导入。':'浏览器存储不可用，收藏仅在本次页面有效。'):mode==='error'?'收藏服务暂不可用，请刷新重试。':'正在连接收藏服务…');
  }
  async function bookmarkApi(path,data){
@@ -56,9 +57,12 @@
  function official(raw){try{const u=new URL(raw);if(u.protocol==='https:'&&!u.username&&!u.password&&allowedHosts.has(u.hostname)&&!u.port)return u.href}catch{}return null}
  function render(){
   cards.replaceChildren();empty.hidden=true;if(!available)return;
-  const q=$('benefitSearch').value.trim().toLowerCase(),category=$('benefitCategory').value,type=$('benefitType').value;
+  const q=$('benefitSearch').value.trim().toLowerCase(),category=$('benefitCategory').value,type=$('benefitType').value,sort=$('benefitSort').value;
   updateCollection();
   const filtered=items.filter(x=>(!focusId||x.id===focusId)&&(!savedOnly||saved.has(x.id))&&(!category||x.category===category)&&(!type||x.type===type)&&(!q||[x.provider,x.title,x.quota,x.use,categories[x.category],types[x.type]].some(v=>String(v).toLowerCase().includes(q))));
+  if(sort==='latest')filtered.sort((a,b)=>b.reviewed.localeCompare(a.reviewed)||a.id.localeCompare(b.id));
+  if(sort==='ending')filtered.sort((a,b)=>(a.expires||'9999-12-31').localeCompare(b.expires||'9999-12-31')||a.id.localeCompare(b.id));
+  empty.textContent=focusId?'这个宝藏可能已过期或下架，去看看其他资源吧。':savedOnly?'还没有符合条件的收藏，去发现新的宝藏吧。':'没有符合条件的福利，请调整筛选条件。';
   status.textContent='显示 '+filtered.length+' / '+items.length+' 项官方资源；领取资格以官方为准。';empty.hidden=filtered.length!==0;
   for(const x of filtered){
    const article=make('article',null,'benefit-card');article.dataset.benefit=x.id;
@@ -99,9 +103,9 @@
   catch{items=[];referrals={};mode='error';saved=new Set();updateCollection();renderDaily(null);status.textContent='暂时无法读取福利目录，请刷新重试。'}
   finally{loading=false;$('benefitRefresh').disabled=false}
  }
- $('benefitAll').onclick=()=>{savedOnly=false;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');history.replaceState(null,'',u);render()};
- $('benefitSaved').onclick=()=>{savedOnly=true;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');history.replaceState(null,'',u);$('benefitSearch').value='';$('benefitCategory').value='';$('benefitType').value='';render()};
+ $('benefitAll').onclick=()=>{savedOnly=false;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('view');history.replaceState(null,'',u);render()};
+ $('benefitSaved').onclick=()=>{savedOnly=true;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.set('view','saved');history.replaceState(null,'',u);$('benefitSearch').value='';$('benefitCategory').value='';$('benefitType').value='';render()};
  $('benefitResetFocus').onclick=()=>{$('benefitAll').click()};$('benefitImport').onclick=importSaved;
  window.addEventListener('pageshow',e=>{if(e.persisted)load()});
- $('benefitSearch').addEventListener('input',render);$('benefitCategory').addEventListener('change',render);$('benefitType').addEventListener('change',render);$('benefitRefresh').addEventListener('click',load);load();
+ $('benefitSearch').addEventListener('input',render);$('benefitCategory').addEventListener('change',render);$('benefitType').addEventListener('change',render);$('benefitSort').addEventListener('change',render);$('benefitRefresh').addEventListener('click',load);load();
 })();

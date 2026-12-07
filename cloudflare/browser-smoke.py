@@ -76,6 +76,12 @@ def main():
         assert page.request.post(BASE+'/api/admin/editorial/publish',data={'id':article_id,'source_checked':True,'claims_checked':True,'rights_checked':True,'quality_checked':True},headers={'Origin':'https://example.org'}).status==400
         page.locator('#editorialRefresh').click()
         expect(page.locator('#editorialRows')).to_contain_text(draft['title'])
+        page.locator('#editorialRows button',has_text='编辑草稿').click()
+        expect(page.locator('#editorialDraft [name=title]')).to_have_value(draft['title'])
+        updated="本地合成摘要已修订，验证保存修改后才允许发布。"
+        page.locator('#editorialDraft [name=summary]').fill(updated)
+        page.locator('#editorialDraft button.primary').click()
+        expect(page.locator('#editorialRows')).to_contain_text(updated)
         for c in page.locator('#editorialRows form input[type=checkbox]').all():c.check()
         page.locator('#editorialRows form button').click()
         expect(page.locator('#editorialStatus')).to_contain_text('已发布 1')
@@ -96,6 +102,14 @@ def main():
         expect(visitor.locator('#editorialFeedStatus')).to_contain_text('暂无新增')
         expect(visitor.locator('#edition-'+article_id)).to_have_count(0)
         visitor.close()
+        candidate={"date":"2026-12-06","state":"review-required","published":False,"items":[{"category":"opportunity","title":"本地研究导入合成测试","state":"review-required","evidence":[{"title":"Synthetic local fixture","url":"https://news.ycombinator.com/item?id=123","status":"unverified-discussion"}],"experiment_proposal":"本地测试导入资料和人工核验状态，不进行外部操作。","verified_revenue":None}]}
+        imported=page.request.post(BASE+'/api/admin/editorial/import',data=candidate,headers={'Origin':BASE})
+        assert imported.status==201,imported.text()
+        assert page.request.post(BASE+'/api/admin/editorial/import',data=candidate,headers={'Origin':BASE}).status==409
+        assert page.request.get(BASE+'/api/editorial').json()['items']==[]
+        page.locator('#editorialRefresh').click()
+        expect(page.locator('#editorialRows')).to_contain_text(candidate['items'][0]['title'])
+        expect(page.locator('#editorialStatus')).to_contain_text('待审核 1')
         page.goto(BASE+'/admin')
         page.get_by_role('button',name='退出登录').click()
         expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()

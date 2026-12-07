@@ -205,7 +205,7 @@ test('operator dashboard preserves both loops, unique element IDs and parseable 
  const js=readFileSync(new URL('./public/operations.js',import.meta.url),'utf8');
  assert.doesNotThrow(()=>new Script(js));
  assert.ok(html.includes('/operations.css')&&html.includes('/operations.js'));
- assert.ok(html.includes('材料收集 → 渠道获客')&&html.includes('机会发现 → 实验进化'));
+ assert.ok(html.includes('资源经营 Loop')&&html.includes('副业探索 Loop')&&html.includes('opsHistoryPreview'));
 });
 
 import {nextLoopPlan} from './loop-policy.mjs';

@@ -128,6 +128,23 @@ def main():
         expect(visitor.locator('#accountBadge')).to_have_text('已登录')
         visitor.goto(BASE+'/insights#edition-'+article_id)
         expect(visitor.locator('#edition-'+article_id)).to_be_visible()
+        expect(visitor.locator('#intelStorage')).to_contain_text('收藏同步至当前账号')
+        expect(visitor.locator('#edition-'+article_id+' [data-save]')).to_have_text('收藏')
+        assert visitor.request.get(BASE+'/api/customer/editorial-bookmarks').json()['items']==[]
+        expect(visitor.locator('#intelImport')).to_be_visible()
+        visitor.once('dialog',lambda dialog:dialog.accept())
+        visitor.locator('#intelImport').click()
+        expect(visitor.locator('#edition-'+article_id+' [data-save]')).to_have_text('已收藏')
+        assert visitor.request.get(BASE+'/api/customer/editorial-bookmarks').json()['items']==['edition-'+article_id]
+        visitor.goto(BASE+'/insights')
+        expect(visitor.locator('#intel-4 [data-save]')).to_be_enabled()
+        visitor.locator('#intel-4 [data-save]').click()
+        expect(visitor.locator('#intel-4 [data-save]')).to_have_text('已收藏')
+        assert visitor.request.post(BASE+'/api/customer/editorial-bookmarks',data={'id':'intel-99','saved':True},headers={'Origin':BASE}).status==400
+        assert visitor.request.post(BASE+'/api/customer/editorial-bookmarks-import',data={'ids':['intel-2'],'confirm':False},headers={'Origin':BASE}).status==400
+        assert visitor.request.post(BASE+'/api/customer/editorial-bookmarks',data={'id':'intel-2','saved':True},headers={'Origin':'https://example.org'}).status==400
+        visitor.goto(BASE+'/insights#edition-'+article_id)
+        expect(visitor.locator('#edition-'+article_id)).to_be_visible()
         assert visitor.request.post(BASE+'/api/customer/editorial-feedback',data={'id':article_id,'interest':True,'consent':False},headers={'Origin':BASE}).status==400
         visitor.locator('#edition-'+article_id+' button',has_text='想了解更多').click()
         expect(visitor.locator('#edition-'+article_id)).to_contain_text('已保存反馈')
@@ -143,6 +160,7 @@ def main():
         visitor.reload()
         expect(visitor.locator('#editorialFeedStatus')).to_contain_text('暂无新增')
         expect(visitor.locator('#edition-'+article_id)).to_have_count(0)
+        assert visitor.request.get(BASE+'/api/customer/editorial-bookmarks').json()['items']==['intel-4']
         visitor.close()
         candidate={"date":"2026-12-06","state":"review-required","published":False,"items":[{"category":"opportunity","title":"本地研究导入合成测试","state":"review-required","evidence":[{"title":"Synthetic local fixture","url":"https://news.ycombinator.com/item?id=123","status":"unverified-discussion"}],"experiment_proposal":"本地测试导入资料和人工核验状态，不进行外部操作。","verified_revenue":None}]}
         imported=page.request.post(BASE+'/api/admin/editorial/import',data=candidate,headers={'Origin':BASE})
@@ -259,6 +277,19 @@ def main():
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         expect(a.locator('#myToolCount')).to_have_text('0')
         expect(a.locator('#accountResumeButton')).to_be_enabled()
+        # Separate browser context sees only the account-synced bookmark, not visitor local storage.
+        bookmark_device=browser.new_page()
+        assert bookmark_device.request.get(BASE+'/api/customer/editorial-bookmarks').status==401
+        assert bookmark_device.request.post(BASE+'/api/customer/login',data={'access_key':key},headers={'Origin':BASE}).status==200
+        bookmark_device.goto(BASE+'/insights?category=saved')
+        expect(bookmark_device.locator('#intelStorage')).to_contain_text('收藏同步至当前账号')
+        expect(bookmark_device.locator('.intel-card:visible')).to_have_count(1)
+        expect(bookmark_device.locator('#intel-4 [data-save]')).to_have_text('已收藏')
+        bookmark_device.locator('#intel-4 [data-save]').click()
+        expect(bookmark_device.locator('.intel-card:visible')).to_have_count(0)
+        assert a.request.get(BASE+'/api/customer/editorial-bookmarks').json()['items']==[]
+        bookmark_device.close()
+        print('PASS account bookmark sync, explicit guest import, cross-device removal and withdrawn article exclusion')
         expect(a.locator('#loginKey')).to_have_value('')
         assert not a.evaluate("(key)=>JSON.stringify(localStorage).includes(key)||JSON.stringify(sessionStorage).includes(key)",key)
         a.locator('#accountResumeButton').click()

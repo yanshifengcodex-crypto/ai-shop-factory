@@ -566,7 +566,46 @@ def main():
         reviewer.once('dialog',lambda dialog:dialog.accept())
         report.get_by_role('button',name='已核对此类反馈').click()
         expect(report.get_by_role('button',name='已核对此类反馈')).to_have_count(0)
+        # Private inbox: real account preferences and operator-published local fixture.
+        bookmark_device.goto(BASE+'/account')
+        bookmark_device.locator('.sf-member-links a[href="/inbox"]').click()
+        expect(bookmark_device.locator('#inboxWorkspace')).to_be_visible()
+        expect(bookmark_device.locator('[data-event-kind="report"]')).to_contain_text('你的福利反馈已核对')
+        expect(bookmark_device.locator('#inboxPreferences [name=topic]:checked')).to_have_count(0)
+        bookmark_device.locator('#inboxPreferences [value=cloud]').check()
+        bookmark_device.locator('#inboxPreferences [name=expiry]').check()
+        bookmark_device.locator('#inboxPreferences button[type=submit]').click()
+        expect(bookmark_device.locator('#inboxStatus')).to_have_text('你的订阅设置已保存。')
+        from datetime import datetime,timedelta,timezone
+        expiry=(datetime.now(timezone.utc)+timedelta(days=4)).date().isoformat()
+        inbox_fixture={'id':'inbox-browser-fixture','version':0,'provider':'本地合成测试','title':'站内消息浏览器验收','category':'cloud','type':'trial','quota':'合成数据','use':'验证消息','steps':'本地验证','risk':'非真实权益','url':'https://developers.cloudflare.com/workers/platform/limits/','expires':expiry}
+        assert reviewer.request.post(BASE+'/api/admin/benefits/catalog/draft',data=inbox_fixture,headers={'Origin':BASE}).status==201
+        assert reviewer.request.post(BASE+'/api/admin/benefits/catalog/publish',data={'id':inbox_fixture['id'],'version':1,'source_checked':True,'quota_checked':True,'cost_checked':True},headers={'Origin':BASE}).status==200
+        assert bookmark_device.request.post(BASE+'/api/customer/benefit-bookmarks',data={'id':inbox_fixture['id'],'saved':True},headers={'Origin':BASE}).status==200
+        bookmark_device.locator('#inboxRefresh').click()
+        expect(bookmark_device.locator('[data-event-kind="benefit"]')).to_contain_text(inbox_fixture['title'])
+        expect(bookmark_device.locator('[data-event-kind="expiry"]')).to_contain_text(inbox_fixture['title'])
+        expect(bookmark_device.locator('#inboxUnread')).to_have_text('3')
+        bookmark_device.locator('#inboxReadAll').click()
+        expect(bookmark_device.locator('#inboxUnread')).to_have_text('0')
+        assert a.request.get(BASE+'/api/customer/inbox').json()['unread']==0
+        bookmark_device.locator('#inboxOnlyUnread').click()
+        expect(bookmark_device.locator('#inboxEmpty')).to_have_text('没有未读消息。')
+        bookmark_device.locator('#inboxAll').click()
+        for width,height,label in [(320,740,'small'),(390,844,'mobile'),(1440,1080,'desktop')]:
+            bookmark_device.set_viewport_size({'width':width,'height':height})
+            assert bookmark_device.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            capture(bookmark_device,'inbox-'+label+'.png')
+        bookmark_device.locator('#inboxPreferences [value=cloud]').uncheck()
+        bookmark_device.locator('#inboxPreferences [name=expiry]').uncheck()
+        bookmark_device.locator('#inboxPreferences button[type=submit]').click()
+        expect(bookmark_device.locator('#inboxStatus')).to_have_text('你的订阅设置已保存。')
+        expect(bookmark_device.locator('[data-event-kind="benefit"]')).to_have_count(0)
+        expect(bookmark_device.locator('[data-event-kind="expiry"]')).to_have_count(0)
+        assert reviewer.request.post(BASE+'/api/admin/benefits/catalog/withdraw',data={'id':inbox_fixture['id'],'version':2,'confirm':True},headers={'Origin':BASE}).status==200
+        print('PASS private inbox preferences, publication, expiry reminder, cross-device read and unsubscribe')
         reviewer.close()
+        bookmark_device.goto(BASE+'/benefits?view=progress')
         bookmark_device.reload()
         expect(bookmark_device.locator('.benefit-activity')).to_contain_text('已处理核对')
         bookmark_device.locator('.benefit-activity [data-progress="none"]').click()

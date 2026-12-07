@@ -20,7 +20,7 @@ for(const b of document.querySelectorAll('[data-home-filter]'))b.onclick=()=>{ho
 async function run(fn){if(busy){say('正在处理，请勿重复提交。');return}busy=true;accountButtons();try{say('');await fn()}catch(e){if(e.status===401&&user){user=null;votes=[];ready=false;products=[];key='';$('newKey').textContent='';account();cards();counts({});document.dispatchEvent(new CustomEvent('sf-account-change',{detail:{goods:[],offers:[],registered:false}}));offline();location.hash='my';routeView();say('登录已失效，请重试连接后重新登录。')}else say(e.message)}finally{busy=false;accountButtons()}}
 const data=id=>Object.fromEntries(new FormData($(id)));
 function account(){const on=!!user;$('profileNickname').value=on?user.nickname:'';securitySnapshot=null;$('sessionStatus').textContent='尚未读取登录会话。';const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';const emailMember=on&&user.auth_method==='email';$('emailMemberSettings').hidden=!emailMember;$('rotateKey').closest('details').hidden=!!emailMember;$('deleteAccount').closest('details').hidden=!!emailMember;$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
-let toolFilter='all';
+let toolFilter=new URLSearchParams(location.search).get('view')==='claimed'?'claimed':'all';
 const toolSearch=$('toolSearch'),toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
 toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
 const demandInput=$('request').elements.topic;function demandCount(){$('requestCount').textContent=demandInput.value.length+' / 80'}demandInput.addEventListener('input',demandCount);
@@ -45,10 +45,10 @@ function dateLabel(n){return Number.isFinite(n)&&n>0?new Date(n*1000).toLocaleSt
 function rowLink(label,href){const link=el('a',label,'secondary');link.href=href;return link}
 function renderHistory(library,orders){
  const lib=$('myLibraryRows'),ord=$('myOrderRows');lib.replaceChildren();ord.replaceChildren();
- for(const r of library.items||[]){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small','领取：'+dateLabel(r.claimed)),el('small',r.version==null?'尚未获取内容':'版本 v'+r.version+' · 获取：'+dateLabel(r.delivered)),rowLink('前往资料库','/resources'));lib.append(row)}
+ for(const r of library.items||[]){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small','领取：'+dateLabel(r.claimed)),el('small',r.version==null?'尚未获取内容':'版本 v'+r.version+' · 获取：'+dateLabel(r.delivered)),rowLink('查看该资料','/resources?kit='+encodeURIComponent(r.id)));lib.append(row)}
  if(!lib.childElementCount)lib.append(el('p','尚未领取资料。','muted'));
  const state={paid:'已付款',pending:'待付款确认',refunded:'已退款'};
- for(const r of orders){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small',(state[r.state]||'状态待核对')+' · '+cash(r.price)),el('small','创建：'+dateLabel(r.created)),rowLink('查看订单与交付','/orders'));ord.append(row)}
+ for(const r of orders){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small',(state[r.state]||'状态待核对')+' · '+cash(r.price)),el('small','创建：'+dateLabel(r.created)),rowLink('查看该订单','/orders?order='+encodeURIComponent(r.id)));ord.append(row)}
  if(!ord.childElementCount)ord.append(el('p','暂无订单记录。','muted'));
  $('personalHistory').hidden=false;$('historyStatus').textContent='已读取当前账号记录 · 时间为北京时间';
 }

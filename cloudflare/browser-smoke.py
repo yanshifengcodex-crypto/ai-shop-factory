@@ -62,6 +62,40 @@ def main():
         expect(page.locator('#view-materials')).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         assert not errors,errors
+        # Editorial lifecycle against actual local D1, isolated synthetic content.
+        page.locator('[data-nav="opportunities"]').click()
+        expect(page.locator('#editorialStatus')).to_contain_text('待审核 0')
+        draft={"category":"opportunity","title":"本地验收资讯（合成）","summary":"仅用于本地资讯发布流程的合成摘要，不是真实商业信息。","action":"检查草稿、审核、公开读取及撤回的完整链路。","risk":"仅本地测试，不代表真实市场、收入或付费需求。","source":"https://example.org/editorial-fixture","source_label":"本地合成测试","day":"2026-12-06"}
+        response=page.request.post(BASE+'/api/admin/editorial/draft',data=draft,headers={'Origin':BASE})
+        assert response.status==201,response.text()
+        article_id=response.json()['id']
+        visitor=browser.new_page(viewport={'width':1280,'height':800})
+        assert visitor.request.get(BASE+'/api/admin/editorial').status==401
+        assert visitor.request.get(BASE+'/api/editorial').json()['items']==[]
+        assert page.request.post(BASE+'/api/admin/editorial/publish',data={'id':article_id},headers={'Origin':BASE}).status==400
+        assert page.request.post(BASE+'/api/admin/editorial/publish',data={'id':article_id,'source_checked':True,'claims_checked':True,'rights_checked':True,'quality_checked':True},headers={'Origin':'https://example.org'}).status==400
+        page.locator('#editorialRefresh').click()
+        expect(page.locator('#editorialRows')).to_contain_text(draft['title'])
+        for c in page.locator('#editorialRows form input[type=checkbox]').all():c.check()
+        page.locator('#editorialRows form button').click()
+        expect(page.locator('#editorialStatus')).to_contain_text('已发布 1')
+        visitor.goto(BASE+'/')
+        expect(visitor.locator('.intel-home-grid')).to_contain_text(draft['title'])
+        visitor.locator('#edition-'+article_id+' a').click()
+        expect(visitor.locator('#edition-'+article_id)).to_be_visible()
+        visitor.locator('#edition-'+article_id+' [data-save]').click()
+        visitor.reload()
+        visitor.locator('[data-filter="saved"]').click()
+        expect(visitor.locator('#edition-'+article_id)).to_be_visible()
+        expect(visitor.locator('#edition-'+article_id+' [data-save]')).to_have_text('已收藏')
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.locator('#editorialRows button',has_text='撤回发布').click()
+        expect(page.locator('#editorialStatus')).to_contain_text('已撤回 1')
+        assert visitor.request.get(BASE+'/api/editorial').json()['items']==[]
+        visitor.reload()
+        expect(visitor.locator('#editorialFeedStatus')).to_contain_text('暂无新增')
+        expect(visitor.locator('#edition-'+article_id)).to_have_count(0)
+        visitor.close()
         page.goto(BASE+'/admin')
         page.get_by_role('button',name='退出登录').click()
         expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()

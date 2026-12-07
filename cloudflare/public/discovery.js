@@ -24,7 +24,8 @@
   (async()=>{try{const r=await fetch('/api/benefits',{cache:'no-store',credentials:'omit'});if(!r.ok)throw Error('unavailable');const d=await r.json();if(!Array.isArray(d.items))throw Error('invalid');
    const chosen=[...d.items].sort((a,b)=>String(b.reviewed).localeCompare(String(a.reviewed))).slice(0,4);
    status.textContent=chosen.length?'已收录 '+d.items.length+' 项资源 · 领取前核对官方条件':'正在整理新的福利，稍后再来看看。';
+   const ranks=Array.isArray(d.ranking)?d.ranking:[],rankRoot=$('homeRankingRows'),rankStatus=$('homeRankingStatus');if(rankRoot&&rankStatus){rankStatus.textContent=ranks.length?'近30天真实收藏或领取记录的去重账号数 · 不代表成功领取':'暂无足够真实关注数据，先看看小拾精选。';for(const rank of ranks.slice(0,4)){const x=d.items.find(b=>b.id===rank.id);if(!x)continue;const a=node('a',null,'home-treasure-card');a.href='/benefits?id='+encodeURIComponent(x.id);a.append(node('small',x.provider),node('h3',x.title),node('p',rank.accounts+' 个账号关注'));rankRoot.append(a)}}
    for(const x of chosen){const a=node('a',null,'home-treasure-card');a.href='/benefits?id='+encodeURIComponent(x.id);a.append(node('small',x.provider),node('h3',x.title),node('p',x.quota),node('small','查看条件与领取步骤 →'));home.append(a)}
-  }catch{status.textContent='福利目录暂不可用，点击查看全部后重试。'}})();
+  }catch{status.textContent='福利目录暂不可用，点击查看全部后重试。';if($('homeRankingStatus'))$('homeRankingStatus').textContent='关注数据暂不可用。'}})();
  }
 })();

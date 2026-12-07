@@ -21,7 +21,38 @@
   const rows=$('referralRows');rows.replaceChildren();if(!d.links?.length)rows.append(node('p','还没有专属推广链接。普通官方入口不受影响。'));
   for(const link of d.links||[]){const row=node('article',null,'benefit-card');row.append(node('h3',(programs[link.id]?.platform||link.id)+' · '+(link.enabled?'已启用':'已停用')),node('p','上次核对：'+link.reviewed),node('p','累计跳转请求：'+((d.clicks||[]).find(x=>x.id===link.id)?.redirects||0)));const b=node('button','停用推广入口','secondary');b.type='button';b.disabled=!link.enabled;b.onclick=()=>task(async()=>{await api('/referral',{id:link.id,enabled:false});await refresh()});row.append(b);rows.append(row)}
  }
- async function refresh(){const d=await api();render(d);status.textContent='经营数据已连接。'}
+ let catalog=[];
+ const draftForm=$('benefitDraft'),catalogStatus=$('catalogStatus');
+ function editDraft(row=null){
+  draftForm.reset();draftForm.elements.version.value=String(row?.version||0);const item=row?.draft||row?.published;
+  draftForm.elements.namedItem('id').readOnly=!!row;
+  for(const name of ['id','provider','title','category','type','expires','url','quota','use','steps','risk'])if(item)draftForm.elements.namedItem(name).value=item[name]||'';
+  draftForm.hidden=false;draftForm.elements.namedItem(row?'title':'id').focus();
+ }
+ function renderCatalog(d){
+  catalog=d.items||[];const rows=$('catalogRows');rows.replaceChildren();
+  catalogStatus.textContent='共 '+catalog.length+' 项资源，'+catalog.filter(x=>x.draft).length+' 项草稿。';
+  for(const row of catalog){
+   const item=row.draft||row.published;if(!item)continue;
+   const article=node('article',null,'benefit-card');article.dataset.catalogId=row.id;
+   const expired=row.published?.expires&&row.published.expires<new Date().toISOString().slice(0,10);
+   article.append(node('p',item.provider),node('h3',item.title),node('p',(row.withdrawn?'已撤回':expired?'已过期':row.published?'已发布':'未发布')+(row.draft?' · 有待审核草稿':'')),node('p',item.quota));
+   const a=node('a','核对官方来源 →');a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';article.append(a);
+   const edit=node('button','编辑草稿','secondary');edit.type='button';edit.onclick=()=>editDraft(row);article.append(edit);
+   if(row.draft){
+    const review=node('form');for(const [key,label] of [['source_checked','官方来源真实'],['quota_checked','资格、额度、期限已核对'],['cost_checked','费用和超额风险已核对']]){
+     const l=node('label',null,'check'),i=node('input');i.type='checkbox';i.name=key;i.required=true;l.append(i,document.createTextNode(' '+label));review.append(l);
+    }
+    const b=node('button','审核并发布','primary');b.type='submit';review.append(b);review.onsubmit=e=>{e.preventDefault();task(async()=>{await api('/catalog/publish',{id:row.id,version:row.version,source_checked:review.elements.source_checked.checked,quota_checked:review.elements.quota_checked.checked,cost_checked:review.elements.cost_checked.checked});await refresh()})};article.append(review)
+   }
+   if(row.published&&!row.withdrawn){const b=node('button','撤回福利','secondary');b.type='button';b.onclick=()=>{if(!confirm('确认撤回该福利？用户侧将不再展示。'))return;task(async()=>{await api('/catalog/withdraw',{id:row.id,version:row.version,confirm:true});await refresh()})};article.append(b)}
+   rows.append(article)
+  }
+ }
+ $('catalogNew').onclick=()=>editDraft();$('catalogCancel').onclick=()=>{draftForm.reset();draftForm.hidden=true};
+ draftForm.onsubmit=e=>{e.preventDefault();task(async()=>{const d=Object.fromEntries(new FormData(draftForm));d.version=Number(d.version);await api('/catalog/draft',d);draftForm.hidden=true;await refresh()})};
+ async function refresh(){const [d,c]=await Promise.all([api(),api('/catalog')]);render(d);renderCatalog(c);status.textContent='经营数据已连接。'}
+
  async function task(fn){if(busy)return;busy=true;status.textContent='正在处理…';for(const id of ['agentRefresh','agentRun'])$(id).disabled=true;try{await fn()}catch(e){status.textContent=e.message}finally{busy=false;for(const id of ['agentRefresh','agentRun'])$(id).disabled=false}}
  $('agentRefresh').onclick=()=>task(refresh);$('agentRun').onclick=()=>task(async()=>{await api('/run',{});await refresh()});
  $('agentSettings').onsubmit=e=>{e.preventDefault();task(async()=>{const f=e.target.elements;await api('/settings',{enabled:f.enabled.checked,confirm:f.confirm.checked});f.confirm.checked=false;await refresh()})};

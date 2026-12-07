@@ -52,3 +52,9 @@ body{background:#f5f5f7;color:var(--ink)}
 .login-form button{background:#0064d2;border-color:#0064d2;border-radius:999px}
 .login-form button:hover{background:#0054b4}
 .login-form label{color:#1d1d1f}
+
+
+.login-art{justify-content:center;padding:34px 0;background:#f5f5f7}
+.login-art>div{padding:0 34px}
+.login-art .art-note{margin:22px 34px 0}
+@media(max-width:720px){.login-art{padding:22px 0}.login-art>div{padding:0 20px}.login-art .art-note{margin:12px 20px 0}}

@@ -2,7 +2,9 @@ import http from 'node:http';
 import {readFile, mkdir} from 'node:fs/promises';
 import {dirname, resolve, extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import worker from '../worker.mjs';
+import worker,{auth,sameOrigin} from '../worker.mjs';
+import {privateFiles} from './private-files.mjs';
+import {MAX_PDF} from '../library.mjs';
 import {openDB} from './sqlite.mjs';
 import {domesticAI} from './model.mjs';
 const base=fileURLToPath(new URL('../public/',import.meta.url));
@@ -15,16 +17,16 @@ if(origin.origin!==origin.href.replace(/\/$/,'')||!['http:','https:'].includes(o
 if(origin.protocol!=='https:'&&!['127.0.0.1','localhost','[::1]'].includes(origin.hostname))throw Error('public deployment requires HTTPS origin');
 const dbpath=resolve(process.env.SHOP_DB||'data/shop-cn.sqlite3');
 await mkdir(dirname(dbpath),{recursive:true,mode:0o700});
-const DB=openDB(dbpath), AI=domesticAI(process.env);
+const DB=openDB(dbpath), AI=domesticAI(process.env),MATERIAL_FILES=await privateFiles(resolve(dirname(dbpath),'private-materials'));
 const ASSETS={async fetch(req){
  const p=new URL(req.url).pathname;
  if(!/^\/[A-Za-z0-9_-]+\.(html|css|js|svg)$/.test(p))return new Response('Not found',{status:404});
  try{return new Response(await readFile(resolve(base,p.slice(1))),{headers:{'Content-Type':mime[extname(p)]||'application/octet-stream'}})}catch{return new Response('Not found',{status:404})}
 }};
-const env={DB,ASSETS,AI,SHOP_PASSWORD:password,SHOP_RUNTIME:'china-container',SHOP_MARKET_SCAN:'off',SHOP_COLD_RESEARCH:'off',SHOP_COLD_START:process.env.SHOP_COLD_START||'on',SHOP_CUSTOMER_REGISTRATION:process.env.SHOP_CUSTOMER_REGISTRATION||'off'};
+const env={DB,ASSETS,AI,MATERIAL_FILES,SHOP_PASSWORD:password,SHOP_RUNTIME:'china-container',SHOP_MARKET_SCAN:'off',SHOP_COLD_RESEARCH:'off',SHOP_COLD_START:process.env.SHOP_COLD_START||'on',SHOP_CUSTOMER_REGISTRATION:process.env.SHOP_CUSTOMER_REGISTRATION||'off'};
 // No Stripe secrets are passed in China mode. Overseas checkout is disabled even if inherited in process.env.
-async function collect(req){
- const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>131072)throw Error('body-limit');chunks.push(chunk)}return Buffer.concat(chunks)
+async function collect(req,limit=131072){
+ const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>limit)throw Error('body-limit');chunks.push(chunk)}return Buffer.concat(chunks)
 }
 const server=http.createServer({requestTimeout:60000,headersTimeout:10000,maxHeaderSize:16384},async(req,res)=>{
  try{
@@ -37,7 +39,9 @@ const server=http.createServer({requestTimeout:60000,headersTimeout:10000,maxHea
   const proxy=['127.0.0.1','::1','::ffff:127.0.0.1'].includes(remote)&&process.env.SHOP_TRUST_LOCAL_PROXY==='1';
   const forwarded=proxy?req.headers['x-real-ip']:null;
   headers.set('CF-Connecting-IP',typeof forwarded==='string'&&/^[0-9a-f:.]{3,64}$/i.test(forwarded)?forwarded:remote);
-  const method=req.method||'GET',body=['GET','HEAD'].includes(method)?undefined:await collect(req);
+  const method=req.method||'GET',large=method==='PUT'&&/^\/api\/admin\/library\/file\/[a-f0-9]{64}$/.test(url.pathname);
+  if(large){const probe=new Request(url,{method,headers});if(!await auth(probe,env)){res.writeHead(401);return res.end()}if(!sameOrigin(probe)){res.writeHead(403);return res.end()}}
+  const body=['GET','HEAD'].includes(method)?undefined:await collect(req,large?MAX_PDF:131072);
   const request=new Request(url,{method,headers,body});
   const response=await worker.fetch(request,env);const resultHeaders={};
   for(const [k,v] of response.headers)if(k!=='set-cookie')resultHeaders[k]=v;

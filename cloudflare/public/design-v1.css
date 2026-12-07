@@ -181,3 +181,8 @@
 .sf-public.sf-detail-mode #intelBack{margin-bottom:16px}.sf-public.sf-detail-mode .sf-card-head{grid-template-columns:88px minmax(0,1fr)}
 .sf-public.sf-detail-page main{max-width:1000px;padding-top:22px}
 @media(max-width:720px){.sf-public.sf-detail-mode .intel-card{padding:14px}.sf-public.sf-detail-mode .intel-card h2{font-size:19px}.sf-public.sf-detail-mode .sf-card-head{grid-template-columns:64px minmax(0,1fr)}}
+
+.ops-aux-metrics{display:flex;flex-wrap:wrap;gap:10px 20px;padding:0 5px 8px;color:#66736c;font-size:12px}.ops-aux-metrics b{color:var(--sf-primary)}
+.sf-ops-history-row{display:grid;grid-template-columns:115px 1.2fr .75fr .9fr 1.3fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--sf-border);font-size:12px}
+.sf-ops-history-row span:last-child{color:var(--sf-muted)}
+@media(max-width:850px){.sf-ops-history-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px}.sf-ops-history-row span:last-child{grid-column:1/-1}}

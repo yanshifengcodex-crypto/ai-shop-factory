@@ -747,3 +747,33 @@ test('Treasure bookmarks are account-private, explicitly imported, idempotent an
   assert.deepEqual(await list(b),[]);
  }finally{DB.close()}
 });
+
+
+test('Unified public discovery searches live categories without exposing drafts or account data',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const get=path=>worker.fetch(new Request(url+path),env);
+ const admin=(path,d)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(d)}),env);
+ try{
+  const search=async(q='',kind='')=>(await (await get('/api/discovery?'+new URLSearchParams({q,kind}))).json());
+  const cloud=await search('免费服务器','benefit');assert.equal(cloud.total,3);
+  assert.ok(cloud.items.every(x=>x.kind==='benefit'&&x.href.startsWith('/benefits?id=')));
+  assert.ok(Object.values(cloud.sources).every(x=>x===true));
+  const tool=await search('收房','tool');assert.equal(tool.total,1);assert.equal(tool.items[0].id,'home');
+  assert.equal((await search('求职面试复盘表','tool')).total,0);
+  assert.equal((await search('Agent','insight')).total,2);
+  assert.equal((await search('NO_MATCH_SYNTHETIC')).total,0);
+  assert.equal((await get('/api/discovery?kind=invalid')).status,400);
+  assert.equal((await get('/api/discovery?q='+ 'x'.repeat(101))).status,400);
+  const draft={id:'fixture-hidden-benefit',version:0,provider:'Synthetic fixture',title:'UNPUBLISHED_UNIQUE_FIXTURE',category:'cloud',type:'quota',quota:'Synthetic data only',use:'Test',steps:'Read official source',risk:'Not an actual benefit',url:'https://developers.cloudflare.com/workers/platform/limits/',eligibility:'Test only',requirements:'No actual eligibility',guide:'First fixture step\nSecond fixture step'};
+  assert.equal((await admin('/api/admin/benefits/catalog/draft',draft)).status,201);
+  assert.equal((await search(draft.title)).total,0);
+  assert.equal((await admin('/api/admin/benefits/catalog/publish',{id:draft.id,version:1,source_checked:true,quota_checked:true,cost_checked:true})).status,200);
+  assert.equal((await search(draft.title)).total,1);
+  const benefits=await (await get('/api/benefits')).json(),row=benefits.items.find(x=>x.id===draft.id);assert.equal(row.guide,draft.guide);
+  assert.ok(benefits.items.find(x=>x.id==='cloudflare-workers').guide.split('\n').length===4);
+  assert.equal((await admin('/api/admin/benefits/catalog/withdraw',{id:draft.id,version:2,confirm:true})).status,200);
+  assert.equal((await search(draft.title)).total,0);
+  const all=await search();assert.ok(all.items.every(x=>Object.keys(x).every(k=>['kind','id','title','summary','href','date'].includes(k))));
+  const page=await worker.fetch(new Request(url+'/search'),{ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}});assert.equal(await page.text(),'/search.html');
+ }finally{DB.close()}
+});

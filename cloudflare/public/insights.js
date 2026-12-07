@@ -34,7 +34,7 @@
   busy=true;render();controls('正在同步收藏…');
   try{const j=await api('editorial-bookmarks',{id,saved:!saved.has(id)});saved=new Set(j.items);controls()}
   catch(e){if(e.status===401){mode='error';saved=new Set()}controls(e.message)}
-  finally{busy=false;render();importButton.disabled=false}
+  finally{busy=false;render();importButton.disabled=false;retry.disabled=false}
  }
  retry.onclick=initialize;
  importButton.onclick=async()=>{if(mode!=='account'||busy)return;
@@ -43,7 +43,7 @@
   busy=true;render();controls('正在导入本机收藏…');
   try{const j=await api('editorial-bookmarks-import',{ids,confirm:true});saved=new Set(j.items);controls('已同步 '+j.accepted+' / '+j.requested+' 条本机收藏。')}
   catch(e){if(e.status===401){mode='error';saved=new Set()}controls(e.message)}
-  finally{busy=false;render();importButton.disabled=false}
+  finally{busy=false;render();importButton.disabled=false;retry.disabled=false}
  };
  function render(){let count=0;const sort=document.getElementById('intelSort');const grid=document.querySelector('.intel-grid');const ordered=cards().map((c,i)=>{if(!c.dataset.originalOrder)c.dataset.originalOrder=String(i+1);return c});if(sort){ordered.sort((a,b)=>sort.value==='title'?(a.querySelector('h2')?.textContent||'').localeCompare(b.querySelector('h2')?.textContent||'','zh-CN'):((Number(b.dataset.published)||0)-(Number(a.dataset.published)||0)||Number(a.dataset.originalOrder)-Number(b.dataset.originalOrder)));for(const c of ordered)grid.append(c)}const query=search.value.trim().toLowerCase();
   for(const c of cards()){const b=c.querySelector('[data-save]'),on=saved.has(b.dataset.save);b.setAttribute('aria-pressed',String(on));b.textContent=on?'已收藏':'收藏';b.disabled=busy||!['account','guest'].includes(mode);
@@ -56,5 +56,5 @@
  for(const b of filters)b.addEventListener('click',()=>{clearFocus();filter=b.dataset.filter;render()});
  document.querySelector('.intel-grid').addEventListener('click',e=>{const b=e.target.closest('[data-save]');if(!b)return;toggle(b.dataset.save)});
  document.addEventListener('sf-editorial-loaded',()=>{render();controls()});
- search.addEventListener('input',()=>{clearFocus();render()});document.getElementById('intelSearchButton')?.addEventListener('click',()=>{clearFocus();render()});document.getElementById('intelSort')?.addEventListener('change',render);initialize();
+ search.addEventListener('input',()=>{clearFocus();render()});document.getElementById('intelSearchButton')?.addEventListener('click',()=>{clearFocus();render()});document.getElementById('intelSort')?.addEventListener('change',render);window.addEventListener('pageshow',e=>{if(e.persisted&&!busy)initialize()});initialize();
 })();

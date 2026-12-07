@@ -1,7 +1,7 @@
 // Narrow research ingestion capability: cannot publish, read private records or authorize delivery.
 import {validateSource,initSources} from './materials.mjs';
 import {adminEditorial} from './editorial.mjs';
-import {importCollection} from './library.mjs';
+import {importCollection,initLibrary} from './library.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 export async function researchAuth(req,env){
  const secret=env.SHOP_RESEARCH_TOKEN;
@@ -27,4 +27,4 @@ export async function ingestResearch(db,path,d,json){
  const now=Math.floor(Date.now()/1000),result=rows.length?await db.batch(rows.map(x=>q(db,"INSERT INTO sf_material_sources SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM sf_material_sources)<300 ON CONFLICT(url) DO NOTHING",crypto.randomUUID(),x.title,x.url,x.kind,x.rights,x.evidence,now,now))):[];
  return json({imported:result.reduce((n,r)=>n+(r.meta?.changes||0),0),candidates:rows.length});
 }
-async function importCollectionAfterInit(db,d,json){const {initLibrary}=await import('./library.mjs');await initLibrary(db);return importCollection(db,d,json)}
+async function importCollectionAfterInit(db,d,json){await initLibrary(db);return importCollection(db,d,json)}

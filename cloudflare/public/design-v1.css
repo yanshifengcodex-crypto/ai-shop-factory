@@ -685,7 +685,7 @@ html:has(.sf-public){scroll-padding-top:100px}
 @media(min-width:721px){.sf-public .intel-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:230px}.sf-public .intel-hero>div{padding-block:32px}.sf-public .sf-inner-hero{min-height:180px}.sf-public .sf-inner-hero>div{padding-block:26px}.sf-public .intel-home-item{min-height:142px}.sf-public .sf-detail-mode .intel-card{min-height:0}}
 @media(max-width:720px){
  html:has(.sf-public){scroll-padding-top:118px}
- .sf-public .nav nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;width:100%;padding:0;flex-basis:100%}
+ .sf-public .nav nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;overflow:visible;width:100%;padding:0;flex-basis:100%}
  .sf-public .nav nav a,.sf-public .nav nav a:first-child{display:flex;justify-content:center;text-align:center;white-space:normal;font-size:12px;line-height:1.25;padding:5px 2px;min-width:0;min-height:44px;overflow-wrap:anywhere}
  .sf-public .intel-hero{min-height:0;gap:0}
  .sf-public .intel-hero>div{padding:20px 17px 12px}
@@ -916,3 +916,7 @@ html:has(.sf-public){scroll-padding-top:100px}
 .v2-email-migration p{font-size:14px;line-height:1.65;color:#62646c}
 .v2-email-migration .v2-settings-grid{margin-top:12px}.v2-email-migration label{min-width:0}.v2-email-migration label.check{display:flex;align-items:flex-start;gap:8px}.v2-email-migration .check input{width:auto;min-height:0}
 .v2-email-migration[hidden],.v2-email-migration [hidden]{display:none!important}
+
+/* V2 free benefits primary navigation */
+.sf-public .nav nav a[href='/benefits']{font-weight:650;color:#0064d2}
+@media(min-width:721px) and (max-width:1000px){.sf-public .nav nav{flex-wrap:wrap;justify-content:center}}

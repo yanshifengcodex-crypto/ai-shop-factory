@@ -331,6 +331,12 @@ export async function benefitBookmarks(db,uid,path,method,d,json){
  const isId=id=>typeof id==='string'&&ID.test(id);
  if(path==='benefit-bookmarks'&&(!isId(d?.id)||typeof d.saved!=='boolean'))return json({error:'收藏参数无效'},400);
  if(path==='benefit-bookmarks-import'&&(d?.confirm!==true||!Array.isArray(d.ids)||d.ids.length<1||d.ids.length>20||!d.ids.every(isId)))return json({error:'须确认导入，每次最多20条'},400);
+ if(path==='benefit-bookmarks-remove'){
+  if(d?.confirm!==true||!Array.isArray(d.ids)||d.ids.length<1||d.ids.length>100||!d.ids.every(isId))return json({error:'请确认批量取消收藏，最多100项'},400);
+  const ids=[...new Set(d.ids)];let removed=0;
+  for(let i=0;i<ids.length;i+=40){const chunk=ids.slice(i,i+40);const r=await db.prepare('DELETE FROM sf_benefit_bookmarks WHERE uid=? AND benefit IN ('+chunk.map(()=>'?').join(',')+')').bind(uid,...chunk).run();removed+=Number(r.meta.changes||0)}
+  return json({items:await list(),limit:100,removed});
+ }
  if(!['benefit-bookmarks','benefit-bookmarks-import'].includes(path))return json({error:'操作无效'},404);
  const stored=(await db.prepare('SELECT benefit FROM sf_benefit_bookmarks WHERE uid=?').bind(uid).all()).results;
  const cleanup=stored.filter(x=>!published.has(x.benefit)).map(x=>db.prepare('DELETE FROM sf_benefit_bookmarks WHERE uid=? AND benefit=?').bind(uid,x.benefit));

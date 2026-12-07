@@ -94,10 +94,22 @@ def main():
         visitor.locator('[data-filter="saved"]').click()
         expect(visitor.locator('#edition-'+article_id)).to_be_visible()
         expect(visitor.locator('#edition-'+article_id+' [data-save]')).to_have_text('已收藏')
+        # Explicit interest from a real local test account; repeated feedback replaces rather than duplicates.
+        assert visitor.request.post(BASE+'/api/customer/editorial-feedback',data={'id':article_id,'interest':True,'consent':True},headers={'Origin':BASE}).status==401
+        account=visitor.request.post(BASE+'/api/customer/register',data={'nickname':'本地资讯反馈测试','agree':True},headers={'Origin':BASE})
+        assert account.status==201,account.text()
+        assert visitor.request.post(BASE+'/api/customer/editorial-feedback',data={'id':article_id,'interest':True,'consent':False},headers={'Origin':BASE}).status==400
+        visitor.locator('#edition-'+article_id+' button',has_text='想了解更多').click()
+        expect(visitor.locator('#edition-'+article_id)).to_contain_text('已保存反馈')
+        visitor.locator('#edition-'+article_id+' button',has_text='想了解更多').click()
+        expect(visitor.locator('#edition-'+article_id)).to_contain_text('已保存反馈')
+        fb=page.request.get(BASE+'/api/admin/editorial/feedback').json()['categories']
+        assert fb[0]['voters']==1 and fb[0]['interested']==1,fb
         page.once('dialog',lambda dialog:dialog.accept())
         page.locator('#editorialRows button',has_text='撤回发布').click()
         expect(page.locator('#editorialStatus')).to_contain_text('已撤回 1')
         assert visitor.request.get(BASE+'/api/editorial').json()['items']==[]
+        assert page.request.get(BASE+'/api/admin/editorial/feedback').json()['categories']==[]
         visitor.reload()
         expect(visitor.locator('#editorialFeedStatus')).to_contain_text('暂无新增')
         expect(visitor.locator('#edition-'+article_id)).to_have_count(0)

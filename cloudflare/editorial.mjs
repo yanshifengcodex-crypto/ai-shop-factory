@@ -1,0 +1,53 @@
+// Persistent editorial queue; external research is evidence, never an earnings claim.
+const q=(db,s,...a)=>db.prepare(s).bind(...a);
+const categories=new Set(['opportunity','case','guide','resource']);
+function field(v,max,min=1){if(typeof v!=='string'||v.length>max||v.trim().length<min||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v))throw Error('invalid text');return v.trim()}
+function publicURL(raw){
+ const u=new URL(field(raw,500));
+ if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|auth|credential|key/i.test(k)))throw Error('invalid source');
+ return u.href;
+}
+export function validateEditorial(d){
+ if(!d||!categories.has(d.category))throw Error('invalid category');
+ const source=publicURL(d.source);
+ const day=field(d.day,10);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||day>new Date().toISOString().slice(0,10))throw Error('invalid review date');
+ return {category:d.category,title:field(d.title,120),summary:field(d.summary,600,10),action:field(d.action,500,10),risk:field(d.risk,500,10),source,source_label:field(d.source_label,100),day};
+}
+export async function initEditorial(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial(id TEXT PRIMARY KEY,category TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,action TEXT NOT NULL,risk TEXT NOT NULL,source TEXT NOT NULL,source_label TEXT NOT NULL,day TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,published INTEGER,UNIQUE(source,title))").run();
+}
+export async function publicEditorial(db,json){
+ await initEditorial(db);
+ const rows=(await db.prepare("SELECT id,category,title,summary,action,risk,source,source_label,day,published FROM sf_editorial WHERE state='published' ORDER BY published DESC,id LIMIT 60").all()).results;
+ return json({items:rows,limit:60});
+}
+export async function adminEditorial(db,path,method,d,json){
+ await initEditorial(db);
+ if(method==='GET'&&path==='/api/admin/editorial'){
+  return json({items:(await db.prepare('SELECT * FROM sf_editorial ORDER BY created DESC,id LIMIT 200').all()).results});
+ }
+ if(method!=='POST')return json({error:'操作无效'},405);
+ if(path==='/api/admin/editorial/draft'){
+  let x;try{x=validateEditorial(d)}catch{return json({error:'请检查分类、日期、来源和内容长度'},400)}
+  const id=crypto.randomUUID();
+  const r=await q(db,"INSERT INTO sf_editorial SELECT ?,?,?,?,?,?,?,?,?, 'draft',?,NULL WHERE (SELECT COUNT(*) FROM sf_editorial)<200 ON CONFLICT(source,title) DO NOTHING",id,x.category,x.title,x.summary,x.action,x.risk,x.source,x.source_label,x.day,Math.floor(Date.now()/1000)).run();
+  return r.meta.changes?json({id},201):json({error:'同来源标题已存在或达到200条上限'},409);
+ }
+ if(path==='/api/admin/editorial/import'){
+  // Explicitly import the research artifact, not arbitrary published content.
+  if(!d||d.published!==false||!Array.isArray(d.items)||d.items.length!==1||d.state!=='review-required')return json({error:'仅接收单条待审核研究产物'},400);
+  const item=d.items[0],e=item?.evidence?.[0];
+  if(item?.state!=='review-required'||item?.category!=='opportunity'||item?.verified_revenue!==null||e?.status!=='unverified-discussion'||typeof e.url!=='string'||!/^https:\/\/news\.ycombinator\.com\/item\?id=\d{1,16}$/.test(e.url))return json({error:'研究来源或状态不符合要求'},400);
+  return adminEditorial(db,'/api/admin/editorial/draft','POST',{category:'opportunity',title:item.title,summary:'公开讨论线索（待核对）：'+String(e.title||'').slice(0,180),action:item.experiment_proposal,risk:'公开讨论不是已验证的收入或购买意愿；需核对原始讨论、日期、成本和权限。',source:e.url,source_label:'Hacker News · 公开讨论线索',day:d.date},json);
+ }
+ if(path==='/api/admin/editorial/publish'||path==='/api/admin/editorial/withdraw'){
+  if(typeof d?.id!=='string'||!/^[-a-f0-9]{36}$/.test(d.id))return json({error:'编号无效'},400);
+  const publish=path.endsWith('/publish');
+  if(publish&&!(d.source_checked===true&&d.claims_checked===true&&d.rights_checked===true&&d.quality_checked===true))return json({error:'发布前须完成四项核验'},400);
+  if(!publish&&d.confirm!==true)return json({error:'须确认撤回'},400);
+  const r=publish?await q(db,"UPDATE sf_editorial SET state='published',published=? WHERE id=? AND state='draft'",Math.floor(Date.now()/1000),d.id).run():await q(db,"UPDATE sf_editorial SET state='withdrawn' WHERE id=? AND state='published'",d.id).run();
+  return r.meta.changes?json({ok:true}):json({error:'状态已变化或不存在'},409);
+ }
+ return json({error:'Not found'},404);
+}

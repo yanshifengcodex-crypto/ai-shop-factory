@@ -610,8 +610,12 @@ test('Public benefits directory has reviewed official links and stays public wit
  const DB=openDB(':memory:');
  try{
   const r=await worker.fetch(new Request(url+'/api/benefits'),{DB});assert.equal(r.status,200);
-  const d=await r.json();assert.equal(d.items.length,9);
+  const d=await r.json();assert.equal(d.items.length,13);
   assert.equal(new Set(d.items.map(x=>x.id)).size,d.items.length);
+  for(const id of ['cloudflare-d1','google-e2-micro','github-pages','hf-static-spaces'])assert.equal(d.items.find(x=>x.id===id).guide.split('\n').length,4);
+  assert.match(d.items.find(x=>x.id==='github-pages').risk,/不可用于运营网上生意/);
+  assert.match(d.items.find(x=>x.id==='hf-static-spaces').quota,/付费计划/);
+  assert.match(d.items.find(x=>x.id==='google-e2-micro').risk,/可能收费/);
   for(const x of d.items){assert.equal(new URL(x.url).protocol,'https:');assert.ok(x.quota&&x.steps&&x.risk&&x.reviewed);assert.equal(x.source_check,null)}
   const old=benefitItems(new Date('2027-02-01T00:00:00Z'));
   assert.ok(old.every(x=>x.review_status==='review_due'));
@@ -632,7 +636,7 @@ test('Benefit source check bounds requests, does not follow redirects or pretend
   assert.deepEqual(await checkBenefitSources(DB,day,fetcher),[]);assert.equal(calls.length,2);
   const d=await publicBenefits(DB,new Date('2027-02-01T00:00:00Z'));
   assert.equal(d.items.filter(x=>x.source_check).length,2);
-  assert.ok(d.items.every(x=>x.review_status==='review_due'&&x.reviewed==='2026-12-07'));
+  assert.ok(d.items.every(x=>x.review_status==='review_due'&&x.reviewed===BENEFITS.find(b=>b.id===x.id).reviewed));
   const failed=await checkBenefitSources(DB,'2026-12-09',async()=>{throw Error('fixture network unavailable')});
   assert.ok(failed.every(x=>x.state==='unreachable'));
  }finally{DB.close()}
@@ -705,7 +709,7 @@ test('Benefit catalog separates drafts from published snapshots, enforces review
   assert.equal((await post('draft',draft,{})).status,401);
   assert.equal((await post('draft',{...draft,url:'https://example.org/not-approved'})).status,400);
   assert.equal((await post('draft',draft)).status,201);
-  assert.equal((await get()).length,9);
+  assert.equal((await get()).length,13);
   assert.equal((await post('publish',{id,version:1})).status,400);
   assert.equal((await post('publish',{id,version:1,...checked})).status,200);
   assert.equal((await get()).find(x=>x.id===id).title,draft.title);
@@ -755,7 +759,7 @@ test('Unified public discovery searches live categories without exposing drafts 
  const admin=(path,d)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(d)}),env);
  try{
   const search=async(q='',kind='')=>(await (await get('/api/discovery?'+new URLSearchParams({q,kind}))).json());
-  const cloud=await search('免费服务器','benefit');assert.equal(cloud.total,3);
+  const cloud=await search('免费服务器','benefit');assert.equal(cloud.total,4);
   assert.ok(cloud.items.every(x=>x.kind==='benefit'&&x.href.startsWith('/benefits?id=')));
   assert.ok(Object.values(cloud.sources).every(x=>x===true));
   const tool=await search('收房','tool');assert.equal(tool.total,1);assert.equal(tool.items[0].id,'home');
@@ -864,7 +868,7 @@ test('Benefit popularity counts distinct active accounts, and private history an
   assert.deepEqual((await personal(a)).history,[]);
   assert.equal((await send('discovery-preferences',{history:true,recommend:true},a)).status,200);
   assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:false},a)).status,200);
-  assert.equal((await personal(a)).suggestions.length,3);
+  assert.equal((await personal(a)).suggestions.length,4);
   assert.equal((await send('discovery-view',{id},a)).status,200);
   assert.equal((await send('discovery-view',{id},a)).status,200);
   assert.equal((await personal(a)).history.length,1);

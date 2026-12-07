@@ -4,7 +4,8 @@
  const make=(tag,value,cls)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(cls)n.className=cls;return n};
  const home=document.querySelector('.intel-home-grid'),grid=document.querySelector('.intel-grid');
  const status=document.getElementById('editorialFeedStatus');
- const templates={};for(const c of document.querySelectorAll('.intel-card[data-category],.intel-home-item[data-category]'))if(!templates[c.dataset.category])templates[c.dataset.category]=c.querySelector('.sf-illustration')?.cloneNode(true);
+ const templates={};let started=false;
+ function prepareTemplates(){for(const c of document.querySelectorAll('.intel-card[data-category],.intel-home-item[data-category]'))if(!templates[c.dataset.category])templates[c.dataset.category]=c.querySelector('.sf-illustration')?.cloneNode(true)}
  if(!status||(!home&&!grid))return;
  function sourceLink(row){
   let u;try{u=new URL(row.source);if(u.protocol!=='https:'||u.username||u.password)return null}catch{return null}
@@ -31,6 +32,7 @@
   return a;
  }
  async function load(){
+  if(started)return;started=true;prepareTemplates();
   try{
    const r=await fetch('/api/editorial');if(!r.ok)throw Error('feed');
    const data=await r.json();if(!Array.isArray(data.items))throw Error('schema');
@@ -41,5 +43,6 @@
    if(location.hash.startsWith('#edition-'))document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});
   }catch{status.textContent='实时资讯读取失败，仍可阅读首期精选。'}
  }
- load();
+ if(grid||document.body.dataset.storeView==='home')load();
+ else document.addEventListener('sf-store-view',e=>{if(e.detail?.view==='home')load()});
 })();

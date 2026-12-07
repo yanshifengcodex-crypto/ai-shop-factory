@@ -743,3 +743,12 @@ html:has(.sf-public){scroll-padding-top:100px}
  #goodsCards>.sf-kit-card:only-child .sf-kit-art{width:96px;height:96px}
 }
 @media(max-width:720px){.sf-public .sf-kit-card .sf-kit-art{width:62px;height:62px}.sf-kit-downloads{grid-template-columns:1fr}.sf-public .sf-kit-preview{min-height:44px}.sf-kit-controls{padding-top:10px}.sf-public .intel-hero .sf-reference-art{max-width:100%}}
+
+/* Final visual audit: align short operator pages to the top of the work area. */
+.sf-v1 .ops-layout{align-items:start}
+.sf-v1 .ops-dashboard{margin:0;align-self:start;min-width:0}
+.sf-v1 .ops-dashboard .ops-page-heading{align-items:flex-start}
+.sf-v1 .ops-sidebar{align-self:start}
+.sf-public .intel-card .intel-action summary{cursor:pointer}
+.sf-public .sf-kit-preview:focus-visible{outline-offset:4px}
+@media(max-width:720px){.sf-v1 .ops-dashboard{width:100%;margin:0}.sf-v1 .ops-dashboard .ops-page-heading{margin-top:0}}

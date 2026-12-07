@@ -94,6 +94,8 @@ def main():
                 expect(view).to_be_visible()
                 assert page.locator('[data-view]:visible').count()==1
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),section+' '+label
+                if label=='desktop':
+                    assert view.locator('.ops-page-heading').evaluate("n=>n.getBoundingClientRect().top+scrollY-document.querySelector('.ops-topbar').offsetHeight<100"),section+' must align at top'
                 if section!='overview':
                     expect(view.locator('.sf-module-intro')).to_be_visible()
                 if label=='mobile':
@@ -457,6 +459,12 @@ def main():
         a.locator('#claimed button').first.click()
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
         capture(a,'home-tool-records-mobile.png')
+        # Verify that non-home routes do not request a hidden editorial feed.
+        editorial_requests=[]
+        def track_editorial(req):
+            if req.url==BASE+'/api/editorial':
+                editorial_requests.append(req.url)
+        a.on('request',track_editorial)
         for route,section in [('resources','goods'),('orders','premium'),('request','demand')]:
             a.goto(BASE+'/'+route)
             expect(a.locator('#'+section)).to_be_visible()
@@ -481,6 +489,12 @@ def main():
             if route=='request':
                 a.locator('#request [name=topic]').fill('验收主题')
                 expect(a.locator('#requestCount')).to_have_text('4 / 80')
+        assert editorial_requests==[], 'non-home routes must not request editorial feed'
+        a.goto(BASE+'/')
+        expect(a.locator('#editorialFeedStatus')).not_to_contain_text('正在读取')
+        assert len(editorial_requests)==1, 'home must request editorial feed exactly once'
+        a.remove_listener('request',track_editorial)
+        print('PASS route-specific editorial loading and top-aligned operator workspaces')
         print('PASS tool search and ownership filter, resource preview, order filtering and demand counter; all customer workspaces captured')
         a.goto(BASE+'/account')
         expect(a.locator('#accountBadge')).to_have_text('已登录')

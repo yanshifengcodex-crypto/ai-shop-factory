@@ -20,7 +20,7 @@ const auth={Authorization:'Basic '+btoa('shop:'+password)};
 const get=(path,cookie)=>fetch(base+path,{headers:cookie?{Cookie:cookie}:auth});
 const post=(path,data,cookie)=>fetch(base+path,{method:'POST',headers:{...(cookie?{Cookie:cookie}:auth),Origin:base,'Content-Type':'application/json'},body:JSON.stringify(data)});
 try{
- const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v8');assert.equal(h.ui_release,'v1-apple-assets-r12');
+ const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v8');assert.equal(h.ui_release,'v1-apple-final-r13');
  assert.equal((await fetch(base+'/')).status,200);
  assert.equal((await fetch(base+'/api/admin/growth')).status,401);
  const r=await post('/api/customer/register',{nickname:'本地测试A',agree:true});assert.equal(r.status,201,await r.clone().text());const cookie=r.headers.get('set-cookie').split(';')[0];

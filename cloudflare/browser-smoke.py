@@ -214,7 +214,12 @@ def main():
         expect(page.locator('#modelStatus')).to_contain_text('免费门禁：未确认')
         expect(page.locator('#agentSettings [name=enabled]')).to_be_disabled()
         expect(page.locator('#referralId option')).to_have_count(2)
-        expect(page.locator('#agentRuns')).to_contain_text('暂无每日运行记录')
+        agent_data=page.request.get(BASE+'/api/admin/benefits').json()
+        if agent_data['runs']:
+            expect(page.locator('#agentRuns article')).to_have_count(len(agent_data['runs']))
+            expect(page.locator('#agentRuns')).to_contain_text(agent_data['runs'][0]['day'])
+        else:
+            expect(page.locator('#agentRuns')).to_contain_text('暂无每日运行记录')
         expect(page.locator('#referralRows')).to_contain_text('还没有专属推广链接')
         for width,height,label in [(390,844,'mobile'),(1440,1080,'desktop')]:
             page.set_viewport_size({'width':width,'height':height})

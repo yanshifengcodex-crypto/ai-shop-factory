@@ -57,3 +57,19 @@ export async function adminEditorial(db,path,method,d,json){
  }
  return json({error:'Not found'},404);
 }
+
+export async function initEditorialFeedback(db){
+ await initEditorial(db);
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_feedback(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,article TEXT NOT NULL REFERENCES sf_editorial(id) ON DELETE CASCADE,interest INTEGER NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(uid,article))").run();
+}
+export async function recordEditorialFeedback(db,uid,d,json){
+ if(typeof d?.id!=='string'||!/^[-a-f0-9]{36}$/.test(d.id)||typeof d.interest!=='boolean'||d.consent!==true)return json({error:'反馈格式无效'},400);
+ await initEditorialFeedback(db);
+ const r=await q(db,"INSERT INTO sf_editorial_feedback SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM sf_editorial WHERE id=? AND state='published') AND ((SELECT COUNT(*) FROM sf_editorial_feedback WHERE uid=?)<100 OR EXISTS(SELECT 1 FROM sf_editorial_feedback WHERE uid=? AND article=?)) ON CONFLICT(uid,article) DO UPDATE SET interest=excluded.interest,updated=excluded.updated",uid,d.id,d.interest?1:0,Math.floor(Date.now()/1000),d.id,uid,uid,d.id).run();
+ return r.meta.changes?json({ok:true}):json({error:'资讯不可反馈或已达上限'},409);
+}
+export async function editorialFeedbackSummary(db){
+ await initEditorialFeedback(db);
+ const rows=(await db.prepare("SELECT e.category,COUNT(DISTINCT f.uid) voters,COUNT(DISTINCT CASE WHEN f.interest=1 THEN f.uid END) interested,COUNT(DISTINCT CASE WHEN f.interest=0 THEN f.uid END) not_interested FROM sf_editorial_feedback f JOIN sf_editorial e ON e.id=f.article WHERE e.state='published' GROUP BY e.category").all()).results;
+ return {categories:rows,note:'注册账号主动反馈；非阅读人数或购买意愿，多个文章的正负反馈可能重叠'};
+}

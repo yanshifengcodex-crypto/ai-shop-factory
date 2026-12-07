@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "dev:fixture": "wrangler dev --local --var SHOP_AUTH_MODE:legacy --var SHOP_AUTH_SMTP_READY:0",
     "deploy": "wrangler deploy",
     "test": "node --test worker.test.mjs"
   },

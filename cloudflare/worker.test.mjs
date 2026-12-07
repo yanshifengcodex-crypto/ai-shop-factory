@@ -570,3 +570,19 @@ test('V2 password reset invalidates old app sessions and delayed login responses
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_epochs WHERE blocked_until=0').first()).n,1);
  }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
 });
+
+import {validateBenefit} from './benefits.mjs';
+test('benefits require verified source, HTTPS, valid expiry and promotion disclosure',()=>{
+ const t=1800000000,d={title:'CI fixture',provider:'Example',summary:'Test only',conditions:'Test only',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:false,expires:t+3600};
+ assert.equal(validateBenefit(d,t).expires,t+3600);
+ for(const patch of [{source:'javascript:alert(1)'},{claim:'http://example.com'},{reviewed:false},{category:'invalid'},{expires:t},{promoted:true},{claim:'https://user:pass@example.com'}])assert.throws(()=>validateBenefit({...d,...patch},t));
+ assert.equal(validateBenefit({...d,promoted:true,promotion_confirmed:true},t).promoted,1);
+});
+test('benefits public route and admin isolation',async()=>{
+ const env={SHOP_PASSWORD:secret,ASSETS:{fetch:r=>new Response(new URL(r.url).pathname)}};
+ assert.equal(await (await worker.fetch(new Request(url+'/benefits'),env)).text(),'/benefits.html');
+ assert.equal((await worker.fetch(new Request(url+'/api/benefits'),env)).status,503);
+ assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits'),env)).status,401);
+ assert.equal(await (await worker.fetch(new Request(url+'/admin/benefits',{headers}),env)).text(),'/benefits.html');
+ assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits',{headers}),env)).status,503);
+});

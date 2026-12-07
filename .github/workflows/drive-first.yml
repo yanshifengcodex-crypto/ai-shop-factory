@@ -88,6 +88,23 @@ jobs:
           state["demand_research"]=research
           path.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding="utf-8")
           PY
+      - name: Execute one bounded local prototype and persist actual result
+        run: |
+          python - <<'PY'
+          import json,sys
+          from pathlib import Path
+          sys.path.insert(0,"drive_loop")
+          from experiments import run
+          path=Path("drive_loop/out/state.json")
+          state=json.loads(path.read_text(encoding="utf-8"))
+          if not state.get("prototype"):
+              result=run(state["opportunity"]["id"],"drive_loop/out/experiment")
+              state["prototype"]=result
+              path.write_text(json.dumps(state,ensure_ascii=False,indent=2),encoding="utf-8")
+              print("Local prototype:",result["state"],"checks:",len(result.get("checks",[])))
+          else:
+              print("Same-day prototype preserved:",state["prototype"]["state"])
+          PY
       - name: Prepare AI side-business editorial review queue
         run: python drive_loop/editorial.py --state drive_loop/out/state.json --output drive_loop/out/editorial-review.json
       - uses: actions/upload-artifact@v4
@@ -128,3 +145,10 @@ jobs:
           SHOP_SYNC_ORIGIN: ${{ vars.SHOP_SYNC_ORIGIN }}
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
         run: python drive_loop/sync.py daily --root drive_loop/out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-local-experiment-${{ github.run_id }}
+          path: drive_loop/out/experiment/
+          retention-days: 30
+          if-no-files-found: ignore

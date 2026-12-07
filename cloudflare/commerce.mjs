@@ -46,7 +46,7 @@ export async function customerCommerce(db,env,uid,path,method,d,json){
  if(method!=='POST'||!UUID.test(d?.id||''))return json({error:'请求无效'},400);
  if(path==='order-create'){
   const o=await q(db,"SELECT * FROM sf_offers WHERE id=? AND state='active'",d.id).first();
-  if(!o||typeof env.STRIPE_WEBHOOK_SECRET!=='string'||!env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')||env.STRIPE_WEBHOOK_SECRET.length<24)return json({error:'收款暂未开放'},503);
+  if(!o||!commerceConfigured(env))return json({error:'收款暂未开放'},503);
   const existing=await q(db,'SELECT * FROM sf_orders WHERE uid=? AND offer_id=?',uid,o.id).first();
   if(existing&&existing.state!=='pending')return json({error:'此商品已有已付款或退款订单，请勿重复购买'},409);
   await initGrowth(db);
@@ -65,6 +65,7 @@ export async function customerCommerce(db,env,uid,path,method,d,json){
  return json({error:'请求无效'},404);
 }
 export async function commerceTotals(db){await initCommerce(db);return db.prepare("SELECT COUNT(CASE WHEN state='paid' THEN 1 END) paid_orders,COUNT(CASE WHEN state='pending' THEN 1 END) pending_orders,COUNT(CASE WHEN state='refunded' THEN 1 END) refunded_orders,COALESCE(SUM(CASE WHEN state='paid' THEN price ELSE 0 END),0) paid_gross FROM sf_orders").first()}
+export function commerceConfigured(env){return typeof env.STRIPE_WEBHOOK_SECRET==='string'&&env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')&&env.STRIPE_WEBHOOK_SECRET.length>=24}
 export async function commerceStatus(db,env){
  await initCommerce(db);
  const [offers,orders,alerts,totals]=await Promise.all([
@@ -73,7 +74,7 @@ export async function commerceStatus(db,env){
  db.prepare('SELECT * FROM sf_pay_alerts ORDER BY created DESC LIMIT 100').all(),
  db.prepare("SELECT COUNT(CASE WHEN state='paid' THEN 1 END) paid_orders,COUNT(CASE WHEN state='pending' THEN 1 END) pending_orders,COUNT(CASE WHEN state='refunded' THEN 1 END) refunded_orders,COALESCE(SUM(CASE WHEN state='paid' THEN price ELSE 0 END),0) paid_gross FROM sf_orders").first()
  ]);
- return {configured:typeof env.STRIPE_WEBHOOK_SECRET==='string'&&env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')&&env.STRIPE_WEBHOOK_SECRET.length>=24,offers:offers.results.map(({payload,...r})=>({...r,kit:JSON.parse(payload)})),orders:orders.results,alerts:alerts.results,totals};
+ return {configured:commerceConfigured(env),offers:offers.results.map(({payload,...r})=>({...r,kit:JSON.parse(payload)})),orders:orders.results,alerts:alerts.results,totals};
 }
 export async function adminCommerce(db,env,path,method,d,json,validate){
  await initCommerce(db);

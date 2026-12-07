@@ -221,7 +221,7 @@ def main():
         else:
             expect(page.locator('#agentRuns')).to_contain_text('暂无每日运行记录')
         expect(page.locator('#referralRows')).to_contain_text('还没有专属推广链接')
-        expect(page.locator('#catalogRows article')).to_have_count(9)
+        expect(page.locator('#catalogRows article')).to_have_count(13)
         page.locator('#catalogNew').click()
         form=page.locator('#benefitDraft')
         for field_name,value in {'id':'browser-fixture','provider':'本地合成测试','title':'浏览器福利发布测试','url':'https://developers.cloudflare.com/workers/platform/limits/','quota':'合成测试，不是真实权益','use':'验证平台发布流程','steps':'检查草稿与发布状态','risk':'仅本地测试，不可作为真实福利'}.items():

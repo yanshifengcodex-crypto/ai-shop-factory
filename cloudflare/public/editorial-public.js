@@ -21,7 +21,7 @@
   info.append(meta,make(compact?'h3':'h2',row.title),make('p',row.summary,'intel-fact'),make('small',row.day+' · 内容核对','sf-status'));
   if(compact){const link=make('a','阅读详情 →');link.href='/insights#edition-'+row.id;info.append(link);a.append(thumb(row),info);return a}
   const head=make('div',undefined,'sf-card-head');head.append(thumb(row),info);a.append(head);
-  const action=make('div',undefined,'intel-action');action.append(make('b','可以怎么验证'),make('p',row.action));a.append(action);
+  const action=make('details',undefined,'intel-action');action.append(make('summary','可以怎么验证'),make('p',row.action));a.append(action);
   const details=make('details');details.append(make('summary','风险与证据边界'),make('p',row.risk));a.append(details);
   const source=make('div',undefined,'intel-source'),link=sourceLink(row);source.append(make('span',row.source_label));if(link)source.append(link);a.append(source);
   const save=make('button','收藏','intel-save secondary');save.type='button';save.dataset.save='edition-'+row.id;save.setAttribute('aria-pressed','false');a.append(save);
@@ -34,7 +34,7 @@
    const r=await fetch('/api/editorial');if(!r.ok)throw Error('feed');
    const data=await r.json();if(!Array.isArray(data.items))throw Error('schema');
    const rows=data.items.filter(x=>x&&labels[x.category]&&typeof x.id==='string'&&/^[a-f0-9-]{36}$/.test(x.id)&&sourceLink(x));
-   if(home){const old=[...home.children];home.prepend(...rows.slice(0,6).map(x=>article(x,true)));for(const n of [...home.children].slice(6))n.remove()}
+   if(home){home.prepend(...rows.slice(0,6).map(x=>article(x,true)));for(const n of [...home.children].slice(6))n.remove()}
    if(grid){grid.prepend(...rows.map(x=>article(x,false)));document.dispatchEvent(new Event('sf-editorial-loaded'))}
    status.textContent=rows.length?'已加载 '+rows.length+' 条审核发布内容；保留首期参考资料。':'暂无新增已审核资讯，当前展示首期精选。';
    if(location.hash.startsWith('#edition-'))document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});

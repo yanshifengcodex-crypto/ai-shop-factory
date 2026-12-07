@@ -1,5 +1,5 @@
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
-import {listGoods,userGoods} from './goods.mjs';
+import {listGoods,userGoods,initGoods} from './goods.mjs';
 import {attributionStatement} from './growth.mjs';
 import {consentStatement} from './ai.mjs';
 import {publicOffers,customerCommerce} from './commerce.mjs';
@@ -46,10 +46,10 @@ export async function limit(db,key,max,seconds,now=Math.floor(Date.now()/1000)){
  const r=await stmt(db,'INSERT INTO sf_limits(k,n,expires) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 WHERE n<?',k,(bucket+1)*seconds,max).run();
  return r.meta.changes===1;
 }
-async function session(db,req,uid){
+async function session(db,req,uid,keyHash){
  const value=randomHex(),now=Math.floor(Date.now()/1000);
- await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions VALUES(?,?,?)',await digest(value),uid,now+SESSION_TTL)]);
- return cookie(req,value,SESSION_TTL);
+ const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',await digest(value),uid,now+SESSION_TTL,uid,keyHash)]);
+ return result[1].meta.changes===1?cookie(req,value,SESSION_TTL):null;
 }
 async function current(db,req){
  const t=token(req);if(!t)return null;
@@ -96,19 +96,25 @@ export async function customer(req,env,{json,body}){
     if(!await limit(db,'register:'+ip,5,86400)||!await limit(db,'register:global',100,86400))return json({error:'今日注册额度已满，请明天再试'},429);
     const now=Math.floor(Date.now()/1000),attribution=await attributionStatement(db,id,d.ref,now);
     const tasks=[stmt(db,'INSERT INTO sf_users VALUES(?,?,?,?)',id,nickname,await digest(key),now)];if(attribution)tasks.push(attribution);await db.batch(tasks);
-    return response(json,{user:{id,nickname},access_key:key},201,await session(db,req,id));
+    return response(json,{user:{id,nickname},access_key:key},201,await session(db,req,id,await digest(key)));
    }
    const key=field(d,'access_key',67,67);
    if(!/^sf_[a-f0-9]{64}$/.test(key))return json({error:'登录密钥无效'},401);
-   const u=await stmt(db,'SELECT id,nickname FROM sf_users WHERE key_hash=?',await digest(key)).first();
+   const keyHash=await digest(key),u=await stmt(db,'SELECT id,nickname FROM sf_users WHERE key_hash=?',keyHash).first();
    if(!u)return json({error:'登录密钥无效'},401);
-   return response(json,{user:u},200,await session(db,req,u.id));
+   const signed=await session(db,req,u.id,keyHash);if(!signed)return json({error:'密钥已变更，请重新登录'},409);
+   return response(json,{user:u},200,signed);
   }
   const user=await current(db,req);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
   if(method==='GET'&&path==='orders')return customerCommerce(db,env,uid,path,method,null,json);
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='library-history'){
+   await initGoods(db);
+   const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state='published' ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
+   return json({items:rows,limit:100,note:'获取内容记录，不代表设备已保存文件'});
+  }
   if(method==='GET'&&path==='me'){
    const votes=(await stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',uid).all()).results.map(x=>x.topic);
    return json({user,votes});
@@ -123,11 +129,25 @@ export async function customer(req,env,{json,body}){
    await stmt(db,'DELETE FROM sf_sessions WHERE token_hash=?',await digest(token(req))).run();
    return response(json,{ok:true},200,cookie(req,'',0));
   }
+  if(path==='rotate-key'){
+   if(d.confirm!=='ROTATE')return json({error:'请确认更新密钥'},400);
+   if(!await limit(db,'rotate-key:'+uid,5,3600))return json({error:'更新尝试过多，请稍后重试'},429);
+   const oldKey=field(d,'access_key',67,67);
+   if(!/^sf_[a-f0-9]{64}$/.test(oldKey))return json({error:'原密钥不正确'},403);
+   const oldHash=await digest(oldKey),newKey='sf_'+randomHex(),newHash=await digest(newKey),value=randomHex(),now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
+   const result=await db.batch([
+    stmt(db,'UPDATE sf_users SET key_hash=? WHERE id=? AND key_hash=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',newHash,uid,oldHash,sessionHash,uid,now),
+    stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',uid,uid,newHash),
+    stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',await digest(value),uid,now+SESSION_TTL,uid,newHash)
+   ]);
+   if(result[0].meta.changes!==1||result[2].meta.changes!==1)return json({error:'原密钥不正确或会话已失效'},403);
+   return response(json,{access_key:newKey,user},200,cookie(req,value,SESSION_TTL));
+  }
   if(path==='delete-account'){
    if(d.confirm!=='DELETE')return json({error:'需要明确确认删除'},400);
    const key=field(d,'access_key',67,67),u=await stmt(db,'SELECT id FROM sf_users WHERE id=? AND key_hash=?',uid,await digest(key)).first();
    if(!u)return json({error:'密钥不正确'},403);
-   await stmt(db,'DELETE FROM sf_users WHERE id=?',uid).run();
+   const removed=await stmt(db,'DELETE FROM sf_users WHERE id=? AND key_hash=?',uid,await digest(key)).run();if(removed.meta.changes!==1)return json({error:'密钥已变更'},409);
    return response(json,{ok:true},200,cookie(req,'',0));
   }
   if(!await limit(db,'write:'+uid,100,3600))return json({error:'本小时操作次数达到上限'},429);

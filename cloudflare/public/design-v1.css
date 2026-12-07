@@ -463,3 +463,15 @@
 .sf-public .keybox{border-radius:12px;background:#f5efdf;border-color:#e2d1ab}
 .sf-public .keybox code{font-size:13px}
 @media(max-width:720px){.sf-public .sf-account-page{padding:15px!important}.sf-public .sf-account-intro{grid-template-columns:1fr}.sf-public .sf-account-intro>div{padding:17px}.sf-public .sf-account-intro img{height:116px;mask-image:none}.sf-public .auth-grid form{padding:16px}.sf-member-profile #welcome{font-size:18px}.sf-public .member-head{align-items:flex-start;flex-wrap:wrap}.sf-account-resume{align-items:flex-start;flex-direction:column}}
+
+.sf-personal-history{border:1px solid var(--sf-border);border-radius:12px;background:var(--sf-paper);padding:18px;margin:18px 0}
+.sf-personal-history h3{margin:0;font-size:19px}.sf-personal-history .section-head .muted{font-size:12px;margin:4px 0}
+#personalHistory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#personalHistory h4{font-size:14px;margin:6px 0 10px}
+.sf-history-card{display:grid;gap:5px;padding:12px;border:1px solid #dfe5d8;background:#f4f6ef;border-radius:9px;margin:8px 0;overflow-wrap:anywhere}
+.sf-history-card strong{font-size:14px}.sf-history-card small{color:#526657;font-size:12px}
+.sf-history-card a{justify-self:start;min-height:30px;padding:5px 10px;font-size:12px}
+.sf-security{border:1px solid #dfe5d8;background:#f6f7f1;border-radius:10px;margin:20px 0;padding:14px;color:#355b42}
+.sf-security summary{cursor:pointer;font-size:14px;font-weight:700}
+.sf-security p{font-size:13px;color:#5b6f61}.sf-security form{max-width:480px}
+@media(max-width:720px){#personalHistory{grid-template-columns:1fr}.sf-personal-history{padding:12px}.sf-personal-history .section-head{gap:5px}.sf-history-card{padding:10px}}

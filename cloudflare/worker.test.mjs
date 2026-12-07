@@ -385,6 +385,7 @@ test('V2 personal order history is independent of offers and isolated by account
   const catalog=await (await send('catalog',undefined,ca)).json();
   assert.ok(catalog.offers.some(x=>x.order_id===fixtures[0].id&&x.state==='paused'));
   assert.ok(!catalog.offers.some(x=>x.order_id===fixtures[3].id));
+  assert.equal(catalog.checkout_configured,false);
  }finally{DB.close()}
 });
 test('V2 library history preserves actual version access and excludes other accounts',async()=>{
@@ -409,4 +410,55 @@ test('V2 library history preserves actual version access and excludes other acco
   assert.deepEqual((await (await send('library-history',undefined,cb)).json()).items,[]);
   assert.equal((await send('goods-download',{id,version:1},cb)).status,403);
  }finally{DB.close()}
+});
+
+
+
+test('V2 reader presents authorized contents as text, exports TXT and clears on account changes',async()=>{
+ const code=readFileSync(new URL('./public/store.js',import.meta.url),'utf8');
+ const start=code.indexOf('window.SFKitReader=(()=>{'),end=code.indexOf("document.addEventListener('DOMContentLoaded',()=>run(refreshOrRetry)",start);
+ assert.ok(start>=0&&end>start);
+ class Element{
+  constructor(tag='',text=''){this.tag=tag;this.textContent=text;this.children=[];this.listeners={};this.isConnected=true;this.open=false}
+  append(...children){this.children.push(...children)}
+  replaceChildren(){this.children=[]}
+  setAttribute(k,v){this[k]=v}
+  addEventListener(k,v){this.listeners[k]=v}
+  focus(){}
+  getClientRects(){return [1]}
+  showModal(){this.open=true}
+  close(){this.open=false;this.listeners.close?.()}
+  click(){if(this.tag==='a')exports.push(this.download);else this.onclick?.()}
+ }
+ const ids=Object.fromEntries(['kitReader','kitReaderBody','kitReaderTitle','kitReaderMeta','kitReaderClose','kitReaderText'].map(id=>[id,new Element()]));
+ const document=new Element(),window=new Element(),exports=[],blobs=[];
+ document.activeElement=new Element();document.createElement=tag=>new Element(tag);
+ const context={window,document,user:null,ready:true,$:id=>ids[id],el:(tag,t)=>new Element(tag,t),Blob,URL:{createObjectURL:b=>{blobs.push(b);return 'blob:local-fixture'},revokeObjectURL(){}},setTimeout:fn=>fn()};
+ new Script(code.slice(start,end)).runInNewContext(context);
+ const reader=window.SFKitReader,kit=validateKit(makeKit('旅行行李'));
+ assert.throws(()=>reader.open(kit,'fixture','v1'),/请先登录/);
+ context.user={id:'synthetic-user'};
+ const input={...kit,title:'<img src=x onerror=alert(1)>'};
+ reader.open(input,'fixture-v1','版本 v1');
+ assert.equal(ids.kitReader.open,true);
+ assert.equal(ids.kitReaderTitle.textContent,input.title);
+ assert.equal(ids.kitReaderBody.children[0].textContent,kit.summary);
+ assert.equal(ids.kitReaderBody.children.length,kit.sections.length+3);
+ ids.kitReaderText.click();
+ assert.deepEqual(exports,['fixture-v1.txt']);
+ const output=await blobs[0].text();
+ assert.ok(output.includes(kit.sections[0].body)&&output.includes(kit.limitations));
+ document.listeners['sf-account-change']();
+ assert.equal(ids.kitReader.open,false);assert.equal(ids.kitReaderBody.children.length,0);
+ ids.kitReaderText.click();assert.equal(exports.length,1);
+ reader.open(kit,'fixture','v1');document.listeners['sf-store-view']();
+ assert.equal(ids.kitReader.open,false);assert.equal(ids.kitReaderTitle.textContent,'阅读资料');
+});
+test('V2 reader entry points and all shared scripts have matching static markup',()=>{
+ const html=readFileSync(new URL('./public/store.html',import.meta.url),'utf8');
+ for(const id of ['kitReader','kitReaderTitle','kitReaderMeta','kitReaderBody','kitReaderClose','kitReaderText'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+ for(const filename of ['store.js','goods-store.js','commerce-store.js']){
+  const code=readFileSync(new URL('./public/'+filename,import.meta.url),'utf8');assert.doesNotThrow(()=>new Script(code));
+  if(filename!=='store.js')assert.ok(code.includes('window.SFKitReader.open'));
+ }
 });

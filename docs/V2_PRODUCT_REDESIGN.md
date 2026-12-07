@@ -155,3 +155,11 @@
 - a2ff1fd / c42383a / c4b41e5：个人空间10个入口按“我的资产”“我的宝藏”“与小拾一起”三组整理，移动端两列、桌面三列；共享服务、投稿及消息页的表单、触控及焦点样式。移除非当前页寻宝特殊高亮。非重新设计全部视觉。
 - c0cefc0：新增12条客户路由同一导航、320px可见及44px触控区域检查；个人空间320/390/768/1440宽度及入口完整性截图回归。最新 Cloudflare 47868915300、China 47868915321、MVP 47868915361 查询时排队；上一轮投稿 47868052008 运行中，尚无完整通过证据。
 - 公网 /health 仍无法从当前网页工具读取，不能据此断言网站故障或已上线。当前 wrangler 的认证服务 URL 已配置、SHOP_AUTH_MODE/SHOP_AUTH_SMTP_READY 未设置；真实邮箱投递与纯邮箱启用、实际 Cloudflare 发布、支付/退款、真实用户和收益仍待验证。PR #2 保持草稿，未合并 main；无新增付费资源、不扩大 Agent。
+
+
+## 2026-12-08 第二十轮：官方资源扩充与内容真实性
+- 投稿 be43860 / 6ee093c 三项 CI 全部成功（Cloudflare 47868052008 / 47868130212）；统一导航 c0cefc0 的 Cloudflare 47868915300、China 47868915321、MVP 47868915361 全部成功，51/51 Worker，12条路由与四种屏宽的 Chromium 个人空间验收通过。
+- d26fce3：目录从9项增加至13项。新增 Cloudflare D1、Google Cloud e2-micro 指定区域免费层、GitHub Pages 非商业静态展示、Hugging Face Static Spaces。每项独立适用条件、准备事项、4步指南、费用风险，2026-12-08 核对官方公开文档，非亲自领取或部署验证。
+- 官方证据：https://developers.cloudflare.com/d1/platform/pricing/ （读写额度）及 https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/ （超额查询失败）；https://docs.cloud.google.com/free/docs/free-cloud-features?hl=zh-CN 与 https://cloud.google.com/vpc/network-pricing （区域、规格与额外费用）；https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits （公开仓库免费、限制商业站点用途）；https://huggingface.co/docs/hub/spaces-overview （静态免费，新建计算型通常需要付费计划）。另核对 https://help.aliyun.com/zh/model-studio/new-free-quota 与 https://www.modelscope.cn/magicube/usage，保留原保守说明，未批量刷新其他资源的核对日期。
+- 8168988 / a13924e：更新资源总数、分类筛选、搜索、推荐及指南风险断言，不降低功能验收。最新 CI Cloudflare 47870007638、China 47870007711、MVP 47870007574 运行中。
+- 公网 /health 与 /api/benefits 本次网页工具仍无法访问，未核实生产状态。真实邮箱、正式支付、生产运营及收益仍待验证。未新增费用，不开通新云资源，不扩展统一 Agent，PR #2 未合并。

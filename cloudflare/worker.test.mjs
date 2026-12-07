@@ -228,3 +228,17 @@ test('next business loop changes recommendations with recorded observations, not
  assert.equal(nextLoopPlan({...current,growth:{...current.growth,totals:{net:100,settled_count:1,pending:0}}},prior).focus,'verify-and-repeat');
  assert.equal(r.actions.filter(a=>a.strategy==='resources'||a.strategy==='opportunities').length,2);
 });
+
+import {validateEditorial} from './editorial.mjs';
+test('editorial validation rejects unsafe source, missing evidence boundaries and future dates',()=>{
+ const valid={category:'guide',title:'Local draft',summary:'Synthetic factual summary',action:'A measurable local test',risk:'Not a verified business result',source:'https://example.org/guide',source_label:'Public reference',day:'2026-12-06'};
+ assert.equal(validateEditorial(valid).category,'guide');
+ for(const patch of [{source:'javascript:alert(1)'},{source:'https://example.org/?token=secret'},{risk:''},{category:'income'},{day:'2099-01-01'}])assert.throws(()=>validateEditorial({...valid,...patch}));
+});
+test('editorial write endpoints require existing operator auth and same-origin provenance',async()=>{
+ const env={SHOP_PASSWORD:secret,DB:{}};
+ for(const path of ['/api/admin/editorial','/api/admin/editorial/draft','/api/admin/editorial/import','/api/admin/editorial/publish','/api/admin/editorial/withdraw']){
+  const r=await worker.fetch(new Request(url+path),env);assert.equal(r.status,401);
+ }
+ assert.equal((await worker.fetch(new Request(url+'/api/admin/editorial/publish',{method:'POST',headers:{...headers,Origin:'https://elsewhere.example','Content-Type':'application/json'},body:'{}'}),env)).status,400);
+});

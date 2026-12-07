@@ -624,13 +624,21 @@ test('personal benefit records use current account, persist across sessions, and
   assert.equal((await post('/api/customer/benefit-save',{id,enabled:true,uid:b.id},{Cookie:a.cookie})).status,200);
   assert.equal((await post('/api/customer/benefit-save',{id,enabled:true},{Cookie:a.cookie})).status,200);
   assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:a.cookie})).status,200);
-  assert.deepEqual(await mine(a.cookie),{saved:[id],marked:[id]});
-  assert.deepEqual(await mine(b.cookie),{saved:[],marked:[]});
+  assert.deepEqual(await mine(a.cookie),{saved:[id],marked:[id],unavailable:[]});
+  assert.deepEqual(await mine(b.cookie),{saved:[],marked:[],unavailable:[]});
   const login=await post('/api/customer/login',{access_key:a.key});assert.equal(login.status,200);
-  const newCookie=login.headers.get('Set-Cookie').split(';')[0];assert.deepEqual(await mine(newCookie),{saved:[id],marked:[id]});
+  const newCookie=login.headers.get('Set-Cookie').split(';')[0];assert.deepEqual(await mine(newCookie),{saved:[id],marked:[id],unavailable:[]});
   assert.equal((await post('/api/admin/benefits/status',{id,active:false},headers)).status,200);
   assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:b.cookie})).status,404);
   assert.equal((await post('/api/customer/benefit-save',{id,enabled:false},{Cookie:newCookie})).status,200);
-  assert.deepEqual(await mine(a.cookie),{saved:[],marked:[id]});
+  const history=await mine(a.cookie);
+  assert.deepEqual(history.saved,[]);assert.deepEqual(history.marked,[id]);
+  assert.equal(history.unavailable.length,1);assert.equal(history.unavailable[0].id,id);
+  assert.equal(history.unavailable[0].active,0);assert.equal(history.unavailable[0].claim,undefined);
+  assert.equal(history.unavailable[0].source,undefined);
+  assert.deepEqual(await mine(b.cookie),{saved:[],marked:[],unavailable:[]});
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:a.cookie})).status,404);
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:false},{Cookie:a.cookie})).status,200);
+  assert.deepEqual(await mine(a.cookie),{saved:[],marked:[],unavailable:[]});
  }finally{DB.close()}
 });

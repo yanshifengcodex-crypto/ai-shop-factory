@@ -220,3 +220,31 @@ export async function adminBenefitCatalog(db,path,method,d,json){
  }
  return json({error:'操作无效'},404);
 }
+
+
+// Private account collection. Only current published benefits can be returned or saved.
+// Public catalog remains anonymous; guest storage is never silently imported.
+export async function benefitBookmarks(db,uid,path,method,d,json){
+ await db.prepare('CREATE TABLE IF NOT EXISTS sf_benefit_bookmarks(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,benefit TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(uid,benefit))').run();
+ const published=new Set((await publicBenefits(db)).items.map(x=>x.id));
+ const list=async()=>(await db.prepare('SELECT benefit FROM sf_benefit_bookmarks WHERE uid=? ORDER BY created DESC,benefit LIMIT 100').bind(uid).all()).results.map(x=>x.benefit).filter(id=>published.has(id));
+ if(method==='GET'&&path==='benefit-bookmarks')return json({items:await list(),limit:100});
+ if(method!=='POST')return json({error:'操作无效'},405);
+ const isId=id=>typeof id==='string'&&ID.test(id);
+ if(path==='benefit-bookmarks'&&(!isId(d?.id)||typeof d.saved!=='boolean'))return json({error:'收藏参数无效'},400);
+ if(path==='benefit-bookmarks-import'&&(d?.confirm!==true||!Array.isArray(d.ids)||d.ids.length<1||d.ids.length>20||!d.ids.every(isId)))return json({error:'须确认导入，每次最多20条'},400);
+ if(!['benefit-bookmarks','benefit-bookmarks-import'].includes(path))return json({error:'操作无效'},404);
+ const stored=(await db.prepare('SELECT benefit FROM sf_benefit_bookmarks WHERE uid=?').bind(uid).all()).results;
+ const cleanup=stored.filter(x=>!published.has(x.benefit)).map(x=>db.prepare('DELETE FROM sf_benefit_bookmarks WHERE uid=? AND benefit=?').bind(uid,x.benefit));
+ if(cleanup.length)await db.batch(cleanup);
+ const insert=id=>db.prepare('INSERT INTO sf_benefit_bookmarks SELECT ?,?,? WHERE (SELECT COUNT(*) FROM sf_benefit_bookmarks WHERE uid=?)<100 ON CONFLICT(uid,benefit) DO NOTHING').bind(uid,id,Math.floor(Date.now()/1000),uid);
+ if(path==='benefit-bookmarks'){
+  if(d.saved&&!published.has(d.id))return json({error:'该资源已下架或过期'},409);
+  if(d.saved)await insert(d.id).run();else await db.prepare('DELETE FROM sf_benefit_bookmarks WHERE uid=? AND benefit=?').bind(uid,d.id).run();
+  const items=await list();if(d.saved&&!items.includes(d.id))return json({error:'收藏已达上限'},409);
+  return json({items,limit:100});
+ }
+ const ids=[...new Set(d.ids)],eligible=ids.filter(id=>published.has(id));
+ if(eligible.length)await db.batch(eligible.map(insert));
+ const items=await list();return json({items,limit:100,accepted:ids.filter(id=>items.includes(id)).length,requested:ids.length});
+}

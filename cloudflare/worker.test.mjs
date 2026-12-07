@@ -813,3 +813,38 @@ test('Benefit activity isolates accounts, aggregates self-reports, reviews issue
   assert.deepEqual((await (await send('benefit-activity',undefined,a)).json()).progress,[]);
  }finally{DB.close()}
 });
+
+
+test('Private inbox opt-in subscriptions, expiry reminders and cross-account read isolation',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path,d)=>worker.fetch(new Request(url+'/api/admin/benefits/catalog/'+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(d)}),env);
+ const inbox=async c=>(await (await send('inbox',undefined,c)).json());
+ try{
+  assert.equal((await send('inbox')).status,401);
+  const a=cookie(await send('register',{nickname:'Inbox A',agree:true})),b=cookie(await send('register',{nickname:'Inbox B',agree:true}));
+  assert.deepEqual((await inbox(a)).preferences,{topics:[],expiry:false});
+  assert.equal((await send('inbox-preferences',{topics:['invalid'],expiry:true},a)).status,400);
+  assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:true},a)).status,200);
+  const id='inbox-local-fixture',expires=new Date(Date.now()+4*86400000).toISOString().slice(0,10);
+  const draft={id,version:0,provider:'Synthetic fixture',title:'Inbox synthetic fixture',category:'cloud',type:'trial',quota:'Synthetic only',use:'Local test',steps:'Local test',risk:'Not a real offer',url:'https://developers.cloudflare.com/workers/platform/limits/',expires};
+  assert.equal((await admin('draft',draft)).status,201);
+  assert.deepEqual((await inbox(a)).messages,[]);
+  assert.equal((await admin('publish',{id,version:1,source_checked:true,quota_checked:true,cost_checked:true})).status,200);
+  let x=await inbox(a);assert.equal(x.messages.length,1);assert.equal(x.messages[0].kind,'benefit');assert.equal(x.unread,1);
+  assert.deepEqual((await inbox(b)).messages,[]);
+  assert.equal((await send('benefit-bookmarks',{id,saved:true},a)).status,200);
+  x=await inbox(a);assert.equal(x.messages.length,2);assert.ok(x.messages.some(m=>m.kind==='expiry'));assert.equal(x.unread,2);
+  const ids=x.messages.map(m=>m.id);
+  assert.equal((await send('inbox-read',{ids},b)).status,409);
+  assert.equal((await send('inbox-read',{ids},a)).status,200);
+  assert.equal((await inbox(a)).unread,0);assert.deepEqual((await inbox(b)).messages,[]);
+  assert.equal((await send('inbox-preferences',{topics:['cloud'],expiry:true},a)).status,200);
+  assert.equal((await inbox(a)).unread,0);
+  assert.equal((await send('inbox-preferences',{topics:[],expiry:false},a)).status,200);
+  assert.deepEqual((await inbox(a)).messages,[]);
+  assert.equal((await admin('withdraw',{id,version:2,confirm:true})).status,200);
+  assert.deepEqual((await inbox(a)).messages,[]);
+ }finally{DB.close()}
+});

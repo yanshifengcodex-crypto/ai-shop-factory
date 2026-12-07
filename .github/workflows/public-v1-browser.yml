@@ -1,0 +1,96 @@
+name: Public V1 browser acceptance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/public-v1-browser.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-v1-browser
+  cancel-in-progress: false
+jobs:
+  public-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Live Cloudflare browser and one temporary account
+        run: |
+          python -u - <<'PY'
+          import uuid
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright, expect
+          BASE="https://ai-shop-factory.yanshifengcodex.workers.dev"
+          out=Path("public-v1-screens");out.mkdir(exist_ok=True)
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              page=browser.new_page(viewport={"width":1440,"height":1080})
+              key=None
+              try:
+                  page.goto(BASE+"/",wait_until="domcontentloaded")
+                  expect(page.locator("#editorialFeedStatus")).not_to_have_text("正在读取最新审核资讯。")
+                  expect(page.locator(".intel-home-grid")).to_be_visible()
+                  assert page.locator(".sf-desk").evaluate("(img)=>img.complete && img.naturalWidth>0")
+                  assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                  page.screenshot(path=str(out/"home-desktop.png"),full_page=True)
+                  page.goto(BASE+"/insights")
+                  expect(page.locator(".intel-card").first).to_be_visible()
+                  page.screenshot(path=str(out/"insights-desktop.png"),full_page=True)
+                  page.set_viewport_size({"width":390,"height":844})
+                  assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                  page.screenshot(path=str(out/"insights-mobile.png"),full_page=True)
+                  page.goto(BASE+"/#my")
+                  expect(page.locator("#accountBadge")).to_have_text("游客")
+                  expect(page.locator("#register")).to_be_visible()
+                  page.screenshot(path=str(out/"registration-mobile.png"))
+                  print("PASS live V1 home, insights, assets and guest account forms")
+                  # One temporary account, no payments or third-party promotion.
+                  page.locator("#register [name=nickname]").fill("CI临时验收-"+uuid.uuid4().hex[:8])
+                  page.locator("#register [name=agree]").check()
+                  with page.expect_response(lambda r:r.url==BASE+"/api/customer/register" and r.request.method=="POST") as response:
+                      page.locator("#register button").click()
+                  assert response.value.status==201,"registration failed HTTP "+str(response.value.status)
+                  key=response.value.json()["access_key"]
+                  expect(page.locator("#newKey")).to_contain_text("sf_")
+                  page.locator("#hideKey").click()
+                  expect(page.locator("#accountBadge")).to_have_text("已登录")
+                  print("PASS browser registration and session")
+                  page.locator("#cards .card").first.locator("button").click()
+                  expect(page.locator("#tool")).to_be_visible()
+                  page.locator("#entry [name=label]").fill("CI synthetic temporary record")
+                  page.locator("#entry [name=note]").fill("delete after acceptance")
+                  page.locator("#entry button.primary").click()
+                  expect(page.locator("#entries")).to_contain_text("CI synthetic temporary record")
+                  page.locator("#logout").click()
+                  expect(page.locator("#accountBadge")).to_have_text("游客")
+                  page.locator("#login [name=access_key]").fill(key)
+                  page.locator("#login button").click()
+                  expect(page.locator("#accountBadge")).to_have_text("已登录")
+                  page.locator("#claimed button").first.click()
+                  expect(page.locator("#entries")).to_contain_text("CI synthetic temporary record")
+                  print("PASS browser claim, record, logout, login and persisted record")
+                  assert page.request.get(BASE+"/api/admin/evolution").status==401
+                  print("PASS customer cannot access administrator API")
+              finally:
+                  if key:
+                      headers={"Origin":BASE}
+                      r=page.request.post(BASE+"/api/customer/login",data={"access_key":key},headers=headers)
+                      assert r.status==200,"cleanup login failed"
+                      r=page.request.post(BASE+"/api/customer/delete-account",data={"access_key":key,"confirm":"DELETE"},headers=headers)
+                      assert r.status==200,"temporary account cleanup failed"
+                      assert page.request.get(BASE+"/api/customer/me").status==401
+                      print("PASS temporary test account deleted")
+                  browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-cloudflare-v1-browser
+          path: public-v1-screens/
+          if-no-files-found: ignore
+          retention-days: 30

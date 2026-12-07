@@ -642,3 +642,31 @@ test('personal benefit records use current account, persist across sessions, and
   assert.deepEqual(await mine(a.cookie),{saved:[],marked:[],unavailable:[]});
  }finally{DB.close()}
 });
+
+test('benefit outbound events are aggregate, bounded and unavailable when withdrawn',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const post=(path,data,h={},origin=url)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...h},body:JSON.stringify(data)}),env);
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ try{
+  const d={title:'Synthetic click fixture',provider:'Example',summary:'Test only',conditions:'No real offer',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:true,promotion_confirmed:true};
+  const created=await post('/api/admin/benefits/save',d,headers);assert.equal(created.status,201);const {id}=await created.json();
+  assert.equal((await get('/api/benefits/click')).status,405);
+  assert.equal((await post('/api/benefits/click',{id},{},'https://foreign.example')).status,403);
+  assert.equal((await post('/api/benefits/click',{id:'invalid'})).status,400);
+  assert.equal((await post('/api/benefits/click',{id:crypto.randomUUID()})).status,404);
+  for(let i=0;i<2;i++)assert.equal((await post('/api/benefits/click',{id,uid:'ignored',destination:'https://foreign.example'})).status,200);
+  const summary=async()=> (await (await get('/api/admin/benefits',headers)).json()).items[0];
+  assert.equal((await summary()).clicks_30d,2);
+  assert.equal((await get('/api/admin/benefits')).status,401);
+  assert.equal((await (await get('/api/benefits')).json()).items[0].clicks_30d,undefined);
+  await DB.prepare('UPDATE sf_benefit_click_days SET clicks=10000 WHERE bid=?').bind(id).run();
+  assert.equal((await post('/api/benefits/click',{id})).status,429);
+  assert.equal((await summary()).clicks_30d,10000);
+  await post('/api/admin/benefits/status',{id,active:false},headers);
+  assert.equal((await post('/api/benefits/click',{id})).status,404);
+  assert.equal((await summary()).clicks_30d,10000);
+  await post('/api/admin/benefits/status',{id,active:true},headers);
+  await DB.prepare('UPDATE sf_benefits SET expires=0 WHERE id=?').bind(id).run();
+  assert.equal((await post('/api/benefits/click',{id})).status,404);
+ }finally{DB.close()}
+});

@@ -24,12 +24,17 @@ let toolFilter='all';
 const toolSearch=$('toolSearch'),toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
 toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
 const demandInput=$('request').elements.topic;function demandCount(){$('requestCount').textContent=demandInput.value.length+' / 80'}demandInput.addEventListener('input',demandCount);
+function toolIcon(id){
+ const ns='http://www.w3.org/2000/svg',wrap=el('div','','picon sf-tool-symbol'),svg=document.createElementNS(ns,'svg');wrap.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');
+ const paths=id==='home'?['M3 10.5 12 3l9 7.5','M5 10v10h14V10','M9 15l2 2 4-4']:id==='renovation'?['M6 3h12v18l-3-2-3 2-3-2-3 2Z','M9 8l3 3 3-3','M12 11v6M9.5 13h5M9.5 15h5']:['M7 4h10a2 2 0 0 1 2 2v14H5V6a2 2 0 0 1 2-2Z','M9 4V2h6v2','M8 12l2 2 5-5','M8 17h8'];
+ for(const d of paths){const path=document.createElementNS(ns,'path');path.setAttribute('d',d);svg.append(path)}wrap.append(svg);return wrap;
+}
 function cards(){
  const q=toolSearch.value.trim().toLowerCase(),shown=products.filter(p=>(toolFilter==='all'||p.claimed)&&[p.name,p.description,p.tag].join(' ').toLowerCase().includes(q));
  for(const b of toolFilters)b.setAttribute('aria-pressed',String(b.dataset.toolFilter===toolFilter));
  $('toolCount').textContent=ready?'显示 '+shown.length+' / '+products.length+' 个工具':'工具目录尚未连接';
  $('cards').replaceChildren();$('catalogEmpty').hidden=shown.length>0;$('catalogEmpty').textContent=ready?(toolFilter==='claimed'&&!user?'登录后可查看已领取工具。':'暂无符合条件的工具。'):'正在连接工具目录，请稍后或重新连接。';
- for(const p of shown){const d=el('article','','card sf-tool-card'),top=el('div','','sf-tool-card-top');top.append(el('div',p.id==='home'?'⌂':p.id==='renovation'?'¥':'✓','picon'),el('span',p.claimed?'已领取':p.tag,'tag'));d.append(top,el('h3',p.name),el('p',p.description));
+ for(const p of shown){const d=el('article','','card sf-tool-card'),top=el('div','','sf-tool-card-top');top.append(toolIcon(p.id),el('span',p.claimed?'已领取':p.tag,'tag'));d.append(top,el('h3',p.name),el('p',p.description));
  d.append(button(p.claimed?'打开我的工具':p.cta,()=>run(async()=>{if(!user){requireLogin('catalog','请先注册或登录，再免费领取。');return}if(!p.claimed){await api('claim',{product:p.id});await refresh()}await openTool(p.id);location.hash='my'}),'primary'));$('cards').append(d)}
  $('claimed').replaceChildren();for(const p of products.filter(x=>x.claimed))$('claimed').append(button(p.name,()=>run(()=>openTool(p.id)),p.id===active?'active':'secondary'));
  if(!products.some(p=>p.claimed))$('claimed').append(el('p','还没有领取工具，去工具集选一个开始使用吧。','muted'));

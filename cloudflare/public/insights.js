@@ -4,8 +4,8 @@
  const key='sf-intel-saved-v1';let filter=new URLSearchParams(location.search).get('category')||'all',saved=new Set(),localSaved=new Set(),storageOK=true,mode='loading',busy=false;
  let focus=new URLSearchParams(location.search).get('article')||'';
  if(!/^(intel-\d+|edition-[a-f0-9-]{36})$/.test(focus))focus='';
- function clearFocus(){focus='';document.body.classList.remove('sf-detail-mode');document.getElementById('intelBack').hidden=true}
- if(focus){document.body.classList.add('sf-detail-mode');document.getElementById('intelBack').hidden=false}
+ function clearFocus(){focus='';document.body.classList.remove('sf-detail-mode');document.getElementById('intelBack').hidden=true;document.getElementById('intelSavedBack').hidden=true}
+ if(focus){document.body.classList.add('sf-detail-mode');document.getElementById('intelBack').hidden=false;document.getElementById('intelSavedBack').hidden=false}
  if(!filters.some(b=>b.dataset.filter===filter))filter='all';
  const cards=()=>[...document.querySelectorAll('.intel-card[data-category]')];
  try{const data=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(data))localSaved=new Set(data.filter(x=>typeof x==='string'&&/^(intel-[1-6]|edition-[a-f0-9-]{36})$/.test(x)).slice(0,300))}catch{storageOK=false}

@@ -146,7 +146,9 @@ def main():
         expect(visitor.locator('#edition-'+article_id)).to_be_visible()
         visitor.locator('#edition-'+article_id+' [data-save]').click()
         visitor.reload()
-        visitor.locator('[data-filter="saved"]').click()
+        expect(visitor.locator('#edition-'+article_id+' [data-save]')).to_have_text('已收藏')
+        visitor.locator('#intelSavedBack').click()
+        expect(visitor.locator('[data-filter="saved"]')).to_have_attribute('aria-pressed','true')
         expect(visitor.locator('#edition-'+article_id)).to_be_visible()
         expect(visitor.locator('#edition-'+article_id+' [data-save]')).to_have_text('已收藏')
         # Explicit interest from a real local test account; repeated feedback replaces rather than duplicates.

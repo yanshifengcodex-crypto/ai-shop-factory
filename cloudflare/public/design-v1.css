@@ -707,3 +707,15 @@ html:has(.sf-public){scroll-padding-top:100px}
  .sf-public.sf-detail-mode .intel-card .sf-illustration{width:54px;height:54px}
 }
 @media(max-width:360px){.sf-public .nav nav a,.sf-public .nav nav a:first-child{font-size:11px}.sf-v1 .ops-sidebar nav a{font-size:11px}.sf-public .intel-hero h1{font-size:28px}}
+
+/* V1.4: focused reading navigation and consistent vector tool icons. */
+.sf-detail-navigation{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:860px;margin-inline:auto}
+.sf-detail-navigation:has(>a:not([hidden])){margin-block:8px 14px}
+.sf-detail-navigation:has(>a:not([hidden])) a{margin:0!important;min-height:44px;display:inline-flex;align-items:center}
+.sf-tool-symbol{display:grid;place-items:center;width:54px;height:54px;border:1px solid #d3e0d0;border-radius:16px;background:linear-gradient(145deg,#edf3e8,#dce9d8)!important;color:#195439!important}
+.sf-tool-symbol svg{width:29px;height:29px;display:block}
+.sf-public .sf-tool-card{min-height:215px}.sf-public .sf-tool-card .tag{max-width:70%;overflow-wrap:anywhere}
+.sf-public .sf-tool-card .primary{min-height:44px}
+.sf-public .sf-kit-card .sf-kit-meta,.sf-public .sf-order-card .sf-order-card-top{align-items:center}
+.sf-public .sf-product-art{background-size:600% 100%}
+@media(max-width:720px){.sf-tool-symbol{width:48px;height:48px;border-radius:13px}.sf-tool-symbol svg{width:26px;height:26px}.sf-detail-navigation a{flex:1;justify-content:center}.sf-public .sf-tool-card{min-height:0}}

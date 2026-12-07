@@ -130,7 +130,19 @@ export async function publicBenefits(db,now=new Date()){
  let checks=[];
  if(db){await initBenefitChecks(db);checks=(await db.prepare('SELECT id,checked,state FROM sf_benefit_checks').all()).results}
  const byId=new Map(checks.map(x=>[x.id,x]));
- return {items:benefitItems(now).map(x=>({...x,source_check:byId.get(x.id)||null})),notice:'免费额度不是无限资源。申请资格、库存、到期和费用以官方页面及个人账户为准。'};
+ const items=new Map(benefitItems(now).map(x=>[x.id,x]));
+ if(db){
+  await initBenefitCatalog(db);
+  const rows=(await db.prepare('SELECT id,published,withdrawn FROM sf_benefit_catalog').all()).results;
+  for(const row of rows){
+   if(row.withdrawn){items.delete(row.id);continue}
+   if(!row.published)continue;
+   const x=decodeBenefit(row.published);
+   if(!x||x.expires&&x.expires<now.toISOString().slice(0,10)){items.delete(row.id);continue}
+   items.set(row.id,{...x,review_status:Math.floor((Date.parse(now.toISOString().slice(0,10))-Date.parse(x.reviewed))/86400000)>30?'review_due':'source_reviewed'});
+  }
+ }
+ return {items:[...items.values()].map(x=>({...x,source_check:byId.get(x.id)||null})),notice:'免费额度不是无限资源。申请资格、库存、到期和费用以官方页面及个人账户为准。'};
 }
 // Fixed official HTTPS URLs only; no redirects, login, application, credential or paid calls.
 // Rotate two sources per day to respect the existing free Worker budget.
@@ -148,4 +160,63 @@ export async function checkBenefitSources(db,day,fetcher=fetch){
   out.push({id:item.id,state});
  }
  return out;
+}
+
+ 
+// Platform-owned catalog. Research agents submit drafts through this contract later.
+// Published snapshots remain independent of editing. No remote fetches of admin input.
+const CATEGORIES=new Set(['cloud','ai','data','dev','learn']);
+const TYPES=new Set(['ongoing','quota','trial','eligible']);
+const HOSTS=new Set([...BENEFITS.map(x=>new URL(x.url).hostname),'aws.amazon.com','developers.google.com','huggingface.co']);
+const ID=/^[a-z0-9][a-z0-9-]{2,39}$/;
+const dayFormat=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const nowDay=()=>new Date().toISOString().slice(0,10);
+const validString=(x,max)=>typeof x==='string'&&x.trim().length>0&&x.trim().length<=max&&!/[\u0000-\u001f\u007f]/.test(x);
+const decodeBenefit=x=>{try{return JSON.parse(x)}catch{return null}};
+export async function initBenefitCatalog(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS sf_benefit_catalog(id TEXT PRIMARY KEY,draft TEXT,published TEXT,withdrawn INTEGER NOT NULL DEFAULT 0,version INTEGER NOT NULL DEFAULT 1,updated TEXT NOT NULL)').run();
+}
+export function validateBenefitDraft(d){
+ if(!d||!ID.test(d.id||'')||!CATEGORIES.has(d.category)||!TYPES.has(d.type))throw Error('分类或资源编号无效');
+ for(const [key,n] of Object.entries({provider:80,title:100,quota:300,use:300,steps:500,risk:500,url:1000}))if(!validString(d[key],n))throw Error('资源字段无效：'+key);
+ let url;try{url=new URL(d.url)}catch{throw Error('官方地址无效')}
+ if(url.protocol!=='https:'||url.username||url.password||url.port||!HOSTS.has(url.hostname))throw Error('仅支持已登记的官方来源');
+ const expires=d.expires||null;if(expires&&!dayFormat(expires))throw Error('到期日期无效');
+ return {id:d.id,provider:d.provider.trim(),title:d.title.trim(),category:d.category,type:d.type,quota:d.quota.trim(),use:d.use.trim(),steps:d.steps.trim(),risk:d.risk.trim(),url:url.href,expires};
+}
+export async function catalogAdmin(db){
+ await initBenefitCatalog(db);
+ const rows=(await db.prepare('SELECT * FROM sf_benefit_catalog ORDER BY updated DESC,id').all()).results;
+ const byId=new Map(rows.map(x=>[x.id,{...x,draft:decodeBenefit(x.draft),published:decodeBenefit(x.published)}]));
+ for(const seed of BENEFITS){const existing=byId.get(seed.id);if(!existing)byId.set(seed.id,{id:seed.id,draft:null,published:seed,withdrawn:0,version:0,updated:seed.reviewed});else if(!existing.published&&!existing.withdrawn)existing.published=seed}
+ return {items:[...byId.values()],allowed_hosts:[...HOSTS]};
+}
+export async function adminBenefitCatalog(db,path,method,d,json){
+ await initBenefitCatalog(db);
+ if(method==='GET'&&path==='/api/admin/benefits/catalog')return json(await catalogAdmin(db));
+ if(method!=='POST')return json({error:'操作无效'},405);
+ if(!d||!ID.test(d.id||'')||!Number.isSafeInteger(d.version)||d.version<0)return json({error:'资源编号或版本无效'},400);
+ const existing=await db.prepare('SELECT * FROM sf_benefit_catalog WHERE id=?').bind(d.id).first();
+ if((existing?.version||0)!==d.version)return json({error:'资源已更新，请刷新后再操作'},409);
+ const seed=BENEFITS.find(x=>x.id===d.id),today=nowDay();
+ if(path==='/api/admin/benefits/catalog/draft'){
+  let draft;try{draft=validateBenefitDraft(d)}catch(e){return json({error:e.message},400)}
+  if(!existing&&(await db.prepare('SELECT COUNT(*) n FROM sf_benefit_catalog').first()).n>=200)return json({error:'目录容量已满'},409);
+  const saved=await db.prepare('INSERT INTO sf_benefit_catalog VALUES(?,?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET draft=excluded.draft,version=sf_benefit_catalog.version+1,updated=excluded.updated WHERE sf_benefit_catalog.version=?').bind(d.id,JSON.stringify(draft),seed?JSON.stringify(seed):null,0,today,d.version).run();
+  return saved.meta.changes?json({ok:true},201):json({error:'资源已更新，请刷新'},409);
+ }
+ if(path==='/api/admin/benefits/catalog/publish'){
+  if(d.source_checked!==true||d.quota_checked!==true||d.cost_checked!==true)return json({error:'须核对官方来源、资格额度和费用风险'},400);
+  const draft=decodeBenefit(existing?.draft);if(!draft)return json({error:'请先保存草稿'},409);
+  let item;try{item=validateBenefitDraft(draft)}catch(e){return json({error:e.message},400)}
+  if(item.expires&&item.expires<today)return json({error:'资源已经过期，不能发布'},400);
+  const r=await db.prepare('UPDATE sf_benefit_catalog SET published=?,draft=NULL,withdrawn=0,version=version+1,updated=? WHERE id=? AND version=?').bind(JSON.stringify({...item,reviewed:today}),today,d.id,d.version).run();
+  return r.meta.changes?json({ok:true}):json({error:'资源已更新，请刷新'},409);
+ }
+ if(path==='/api/admin/benefits/catalog/withdraw'){
+  if(d.confirm!==true||(!existing&&!seed))return json({error:'需要确认撤回已存在资源'},400);
+  const r=await db.prepare('INSERT INTO sf_benefit_catalog VALUES(?,NULL,?,1,1,?) ON CONFLICT(id) DO UPDATE SET withdrawn=1,version=sf_benefit_catalog.version+1,updated=excluded.updated WHERE sf_benefit_catalog.version=?').bind(d.id,seed?JSON.stringify(seed):null,today,d.version).run();
+  return r.meta.changes?json({ok:true}):json({error:'资源已更新，请刷新'},409);
+ }
+ return json({error:'操作无效'},404);
 }

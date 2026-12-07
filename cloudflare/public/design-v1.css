@@ -816,3 +816,62 @@ html:has(.sf-public){scroll-padding-top:100px}
 .sf-public.sf-detail-mode .sf-inner-hero>div{padding:10px 0}
 @media(prefers-reduced-motion:reduce){.sf-v1 :is(button,a.primary,a.secondary){transition:none!important;transform:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.sf-public .nav,.sf-v1 .ops-topbar{background:white;backdrop-filter:none}}
+
+
+/* V2.0 consumer information architecture and account components. */
+.sf-public .intel-hero .v2-hero-shortcuts{display:grid;gap:10px;min-width:0;padding:24px;margin:18px 24px 18px 0;align-self:stretch;align-content:center;background:#f5f5f7;border-radius:22px}
+.v2-hero-shortcuts>a{display:grid;grid-template-columns:48px minmax(0,1fr) 16px;align-items:center;gap:14px;background:#fff;color:#1d1d1f;border:1px solid #e3e5e9;padding:14px;border-radius:16px;min-height:76px;text-decoration:none}
+.v2-hero-shortcuts>a:hover{border-color:#a9c9f2}
+.v2-hero-shortcuts>a:active{transform:scale(.98)}
+.v2-hero-shortcuts strong,.v2-hero-shortcuts small{display:block}
+.v2-hero-shortcuts strong{font-size:16px;font-weight:650;line-height:1.4}
+.v2-hero-shortcuts small{font-size:13px;color:#62646c;line-height:1.5;margin-top:3px}
+.v2-hero-shortcuts>a>span:last-child{color:#62646c;font-size:23px;text-align:center}
+.v2-hero-icon{width:48px;height:48px;display:grid;place-items:center;background:#eaf2fd;color:#0064d2;border-radius:13px}
+.v2-hero-icon svg{width:25px;height:25px}
+.sf-public .intel-hero.sf-inner-hero{grid-template-columns:1fr;background:#fff;min-height:0}
+.sf-public .intel-hero.sf-inner-hero>div{padding:30px 36px}
+.sf-public .sf-account-page{max-width:1020px;margin:24px auto}
+.sf-public .sf-account-intro{display:block;border:0;background:transparent;box-shadow:none;margin:0}
+.sf-public .sf-account-intro>div{padding:6px 0 16px}
+.sf-public .sf-account-intro h3{font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+.sf-public .sf-account-explainer{max-width:560px;margin:8px auto 16px;text-align:center;color:#62646c}
+.v2-email-auth{width:min(100%,460px);margin:20px auto 24px;padding:26px;border:1px solid #dfe1e6;background:#fff;border-radius:22px;min-width:0}
+.v2-auth-heading h3{font-size:27px;letter-spacing:-.025em;color:#1d1d1f;margin:0 0 6px}
+.v2-auth-heading p{font-size:13px;line-height:1.6;margin:0 0 14px}
+.v2-auth-tabs{display:flex;gap:4px;background:#f0f1f3;border-radius:12px;padding:4px;margin:0 0 20px}
+.v2-auth-tabs button{flex:1;background:transparent;border:0;border-radius:9px;color:#62646c;font-size:14px;min-height:40px;font-weight:600}
+.v2-auth-tabs button[aria-pressed=true]{background:#fff;color:#1d1d1f;box-shadow:0 1px 4px #1d1d1f12}
+.v2-email-auth form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.v2-email-auth form label{display:grid;gap:5px;margin:0;color:#1d1d1f;font-weight:600;font-size:14px;min-width:0}
+.v2-email-auth form .check{display:flex;gap:8px;font-weight:400;color:#62646c;align-items:flex-start;line-height:1.6}
+.v2-email-auth form input:not([type=checkbox]){width:100%;min-width:0;padding:12px 14px;min-height:46px;font-size:16px;margin:0}
+.v2-password{display:flex;gap:8px;align-items:center;min-width:0}
+.v2-password>input{flex:1;min-width:0}
+.v2-password button{flex:0 0 auto;padding:8px 14px;font-size:13px}
+.v2-email-auth form>.primary{width:100%;min-height:46px;margin-top:4px}
+.v2-email-auth .muted{font-size:13px;line-height:1.6;margin:0}
+.v2-auth-links{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sf-v1 .v2-text-button{background:transparent;color:#0064d2;border:0;padding:6px 0;min-height:44px;font-size:13px;text-decoration:underline;text-underline-offset:3px;font-weight:600;box-shadow:none}
+.v2-auth-message{color:#62646c;font-size:13px;line-height:1.6;margin:12px 0 0;overflow-wrap:anywhere}
+.v2-auth-message:empty{display:none}
+#legacyAuthToggle{display:block;margin:0 auto}
+#legacyAuthToggle[hidden],.v2-email-auth [hidden],#legacyAuth[hidden],#emailMemberSettings[hidden]{display:none!important}
+.v2-legacy-only{grid-template-columns:minmax(0,460px);justify-content:center}
+.v2-email-settings{border:1px solid #dfe1e6;border-radius:14px;padding:14px;margin:10px 0;background:#f5f5f7}
+.v2-email-settings h3{font-size:16px;margin:0 0 5px}
+.v2-email-settings p{margin:4px 0;font-size:13px}
+.sf-v1 .ops-hero>div:last-child{padding:16px 18px;background:#f5f5f7;border-radius:14px;min-width:0}
+.v2-ops-status-title{font-size:16px;color:#1d1d1f;margin:0 0 8px}
+.v2-operator-link{display:inline-block;font-size:12px;color:#62646c;margin:8px 0;min-height:28px}
+.sf-public.sf-detail-mode .sf-inner-hero{background:transparent;border:0}
+.sf-public.sf-detail-mode .sf-inner-hero>div{padding:10px 0}
+@media(max-width:720px){
+ .sf-public .intel-hero .v2-hero-shortcuts{margin:0 14px 14px;padding:10px;border-radius:16px;gap:8px}
+ .v2-hero-shortcuts>a{min-height:60px;grid-template-columns:38px minmax(0,1fr) 12px;gap:10px;padding:10px}
+ .v2-hero-icon{width:38px;height:38px}.v2-hero-icon svg{width:21px;height:21px}
+ .v2-hero-shortcuts strong{font-size:14px}.v2-hero-shortcuts small{font-size:12px}
+ .sf-public .intel-hero.sf-inner-hero>div{padding:20px}.sf-public .sf-account-page{margin:12px 0}
+ .v2-email-auth{padding:18px;margin:14px auto}.v2-auth-tabs button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.v2-hero-shortcuts>a:active{transform:none}}

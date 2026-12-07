@@ -1,14 +1,14 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let user=null,products=[],topics=[],votes=[],active=null,entries=[],busy=false,key='',ready=false,resumeView=null,historyEpoch=0;
+let user=null,products=[],topics=[],votes=[],active=null,entries=[],busy=false,key='',ready=false,resumeView=null,historyEpoch=0,emailAuthReady=false,emailAuthMode='legacy',registrationOpen=false,securitySnapshot=null;
 async function api(path,data){const r=await fetch('/api/customer/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j;try{j=await r.json()}catch{throw Error('服务返回异常，请稍后重试')}if(!r.ok){const e=Error(j.error||'操作失败');e.status=r.status;throw e}return j}
 function el(tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e}
 function button(s,fn,cls='secondary'){const b=el('button',s,cls);b.type='button';b.onclick=fn;return b}
 function say(s){$('notice').textContent=s}
-function accountButtons(){$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}
+function accountButtons(){const migrationEnabled=!!user&&user.auth_method!=='email'&&ready&&emailAuthReady&&registrationOpen&&!key&&!busy;for(const form of [$('emailLinkStart'),$('emailLinkFinish')])form.querySelector('button[type=submit]').disabled=!migrationEnabled;$('profileForm').querySelector('button').disabled=busy||!ready||!user;$('readSessions').disabled=busy||!ready||!user;$('revokeSessions').disabled=busy||!ready||!user||!(securitySnapshot?.other_sessions>0);for(const b of document.querySelectorAll('#emailAuth form button[type=submit]'))b.disabled=busy||!ready||!emailAuthReady||(!registrationOpen&&['emailRegister','emailVerify'].includes(b.form.id));$('emailResend').disabled=busy||!ready||!emailAuthReady||!registrationOpen;$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}
 const routes={'/account':'my','/resources':'goods','/tools':'catalog','/orders':'premium','/request':'demand'};
-const sections=new Set(['my','goods','catalog','premium','demand']);
-function routeView(){const hash=location.hash.slice(1);if(hash==='sf-main'&&document.body.dataset.storeView)return;const view=sections.has(hash)?hash:routes[location.pathname]||'home';const main=document.querySelector('main');document.body.dataset.storeView=view;document.title=({home:'拾用 · AI Shop Factory',my:'个人空间',goods:'资料库',catalog:'实用工具',premium:'订单与交付',demand:'需求征集'})[view]+(view==='home'?'':' · 拾用');for(const child of main.children)if(!['notice','catalogConnection'].includes(child.id))child.hidden=sections.has(child.id)?child.id!==view:view!=='home';if(view==='home'){const demand=main.querySelector('.sf-demand-strip');if(demand)demand.after($('notice'))}else main.prepend($('notice'));for(const a of document.querySelectorAll('.nav nav a')){const target=a.getAttribute('href');if(target==='#'+view||target===Object.keys(routes).find(k=>routes[k]===view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}const brand=document.querySelector('.nav .brand');if(view==='home')brand?.setAttribute('aria-current','page');else brand?.removeAttribute('aria-current');if(view!=='home'&&hash!=='sf-main')window.scrollTo({top:0,behavior:'instant'});document.dispatchEvent(new CustomEvent('sf-store-view',{detail:{view}}));}
+const sections=new Set(['my','goods','catalog','premium','demand','help','privacy']);
+function routeView(){const hash=location.hash.slice(1);if(hash==='sf-main'&&document.body.dataset.storeView)return;const view=sections.has(hash)?hash:routes[location.pathname]||'home';const main=document.querySelector('main');document.body.dataset.storeView=view;document.title=({home:'拾用 · AI Shop Factory',my:'个人空间',goods:'资料库',catalog:'实用工具',premium:'订单与交付',demand:'需求征集',help:'使用帮助',privacy:'数据与使用说明'})[view]+(view==='home'?'':' · 拾用');for(const child of main.children)if(!['notice','catalogConnection'].includes(child.id))child.hidden=sections.has(child.id)?child.id!==view:view!=='home';if(view==='home'){const demand=main.querySelector('.sf-demand-strip');if(demand)demand.after($('notice'))}else main.prepend($('notice'));for(const a of document.querySelectorAll('.nav nav a')){const target=a.getAttribute('href');if(target==='#'+view||target===Object.keys(routes).find(k=>routes[k]===view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}const brand=document.querySelector('.nav .brand');if(view==='home')brand?.setAttribute('aria-current','page');else brand?.removeAttribute('aria-current');if(view!=='home'&&hash!=='sf-main')window.scrollTo({top:0,behavior:'instant'});document.dispatchEvent(new CustomEvent('sf-store-view',{detail:{view}}));}
 window.addEventListener('hashchange',routeView);routeView();
 const resumeLabels={catalog:'继续领取工具',goods:'继续领取资料',premium:'继续查看订单',demand:'继续提交需求'};
 function requireLogin(view,message){resumeView=Object.hasOwn(resumeLabels,view)?view:null;location.hash='my';routeView();say(message);account()}
@@ -19,8 +19,8 @@ let homeFilter='all';function renderHomeFilter(){const grid=document.querySelect
 for(const b of document.querySelectorAll('[data-home-filter]'))b.onclick=()=>{homeFilter=b.dataset.homeFilter;renderHomeFilter()};document.addEventListener('sf-editorial-loaded',renderHomeFilter);
 async function run(fn){if(busy){say('正在处理，请勿重复提交。');return}busy=true;accountButtons();try{say('');await fn()}catch(e){if(e.status===401&&user){user=null;votes=[];ready=false;products=[];key='';$('newKey').textContent='';account();cards();counts({});document.dispatchEvent(new CustomEvent('sf-account-change',{detail:{goods:[],offers:[],registered:false}}));offline();location.hash='my';routeView();say('登录已失效，请重试连接后重新登录。')}else say(e.message)}finally{busy=false;accountButtons()}}
 const data=id=>Object.fromEntries(new FormData($(id)));
-function account(){const on=!!user;const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
-let toolFilter='all';
+function account(){const on=!!user;$('profileNickname').value=on?user.nickname:'';securitySnapshot=null;$('sessionStatus').textContent='尚未读取登录会话。';const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';const emailMember=on&&user.auth_method==='email';$('emailMigration').hidden=!on||!!emailMember;$('emailMigrationReady').textContent=emailAuthReady&&registrationOpen?'可使用已验证的新邮箱升级旧账号。':'邮箱迁移服务暂未开放。';$('emailLinkStart').reset();$('emailLinkFinish').reset();syncMigrationMethod();$('emailMigrationMessage').textContent='';$('emailMemberSettings').hidden=!emailMember;$('rotateKey').closest('details').hidden=!!emailMember;$('deleteAccount').closest('details').hidden=!!emailMember;$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
+let toolFilter=new URLSearchParams(location.search).get('view')==='claimed'?'claimed':'all';
 const toolSearch=$('toolSearch'),toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
 toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
 const demandInput=$('request').elements.topic;function demandCount(){$('requestCount').textContent=demandInput.value.length+' / 80'}demandInput.addEventListener('input',demandCount);
@@ -45,21 +45,86 @@ function dateLabel(n){return Number.isFinite(n)&&n>0?new Date(n*1000).toLocaleSt
 function rowLink(label,href){const link=el('a',label,'secondary');link.href=href;return link}
 function renderHistory(library,orders){
  const lib=$('myLibraryRows'),ord=$('myOrderRows');lib.replaceChildren();ord.replaceChildren();
- for(const r of library.items||[]){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small','领取：'+dateLabel(r.claimed)),el('small',r.version==null?'尚未获取内容':'版本 v'+r.version+' · 获取：'+dateLabel(r.delivered)),rowLink('前往资料库','/resources'));lib.append(row)}
+ for(const r of library.items||[]){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small','领取：'+dateLabel(r.claimed)),el('small',r.version==null?'尚未获取内容':'版本 v'+r.version+' · 获取：'+dateLabel(r.delivered)),rowLink('查看该资料','/resources?kit='+encodeURIComponent(r.id)));lib.append(row)}
  if(!lib.childElementCount)lib.append(el('p','尚未领取资料。','muted'));
  const state={paid:'已付款',pending:'待付款确认',refunded:'已退款'};
- for(const r of orders){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small',(state[r.state]||'状态待核对')+' · '+cash(r.price)),el('small','创建：'+dateLabel(r.created)),rowLink('查看订单与交付','/orders'));ord.append(row)}
+ for(const r of orders){const row=el('article','','sf-history-card');row.append(el('strong',r.title),el('small',(state[r.state]||'状态待核对')+' · '+cash(r.price)),el('small','创建：'+dateLabel(r.created)),rowLink('查看该订单','/orders?order='+encodeURIComponent(r.id)));ord.append(row)}
  if(!ord.childElementCount)ord.append(el('p','暂无订单记录。','muted'));
  $('personalHistory').hidden=false;$('historyStatus').textContent='已读取当前账号记录 · 时间为北京时间';
 }
+function syncMigrationMethod(){
+ const f=$('emailLinkFinish'),usePassword=f.elements.method.value==='password';
+ $('emailLinkCodeWrap').hidden=usePassword;f.elements.code.disabled=usePassword;f.elements.code.required=!usePassword;f.elements.code.value='';
+ $('emailLinkPasswordWrap').hidden=!usePassword;f.elements.password.disabled=!usePassword;f.elements.password.required=usePassword;f.elements.password.value='';
+}
+$('emailLinkMethod').onchange=syncMigrationMethod;
+function clearMigrationSecrets(f){for(const i of f.querySelectorAll('input[type=password],input[name=code]'))i.value=''}
+$('emailLinkStart').onsubmit=e=>{e.preventDefault();const f=$('emailLinkStart');run(async()=>{
+ try{if(!emailAuthReady||!registrationOpen||!user||key)return;const p=data('emailLinkStart');if(p.password!==p.confirm_password)throw Error('两次输入的密码不一致');delete p.confirm_password;p.agree=f.elements.agree.checked;
+ const r=await api('email-link-start',p);$('emailLinkFinish').elements.email.value=p.email;$('emailMigrationMessage').textContent=r.message}
+ catch(e){$('emailMigrationMessage').textContent=e.message;throw e}
+ finally{clearMigrationSecrets(f)}
+ })};
+$('emailLinkFinish').onsubmit=e=>{e.preventDefault();const f=$('emailLinkFinish');run(async()=>{
+ try{if(!emailAuthReady||!registrationOpen||!user||key)return;const p=data('emailLinkFinish');p.confirm=f.elements.confirm.checked;const r=await api('email-link',p);user=r.user;key='';$('newKey').textContent='';$('keyBox').hidden=true;ready=false;account();await afterAuth('账号已升级为邮箱登录，原记录保留，旧密钥已失效')}
+ catch(e){$('emailMigrationMessage').textContent=e.message;throw e}
+ finally{clearMigrationSecrets(f)}
+ })};
+$('profileForm').onsubmit=e=>{e.preventDefault();run(async()=>{const nickname=$('profileNickname').value.trim();if(!nickname)throw Error('请输入昵称');const r=await api('update-profile',{nickname});user=r.user;account();say('个人资料已保存')})};
+async function readSecurity(){const r=await api('account-security');securitySnapshot=r;$('sessionStatus').textContent='当前 '+r.active_sessions+' 个有效会话，其中 '+r.other_sessions+' 个为其他会话。';accountButtons()}
+$('readSessions').onclick=()=>run(readSecurity);
+$('revokeSessions').onclick=()=>run(async()=>{if(!securitySnapshot?.other_sessions)return;if(!confirm('退出其他所有拾用登录会话？本次登录将保留。'))return;await api('logout-other-sessions',{confirm:true});await readSecurity();say('其他登录会话已退出')});
 $('loadHistory').onclick=()=>run(async()=>{const epoch=++historyEpoch,uid=user?.id;$('historyStatus').textContent='正在读取个人记录…';try{const [library,orders]=await Promise.all([api('library-history'),api('orders')]);if(historyEpoch===epoch&&user?.id===uid)renderHistory(library,orders)}catch(e){if(historyEpoch===epoch){clearHistory();$('historyStatus').textContent='读取失败，请重试。'}throw e}});
 function counts(d){$('myToolCount').textContent=(d.products||[]).filter(x=>x.claimed).length;$('myGoodsCount').textContent=(d.goods||[]).filter(x=>x.claimed).length;$('myOrderCount').textContent=(d.offers||[]).filter(x=>x.order_id).length}
 document.addEventListener('sf-catalog-counts',e=>{if(ready&&!!e.detail?.registered===!!user){counts(e.detail);if(user)clearHistory()}});
-async function refresh(){document.body.dataset.catalogState='loading';const d=await api('catalog');let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}products=d.products;topics=d.topics;user=u;votes=v;ready=true;document.body.dataset.catalogState='ready';$('catalogConnection').hidden=true;$('accountRetry').hidden=true;$('register').hidden=!d.registration_open;$('accountReady').textContent=d.registration_open?'账号服务已就绪 · 专属密钥登录':'暂时停止新用户注册，已有账号仍可登录';counts(d);account();cards();document.dispatchEvent(new CustomEvent('sf-account-change',{detail:d}))}
+async function refresh(){document.body.dataset.catalogState='loading';const d=await api('catalog');let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}products=d.products;topics=d.topics;user=u;votes=v;ready=true;document.body.dataset.catalogState='ready';$('catalogConnection').hidden=true;$('accountRetry').hidden=true;emailAuthMode=d.auth_mode||'legacy';emailAuthReady=d.email_auth_ready===true;registrationOpen=d.registration_open===true;$('register').hidden=!registrationOpen||emailAuthMode==='email';$('legacyAuth').classList.toggle('v2-legacy-only',emailAuthMode==='email');$('legacyAuthToggle').hidden=emailAuthMode!=='email';if(emailAuthMode!=='email')$('legacyAuth').hidden=false;else if($('legacyAuthToggle').getAttribute('aria-expanded')!=='true')$('legacyAuth').hidden=true;$('emailAuthHint').textContent=emailAuthReady?'使用邮箱和密码访问你的账号。':'邮箱账号服务尚未完成配置，暂不能发送真实邮件。';$('accountReady').textContent=emailAuthMode==='email'?'旧版用户仍可使用原密钥访问历史资料。':'账号服务已就绪 · 旧版兼容体验模式（邮箱认证尚未上线）。';counts(d);account();cards();document.dispatchEvent(new CustomEvent('sf-account-change',{detail:d}))}
 function offline(){ready=false;document.body.dataset.catalogState='error';$('catalogConnection').hidden=false;$('toolCount').textContent='目录连接失败，请重试';$('accountRetry').hidden=false;$('accountReady').textContent='账号服务暂不可用，请重试连接。';accountButtons()}
 async function refreshOrRetry(){try{await refresh()}catch(e){offline();throw e}}
 async function afterAuth(message){try{await refresh();say(message)}catch{offline();say(message+'；个人空间暂未同步，请重试连接。')}}
 $('accountRetry').onclick=()=>run(refreshOrRetry);$('catalogRetry').onclick=()=>run(refreshOrRetry);
+
+let emailView='login';
+$('legacyAuthToggle').onclick=()=>{const show=$('legacyAuth').hidden;$('legacyAuth').hidden=!show;$('legacyAuthToggle').setAttribute('aria-expanded',String(show));$('legacyAuthToggle').textContent=show?'收起旧版登录':'旧版账号登录'};
+function emailMessage(s){$('emailAuthMessage').textContent=s}
+function showEmailView(view,carry=''){
+ const titles={login:'登录拾用',register:'创建账号',verify:'验证邮箱',recover:'找回密码',reset:'设置新密码'};
+ if(!Object.hasOwn(titles,view))return;
+ emailView=view;$('emailFormTitle').textContent=titles[view];
+ for(const form of document.querySelectorAll('[data-email-form]')){
+  const show=form.dataset.emailForm===view;form.hidden=!show;
+  for(const i of form.querySelectorAll('input[autocomplete=new-password],input[autocomplete=current-password]')){i.type='password';i.value=''}
+  for(const b of form.querySelectorAll('[data-password-toggle]')){b.setAttribute('aria-pressed','false');b.textContent='显示'}
+  if(show&&carry&&form.elements.email)form.elements.email.value=carry;
+ }
+ for(const b of document.querySelectorAll('.v2-auth-tabs [data-email-view]'))b.setAttribute('aria-pressed',String(b.dataset.emailView===view));
+ emailMessage('');accountButtons();
+}
+for(const b of document.querySelectorAll('[data-email-view]'))b.addEventListener('click',()=>{
+ const form=document.querySelector('[data-email-form="'+emailView+'"]');
+ showEmailView(b.dataset.emailView,form?.elements.email?.value||'');
+});
+for(const b of document.querySelectorAll('[data-password-toggle]'))b.addEventListener('click',()=>{
+ const i=b.parentElement.querySelector('input');const visible=i.type==='password';i.type=visible?'text':'password';b.textContent=visible?'隐藏':'显示';b.setAttribute('aria-pressed',String(visible));
+});
+function emailAction(form,endpoint,done){
+ form.onsubmit=e=>{e.preventDefault();if(busy||!emailAuthReady)return;run(async()=>{
+  const payload=Object.fromEntries(new FormData(form));if(payload.confirm_password!==undefined){if(payload.password!==payload.confirm_password){emailMessage('两次输入的密码不一致');return}delete payload.confirm_password}
+  if(endpoint==='email-register')payload.agree=form.elements.agree.checked;
+  if(endpoint==='email-register'||endpoint==='email-login'||endpoint==='email-verify')payload.ref=new URL(location.href).searchParams.get('ref')||'';
+  emailMessage('正在处理…');
+  try{const result=await api(endpoint,payload);await done(result,payload)}
+  catch(error){emailMessage(error.message);throw error}
+  finally{for(const p of form.querySelectorAll('input[type=password],input[autocomplete=new-password],input[autocomplete=current-password]')){p.value='';p.type='password'}for(const b of form.querySelectorAll('[data-password-toggle]')){b.textContent='显示';b.setAttribute('aria-pressed','false')}}
+ })};
+}
+async function finishEmailAuth(r){user=r.user;key='';votes=[];ready=false;account();for(const f of document.querySelectorAll('[data-email-form]'))f.reset();await afterAuth('登录成功');showEmailView('login')}
+emailAction($('emailLogin'),'email-login',finishEmailAuth);
+emailAction($('emailRegister'),'email-register',async(r,p)=>{showEmailView('verify',p.email);emailMessage(r.message)});
+emailAction($('emailVerify'),'email-verify',finishEmailAuth);
+emailAction($('emailRecover'),'email-recover',async(r,p)=>{showEmailView('reset',p.email);emailMessage(r.message)});
+emailAction($('emailReset'),'email-reset',async(r,p)=>{showEmailView('login',p.email);emailMessage(r.message)});
+$('emailResend').onclick=()=>run(async()=>{if(!emailAuthReady)return;const email=$('emailVerify').elements.email;if(!email.reportValidity())return;try{const r=await api('email-resend',{email:email.value});emailMessage(r.message)}catch(e){emailMessage(e.message);throw e}});
+
 const keyInput=$('loginKey'),toggle=$('toggleLoginKey');
 function hideLoginKey(){keyInput.type='password';toggle.textContent='显示';toggle.setAttribute('aria-pressed','false')}
 toggle.onclick=()=>{const show=keyInput.type==='password';keyInput.type=show?'text':'password';toggle.textContent=show?'隐藏':'显示';toggle.setAttribute('aria-pressed',String(show))};
@@ -81,4 +146,43 @@ for(const [id,helpful] of [['yes',true],['no',false]])$(id).onclick=()=>run(asyn
 $('request').onsubmit=e=>{e.preventDefault();run(async()=>{if(!user){requireLogin('demand','登录后可以提交需求');return}await api('request',{topic:data('request').topic,consent:$('request').elements.consent.checked,ai_consent:$('request').elements.ai_consent.checked});$('request').reset();demandCount();say('需求已提交')})};
 function csvCell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 $('export').onclick=()=>{if(!active)return;const p=products.find(x=>x.id===active),money=p.kind==='money',rows=[money?['项目','备注','约定金额','实际金额']:['事项','备注','状态'],...entries.map(e=>money?[e.label,e.note,(e.planned/100).toFixed(2),(e.actual/100).toFixed(2)]:[e.label,e.note,e.status])];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=p.id+'-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+
+// Shared, session-scoped reader for free and paid digital goods. No persistent browser storage.
+window.SFKitReader=(()=>{
+ const dialog=$('kitReader'),body=$('kitReaderBody'),title=$('kitReaderTitle'),meta=$('kitReaderMeta');
+ let currentKit=null,base='',opener=null;
+ const clear=()=>{currentKit=null;base='';body.replaceChildren();title.textContent='阅读资料';meta.textContent=''};
+ const close=()=>{if(dialog.open)dialog.close();clear()};
+ dialog.addEventListener('close',()=>{if(dialog.open)return;clear();if(opener?.isConnected&&opener.getClientRects().length)opener.focus();opener=null});
+ $('kitReaderClose').onclick=close;
+ document.addEventListener('sf-account-change',close);
+ document.addEventListener('sf-store-view',close);
+ window.addEventListener('pagehide',close);
+ function open(kit,filename,versionLabel){
+  if(!user||!ready)throw Error('请先登录并连接账号服务');
+  if(!kit||typeof kit.title!=='string'||typeof kit.summary!=='string'||!Array.isArray(kit.sections)||!Array.isArray(kit.rows)||typeof kit.limitations!=='string')throw Error('资料内容异常，请重新获取');
+  if(typeof dialog.showModal!=='function')throw Error('当前浏览器不支持在线阅读，请使用文件下载');
+  opener=document.activeElement;
+  clear();currentKit=kit;base=String(filename).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80)||'shiyong-kit';
+  title.textContent=kit.title;meta.textContent=versionLabel||'已授权内容';
+  body.append(el('p',kit.summary,'v2-reader-summary'));
+  for(const s of kit.sections){const section=el('section','');section.append(el('h3',s.heading),el('p',s.body));body.append(section)}
+  const tableSection=el('section',''),table=el('table',''),thead=el('thead',''),tr=el('tr',''),tbody=el('tbody','');
+  for(const h of ['阶段','行动事项','状态','备注']){const th=el('th',h);th.scope='col';tr.append(th)}
+  thead.append(tr);
+  for(const row of kit.rows){const line=el('tr','');for(const value of row)line.append(el('td',String(value)));tbody.append(line)}
+  table.append(thead,tbody);
+  const tableWrap=el('div','','v2-reader-table');tableWrap.tabIndex=0;tableWrap.setAttribute('role','region');tableWrap.setAttribute('aria-label','行动表格');
+  tableWrap.append(table);tableSection.append(el('h3','行动表格'),tableWrap);body.append(tableSection);
+  const limits=el('section','','v2-reader-limits');limits.append(el('h3','使用说明'),el('p',kit.limitations));body.append(limits);
+  if(!dialog.open)dialog.showModal();body.scrollTop=0;$('kitReaderClose').focus();
+ }
+ $('kitReaderText').onclick=()=>{
+  if(!currentKit||!user||!dialog.open)return;
+  const k=currentKit,content=[k.title,k.summary,...k.sections.flatMap(s=>[s.heading,s.body]),'行动表格',...k.rows.map(r=>r.join(' | ')),'使用说明',k.limitations].join('\r\n\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=base+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ return Object.freeze({open,close});
+})();
+
 document.addEventListener('DOMContentLoaded',()=>run(refreshOrRetry),{once:true});

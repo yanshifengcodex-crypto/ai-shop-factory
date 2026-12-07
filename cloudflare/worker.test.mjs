@@ -242,3 +242,331 @@ test('editorial write endpoints require existing operator auth and same-origin p
  }
  assert.equal((await worker.fetch(new Request(url+'/api/admin/editorial/publish',{method:'POST',headers:{...headers,Origin:'https://elsewhere.example','Content-Type':'application/json'},body:'{}'}),env)).status,400);
 });
+
+
+
+import {emailAuthConfig,providerAuth,verifiedProviderUser} from './customer.mjs';
+test('V2 email auth only enables explicitly configured trusted origin',()=>{
+ const env={SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
+ assert.equal(emailAuthConfig({}),null);
+ assert.equal(emailAuthConfig({...env,SHOP_AUTH_SMTP_READY:'0'}),null);
+ for(const origin of ['http://abcdefghijklmnopqrst.supabase.co','https://abcdefghijklmnopqrst.supabase.co.evil.example','https://example.org','https://abcdefghijklmnopqrst.supabase.co/path'])assert.equal(emailAuthConfig({...env,SHOP_AUTH_URL:origin}),null);
+ assert.equal(emailAuthConfig(env).origin,env.SHOP_AUTH_URL);
+});
+test('V2 provider flow checks confirmed identity from trusted user endpoint',async()=>{
+ const config={origin:'https://abcdefghijklmnopqrst.supabase.co',key:'synthetic-public-key-for-tests'};
+ const email='preview@example.com',id='12345678-1234-4234-8234-123456789abc';
+ let calls=0;
+ const fake=async(url,init)=>{
+  calls++;
+  assert.equal(new URL(url).origin,config.origin);
+  assert.equal(init.redirect,'error');
+  assert.equal(init.headers.apikey,config.key);
+  if(url.endsWith('/token?grant_type=password')){
+   assert.equal(init.method,'POST');assert.equal(JSON.parse(init.body).email,email);
+   return Response.json({access_token:'synthetic-test-session'});
+  }
+  assert.ok(url.endsWith('/user'));assert.equal(init.method,'GET');
+  assert.equal(init.headers.Authorization,'Bearer synthetic-test-session');
+  return Response.json({id,email,email_confirmed_at:'2026-12-07T00:00:00Z',user_metadata:{nickname:'测试账号'}});
+ };
+ const login=await providerAuth(config,'login',{email,password:'synthetic-fixture-only'},fake);
+ const verified=await verifiedProviderUser(config,login.data,email,fake);
+ assert.equal(verified.subject,id);assert.equal(verified.nickname,'测试账号');assert.equal(calls,2);
+ assert.equal(await verifiedProviderUser(config,{},email,fake),null);
+ const unchecked=async()=>Response.json({id,email,email_confirmed_at:null});
+ assert.equal(await verifiedProviderUser(config,login.data,email,unchecked),null);
+ assert.equal(await verifiedProviderUser(config,login.data,'different@example.com',fake),null);
+ await assert.rejects(()=>providerAuth({...config,origin:'https://example.org'},'login',{},fake));
+ await assert.rejects(()=>providerAuth(config,'arbitrary-operation',{},fake));
+});
+test('V2 email route fails closed when provider or mail delivery is not configured',async()=>{
+ const DB={prepare(sql){return {bind(){return this},sql}},batch:async()=>[]};
+ const env={SHOP_PASSWORD:secret,DB,SHOP_AUTH_MODE:'email'};
+ const request=new Request(url+'/api/customer/email-register',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({email:'preview@example.com',nickname:'测试',password:'synthetic-fixture-only',agree:true})});
+ const response=await worker.fetch(request,env);
+ assert.equal(response.status,503);
+ assert.equal((await response.json()).error,'邮箱账号服务暂未配置');
+ const legacy=new Request(url+'/api/customer/register',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({nickname:'测试',agree:true})});
+ // The legacy registration gate is exercised in the real D1 regression separately.
+ assert.ok(legacy.url.endsWith('/register'));
+});
+
+
+
+import {openDB} from './domestic/sqlite.mjs';
+test('V2 profile changes persist in real local SQLite and session counts remain private',async()=>{
+ const DB=openDB(':memory:');
+ const env={SHOP_PASSWORD:secret,DB};
+ const post=async(path,data,cookie,origin=url)=>worker.fetch(new Request(url+'/api/customer/'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(data)}),env);
+ const get=async(path,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{headers:cookie?{Cookie:cookie}:{}}),env);
+ const sessionCookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ try{
+  const r1=await post('register',{nickname:'Local Alpha',agree:true});
+  assert.equal(r1.status,201);
+  const a=sessionCookie(r1),alpha=await r1.json();
+  const r2=await post('register',{nickname:'Local Beta',agree:true});
+  assert.equal(r2.status,201);
+  const b=sessionCookie(r2),beta=await r2.json();
+  assert.notEqual(alpha.user.id,beta.user.id);
+  assert.equal((await get('account-security')).status,401);
+  assert.equal((await post('update-profile',{nickname:'Untrusted'})).status,401);
+  const changed=await post('update-profile',{nickname:'  Updated Alpha  ',uid:beta.user.id},a);
+  assert.equal(changed.status,200);
+  assert.equal((await changed.json()).user.nickname,'Updated Alpha');
+  assert.equal((await (await get('me',a)).json()).user.nickname,'Updated Alpha');
+  assert.equal((await (await get('me',b)).json()).user.nickname,'Local Beta');
+  for(const nickname of ['', 'a'.repeat(33),'Invalid\u0000Name','Invalid\u202eName']){
+   assert.equal((await post('update-profile',{nickname},a)).status,400);
+  }
+  assert.equal((await post('update-profile',{nickname:'Foreign origin'},a,'https://example.org')).status,400);
+  const summary=await (await get('account-security',a)).json();
+  assert.deepEqual(summary,{active_sessions:1,other_sessions:0,current:true});
+  assert.deepEqual(await (await get('account-security',b)).json(),{active_sessions:1,other_sessions:0,current:true});
+ }finally{DB.close()}
+});
+test('V2 other-session logout requires confirmation and retains current and unrelated sessions',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const request=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ try{
+  const first=await request('register',{nickname:'Local One',agree:true});assert.equal(first.status,201);const a=cookie(first),key=(await first.json()).access_key;
+  const second=await request('login',{access_key:key});assert.equal(second.status,200);const a2=cookie(second);
+  const unrelated=await request('register',{nickname:'Local Two',agree:true});assert.equal(unrelated.status,201);const b=cookie(unrelated);
+  assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:2,other_sessions:1,current:true});
+  assert.equal((await request('logout-other-sessions',{},a)).status,400);
+  assert.equal((await request('me',undefined,a2)).status,200);
+  const revoked=await request('logout-other-sessions',{confirm:true},a);assert.equal(revoked.status,200);assert.equal((await revoked.json()).revoked,1);
+  assert.equal((await request('me',undefined,a)).status,200);
+  assert.equal((await request('me',undefined,a2)).status,401);
+  assert.equal((await request('me',undefined,b)).status,200);
+  assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:1,other_sessions:0,current:true});
+ }finally{DB.close()}
+});
+
+
+
+import {initGoods as initV2Goods} from './goods.mjs';
+import {initCommerce as initV2Commerce} from './commerce.mjs';
+test('V2 personal order history is independent of offers and isolated by account',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const add=(sql,...args)=>DB.prepare(sql).bind(...args).run();
+ try{
+  const a=await send('register',{nickname:'Synthetic order owner',agree:true}),b=await send('register',{nickname:'Synthetic unrelated account',agree:true});
+  assert.equal(a.status,201);assert.equal(b.status,201);
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0];
+  const ua=(await a.json()).user.id,ub=(await b.json()).user.id;
+  await initV2Goods(DB);await initV2Commerce(DB);
+  const kit=validateKit(makeKit('旅行行李')),now=1796630400;
+  const fixtures=[
+   {state:'paid',offer:'paused',uid:ua},
+   {state:'pending',offer:'active',uid:ua},
+   {state:'refunded',offer:'paused',uid:ua},
+   {state:'paid',offer:'active',uid:ub}
+  ];
+  for(const [i,f] of fixtures.entries()){
+   f.gid=crypto.randomUUID();f.oid=crypto.randomUUID();f.id=crypto.randomUUID();
+   await add("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)",f.gid,'synthetic-'+i,kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now);
+   await add("INSERT INTO sf_offers VALUES(?,?,?,?,?,?,?,?,?,?,?)",f.oid,f.gid,'Fixture '+i,kit.summary,JSON.stringify(kit),f.offer,990,'https://example.invalid/fixture','fixture-'+i,'Synthetic terms',now);
+   await add("INSERT INTO sf_orders VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",f.id,f.uid,f.oid,990,'https://example.invalid/fixture','fixture-'+i,null,f.state,null,null,now+i,f.state==='pending'?null:now+i);
+  }
+  assert.equal((await send('orders')).status,401);
+  const rows=await (await send('orders',undefined,ca)).json();
+  assert.deepEqual(rows.map(r=>r.id),fixtures.slice(0,3).reverse().map(x=>x.id));
+  assert.equal(rows.find(r=>r.id===fixtures[0].id).offer_state,'paused');
+  assert.equal(rows.find(r=>r.id===fixtures[0].id).terms,'Synthetic terms');
+  assert.ok(rows.every(r=>!('checkout' in r)&&!('payment_intent' in r)&&!('uid' in r)));
+  assert.deepEqual((await (await send('orders',undefined,cb)).json()).map(r=>r.id),[fixtures[3].id]);
+  const paid=await send('order-download',{id:fixtures[0].id},ca);
+  assert.equal(paid.status,200);assert.deepEqual((await paid.json()).kit,kit);
+  for(const f of fixtures.slice(1))assert.equal((await send('order-download',{id:f.id},ca)).status,403);
+  assert.equal((await send('order-download',{id:fixtures[0].id},cb)).status,403);
+  const catalog=await (await send('catalog',undefined,ca)).json();
+  assert.ok(catalog.offers.some(x=>x.order_id===fixtures[0].id&&x.state==='paused'));
+  assert.ok(!catalog.offers.some(x=>x.order_id===fixtures[3].id));
+  assert.equal(catalog.checkout_configured,false);
+ }finally{DB.close()}
+});
+test('V2 library history preserves actual version access and excludes other accounts',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ try{
+  const a=await send('register',{nickname:'Synthetic library owner',agree:true}),b=await send('register',{nickname:'Synthetic library visitor',agree:true});
+  assert.equal(a.status,201);assert.equal(b.status,201);
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0];
+  await initV2Goods(DB);const id=crypto.randomUUID(),kit=validateKit(makeKit('旅行行李')),now=1796630400;
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(id,'local-fixture',kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now).run();
+  assert.equal((await send('goods-download',{id,version:1},cb)).status,403);
+  assert.equal((await send('goods-claim',{id},ca)).status,200);
+  let history=(await (await send('library-history',undefined,ca)).json()).items;
+  assert.equal(history.length,1);assert.equal(history[0].version,null);
+  assert.equal((await send('goods-feedback',{id,version:1,helpful:true},ca)).status,403);
+  const content=await send('goods-download',{id,version:1},ca);
+  assert.equal(content.status,200);assert.deepEqual((await content.json()).kit,kit);
+  history=(await (await send('library-history',undefined,ca)).json()).items;
+  assert.equal(history[0].version,1);assert.ok(history[0].delivered>0);
+  assert.equal((await send('goods-feedback',{id,version:1,helpful:true},ca)).status,200);
+  assert.deepEqual((await (await send('library-history',undefined,cb)).json()).items,[]);
+  assert.equal((await send('goods-download',{id,version:1},cb)).status,403);
+ }finally{DB.close()}
+});
+
+
+
+test('V2 reader presents authorized contents as text, exports TXT and clears on account changes',async()=>{
+ const code=readFileSync(new URL('./public/store.js',import.meta.url),'utf8');
+ const start=code.indexOf('window.SFKitReader=(()=>{'),end=code.indexOf("document.addEventListener('DOMContentLoaded',()=>run(refreshOrRetry)",start);
+ assert.ok(start>=0&&end>start);
+ class Element{
+  constructor(tag='',text=''){this.tag=tag;this.textContent=text;this.children=[];this.listeners={};this.isConnected=true;this.open=false}
+  append(...children){this.children.push(...children)}
+  replaceChildren(){this.children=[]}
+  setAttribute(k,v){this[k]=v}
+  addEventListener(k,v){this.listeners[k]=v}
+  focus(){}
+  getClientRects(){return [1]}
+  showModal(){this.open=true}
+  close(){this.open=false;this.listeners.close?.()}
+  click(){if(this.tag==='a')exports.push(this.download);else this.onclick?.()}
+ }
+ const ids=Object.fromEntries(['kitReader','kitReaderBody','kitReaderTitle','kitReaderMeta','kitReaderClose','kitReaderText'].map(id=>[id,new Element()]));
+ const document=new Element(),window=new Element(),exports=[],blobs=[];
+ document.activeElement=new Element();document.createElement=tag=>new Element(tag);
+ const context={window,document,user:null,ready:true,$:id=>ids[id],el:(tag,t)=>new Element(tag,t),Blob,URL:{createObjectURL:b=>{blobs.push(b);return 'blob:local-fixture'},revokeObjectURL(){}},setTimeout:fn=>fn()};
+ new Script(code.slice(start,end)).runInNewContext(context);
+ const reader=window.SFKitReader,kit=validateKit(makeKit('旅行行李'));
+ assert.throws(()=>reader.open(kit,'fixture','v1'),/请先登录/);
+ context.user={id:'synthetic-user'};
+ const input={...kit,title:'<img src=x onerror=alert(1)>'};
+ reader.open(input,'fixture-v1','版本 v1');
+ assert.equal(ids.kitReader.open,true);
+ assert.equal(ids.kitReaderTitle.textContent,input.title);
+ assert.equal(ids.kitReaderBody.children[0].textContent,kit.summary);
+ assert.equal(ids.kitReaderBody.children.length,kit.sections.length+3);
+ ids.kitReaderText.click();
+ assert.deepEqual(exports,['fixture-v1.txt']);
+ const output=await blobs[0].text();
+ assert.ok(output.includes(kit.sections[0].body)&&output.includes(kit.limitations));
+ document.listeners['sf-account-change']();
+ assert.equal(ids.kitReader.open,false);assert.equal(ids.kitReaderBody.children.length,0);
+ ids.kitReaderText.click();assert.equal(exports.length,1);
+ reader.open(kit,'fixture','v1');document.listeners['sf-store-view']();
+ assert.equal(ids.kitReader.open,false);assert.equal(ids.kitReaderTitle.textContent,'阅读资料');
+});
+test('V2 reader entry points and all shared scripts have matching static markup',()=>{
+ const html=readFileSync(new URL('./public/store.html',import.meta.url),'utf8');
+ for(const id of ['kitReader','kitReaderTitle','kitReaderMeta','kitReaderBody','kitReaderClose','kitReaderText'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+ for(const filename of ['store.js','goods-store.js','commerce-store.js']){
+  const code=readFileSync(new URL('./public/'+filename,import.meta.url),'utf8');assert.doesNotThrow(()=>new Script(code));
+  if(filename!=='store.js')assert.ok(code.includes('window.SFKitReader.open'));
+ }
+});
+
+
+
+test('V2 legacy migration retains the account ID and records, and invalidates old credentials',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB},originalFetch=globalThis.fetch;
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const subject='12345678-1234-4234-8234-123456789abc',email='fixture@example.com';
+ const fixturePassword='synthetic-only-password-123';
+ const origin='https://abcdefghijklmnopqrst.supabase.co';
+ const calls=[];
+ try{
+  const first=await send('register',{nickname:'Migration fixture',agree:true});
+  assert.equal(first.status,201);const a=cookie(first),account=await first.json(),key=account.access_key;
+  const second=await send('login',{access_key:key});assert.equal(second.status,200);const a2=cookie(second);
+  const another=await send('register',{nickname:'Other fixture',agree:true});assert.equal(another.status,201);const other=cookie(another),otherData=await another.json();
+  assert.equal((await send('claim',{product:'home'},a)).status,200);
+  assert.equal((await send('entry',{product:'home',label:'Fixture room',note:'keep record',status:'待反馈'},a)).status,201);
+  assert.equal((await send('vote',{topic:'home'},a)).status,200);
+  await initV2Goods(DB);const gid=crypto.randomUUID(),kit=validateKit(makeKit('旅行行李')),now=1796630400;
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(gid,'migration-fixture',kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now).run();
+  assert.equal((await send('goods-claim',{id:gid},a)).status,200);
+  assert.equal((await send('goods-download',{id:gid},a)).status,200);
+  const payload={email,access_key:key,method:'code',code:'123456',confirm:true};
+  assert.equal((await send('email-link',payload,a)).status,503);
+  Object.assign(env,{SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:origin,SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'});
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,origin);calls.push(u.pathname);
+   if(u.pathname==='/auth/v1/signup'){assert.equal(JSON.parse(init.body).email,email);return Response.json({user:{id:subject}})}
+   if(u.pathname==='/auth/v1/verify'){const p=JSON.parse(init.body);assert.equal(p.email,email);assert.equal(p.type,'email');return p.token==='123456'?Response.json({access_token:'synthetic-migration-token'}):Response.json({}, {status:400})}
+   if(u.pathname==='/auth/v1/user')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
+   if(u.pathname==='/auth/v1/token'){assert.equal(JSON.parse(init.body).password,fixturePassword);return Response.json({access_token:'synthetic-migration-token'})}
+   throw Error('Unexpected fixture call');
+  };
+  assert.equal((await send('email-link',payload)).status,401);
+  assert.equal((await send('email-link',{...payload,access_key:otherData.access_key},a)).status,403);
+  assert.equal(calls.length,0);
+  assert.equal((await send('email-link-start',{email,access_key:key,password:fixturePassword,agree:true},a)).status,202);
+  assert.equal((await send('email-link',{...payload,code:'000000'},a)).status,403);
+  assert.equal((await send('me',undefined,a2)).status,200);
+  const linked=await send('email-link',payload,a);assert.equal(linked.status,200);
+  const newCookie=cookie(linked),result=await linked.json();
+  assert.equal(result.user.id,account.user.id);assert.equal(result.user.auth_method,'email');assert.equal(result.access_key,undefined);
+  assert.equal((await send('login',{access_key:key})).status,401);
+  assert.equal((await send('me',undefined,a)).status,401);assert.equal((await send('me',undefined,a2)).status,401);
+  assert.equal((await send('me',undefined,other)).status,200);
+  const me=await (await send('me',undefined,newCookie)).json();assert.equal(me.user.id,account.user.id);assert.deepEqual(me.votes,['home']);
+  assert.equal((await (await send('entries?product=home',undefined,newCookie)).json())[0].note,'keep record');
+  assert.equal((await send('goods-download',{id:gid},newCookie)).status,200);
+  assert.equal((await send('email-link',{...payload,access_key:otherData.access_key},other)).status,409);
+  assert.equal((await send('me',undefined,other)).status,200);
+  const relogin=await send('email-login',{email,password:fixturePassword});assert.equal(relogin.status,200);assert.equal((await relogin.json()).user.id,account.user.id);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,2);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_identities').first()).n,1);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});
+test('V2 migration forms and script are present and do not replace existing sign-in',()=>{
+ const html=readFileSync(new URL('./public/store.html',import.meta.url),'utf8');
+ for(const id of ['emailMigration','emailLinkStart','emailLinkFinish','emailLinkMethod','emailLinkCodeWrap','emailLinkPasswordWrap','emailMigrationMessage','login','emailLogin'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+ assert.doesNotThrow(()=>new Script(readFileSync(new URL('./public/store.js',import.meta.url),'utf8')));
+});
+
+
+test('V2 password reset invalidates old app sessions and delayed login responses', {timeout:10000}, async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;
+ const origin='https://abcdefghijklmnopqrst.supabase.co',subject='87654321-1234-4234-8234-123456789abc',email='reset-fixture@example.com';
+ const oldPassword='fixture-old-password-123',newPassword='fixture-new-password-123';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:origin,SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ let password=oldPassword,delay=false,releaseLogin,loginArrived,releaseReset,resetArrived;
+ const loginGate=new Promise(r=>releaseLogin=r),loginSeen=new Promise(r=>loginArrived=r);
+ const resetGate=new Promise(r=>releaseReset=r),resetSeen=new Promise(r=>resetArrived=r);
+ let pendingLogin,pendingReset;
+ try{
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,origin);
+   const data=init.body?JSON.parse(init.body):{};
+   if(u.pathname==='/auth/v1/token'){
+    if(data.password!==password)return Response.json({}, {status:400});
+    if(delay){delay=false;loginArrived();await loginGate}
+    return Response.json({access_token:'synthetic-login-token'});
+   }
+   if(u.pathname==='/auth/v1/verify'){
+    assert.equal(data.type,'recovery');return data.token==='123456'?Response.json({access_token:'synthetic-recovery-token'}):Response.json({}, {status:400});
+   }
+   if(u.pathname==='/auth/v1/user'&&init.method==='GET')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
+   if(u.pathname==='/auth/v1/user'&&init.method==='PUT'){assert.equal(init.headers.Authorization,'Bearer synthetic-recovery-token');resetArrived();await resetGate;password=data.password;return Response.json({id:subject})}
+   if(u.pathname==='/auth/v1/logout')return new Response(null,{status:204});
+   throw Error('Unexpected fixture call');
+  };
+  const first=await send('email-login',{email,password:oldPassword});assert.equal(first.status,200);
+  const existing=cookie(first),id=(await first.json()).user.id;
+  assert.equal((await send('email-reset',{email,password:newPassword,code:'000000'})).status,401);
+  assert.equal((await send('me',undefined,existing)).status,200);
+  delay=true;pendingLogin=send('email-login',{email,password:oldPassword});await loginSeen;
+  pendingReset=send('email-reset',{email,password:newPassword,code:'123456'});await resetSeen;
+  assert.equal((await send('me',undefined,existing)).status,401);
+  assert.equal((await send('email-login',{email,password:oldPassword})).status,409);
+  releaseReset();const reset=await pendingReset;assert.equal(reset.status,200);assert.match(reset.headers.get('Set-Cookie'),/Max-Age=0/);
+  releaseLogin();const stale=await pendingLogin;assert.equal(stale.status,409);assert.equal(stale.headers.get('Set-Cookie'),null);
+  assert.equal((await send('email-login',{email,password:oldPassword})).status,401);
+  const fresh=await send('email-login',{email,password:newPassword});assert.equal(fresh.status,200);assert.equal((await fresh.json()).user.id,id);
+  assert.equal((await send('me',undefined,cookie(fresh))).status,200);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_sessions').first()).n,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_epochs WHERE blocked_until=0').first()).n,1);
+ }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
+});

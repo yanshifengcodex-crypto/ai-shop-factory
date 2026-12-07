@@ -942,3 +942,25 @@ html:has(.sf-public){scroll-padding-top:100px}
  .sf-public .nav nav{order:2}
 }
 @media(max-width:360px){.sf-public .nav .brand{gap:6px}.sf-public .nav .brand small{letter-spacing:0}.sf-public .nav .sf-nav-actions{gap:2px}}
+
+/* Private profile avatar and unread affordances; no remote images. */
+.sf-public .sf-nav-actions a[href='/inbox']{position:relative}
+.sf-public .sf-unread-count{position:absolute;top:0;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:10px;background:#c93636;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:650 10px/1 system-ui,sans-serif;box-sizing:content-box;pointer-events:none}
+.sf-public .sf-avatar-face,.sf-public .sf-avatar-picker span,.sf-public .sf-account-emblem[data-avatar]{display:grid;place-items:center;font-weight:700;line-height:1;flex:none}
+.sf-public .sf-avatar-face{width:32px;height:32px;border-radius:50%;font-size:19px}
+.sf-public [data-avatar='initial']{background:#e8eef7;color:#23538c}
+.sf-public [data-avatar='sky']{background:#dceefc;color:#255a91}
+.sf-public [data-avatar='leaf']{background:#e5f1df;color:#386d3d}
+.sf-public [data-avatar='sun']{background:#fff0d2;color:#9a5b13}
+.sf-public [data-avatar='moon']{background:#e9e6f5;color:#564381}
+.sf-public [data-avatar='spark']{background:#f7e5ec;color:#a33e66}
+.sf-public [data-avatar='wave']{background:#dcf2ef;color:#246b64}
+.sf-public .sf-avatar-picker{border:0;padding:0;margin:12px 0;min-width:0}
+.sf-public .sf-avatar-picker legend{font-weight:600;margin:0 0 8px}
+.sf-public .sf-avatar-picker>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.sf-public .sf-avatar-picker label{display:flex;position:relative;flex-direction:column;align-items:center;gap:5px;min-width:0;min-height:72px;padding:7px;border:1px solid #e1e4ea;border-radius:12px;cursor:pointer;font-size:12px}
+.sf-public .sf-avatar-picker input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.sf-public .sf-avatar-picker label:has(input:checked){border-color:#0064d2;background:#edf3fc}
+.sf-public .sf-avatar-picker label:has(input:focus-visible){outline:2px solid #0064d2;outline-offset:2px}
+.sf-public .sf-avatar-picker span{width:36px;height:36px;border-radius:50%;font-size:21px}
+.sf-public .sf-avatar-picker small{white-space:nowrap}

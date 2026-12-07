@@ -47,8 +47,9 @@ function render(){
   if(!isShop){
    const details=el('dl','','v2-order-details');
    for(const [k,v] of [['订单编号',o.id],['创建时间',date(o.created)],['付款时间',date(o.paid)]]){const row=el('div','');row.append(el('dt',k),el('dd',v));details.append(row)}
-   box.append(details);
+   box.append(details);const help=el('a','订单问题 / 售后 →','secondary');help.href='/support?order='+encodeURIComponent(o.id);box.append(help);
   }
+  if(isShop&&o.preview){const preview=el('details','','v2-order-details');preview.append(el('summary','查看交付内容与目录'));const list=el('ol','');for(const heading of o.preview.headings||[])list.append(el('li',heading));preview.append(list,el('p','包含 '+o.preview.rows+' 条行动表格记录；提供在线阅读、Markdown 与 CSV 格式。'),el('p',o.preview.limitations||''));const sample=el('a','先查看免费样品 →');sample.href='/p/'+encodeURIComponent(o.gid);preview.append(sample);box.append(preview)}
   if(o.terms)box.append(el('p',o.terms,'muted'));
   if(!isShop&&o.state==='paid'){box.append(el('p','付款已确认，可下载已购内容。'),btn('在线阅读已购内容',()=>deliver(o.id,'read'),'primary'),btn('下载完整版指南',()=>deliver(o.id,'md')),btn('下载完整版表格',()=>deliver(o.id,'csv')))}
   else if(!isShop&&o.state==='refunded')box.append(el('p','已全额退款，后续下载关闭。'));

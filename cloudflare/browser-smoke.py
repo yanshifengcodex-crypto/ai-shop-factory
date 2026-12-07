@@ -218,8 +218,8 @@ def main():
         # The benefits directory is public, source-backed and usable on small screens.
         welfare=browser.new_page(viewport={'width':320,'height':740})
         welfare.goto(BASE+'/')
-        expect(welfare.get_by_role('link',name='免费福利',exact=True)).to_be_visible()
-        welfare.get_by_role('link',name='免费福利',exact=True).click()
+        expect(welfare.get_by_role('link',name='小拾寻宝',exact=True)).to_be_visible()
+        welfare.get_by_role('link',name='小拾寻宝',exact=True).click()
         expect(welfare.locator('h1')).to_contain_text('副业起步')
         expect(welfare.locator('.benefit-card')).to_have_count(9)
         assert welfare.request.get(BASE+'/api/customer/me').status==401

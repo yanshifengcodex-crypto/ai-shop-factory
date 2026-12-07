@@ -128,4 +128,43 @@ for(const [id,helpful] of [['yes',true],['no',false]])$(id).onclick=()=>run(asyn
 $('request').onsubmit=e=>{e.preventDefault();run(async()=>{if(!user){requireLogin('demand','登录后可以提交需求');return}await api('request',{topic:data('request').topic,consent:$('request').elements.consent.checked,ai_consent:$('request').elements.ai_consent.checked});$('request').reset();demandCount();say('需求已提交')})};
 function csvCell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 $('export').onclick=()=>{if(!active)return;const p=products.find(x=>x.id===active),money=p.kind==='money',rows=[money?['项目','备注','约定金额','实际金额']:['事项','备注','状态'],...entries.map(e=>money?[e.label,e.note,(e.planned/100).toFixed(2),(e.actual/100).toFixed(2)]:[e.label,e.note,e.status])];const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=p.id+'-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+
+// Shared, session-scoped reader for free and paid digital goods. No persistent browser storage.
+window.SFKitReader=(()=>{
+ const dialog=$('kitReader'),body=$('kitReaderBody'),title=$('kitReaderTitle'),meta=$('kitReaderMeta');
+ let currentKit=null,base='',opener=null;
+ const clear=()=>{currentKit=null;base='';body.replaceChildren();title.textContent='阅读资料';meta.textContent=''};
+ const close=()=>{if(dialog.open)dialog.close();clear()};
+ dialog.addEventListener('close',()=>{if(dialog.open)return;clear();if(opener?.isConnected&&opener.getClientRects().length)opener.focus();opener=null});
+ $('kitReaderClose').onclick=close;
+ document.addEventListener('sf-account-change',close);
+ document.addEventListener('sf-store-view',close);
+ window.addEventListener('pagehide',close);
+ function open(kit,filename,versionLabel){
+  if(!user||!ready)throw Error('请先登录并连接账号服务');
+  if(!kit||typeof kit.title!=='string'||typeof kit.summary!=='string'||!Array.isArray(kit.sections)||!Array.isArray(kit.rows)||typeof kit.limitations!=='string')throw Error('资料内容异常，请重新获取');
+  if(typeof dialog.showModal!=='function')throw Error('当前浏览器不支持在线阅读，请使用文件下载');
+  opener=document.activeElement;
+  clear();currentKit=kit;base=String(filename).replace(/[^a-zA-Z0-9_-]/g,'').slice(0,80)||'shiyong-kit';
+  title.textContent=kit.title;meta.textContent=versionLabel||'已授权内容';
+  body.append(el('p',kit.summary,'v2-reader-summary'));
+  for(const s of kit.sections){const section=el('section','');section.append(el('h3',s.heading),el('p',s.body));body.append(section)}
+  const tableSection=el('section',''),table=el('table',''),thead=el('thead',''),tr=el('tr',''),tbody=el('tbody','');
+  for(const h of ['阶段','行动事项','状态','备注']){const th=el('th',h);th.scope='col';tr.append(th)}
+  thead.append(tr);
+  for(const row of kit.rows){const line=el('tr','');for(const value of row)line.append(el('td',String(value)));tbody.append(line)}
+  table.append(thead,tbody);
+  const tableWrap=el('div','','v2-reader-table');tableWrap.tabIndex=0;tableWrap.setAttribute('role','region');tableWrap.setAttribute('aria-label','行动表格');
+  tableWrap.append(table);tableSection.append(el('h3','行动表格'),tableWrap);body.append(tableSection);
+  const limits=el('section','','v2-reader-limits');limits.append(el('h3','使用说明'),el('p',kit.limitations));body.append(limits);
+  if(!dialog.open)dialog.showModal();body.scrollTop=0;$('kitReaderClose').focus();
+ }
+ $('kitReaderText').onclick=()=>{
+  if(!currentKit||!user||!dialog.open)return;
+  const k=currentKit,content=[k.title,k.summary,...k.sections.flatMap(s=>[s.heading,s.body]),'行动表格',...k.rows.map(r=>r.join(' | ')),'使用说明',k.limitations].join('\r\n\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=base+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ return Object.freeze({open,close});
+})();
+
 document.addEventListener('DOMContentLoaded',()=>run(refreshOrRetry),{once:true});

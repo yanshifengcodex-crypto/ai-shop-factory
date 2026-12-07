@@ -13,6 +13,7 @@
  try{const d=JSON.parse(localStorage.getItem(savedKey)||'[]');if(Array.isArray(d))localSaved=new Set(d.filter(x=>typeof x==='string'&&idPattern.test(x)).slice(0,100))}catch{storageOK=false}
  function persist(){try{localStorage.setItem(savedKey,JSON.stringify([...localSaved]))}catch{storageOK=false}}
  function updateCollection(message=''){
+  const returnPath=location.pathname+location.search; $('benefitSignIn').href='/account?return='+encodeURIComponent(returnPath);
   const active=new Set(items.map(x=>x.id)),count=[...saved].filter(x=>active.has(x)).length;
   $('benefitSavedCount').textContent=String(count);
   $('benefitAll').setAttribute('aria-pressed',String(!savedOnly&&!progressOnly));
@@ -35,7 +36,7 @@
   const section=make('section',null,'benefit-claim-guide benefit-activity');section.append(make('h4','我的领取进度'));
   const current=activity?.progress.find(x=>x.id===item.id),report=activity?.reports.find(x=>x.id===item.id);
   section.append(make('p',current?'当前：'+progressLabels[current.state]:'还没有领取记录。'));
-  if(mode==='guest'){const link=make('a','登录后记录领取进度与反馈 →');link.href='/account';section.append(link);return section}
+  if(mode==='guest'){const link=make('a','登录后记录领取进度与反馈 →');link.href='/account?return='+encodeURIComponent(location.pathname+location.search);section.append(link);return section}
   if(!activity){section.append(make('p','领取记录暂不可用，请刷新目录。'));return section}
   const controls=make('div',null,'benefit-activity-actions');for(const [state,label] of Object.entries(progressLabels)){const b=make('button',state==='none'?'清除记录':label,'secondary');b.type='button';b.dataset.progress=state;b.disabled=activityBusy||writing||(state==='none'&&!current);b.setAttribute('aria-pressed',String(current?.state===state));b.onclick=()=>writeActivity('benefit-progress',{id:item.id,state});controls.append(b)}section.append(controls,make('p','仅记录你自己的真实体验，不代表平台或官方已验证领取。'));
   const form=make('form',null,'benefit-report-form'),label=make('label','发现问题？'),select=make('select');select.name='reason';select.required=true;const blank=make('option','请选择问题类型');blank.value='';select.append(blank);for(const [value,text] of Object.entries(issueLabels)){const o=make('option',text);o.value=value;select.append(o)}label.append(select);const confirmLabel=make('label',null,'check'),check=make('input');check.type='checkbox';check.required=true;confirmLabel.append(check,document.createTextNode(' 我确实遇到了此问题，仅提交问题类别，不提交个人信息。'));const button=make('button','提交反馈','secondary');button.type='submit';button.disabled=activityBusy||writing;form.append(label,confirmLabel,button);form.onsubmit=e=>{e.preventDefault();writeActivity('benefit-report',{id:item.id,reason:select.value,confirm:check.checked})};if(report)section.append(make('p','最近反馈：'+issueLabels[report.reason]+' · '+(report.reviewed?'已处理核对':'待核对')));section.append(form);return section;

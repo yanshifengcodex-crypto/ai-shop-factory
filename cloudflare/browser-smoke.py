@@ -37,7 +37,7 @@ def main():
         expect(page.locator('.sf-metric-icon svg')).to_have_count(4)
         assert page.locator('.ops-hero .sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===400 && img.currentSrc.endsWith('/approved-ops-hero.webp')")
         import hashlib
-        for asset,sha in [("approved-hero.webp","a98bb1858083e5f339f8e33e0db61030f4981648f552f34abad62a66f4a73e2f"),("approved-ops-hero.webp","6e5399ad8473c0240d640f5a2c6023a7d1c671a90afe8d456181124163aee260")]:
+        for asset,sha in [("approved-hero.webp","a98bb1858083e5f339f8e33e0db61030f4981648f552f34abad62a66f4a73e2f"),("approved-ops-hero.webp","6e5399ad8473c0240d640f5a2c6023a7d1c671a90afe8d456181124163aee260"),("approved-thumbs.webp","36e9550b250d0b607cbaac34033560079e6274863aabb57e8cb20aa272950801")]:
             resp=page.request.get(BASE+"/"+asset)
             assert resp.status==200 and "image/webp" in resp.headers.get("content-type","")
             assert hashlib.sha256(resp.body()).hexdigest()==sha
@@ -150,6 +150,8 @@ def main():
         expect(a.locator('#insights-home')).to_be_visible()
         expect(a.locator('.intel-home-item')).to_have_count(6)
         expect(a.locator('.intel-home-item .sf-illustration svg')).to_have_count(6)
+        expect(a.locator('.intel-home-item .sf-illustration[data-art]')).to_have_count(6)
+        assert a.locator('.intel-home-item .sf-illustration').first.evaluate("n=>getComputedStyle(n,'::after').backgroundImage.includes('approved-thumbs.webp')")
         a.locator('[data-home-filter="explore"]').click()
         expect(a.locator('.intel-home-item:visible')).to_have_count(2)
         a.locator('[data-home-filter="reference"]').click()

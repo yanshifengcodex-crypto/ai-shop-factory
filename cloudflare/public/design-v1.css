@@ -420,3 +420,13 @@
 }
 @media(max-width:1150px){.sf-public .sf-resources .sf-mini-cta{display:none}.sf-public .intel-home-item .sf-status{float:none;margin-left:0}}
 @media(max-width:720px){.sf-public .intel-hero .sf-reference-art{height:auto;max-height:185px;object-fit:contain;mask-image:none}.sf-public .sf-hero-kicker{gap:7px;font-size:11px}.sf-public .sf-title-chart{width:29px;height:29px}.sf-resource-heading small{font-size:11px}.sf-v1 .ops-hero .sf-reference-art{mask-image:none}}
+
+/* Icon-only crops from the approved mockups. The vectors remain as fallback. */
+.sf-public .sf-illustration[data-art]{position:relative;overflow:hidden}
+.sf-public .sf-illustration[data-art]::after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:url("/approved-thumbs.webp");background-repeat:no-repeat;background-size:600% 100%;pointer-events:none}
+.sf-public .sf-illustration[data-art="0"]::after{background-position:0% center}
+.sf-public .sf-illustration[data-art="1"]::after{background-position:20% center}
+.sf-public .sf-illustration[data-art="2"]::after{background-position:40% center}
+.sf-public .sf-illustration[data-art="3"]::after{background-position:60% center}
+.sf-public .sf-illustration[data-art="4"]::after{background-position:80% center}
+.sf-public .sf-illustration[data-art="5"]::after{background-position:100% center}

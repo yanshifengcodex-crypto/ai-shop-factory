@@ -282,3 +282,64 @@ export async function benefitBookmarks(db,uid,path,method,d,json){
  if(eligible.length)await db.batch(eligible.map(insert));
  const items=await list();return json({items,limit:100,accepted:ids.filter(id=>items.includes(id)).length,requested:ids.length});
 }
+
+
+// Users record their own progress; neither a click nor a self-report verifies eligibility.
+const PROGRESS=new Set(['applying','claimed','blocked','none']);
+const ISSUES=new Set(['expired','broken_link','unexpected_cost','eligibility_changed','guide_outdated','other']);
+export async function initBenefitActivity(db){
+ await db.batch([
+  'CREATE TABLE IF NOT EXISTS sf_benefit_progress(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,benefit TEXT NOT NULL,state TEXT NOT NULL,updated INTEGER NOT NULL,PRIMARY KEY(uid,benefit))',
+  'CREATE TABLE IF NOT EXISTS sf_benefit_reports(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,benefit TEXT NOT NULL,reason TEXT NOT NULL,updated INTEGER NOT NULL,reviewed INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(uid,benefit))',
+  'CREATE INDEX IF NOT EXISTS sf_benefit_reports_pending ON sf_benefit_reports(reviewed,benefit,reason)'
+ ].map(s=>db.prepare(s)));
+}
+export async function benefitActivitySummary(db){
+ if(!db)return {};
+ await initBenefitActivity(db);
+ const rows=(await db.prepare("SELECT benefit,state,COUNT(*) n FROM sf_benefit_progress WHERE state IN ('claimed','blocked') GROUP BY benefit,state").all()).results;
+ const out={};
+ for(const r of rows){if(r.n<3)continue;(out[r.benefit]??={})[r.state]=r.n}
+ return out;
+}
+export async function userBenefitActivity(db,uid,path,method,d,json){
+ await initBenefitActivity(db);
+ const active=new Set((await publicBenefits(db)).items.map(x=>x.id));
+ const list=async()=>({progress:(await db.prepare('SELECT benefit id,state,updated FROM sf_benefit_progress WHERE uid=? ORDER BY updated DESC LIMIT 100').bind(uid).all()).results.map(x=>({...x,available:active.has(x.id)})),reports:(await db.prepare('SELECT benefit id,reason,updated,reviewed FROM sf_benefit_reports WHERE uid=? ORDER BY updated DESC LIMIT 50').bind(uid).all()).results.map(x=>({...x,available:active.has(x.id)}))});
+ if(method==='GET'&&path==='benefit-activity')return json(await list());
+ if(method!=='POST')return json({error:'操作无效'},405);
+ if(typeof d?.id!=='string'||!ID.test(d.id))return json({error:'福利编号无效'},400);
+ const now=Date.now();
+ if(path==='benefit-progress'){
+  if(!PROGRESS.has(d.state))return json({error:'领取状态无效'},400);
+  if(d.state==='none'){await db.prepare('DELETE FROM sf_benefit_progress WHERE uid=? AND benefit=?').bind(uid,d.id).run();return json(await list())}
+  if(!active.has(d.id))return json({error:'该福利已下架或过期'},409);
+  const r=await db.prepare('INSERT INTO sf_benefit_progress SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM sf_benefit_progress WHERE uid=? AND benefit=?) OR (SELECT COUNT(*) FROM sf_benefit_progress WHERE uid=?)<100 ON CONFLICT(uid,benefit) DO UPDATE SET state=excluded.state,updated=excluded.updated').bind(uid,d.id,d.state,now,uid,d.id,uid).run();
+  if(!r.meta.changes)return json({error:'领取记录已达100条'},409);
+  return json(await list());
+ }
+ if(path==='benefit-report'){
+  if(!ISSUES.has(d.reason)||d.confirm!==true)return json({error:'请选择问题类型并确认反馈真实'},400);
+  if(!active.has(d.id))return json({error:'该福利已下架或过期'},409);
+  const old=await db.prepare('SELECT reason,reviewed FROM sf_benefit_reports WHERE uid=? AND benefit=?').bind(uid,d.id).first();
+  if(old?.reason===d.reason&&!old.reviewed)return json(await list());
+  const r=await db.prepare('INSERT INTO sf_benefit_reports SELECT ?,?,?,?,0 WHERE EXISTS(SELECT 1 FROM sf_benefit_reports WHERE uid=? AND benefit=?) OR (SELECT COUNT(*) FROM sf_benefit_reports WHERE uid=?)<50 ON CONFLICT(uid,benefit) DO UPDATE SET reason=excluded.reason,updated=excluded.updated,reviewed=0').bind(uid,d.id,d.reason,now,uid,d.id,uid).run();
+  if(!r.meta.changes)return json({error:'反馈记录已达50条'},409);
+  return json(await list());
+ }
+ return json({error:'操作无效'},404);
+}
+export async function adminBenefitReports(db,path,method,d,json){
+ await initBenefitActivity(db);
+ if(method==='GET'&&path==='/api/admin/benefits/reports'){
+  const rows=(await db.prepare('SELECT benefit id,reason,COUNT(*) n,MAX(updated) latest FROM sf_benefit_reports WHERE reviewed=0 GROUP BY benefit,reason ORDER BY latest DESC LIMIT 200').all()).results;
+  const progress=(await db.prepare('SELECT benefit id,state,COUNT(*) n FROM sf_benefit_progress GROUP BY benefit,state ORDER BY benefit,state LIMIT 600').all()).results;
+  return json({items:rows,progress});
+ }
+ if(method==='POST'&&path==='/api/admin/benefits/reports/review'){
+  if(typeof d?.id!=='string'||!ID.test(d.id)||!ISSUES.has(d.reason)||!Number.isSafeInteger(d.latest)||d.latest<=0||d.confirm!==true)return json({error:'须确认已核对相关反馈'},400);
+  const r=await db.prepare('UPDATE sf_benefit_reports SET reviewed=1 WHERE benefit=? AND reason=? AND reviewed=0 AND updated<=?').bind(d.id,d.reason,d.latest).run();
+  return json({ok:true,reviewed:r.meta.changes});
+ }
+ return json({error:'操作无效'},404);
+}

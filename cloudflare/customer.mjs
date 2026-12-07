@@ -1,3 +1,4 @@
+import {userSupport} from './support.mjs';
 import {userDiscovery} from './personal-discovery.mjs';
 import {userInbox} from './inbox.mjs';
 import {benefitBookmarks,userBenefitActivity} from './benefits.mjs';
@@ -281,6 +282,7 @@ export async function customer(req,env,{json,body}){
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='support')return userSupport(db,uid,path,method,null,json);
   if(method==='GET'&&path==='personal-discovery')return userDiscovery(db,uid,path,method,null,json);
   if(method==='GET'&&path==='inbox')return userInbox(db,uid,path,method,null,json);
   if(method==='GET'&&path==='benefit-activity')return userBenefitActivity(db,uid,path,method,null,json);
@@ -361,6 +363,7 @@ export async function customer(req,env,{json,body}){
   if(path==='benefit-progress'||path==='benefit-report')return userBenefitActivity(db,uid,path,method,d,json);
   if(path==='benefit-bookmarks'||path==='benefit-bookmarks-import')return benefitBookmarks(db,uid,path,method,d,json);
   if(path==='editorial-feedback')return recordEditorialFeedback(db,uid,d,json);
+  if(['support-create','support-detail','support-reply','support-close'].includes(path))return userSupport(db,uid,path,method,d,json);
   if(path.startsWith('order-'))return customerCommerce(db,env,uid,path,method,d,json);
   if(path.startsWith('goods-'))return userGoods(db,uid,path,method,d,json);
   if(path==='request'){

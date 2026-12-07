@@ -19,7 +19,7 @@
   const info=make('div'),meta=make('div',undefined,'intel-card-meta');
   meta.append(make('span',labels[row.category],'intel-type'),make('span','已审核 · 非收益验证','sf-status'));
   info.append(meta,make(compact?'h3':'h2',row.title),make('p',row.summary,'intel-fact'),make('small',row.day+' · 内容核对','sf-status'));
-  if(compact){const link=make('a','阅读详情 →');link.href='/insights#edition-'+row.id;info.append(link);a.append(thumb(row),info);return a}
+  if(compact){const link=make('a','阅读详情 →');link.href='/insights?article=edition-'+row.id+'#edition-'+row.id;info.append(link);a.append(thumb(row),info);return a}
   const head=make('div',undefined,'sf-card-head');head.append(thumb(row),info);a.append(head);
   const action=make('details',undefined,'intel-action');action.append(make('summary','可以怎么验证'),make('p',row.action));a.append(action);
   const details=make('details');details.append(make('summary','风险与证据边界'),make('p',row.risk));a.append(details);

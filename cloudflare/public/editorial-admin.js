@@ -13,6 +13,9 @@
  async function load(){
   try{
    const {items}=await api();const states={draft:'待审核',published:'已发布',withdrawn:'已撤回'};
+   const feedback=await api('/feedback').catch(()=>null);
+   const summary=feedback?feedback.categories.map(x=>x.category+': '+x.interested+' 位感兴趣 / '+x.voters+' 位反馈').join('；'):'反馈读取失败';
+   $('editorialFeedbackStatus').textContent=summary||'暂无注册用户主动反馈；不等于没有需求。';
    $('editorialStatus').textContent='待审核 '+items.filter(x=>x.state==='draft').length+' · 已发布 '+items.filter(x=>x.state==='published').length+' · 已撤回 '+items.filter(x=>x.state==='withdrawn').length;
    $('editorialRows').replaceChildren(...(items.length?items.map(row=>{
     const card=node('div');card.className='entry-row editorial-row';

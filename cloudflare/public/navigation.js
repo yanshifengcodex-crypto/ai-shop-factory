@@ -1,4 +1,23 @@
 (()=>{'use strict';
+
+// Visual acknowledgement of explicit user operations; existing inline live regions
+// remain the accessible source of status. No text is interpreted as HTML.
+const feedback=document.createElement('div');feedback.className='sf-feedback';feedback.hidden=true;
+const message=document.createElement('span');message.setAttribute('aria-hidden','true');
+const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='关闭';dismiss.setAttribute('aria-label','关闭操作提示');
+feedback.append(message,dismiss);document.body.append(feedback);
+let timeout=null;
+function hideFeedback(){if(timeout)clearTimeout(timeout);timeout=null;feedback.hidden=true;message.textContent=''}
+dismiss.onclick=hideFeedback;
+document.addEventListener('sf-feedback',e=>{
+ const text=e.detail?.message;if(typeof text!=='string'||!text.trim())return;
+ if(timeout)clearTimeout(timeout);
+ message.textContent=text.slice(0,300);feedback.dataset.kind=e.detail.kind==='error'?'error':'info';feedback.hidden=false;
+ if(feedback.dataset.kind!=='error')timeout=setTimeout(()=>{if(!feedback.matches(':focus-within')&&!feedback.matches(':hover'))hideFeedback()},6000);
+});
+document.addEventListener('sf-account-change',e=>{if(e.detail?.registered===false)hideFeedback()});
+window.addEventListener('pagehide',hideFeedback);
+
 const symbols={sky:'☁',leaf:'✿',sun:'☀',moon:'☾',spark:'✦',wave:'≈'};
 const mail=document.querySelector('.sf-nav-actions a[href="/inbox"]'),avatar=document.querySelector('.sf-nav-avatar');
 if(!mail||!avatar)return;

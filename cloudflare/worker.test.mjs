@@ -462,3 +462,64 @@ test('V2 reader entry points and all shared scripts have matching static markup'
   if(filename!=='store.js')assert.ok(code.includes('window.SFKitReader.open'));
  }
 });
+
+
+
+test('V2 legacy migration retains the account ID and records, and invalidates old credentials',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB},originalFetch=globalThis.fetch;
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const subject='12345678-1234-4234-8234-123456789abc',email='fixture@example.com';
+ const fixturePassword='synthetic-only-password-123';
+ const origin='https://abcdefghijklmnopqrst.supabase.co';
+ const calls=[];
+ try{
+  const first=await send('register',{nickname:'Migration fixture',agree:true});
+  assert.equal(first.status,201);const a=cookie(first),account=await first.json(),key=account.access_key;
+  const second=await send('login',{access_key:key});assert.equal(second.status,200);const a2=cookie(second);
+  const another=await send('register',{nickname:'Other fixture',agree:true});assert.equal(another.status,201);const other=cookie(another),otherData=await another.json();
+  assert.equal((await send('claim',{product:'home'},a)).status,200);
+  assert.equal((await send('entry',{product:'home',label:'Fixture room',note:'keep record',status:'待反馈'},a)).status,201);
+  assert.equal((await send('vote',{topic:'home'},a)).status,200);
+  await initV2Goods(DB);const gid=crypto.randomUUID(),kit=validateKit(makeKit('旅行行李')),now=1796630400;
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(gid,'migration-fixture',kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now).run();
+  assert.equal((await send('goods-claim',{id:gid},a)).status,200);
+  assert.equal((await send('goods-download',{id:gid},a)).status,200);
+  const payload={email,access_key:key,method:'code',code:'123456',confirm:true};
+  assert.equal((await send('email-link',payload,a)).status,503);
+  Object.assign(env,{SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:origin,SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'});
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,origin);calls.push(u.pathname);
+   if(u.pathname==='/auth/v1/signup'){assert.equal(JSON.parse(init.body).email,email);return Response.json({user:{id:subject}})}
+   if(u.pathname==='/auth/v1/verify'){const p=JSON.parse(init.body);assert.equal(p.email,email);assert.equal(p.type,'email');return p.token==='123456'?Response.json({access_token:'synthetic-migration-token'}):Response.json({}, {status:400})}
+   if(u.pathname==='/auth/v1/user')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
+   if(u.pathname==='/auth/v1/token'){assert.equal(JSON.parse(init.body).password,fixturePassword);return Response.json({access_token:'synthetic-migration-token'})}
+   throw Error('Unexpected fixture call');
+  };
+  assert.equal((await send('email-link',payload)).status,401);
+  assert.equal((await send('email-link',{...payload,access_key:otherData.access_key},a)).status,403);
+  assert.equal(calls.length,0);
+  assert.equal((await send('email-link-start',{email,access_key:key,password:fixturePassword,agree:true},a)).status,202);
+  assert.equal((await send('email-link',{...payload,code:'000000'},a)).status,403);
+  assert.equal((await send('me',undefined,a2)).status,200);
+  const linked=await send('email-link',payload,a);assert.equal(linked.status,200);
+  const newCookie=cookie(linked),result=await linked.json();
+  assert.equal(result.user.id,account.user.id);assert.equal(result.user.auth_method,'email');assert.equal(result.access_key,undefined);
+  assert.equal((await send('login',{access_key:key})).status,401);
+  assert.equal((await send('me',undefined,a)).status,401);assert.equal((await send('me',undefined,a2)).status,401);
+  assert.equal((await send('me',undefined,other)).status,200);
+  const me=await (await send('me',undefined,newCookie)).json();assert.equal(me.user.id,account.user.id);assert.deepEqual(me.votes,['home']);
+  assert.equal((await (await send('entries?product=home',undefined,newCookie)).json())[0].note,'keep record');
+  assert.equal((await send('goods-download',{id:gid},newCookie)).status,200);
+  assert.equal((await send('email-link',{...payload,access_key:otherData.access_key},other)).status,409);
+  assert.equal((await send('me',undefined,other)).status,200);
+  const relogin=await send('email-login',{email,password:fixturePassword});assert.equal(relogin.status,200);assert.equal((await relogin.json()).user.id,account.user.id);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,2);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_identities').first()).n,1);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});
+test('V2 migration forms and script are present and do not replace existing sign-in',()=>{
+ const html=readFileSync(new URL('./public/store.html',import.meta.url),'utf8');
+ for(const id of ['emailMigration','emailLinkStart','emailLinkFinish','emailLinkMethod','emailLinkCodeWrap','emailLinkPasswordWrap','emailMigrationMessage','login','emailLogin'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
+ assert.doesNotThrow(()=>new Script(readFileSync(new URL('./public/store.js',import.meta.url),'utf8')));
+});

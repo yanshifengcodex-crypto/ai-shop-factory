@@ -1,7 +1,7 @@
 // 小拾每日寻宝: bounded evidence collection + model editorial reasoning.
 // Source text is untrusted data. Model output never executes tools, changes quotas,
 // creates accounts, generates referral URLs, publishes commercial claims or books income.
-import {BENEFITS} from './benefits.mjs';
+import {BENEFITS,publicBenefits} from './benefits.mjs';
 import {MODEL} from './ai.mjs';
 import {initGrowth} from './growth.mjs';
 const q=(db,s,...v)=>db.prepare(s).bind(...v);
@@ -110,6 +110,7 @@ export async function benefitRedirect(db,id,now=dayNow()){
  if(!db||!referrals[id])return null;
  await initBenefitAgent(db);
  const row=await q(db,'SELECT url,reviewed FROM sf_benefit_referrals WHERE id=? AND enabled=1',id).first();
+ if(!(await publicBenefits(db,new Date(now+'T00:00:00Z'))).items.some(x=>x.id===id))return null;
  const href=validReferral(id,row?.url);if(!href||!validDay(row.reviewed)||Date.parse(now)-Date.parse(row.reviewed)>30*86400000)return null;
  await q(db,'INSERT INTO sf_benefit_clicks VALUES(?,?,1) ON CONFLICT(id,day) DO UPDATE SET n=n+1',id,now).run();return href;
 }

@@ -5,10 +5,12 @@
  const views=[...document.querySelectorAll('[data-view]')],nav=[...document.querySelectorAll('[data-nav]')];
  function navigate(){
   const hash=location.hash.slice(1)||'overview';
+  if(hash==='sf-main')return;
   const target=document.getElementById(hash);
   const view=target?.closest('[data-view]')?.dataset.view||'overview';
   for(const item of views)item.hidden=item.dataset.view!==view;
   for(const a of nav){if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  document.body.dataset.opsView=view;const title=views.find(x=>x.dataset.view===view)?.querySelector('h1')?.textContent;if(title)document.title=title+' · 拾用经营工作台';
   if(target&&target!==target.closest('[data-view]'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
   else window.scrollTo(0,0);
  }

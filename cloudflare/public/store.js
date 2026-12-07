@@ -14,19 +14,26 @@ const resumeLabels={catalog:'继续领取工具',goods:'继续领取资料',prem
 function requireLogin(view,message){resumeView=Object.hasOwn(resumeLabels,view)?view:null;location.hash='my';routeView();say(message);account()}
 document.addEventListener('sf-login-required',e=>requireLogin(e.detail?.view,e.detail?.message||'请先登录个人空间'));
 $('accountResumeButton').onclick=()=>{if(!resumeView||key)return;const view=resumeView;resumeView=null;location.hash=view;routeView();account()};
-const quick=$('quickDemand');if(quick)quick.addEventListener('submit',e=>{e.preventDefault();const topic=$('quickDemandText').value.trim();if(!topic)return;const form=$('request');form.elements.topic.value=topic.slice(0,form.elements.topic.maxLength>0?form.elements.topic.maxLength:120);location.hash='demand';routeView();form.elements.topic.focus()});
+const quick=$('quickDemand');if(quick)quick.addEventListener('submit',e=>{e.preventDefault();const topic=$('quickDemandText').value.trim();if(!topic)return;const form=$('request');form.elements.topic.value=topic.slice(0,form.elements.topic.maxLength>0?form.elements.topic.maxLength:120);location.hash='demand';routeView();form.elements.topic.focus();demandCount()});
 let homeFilter='all';function renderHomeFilter(){const grid=document.querySelector('.intel-home-grid');if(!grid)return;let n=0;for(const c of grid.querySelectorAll('.intel-home-item')){c.hidden=homeFilter!=='all'&&c.dataset.evidence!==homeFilter;if(!c.hidden)n++}const empty=$('homeFilterEmpty');if(empty)empty.hidden=n>0;for(const b of document.querySelectorAll('[data-home-filter]'))b.setAttribute('aria-pressed',String(b.dataset.homeFilter===homeFilter))}
 for(const b of document.querySelectorAll('[data-home-filter]'))b.onclick=()=>{homeFilter=b.dataset.homeFilter;renderHomeFilter()};document.addEventListener('sf-editorial-loaded',renderHomeFilter);
 async function run(fn){if(busy){say('正在处理，请勿重复提交。');return}busy=true;accountButtons();try{say('');await fn()}catch(e){if(e.status===401&&user){user=null;votes=[];ready=false;products=[];key='';$('newKey').textContent='';account();cards();counts({});document.dispatchEvent(new CustomEvent('sf-account-change',{detail:{goods:[],offers:[],registered:false}}));offline();location.hash='my';routeView();say('登录已失效，请重试连接后重新登录。')}else say(e.message)}finally{busy=false;accountButtons()}}
 const data=id=>Object.fromEntries(new FormData($(id)));
 function account(){const on=!!user;const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
+let toolFilter='all';
+const toolSearch=$('toolSearch'),toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
+toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
+const demandInput=$('request').elements.topic;function demandCount(){$('requestCount').textContent=demandInput.value.length+' / 80'}demandInput.addEventListener('input',demandCount);
 function cards(){
- $('cards').replaceChildren();$('catalogEmpty').hidden=products.length>0;
- for(const p of products){const d=el('article','','card');d.append(el('span',p.tag,'tag'),el('div',p.id==='home'?'⌂':p.id==='renovation'?'¥':'✓','picon'),el('h3',p.name),el('p',p.description));
+ const q=toolSearch.value.trim().toLowerCase(),shown=products.filter(p=>(toolFilter==='all'||p.claimed)&&[p.name,p.description,p.tag].join(' ').toLowerCase().includes(q));
+ for(const b of toolFilters)b.setAttribute('aria-pressed',String(b.dataset.toolFilter===toolFilter));
+ $('toolCount').textContent=ready?'显示 '+shown.length+' / '+products.length+' 个工具':'工具目录尚未连接';
+ $('cards').replaceChildren();$('catalogEmpty').hidden=shown.length>0;$('catalogEmpty').textContent=ready?(toolFilter==='claimed'&&!user?'登录后可查看已领取工具。':'暂无符合条件的工具。'):'正在连接工具目录，请稍后或重新连接。';
+ for(const p of shown){const d=el('article','','card sf-tool-card'),top=el('div','','sf-tool-card-top');top.append(el('div',p.id==='home'?'⌂':p.id==='renovation'?'¥':'✓','picon'),el('span',p.claimed?'已领取':p.tag,'tag'));d.append(top,el('h3',p.name),el('p',p.description));
  d.append(button(p.claimed?'打开我的工具':p.cta,()=>run(async()=>{if(!user){requireLogin('catalog','请先注册或登录，再免费领取。');return}if(!p.claimed){await api('claim',{product:p.id});await refresh()}await openTool(p.id);location.hash='my'}),'primary'));$('cards').append(d)}
  $('claimed').replaceChildren();for(const p of products.filter(x=>x.claimed))$('claimed').append(button(p.name,()=>run(()=>openTool(p.id)),p.id===active?'active':'secondary'));
  if(!products.some(p=>p.claimed))$('claimed').append(el('p','还没有领取工具，去工具集选一个开始使用吧。','muted'));
- $('votes').replaceChildren();for(const t of topics)$('votes').append(button(t.name+(votes.includes(t.id)?' · 已投票':''),()=>run(async()=>{if(!user){requireLogin('demand','登录后可以投票。');return}await api('vote',{topic:t.id});await refresh();say('需求已记录')}),votes.includes(t.id)?'active':'secondary'))
+ $('votes').replaceChildren();$('voteEmpty').hidden=topics.length>0;demandCount();for(const t of topics)$('votes').append(button(t.name+(votes.includes(t.id)?' · 已投票':''),()=>run(async()=>{if(!user){requireLogin('demand','登录后可以投票。');return}await api('vote',{topic:t.id});await refresh();say('需求已记录')}),votes.includes(t.id)?'active':'secondary'))
 }
 function clearHistory(){historyEpoch++;$('myLibraryRows').replaceChildren();$('myOrderRows').replaceChildren();$('personalHistory').hidden=true;$('historyStatus').textContent='点击读取，查看最近 100 条资料记录及 50 条订单。'}
 function dateLabel(n){return Number.isFinite(n)&&n>0?new Date(n*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—'}
@@ -44,7 +51,7 @@ $('loadHistory').onclick=()=>run(async()=>{const epoch=++historyEpoch,uid=user?.
 function counts(d){$('myToolCount').textContent=(d.products||[]).filter(x=>x.claimed).length;$('myGoodsCount').textContent=(d.goods||[]).filter(x=>x.claimed).length;$('myOrderCount').textContent=(d.offers||[]).filter(x=>x.order_id).length}
 document.addEventListener('sf-catalog-counts',e=>{if(ready&&!!e.detail?.registered===!!user){counts(e.detail);if(user)clearHistory()}});
 async function refresh(){const d=await api('catalog');let u=null,v=[];if(d.registered){const m=await api('me');u=m.user;v=m.votes}products=d.products;topics=d.topics;user=u;votes=v;ready=true;$('accountRetry').hidden=true;$('register').hidden=!d.registration_open;$('accountReady').textContent=d.registration_open?'账号服务已就绪 · 专属密钥登录':'暂时停止新用户注册，已有账号仍可登录';counts(d);account();cards();document.dispatchEvent(new CustomEvent('sf-account-change',{detail:d}))}
-function offline(){ready=false;$('accountRetry').hidden=false;$('accountReady').textContent='账号服务暂不可用，请重试连接。';accountButtons()}
+function offline(){ready=false;$('toolCount').textContent='目录连接失败，请重试';$('accountRetry').hidden=false;$('accountReady').textContent='账号服务暂不可用，请重试连接。';accountButtons()}
 async function refreshOrRetry(){try{await refresh()}catch(e){offline();throw e}}
 async function afterAuth(message){try{await refresh();say(message)}catch{offline();say(message+'；个人空间暂未同步，请重试连接。')}}
 $('accountRetry').onclick=()=>run(refreshOrRetry);

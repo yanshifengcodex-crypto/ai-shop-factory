@@ -244,7 +244,7 @@ export async function adminBenefitCatalog(db,path,method,d,json){
   const draft=decodeBenefit(existing?.draft);if(!draft)return json({error:'请先保存草稿'},409);
   let item;try{item=validateBenefitDraft(draft)}catch(e){return json({error:e.message},400)}
   if(item.expires&&item.expires<today)return json({error:'资源已经过期，不能发布'},400);
-  const r=await db.prepare('UPDATE sf_benefit_catalog SET published=?,draft=NULL,withdrawn=0,version=version+1,updated=? WHERE id=? AND version=?').bind(JSON.stringify({...item,reviewed:today}),today,d.id,d.version).run();
+  const r=await db.prepare('UPDATE sf_benefit_catalog SET published=?,draft=NULL,withdrawn=0,version=version+1,updated=? WHERE id=? AND version=?').bind(JSON.stringify({...item,reviewed:today,published_at:Date.now()}),today,d.id,d.version).run();
   return r.meta.changes?json({ok:true}):json({error:'资源已更新，请刷新'},409);
  }
  if(path==='/api/admin/benefits/catalog/withdraw'){

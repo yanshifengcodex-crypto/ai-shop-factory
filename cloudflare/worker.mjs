@@ -10,6 +10,7 @@ import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {adminLibrary} from './library.mjs';
 import {publicBenefits,adminBenefitCatalog} from './benefits.mjs';
+import {discovery,searchDiscovery} from './discovery.mjs';
 import {runBenefitAgent,benefitDaily,benefitRedirect,adminBenefitAgent} from './benefit-agent.mjs';
 import {researchAuth,researchBody,ingestResearch} from './research-ingest.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
@@ -75,6 +76,8 @@ async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS p
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(req.method==='GET'&&['/benefits','/benefits.js','/benefits.css'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
+  if(req.method==='GET'&&['/search','/discovery.js','/discovery.css'].includes(path))return asset(req,env,path==='/search'?'/search.html':path);
+  if(path==='/api/discovery'&&req.method==='GET'){if(!env.DB)return json({error:'搜索服务暂不可用'},503);const p=new URL(req.url).searchParams,q=p.get('q')||'',kind=p.get('kind')||'';if(q.length>100||!['','benefit','insight','resource','tool'].includes(kind))return json({error:'搜索条件无效'},400);try{return json(searchDiscovery(await discovery(env.DB),q,kind))}catch{return json({error:'搜索暂不可用'},503)}}
   if(path==='/api/benefits'&&req.method==='GET'){try{return json({...await publicBenefits(env.DB),...await benefitDaily(env.DB)})}catch{return json({error:'寻宝目录暂不可用'},503)}}
   if(path.startsWith('/go/benefit/')&&req.method==='GET'){try{const id=path.slice('/go/benefit/'.length),href=await benefitRedirect(env.DB,id);return href?new Response(null,{status:302,headers:{...security,Location:href,'Cache-Control':'no-store'}}):json({error:'推广链接未开放或需重新核对'},404)}catch{return json({error:'推广链接暂不可用'},503)}}
   if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',ui_release:'v2-xiaoshi-platform-r1',db_bound:!!env.DB,assets_bound:!!env.ASSETS});

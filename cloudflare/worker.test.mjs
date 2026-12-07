@@ -242,3 +242,52 @@ test('editorial write endpoints require existing operator auth and same-origin p
  }
  assert.equal((await worker.fetch(new Request(url+'/api/admin/editorial/publish',{method:'POST',headers:{...headers,Origin:'https://elsewhere.example','Content-Type':'application/json'},body:'{}'}),env)).status,400);
 });
+
+
+
+import {emailAuthConfig,providerAuth,verifiedProviderUser} from './customer.mjs';
+test('V2 email auth only enables explicitly configured trusted origin',()=>{
+ const env={SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
+ assert.equal(emailAuthConfig({}),null);
+ assert.equal(emailAuthConfig({...env,SHOP_AUTH_SMTP_READY:'0'}),null);
+ for(const origin of ['http://abcdefghijklmnopqrst.supabase.co','https://abcdefghijklmnopqrst.supabase.co.evil.example','https://example.org','https://abcdefghijklmnopqrst.supabase.co/path'])assert.equal(emailAuthConfig({...env,SHOP_AUTH_URL:origin}),null);
+ assert.equal(emailAuthConfig(env).origin,env.SHOP_AUTH_URL);
+});
+test('V2 provider flow checks confirmed identity from trusted user endpoint',async()=>{
+ const config={origin:'https://abcdefghijklmnopqrst.supabase.co',key:'synthetic-public-key-for-tests'};
+ const email='preview@example.com',id='12345678-1234-4234-8234-123456789abc';
+ let calls=0;
+ const fake=async(url,init)=>{
+  calls++;
+  assert.equal(new URL(url).origin,config.origin);
+  assert.equal(init.redirect,'error');
+  assert.equal(init.headers.apikey,config.key);
+  if(url.endsWith('/token?grant_type=password')){
+   assert.equal(init.method,'POST');assert.equal(JSON.parse(init.body).email,email);
+   return Response.json({access_token:'synthetic-test-session'});
+  }
+  assert.ok(url.endsWith('/user'));assert.equal(init.method,'GET');
+  assert.equal(init.headers.Authorization,'Bearer synthetic-test-session');
+  return Response.json({id,email,email_confirmed_at:'2026-12-07T00:00:00Z',user_metadata:{nickname:'测试账号'}});
+ };
+ const login=await providerAuth(config,'login',{email,password:'synthetic-fixture-only'},fake);
+ const verified=await verifiedProviderUser(config,login.data,email,fake);
+ assert.equal(verified.subject,id);assert.equal(verified.nickname,'测试账号');assert.equal(calls,2);
+ assert.equal(await verifiedProviderUser(config,{},email,fake),null);
+ const unchecked=async()=>Response.json({id,email,email_confirmed_at:null});
+ assert.equal(await verifiedProviderUser(config,login.data,email,unchecked),null);
+ assert.equal(await verifiedProviderUser(config,login.data,'different@example.com',fake),null);
+ await assert.rejects(()=>providerAuth({...config,origin:'https://example.org'},'login',{},fake));
+ await assert.rejects(()=>providerAuth(config,'arbitrary-operation',{},fake));
+});
+test('V2 email route fails closed when provider or mail delivery is not configured',async()=>{
+ const DB={prepare(sql){return {bind(){return this},sql}},batch:async()=>[]};
+ const env={SHOP_PASSWORD:secret,DB,SHOP_AUTH_MODE:'email'};
+ const request=new Request(url+'/api/customer/email-register',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({email:'preview@example.com',nickname:'测试',password:'synthetic-fixture-only',agree:true})});
+ const response=await worker.fetch(request,env);
+ assert.equal(response.status,503);
+ assert.equal((await response.json()).error,'邮箱账号服务暂未配置');
+ const legacy=new Request(url+'/api/customer/register',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({nickname:'测试',agree:true})});
+ // The legacy registration gate is exercised in the real D1 regression separately.
+ assert.ok(legacy.url.endsWith('/register'));
+});

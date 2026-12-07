@@ -475,6 +475,9 @@ def main():
         a.locator('#emailLogin [data-email-view=recover]').click()
         expect(a.locator('#emailRecover')).to_be_visible()
         expect(a.locator('#emailRecover button[type=submit]')).to_be_disabled()
+        a.locator('#emailRecover [data-email-view=reset]').click()
+        expect(a.locator('#recoveryResend')).to_be_visible()
+        expect(a.locator('#recoveryResend')).to_be_disabled()
         a.locator('.v2-auth-tabs [data-email-view=login]').click()
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         capture(a,'home-v2-account-mobile.png')
@@ -834,6 +837,19 @@ def main():
         expect(bookmark_device.locator('#benefitEmpty')).to_be_visible()
         assert a.request.get(BASE+'/api/customer/benefit-activity').json()['progress']==[]
         print('PASS claim progress across devices, structured feedback and operator review')
+        # The current session remains active when another specific browser session is revoked.
+        target=next(x for x in bookmark_device.request.get(BASE+'/api/customer/account-sessions').json()['items'] if x['current'])
+        a.locator('#readSessions').click()
+        expect(a.locator('#sessionList')).to_be_visible()
+        expect(a.locator('#sessionList .sf-session-row').filter(has_text='本次登录')).to_have_count(1)
+        target_row=a.locator('[data-session-id="'+target['id']+'"]')
+        expect(target_row).to_contain_text('其他登录会话')
+        a.once('dialog',lambda dialog:dialog.accept())
+        target_row.get_by_role('button',name='退出此会话').click()
+        expect(target_row).to_have_count(0)
+        assert bookmark_device.request.get(BASE+'/api/customer/me').status==401
+        assert a.request.get(BASE+'/api/customer/me').status==200
+        print('PASS individual session revocation from account settings without signing out current browser')
         bookmark_device.close()
         print('PASS account bookmark sync, explicit guest import, cross-device removal and withdrawn article exclusion')
         expect(a.locator('#loginKey')).to_have_value('')

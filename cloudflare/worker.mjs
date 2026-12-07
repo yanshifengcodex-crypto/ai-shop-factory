@@ -9,7 +9,7 @@ import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {adminLibrary} from './library.mjs';
-import {publicBenefits} from './benefits.mjs';
+import {publicBenefits,adminBenefitCatalog} from './benefits.mjs';
 import {runBenefitAgent,benefitDaily,benefitRedirect,adminBenefitAgent} from './benefit-agent.mjs';
 import {researchAuth,researchBody,ingestResearch} from './research-ingest.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
@@ -113,6 +113,7 @@ export default {async fetch(req,env){
   if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}
   if(path==='/api/admin/cold'||path.startsWith('/api/admin/cold/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);return await adminCold(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'冷启动操作失败'},400)}}
   if(path==='/api/admin/versions'||path.startsWith('/api/admin/versions/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);return await adminVersions(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'版本管理操作失败'},400)}}
+  if(path==='/api/admin/benefits/catalog'||path.startsWith('/api/admin/benefits/catalog/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefitCatalog(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'目录维护失败'},400)}}
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{return await adminBenefitAgent(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'寻宝运营操作失败'},400)}}
   if(req.method==='GET'&&path==='/admin/benefits')return asset(req,env,'/benefit-admin.html');
   if(path==='/api/admin/ai'||path.startsWith('/api/admin/ai/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);return await adminAI(env.DB,env,path,req.method,req.method==='POST'?await body(req):null,json,validateKit)}catch{return json({error:'AI 生产操作失败'},400)}}

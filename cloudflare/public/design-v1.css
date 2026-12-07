@@ -875,3 +875,15 @@ html:has(.sf-public){scroll-padding-top:100px}
  .v2-email-auth{padding:18px;margin:14px auto}.v2-auth-tabs button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.v2-hero-shortcuts>a:active{transform:none}}
+
+/* Account settings use persistent real profile values, not decorative counts. */
+.v2-account-settings{margin:24px 0;padding:20px;border:1px solid #dfe1e6;border-radius:18px;background:#fff}
+.v2-account-settings .section-head h3{font-size:21px;margin:0 0 5px}
+.v2-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.v2-settings-grid>form,.v2-session-settings{display:grid;align-content:start;gap:9px;margin:0;padding:18px;border:1px solid #dfe1e6;background:#f5f5f7;border-radius:14px;min-width:0}
+.v2-settings-grid h4{margin:0;font-size:16px;color:#1d1d1f}
+.v2-settings-grid p{margin:0;font-size:13px;line-height:1.65}
+.v2-settings-grid label{margin:0;min-width:0}.v2-settings-grid input{width:100%;min-width:0}
+.v2-settings-grid .actions{flex-wrap:wrap;margin:0}.v2-settings-grid button{min-height:44px}
+#sessionStatus{font-weight:600;color:#1d1d1f;overflow-wrap:anywhere}
+@media(max-width:720px){.v2-account-settings{padding:14px}.v2-settings-grid{grid-template-columns:1fr;gap:10px}.v2-settings-grid>form,.v2-session-settings{padding:14px}.v2-settings-grid input{font-size:16px}}

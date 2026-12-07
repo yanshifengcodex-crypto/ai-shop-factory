@@ -890,3 +890,35 @@ test('Benefit popularity counts distinct active accounts, and private history an
   assert.deepEqual(await ranks(),[]);
  }finally{DB.close()}
 });
+
+
+test('Private support tickets enforce ownership, duplicate protection, replies and closure without changing payments',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path='',data)=>worker.fetch(new Request(url+'/api/admin/support'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{...headers,Origin:url,'Content-Type':'application/json'}}),env);
+ try{
+  assert.equal((await send('support')).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/support'),env)).status,401);
+  const a=cookie(await send('register',{nickname:'Support A',agree:true})),b=cookie(await send('register',{nickname:'Support B',agree:true}));
+  const draft={kind:'download_problem',message:'Synthetic local test of delivery support',confirm:true};
+  assert.equal((await send('support-create',{...draft,confirm:false},a)).status,400);
+  assert.equal((await send('support-create',{...draft,kind:'refund_request'},a)).status,400);
+  assert.equal((await send('support-create',{...draft,order_id:crypto.randomUUID()},a)).status,404);
+  const r=await send('support-create',draft,a);assert.equal(r.status,201);const ticket=await r.json();assert.equal(ticket.state,'open');assert.equal(ticket.version,1);
+  assert.equal((await send('support-create',draft,a)).status,409);
+  assert.deepEqual((await (await send('support',undefined,b)).json()).items,[]);
+  assert.equal((await send('support-detail',{id:ticket.id},b)).status,404);
+  assert.equal((await send('support-reply',{id:ticket.id,version:1,message:'Other account',confirm:true},b)).status,404);
+  assert.equal((await (await admin()).json()).items.length,1);
+  const reply={id:ticket.id,version:1,message:'Synthetic operator response',confirm:true};
+  assert.equal((await admin('/reply',reply)).status,200);
+  assert.equal((await admin('/reply',reply)).status,409);
+  const answered=await (await send('support-detail',{id:ticket.id},a)).json();assert.equal(answered.state,'answered');assert.equal(answered.messages.length,2);
+  assert.equal((await send('support-reply',{id:ticket.id,version:2,message:'Synthetic follow-up',confirm:true},a)).status,200);
+  assert.equal((await admin('/close',{id:ticket.id,version:3,confirm:true})).status,200);
+  assert.equal((await send('support-reply',{id:ticket.id,version:4,message:'Closed',confirm:true},a)).status,409);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_orders').first()).n,0);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_pay_refunds').first()).n,0);
+ }finally{DB.close()}
+});

@@ -777,3 +777,39 @@ test('Unified public discovery searches live categories without exposing drafts 
   const page=await worker.fetch(new Request(url+'/search'),{ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}});assert.equal(await page.text(),'/search.html');
  }finally{DB.close()}
 });
+
+
+test('Benefit activity isolates accounts, aggregates self-reports, reviews issues and retains withdrawn history',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},id='cloudflare-workers';
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ const admin=(path,data)=>worker.fetch(new Request(url+'/api/admin/benefits/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{...headers,Origin:url,'Content-Type':'application/json'}}),env);
+ const summary=async()=> (await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).feedback;
+ try{
+  assert.equal((await send('benefit-activity')).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/reports'),env)).status,401);
+  const a=cookie(await send('register',{nickname:'Activity A',agree:true})),b=cookie(await send('register',{nickname:'Activity B',agree:true})),c=cookie(await send('register',{nickname:'Activity C',agree:true}));
+  assert.equal((await send('benefit-progress',{id,state:'applying'},a)).status,200);
+  assert.deepEqual((await (await send('benefit-activity',undefined,b)).json()).progress,[]);
+  assert.equal((await send('benefit-progress',{id,state:'verified'},a)).status,400);
+  for(const who of [a,b])assert.equal((await send('benefit-progress',{id,state:'claimed'},who)).status,200);
+  assert.equal((await summary())[id],undefined);
+  assert.equal((await send('benefit-progress',{id,state:'claimed'},c)).status,200);
+  assert.deepEqual((await summary())[id],{claimed:3});
+  assert.equal((await send('benefit-report',{id,reason:'broken_link',confirm:false},a)).status,400);
+  assert.equal((await send('benefit-report',{id,reason:'broken_link',confirm:true},a)).status,200);
+  assert.equal((await send('benefit-report',{id,reason:'broken_link',confirm:true},a)).status,200);
+  assert.deepEqual((await (await send('benefit-activity',undefined,b)).json()).reports,[]);
+  const queue=await (await admin('reports')).json();assert.equal(queue.items.length,1);assert.equal(queue.items[0].n,1);assert.ok(!JSON.stringify(queue).includes('Activity A'));
+  assert.equal((await admin('reports/review',{id,reason:'broken_link',latest:queue.items[0].latest,confirm:false})).status,400);
+  assert.equal((await admin('reports/review',{id,reason:'broken_link',latest:queue.items[0].latest,confirm:true})).status,200);
+  assert.equal((await (await admin('reports')).json()).items.length,0);
+  assert.equal((await (await send('benefit-activity',undefined,a)).json()).reports[0].reviewed,1);
+  assert.equal((await admin('catalog/withdraw',{id,version:0,confirm:true})).status,200);
+  assert.equal((await send('benefit-progress',{id,state:'applying'},a)).status,409);
+  assert.equal((await send('benefit-report',{id,reason:'expired',confirm:true},a)).status,409);
+  assert.equal((await (await send('benefit-activity',undefined,a)).json()).progress[0].available,false);
+  assert.equal((await send('benefit-progress',{id,state:'none'},a)).status,200);
+  assert.deepEqual((await (await send('benefit-activity',undefined,a)).json()).progress,[]);
+ }finally{DB.close()}
+});

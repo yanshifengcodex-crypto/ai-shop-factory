@@ -93,10 +93,17 @@ export async function benefitDaily(db){
  if(!db)return {latest:null,referrals:{},observations:{}};
  await initBenefitAgent(db);
  const r=await db.prepare("SELECT day,state,report FROM sf_benefit_agent_runs WHERE state<>'reserved' ORDER BY day DESC LIMIT 1").first();
- const evidence=parse(r?.report,{}).evidence||[];
+ const report=parse(r?.report,{}),evidence=report.evidence||[];
+ // Daily candidate leads may be shown publicly, clearly separated from the reviewed directory.
+ // Only original official-source excerpts, never model-written commercial claims.
+ const leads=r?.state==='model-reviewed'?(report.reasoning?.items||[]).filter(x=>x.action!=='no_change').flatMap(x=>{
+  const s=sources.get(x.source_id),e=evidence.find(v=>v.id===x.source_id);
+  if(!s||!e?.excerpt||!e.excerpt.includes(x.quote))return [];
+  return [{id:s.id,provider:s.provider,url:s.url,action:x.action,quote:x.quote.split(/\s+/).slice(0,18).join(' ').slice(0,80)}];
+ }):[];
  const links=(await db.prepare('SELECT id,reviewed FROM sf_benefit_referrals WHERE enabled=1').all()).results;
  const observations=(await db.prepare('SELECT id,checked,state FROM sf_benefit_agent_sources').all()).results;
- return {observations:Object.fromEntries(observations.map(x=>[x.id,{checked:x.checked,state:x.state}])),latest:r?{day:r.day,state:r.state,observed:evidence.length,changed:evidence.filter(x=>x.state==='changed').length,items:evidence.map(x=>({provider:x.provider,state:x.state}))}:null,referrals:Object.fromEntries(links.filter(x=>Date.parse(dayNow())-Date.parse(x.reviewed)<=30*86400000).map(x=>[x.id,{path:'/go/benefit/'+x.id,disclosure:'推广链接：符合官方规则的有效转化可能为拾用带来收益；不保证额外优惠。'}]))};
+ return {observations:Object.fromEntries(observations.map(x=>[x.id,{checked:x.checked,state:x.state}])),latest:r?{day:r.day,state:r.state,observed:evidence.length,changed:evidence.filter(x=>x.state==='changed').length,leads,items:evidence.map(x=>({provider:x.provider,state:x.state}))}:null,referrals:Object.fromEntries(links.filter(x=>Date.parse(dayNow())-Date.parse(x.reviewed)<=30*86400000).map(x=>[x.id,{path:'/go/benefit/'+x.id,disclosure:'推广链接：符合官方规则的有效转化可能为拾用带来收益；不保证额外优惠。'}]))};
 }
 function validReferral(id,raw){const policy=referrals[id];if(!policy||!safe(raw,1200))return null;try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&policy.hosts.includes(u.hostname)?u.href:null}catch{return null}}
 export async function benefitRedirect(db,id,now=dayNow()){

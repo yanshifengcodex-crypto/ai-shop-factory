@@ -298,7 +298,7 @@ export async function benefitActivitySummary(db){
  if(!db)return {};
  await initBenefitActivity(db);
  const rows=(await db.prepare("SELECT benefit,state,COUNT(*) n FROM sf_benefit_progress WHERE state IN ('claimed','blocked') GROUP BY benefit,state").all()).results;
- const out={};
+ const out=Object.create(null);
  for(const r of rows){if(r.n<3)continue;(out[r.benefit]??={})[r.state]=r.n}
  return out;
 }

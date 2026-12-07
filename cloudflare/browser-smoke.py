@@ -35,7 +35,12 @@ def main():
         expect(page.locator('.ops-loop')).to_have_count(2)
         expect(page.locator('.sf-step-icon svg')).to_have_count(12)
         expect(page.locator('.sf-metric-icon svg')).to_have_count(4)
-        assert page.locator('.ops-hero .sf-desk').evaluate('(img)=>img.complete && img.naturalWidth>0')
+        assert page.locator('.ops-hero .sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===400 && img.currentSrc.endsWith('/approved-ops-hero.webp')")
+        import hashlib
+        for asset,sha in [("approved-hero.webp","a98bb1858083e5f339f8e33e0db61030f4981648f552f34abad62a66f4a73e2f"),("approved-ops-hero.webp","6e5399ad8473c0240d640f5a2c6023a7d1c671a90afe8d456181124163aee260")]:
+            resp=page.request.get(BASE+"/"+asset)
+            assert resp.status==200 and "image/webp" in resp.headers.get("content-type","")
+            assert hashlib.sha256(resp.body()).hexdigest()==sha
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         page.screenshot(path='operator-desktop.png',full_page=True)
         page.locator('[data-nav="materials"]').click()
@@ -156,7 +161,7 @@ def main():
         expect(a.locator('#insights-home')).to_be_hidden()
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
-        assert a.locator('.sf-desk').evaluate('(img)=>img.complete && img.naturalWidth>0')
+        assert a.locator('.sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===450 && img.currentSrc.endsWith('/approved-hero.webp')")
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.screenshot(path='home-mobile.png',full_page=True)
         a.set_viewport_size({'width':1440,'height':1080})

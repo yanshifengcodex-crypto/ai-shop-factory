@@ -9,7 +9,7 @@ import {MAX_PDF} from '../library.mjs';
 import {openDB} from './sqlite.mjs';
 import {domesticAI} from './model.mjs';
 const base=fileURLToPath(new URL('../public/',import.meta.url));
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
 const password=process.env.SHOP_PASSWORD;
 if(!password||password.length<16)throw Error('SHOP_PASSWORD must contain at least 16 characters');
 const host=process.env.HOST||'127.0.0.1',port=Number(process.env.PORT||8000);
@@ -21,7 +21,7 @@ await mkdir(dirname(dbpath),{recursive:true,mode:0o700});
 const DB=openDB(dbpath), AI=domesticAI(process.env),MATERIAL_FILES=await privateFiles(resolve(dirname(dbpath),'private-materials'));
 const ASSETS={async fetch(req){
  const p=new URL(req.url).pathname;
- if(!/^\/[A-Za-z0-9_-]+\.(html|css|js|svg)$/.test(p))return new Response('Not found',{status:404});
+ if(!/^\/[A-Za-z0-9_-]+\.(html|css|js|svg|webp)$/.test(p))return new Response('Not found',{status:404});
  try{return new Response(await readFile(resolve(base,p.slice(1))),{headers:{'Content-Type':mime[extname(p)]||'application/octet-stream'}})}catch{return new Response('Not found',{status:404})}
 }};
 const env={DB,ASSETS,AI,MATERIAL_FILES,SHOP_RESEARCH_TOKEN:process.env.SHOP_RESEARCH_TOKEN,SHOP_PASSWORD:password,SHOP_RUNTIME:'china-container',SHOP_MARKET_SCAN:'off',SHOP_COLD_RESEARCH:'off',SHOP_COLD_START:process.env.SHOP_COLD_START||'on',SHOP_CUSTOMER_REGISTRATION:process.env.SHOP_CUSTOMER_REGISTRATION||'off'};

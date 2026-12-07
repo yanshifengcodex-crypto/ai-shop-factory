@@ -13,17 +13,17 @@ const DB=openDB(':memory:');
 const password=randomBytes(32).toString('hex');
 const auth='Basic '+Buffer.from('shop:'+password).toString('base64');
 const origin='http://127.0.0.1:'+port;
-const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.webp':'image/webp'};
 const publicPaths=new Set(['/','/insights','/health','/api/editorial','/api/customer/catalog','/api/customer/me','/api/customer/goods','/api/customer/orders']);
 const readOnlyAdmin=new Set(['/admin/evolution','/api/admin/evolution','/api/admin/evolution/materials','/api/admin/library','/api/admin/editorial','/api/admin/editorial/feedback','/api/admin/goods','/api/admin/growth','/api/admin/ai','/api/admin/versions','/api/admin/cold','/api/admin/commerce']);
-const assets=new Set(['/store.css','/insights.css','/design-v1.css','/operations.css','/store.js','/insights.js','/editorial-public.js','/goods-store.js','/commerce-store.js','/desk-illustration.svg','/operations.js','/evolution.js','/goods-admin.js','/growth-admin.js','/ai-admin.js','/versions-admin.js','/cold-admin.js','/commerce-admin.js','/editorial-admin.js','/library-admin.js']);
+const assets=new Set(['/store.css','/insights.css','/design-v1.css','/operations.css','/store.js','/insights.js','/editorial-public.js','/goods-store.js','/commerce-store.js','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/operations.js','/evolution.js','/goods-admin.js','/growth-admin.js','/ai-admin.js','/versions-admin.js','/cold-admin.js','/commerce-admin.js','/editorial-admin.js','/library-admin.js']);
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','X-Robots-Tag':'noindex, nofollow','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 const banner='<aside class="preview-banner">V1.0 前端体验版 · 独立只读环境 · 非正式营业数据 <a href="/">用户首页</a><a href="/insights">AI 副业情报</a><a href="/admin/evolution">经营工作台</a></aside>';
 const previewCSS='.preview-banner{box-sizing:border-box;padding:10px 16px;background:#f3e8c9;color:#514621;text-align:center;font:13px/1.6 system-ui,sans-serif}.preview-banner a{margin-left:14px;color:#174d39;font-weight:700}.preview-banner a:hover{text-decoration:underline}@media(max-width:650px){.preview-banner a{display:inline-block;margin-left:8px}}';
 const previewJS=`'use strict';(()=>{function lock(){document.querySelectorAll('form button, form input, form textarea, form select, #run').forEach(x=>{x.disabled=true;x.title='只读体验版；正式环境启用'})}document.addEventListener('submit',e=>{e.preventDefault();alert('当前是只读前端体验版')},true);lock();new MutationObserver(lock).observe(document.body,{childList:true,subtree:true});})();`;
 function json(data,status=200){return Response.json(data,{status,headers})}
 async function asset(path){
- if(!/^\/[A-Za-z0-9_-]+\.(html|css|js|svg)$/.test(path))return json({error:'Not found'},404);
+ if(!/^\/[A-Za-z0-9_-]+\.(html|css|js|svg|webp)$/.test(path))return json({error:'Not found'},404);
  try{return new Response(await readFile(resolve(base,path.slice(1))),{headers:{...headers,'Content-Type':mime[extname(path)]}})}catch{return json({error:'Not found'},404)}
 }
 const env={DB,ASSETS:{fetch:req=>asset(new URL(req.url).pathname)},SHOP_PASSWORD:password,SHOP_RUNTIME:'isolated-ui-preview',SHOP_CUSTOMER_REGISTRATION:'off',SHOP_MARKET_SCAN:'off',SHOP_COLD_RESEARCH:'off',SHOP_COLD_START:'off'};

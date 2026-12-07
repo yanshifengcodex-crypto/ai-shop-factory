@@ -717,6 +717,28 @@ def main():
             assert bookmark_device.evaluate('document.documentElement.scrollWidth <= innerWidth')
             capture(bookmark_device,'contribute-'+label+'.png')
         print('PASS private community lead, operator draft, reviewed publication and withdrawal')
+        # Same navigation and accessible controls on every independent customer page.
+        shell=browser.new_page(viewport={'width':320,'height':740})
+        expected_nav=['/insights','/benefits','/resources','/tools','/account','/orders']
+        for route in ['/','/benefits','/insights','/search','/inbox','/my-discovery','/support','/contribute','/account','/resources','/tools','/orders']:
+            shell.goto(BASE+route)
+            expect(shell.locator('.nav nav a')).to_have_count(6)
+            assert shell.locator('.nav nav a').evaluate_all("links=>links.map(a=>a.getAttribute('href'))")==expected_nav
+            for target in ['/search','/inbox','/account']:
+                expect(shell.locator('.sf-nav-actions a[href="'+target+'"]')).to_be_visible()
+            assert shell.locator('.nav nav a').evaluate_all("links=>links.every(a=>{const r=a.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.height>=44})"),route
+            assert shell.evaluate('document.documentElement.scrollWidth <= innerWidth'),route
+            expect(shell.locator('.sf-skip-link')).to_have_attribute('href','#sf-main')
+        shell.close()
+        bookmark_device.goto(BASE+'/account')
+        expect(bookmark_device.locator('.sf-member-group')).to_have_count(3)
+        expect(bookmark_device.locator('.sf-member-grid a')).to_have_count(10)
+        for width,height,label in [(320,740,'small'),(390,844,'mobile'),(768,1024,'tablet'),(1440,1080,'desktop')]:
+            bookmark_device.set_viewport_size({'width':width,'height':height})
+            assert bookmark_device.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            capture(bookmark_device,'account-groups-'+label+'.png')
+        print('PASS unified navigation across twelve routes and grouped personal workspace across four viewport sizes')
+
         reviewer.close()
         bookmark_device.goto(BASE+'/benefits?view=progress')
         bookmark_device.reload()

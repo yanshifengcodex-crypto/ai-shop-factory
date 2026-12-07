@@ -719,3 +719,27 @@ html:has(.sf-public){scroll-padding-top:100px}
 .sf-public .sf-kit-card .sf-kit-meta,.sf-public .sf-order-card .sf-order-card-top{align-items:center}
 .sf-public .sf-product-art{background-size:600% 100%}
 @media(max-width:720px){.sf-tool-symbol{width:48px;height:48px;border-radius:13px}.sf-tool-symbol svg{width:26px;height:26px}.sf-detail-navigation a{flex:1;justify-content:center}.sf-public .sf-tool-card{min-height:0}}
+
+/* V1.5 — original-resolution artwork and resource delivery hierarchy. */
+.sf-public .intel-hero .sf-reference-art{max-width:580px}
+.sf-public .sf-account-intro img{max-width:500px}
+.sf-kit-copy,.sf-kit-controls{display:flex;flex-direction:column;min-width:0;gap:10px}
+.sf-kit-copy{flex:1}
+.sf-kit-controls{border-top:1px solid #e1e5da;padding-top:12px}
+.sf-public .sf-kit-copy p{margin:4px 0;flex:initial}
+.sf-public .sf-kit-preview{font-size:13px;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;min-height:32px;display:inline-flex;align-items:center}
+.sf-kit-downloads,.sf-kit-feedback{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sf-kit-feedback small{grid-column:1/-1;font-size:12px}
+.sf-kit-controls button{min-height:44px;margin:0;font-size:13px;white-space:normal}
+.sf-kit-feedback button[aria-pressed=true]{background:#dfeadc;border-color:#b4cbb2;color:#195439}
+.sf-kit-versions{border:1px solid #e0e5da;border-radius:12px;background:#f6f7f2;padding:10px!important}
+.sf-kit-version-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 0;border-bottom:1px solid #e0e5da}
+.sf-kit-version-row:last-child{border:0}.sf-kit-version-row>span{grid-column:1/-1;font-size:12px;font-weight:650}
+.sf-public .sf-kit-card .sf-kit-art{width:76px;height:76px}
+@media(min-width:1000px){
+ #goodsCards:has(>.sf-kit-card:only-child){grid-template-columns:minmax(0,1fr)}
+ #goodsCards>.sf-kit-card:only-child{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+ #goodsCards>.sf-kit-card:only-child .sf-kit-controls{border-top:0;border-left:1px solid #e1e5da;padding:0 0 0 22px}
+ #goodsCards>.sf-kit-card:only-child .sf-kit-art{width:96px;height:96px}
+}
+@media(max-width:720px){.sf-public .sf-kit-card .sf-kit-art{width:62px;height:62px}.sf-kit-downloads{grid-template-columns:1fr}.sf-public .sf-kit-preview{min-height:44px}.sf-kit-controls{padding-top:10px}.sf-public .intel-hero .sf-reference-art{max-width:100%}}

@@ -66,7 +66,7 @@ def main():
         expect(page.locator('.sf-metric-icon svg')).to_have_count(4)
         assert page.locator('.ops-hero .sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===400 && img.currentSrc.endsWith('/approved-ops-hero.webp')")
         import hashlib
-        for asset,sha in [("approved-hero.webp","a98bb1858083e5f339f8e33e0db61030f4981648f552f34abad62a66f4a73e2f"),("approved-ops-hero.webp","6e5399ad8473c0240d640f5a2c6023a7d1c671a90afe8d456181124163aee260"),("approved-thumbs.webp","36e9550b250d0b607cbaac34033560079e6274863aabb57e8cb20aa272950801")]:
+        for asset,sha in [("approved-hero.webp","fe5779ba8155f6ce89e7432f9073670439ad63add50501b7868485aaea6330f2"),("approved-ops-hero.webp","6e5399ad8473c0240d640f5a2c6023a7d1c671a90afe8d456181124163aee260"),("approved-thumbs.webp","36e9550b250d0b607cbaac34033560079e6274863aabb57e8cb20aa272950801")]:
             resp=page.request.get(BASE+"/"+asset)
             assert resp.status==200 and "image/webp" in resp.headers.get("content-type","")
             assert hashlib.sha256(resp.body()).hexdigest()==sha
@@ -255,7 +255,7 @@ def main():
         expect(a.locator('#insights-home')).to_be_hidden()
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
-        assert a.locator('.sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===450 && img.currentSrc.endsWith('/approved-hero.webp')")
+        assert a.locator('.sf-desk').evaluate("(img)=>img.complete && img.naturalWidth===705 && img.naturalHeight===243 && img.currentSrc.endsWith('/approved-hero.webp')")
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         capture(a,'home-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
@@ -339,6 +339,9 @@ def main():
         first.get_by_role('link',name='查看商品内容预览').click()
         expect(a.locator('h1')).to_be_visible()
         expect(a.locator('.sf-product-section')).to_have_count(2)
+        expect(a.locator('.nav nav a')).to_have_count(5)
+        expect(a.locator('.nav nav [aria-current=page]')).to_have_attribute('href','/resources')
+        expect(a.locator('.sf-nav-avatar')).to_be_visible()
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -393,6 +396,15 @@ def main():
         a.locator('[data-goods-filter="claimed"]').click()
         expect(a.locator('#goodsCards .card')).to_have_count(1)
         expect(a.locator('#goodsCards .sf-kit-state')).to_have_text('已领取')
+        expect(a.locator('#goodsCards .sf-kit-downloads button')).to_have_count(2)
+        history_toggle=a.locator('#goodsCards').get_by_role('button',name='查看可下载历史版本')
+        history_toggle.click()
+        expect(history_toggle).to_have_attribute('aria-expanded','true')
+        expect(a.locator('#goodsCards .sf-kit-versions')).to_be_visible()
+        history_toggle.click()
+        expect(history_toggle).to_have_attribute('aria-expanded','false')
+        expect(a.locator('#goodsCards .sf-kit-versions')).to_be_hidden()
+        print('PASS original-resolution hero, consistent product navigation and resource history disclosure')
         with a.expect_download() as guide_download:
             card.get_by_role('button',name='下载使用指南 (.md)',exact=True).click()
         assert guide_download.value.suggested_filename.endswith('.md')

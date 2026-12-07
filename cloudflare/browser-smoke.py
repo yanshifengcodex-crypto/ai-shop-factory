@@ -282,6 +282,9 @@ def main():
         anonymous=browser.new_page()
         assert anonymous.request.get(BASE+'/api/customer/me').status==401
         assert anonymous.request.get(BASE+'/api/customer/goods').status==401
+        assert anonymous.request.get(BASE+'/api/customer/library-history').status==401
+        assert anonymous.request.get(BASE+'/api/customer/orders').status==401
+        assert anonymous.request.post(BASE+'/api/customer/rotate-key',data={'access_key':key,'confirm':'ROTATE'},headers={'Origin':BASE}).status==401
         assert anonymous.request.get(BASE+'/api/customer/entries?product=home').status==401
         anonymous.close()
         print('PASS account initialization recovery, wrong key rejection, secure input, login continuation, free claim and actual file downloads')
@@ -315,6 +318,44 @@ def main():
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         expect(a.locator('#myToolCount')).to_have_text('1')
         expect(a.locator('#myGoodsCount')).to_have_text('1')
+        a.locator('#loadHistory').click()
+        expect(a.locator('#personalHistory')).to_be_visible()
+        expect(a.locator('#myLibraryRows')).to_contain_text('获取：')
+        expect(a.locator('#myOrderRows')).to_contain_text('暂无订单记录')
+        history=a.request.get(BASE+'/api/customer/library-history').json()['items']
+        assert len(history)==1 and history[0]['delivered']>0
+        # A second device of the same synthetic account, then atomic key rotation.
+        device=browser.new_page()
+        device.goto(BASE+'/account')
+        expect(device.locator('#login button.primary')).to_be_enabled()
+        device.locator('#loginKey').fill(key)
+        device.locator('#login button.primary').click()
+        expect(device.locator('#accountBadge')).to_have_text('已登录')
+        assert device.request.get(BASE+'/api/customer/me').status==200
+        headers={'Origin':BASE}
+        assert a.request.post(BASE+'/api/customer/rotate-key',data={'access_key':'sf_'+'0'*64,'confirm':'ROTATE'},headers=headers).status==403
+        assert a.request.get(BASE+'/api/customer/me').status==200
+        assert device.request.get(BASE+'/api/customer/me').status==200
+        a.locator('.sf-security summary').click()
+        a.locator('#rotateKey [name=access_key]').fill(key)
+        a.locator('#rotateKey [name=confirm]').check()
+        a.once('dialog',lambda dialog:dialog.accept())
+        a.locator('#rotateKey button').click()
+        expect(a.locator('#notice')).to_contain_text('密钥已更新')
+        expect(a.locator('#keyBox')).to_be_visible()
+        new_key=a.locator('#newKey').inner_text()
+        assert new_key!=key and len(new_key)==67
+        assert device.request.get(BASE+'/api/customer/me').status==401
+        assert device.request.get(BASE+'/api/customer/library-history').status==401
+        assert device.request.post(BASE+'/api/customer/login',data={'access_key':key},headers=headers).status==401
+        assert a.request.get(BASE+'/api/customer/me').status==200
+        assert a.request.get(BASE+'/api/customer/library-history').json()['items']==history
+        a.locator('#hideKey').click()
+        expect(a.locator('#newKey')).to_have_text('')
+        assert device.request.post(BASE+'/api/customer/login',data={'access_key':new_key},headers=headers).status==200
+        device.close()
+        key=new_key
+        print('PASS private library history, wrong old key rejection, atomic key rotation and old device revocation')
         a.set_viewport_size({'width':1440,'height':1080})
         a.screenshot(path='home-account-member-desktop.png',full_page=True)
         a.set_viewport_size({'width':390,'height':844})
@@ -328,6 +369,8 @@ def main():
         expect(a.locator('#notice')).to_contain_text('账号已删除')
         expect(a.locator('#accountBadge')).to_have_text('游客')
         assert a.request.get(BASE+'/api/customer/me').status==401
+        assert a.request.get(BASE+'/api/customer/library-history').status==401
+        expect(a.locator('#myLibraryRows')).to_be_empty()
         response=a.request.post(BASE+'/api/customer/login',data={'access_key':key},headers={'Origin':BASE})
         assert response.status==401
         print('PASS logout, login persistence, account deletion and deleted credential rejection')

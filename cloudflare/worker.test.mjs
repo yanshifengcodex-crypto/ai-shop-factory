@@ -1012,3 +1012,11 @@ test('Community contributions remain private until independently reviewed and pu
   assert.ok((await (await send('benefit-leads',undefined,a)).json()).items.some(y=>y.state==='rejected'));
  }finally{DB.close()}
 });
+
+test('Release health distinguishes configured email auth from actual delivery verification',async()=>{
+ const env={SHOP_AUTH_MODE:'email-only',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
+ const get=async()=>(await (await worker.fetch(new Request(url+'/health'),env)).json());
+ const before=await get();assert.equal(before.auth_mode,'email-only');assert.equal(before.email_auth_configured,false);assert.equal(before.registration_enabled,false);
+ env.SHOP_AUTH_SMTP_READY='1';const configured=await get();assert.equal(configured.email_auth_configured,true);assert.equal(configured.registration_enabled,true);assert.ok(!JSON.stringify(configured).includes(env.SHOP_AUTH_PUBLIC_KEY));
+ env.SHOP_CUSTOMER_REGISTRATION='off';assert.equal((await get()).registration_enabled,false);
+});

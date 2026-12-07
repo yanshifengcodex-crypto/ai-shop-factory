@@ -343,3 +343,70 @@ test('V2 other-session logout requires confirmation and retains current and unre
   assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:1,other_sessions:0,current:true});
  }finally{DB.close()}
 });
+
+
+
+import {initGoods as initV2Goods} from './goods.mjs';
+import {initCommerce as initV2Commerce} from './commerce.mjs';
+test('V2 personal order history is independent of offers and isolated by account',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const add=(sql,...args)=>DB.prepare(sql).bind(...args).run();
+ try{
+  const a=await send('register',{nickname:'Synthetic order owner',agree:true}),b=await send('register',{nickname:'Synthetic unrelated account',agree:true});
+  assert.equal(a.status,201);assert.equal(b.status,201);
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0];
+  const ua=(await a.json()).user.id,ub=(await b.json()).user.id;
+  await initV2Goods(DB);await initV2Commerce(DB);
+  const kit=validateKit(makeKit('旅行行李')),now=1796630400;
+  const fixtures=[
+   {state:'paid',offer:'paused',uid:ua},
+   {state:'pending',offer:'active',uid:ua},
+   {state:'refunded',offer:'paused',uid:ua},
+   {state:'paid',offer:'active',uid:ub}
+  ];
+  for(const [i,f] of fixtures.entries()){
+   f.gid=crypto.randomUUID();f.oid=crypto.randomUUID();f.id=crypto.randomUUID();
+   await add("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)",f.gid,'synthetic-'+i,kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now);
+   await add("INSERT INTO sf_offers VALUES(?,?,?,?,?,?,?,?,?,?,?)",f.oid,f.gid,'Fixture '+i,kit.summary,JSON.stringify(kit),f.offer,990,'https://example.invalid/fixture','fixture-'+i,'Synthetic terms',now);
+   await add("INSERT INTO sf_orders VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",f.id,f.uid,f.oid,990,'https://example.invalid/fixture','fixture-'+i,null,f.state,null,null,now+i,f.state==='pending'?null:now+i);
+  }
+  assert.equal((await send('orders')).status,401);
+  const rows=await (await send('orders',undefined,ca)).json();
+  assert.deepEqual(rows.map(r=>r.id),fixtures.slice(0,3).reverse().map(x=>x.id));
+  assert.equal(rows.find(r=>r.id===fixtures[0].id).offer_state,'paused');
+  assert.equal(rows.find(r=>r.id===fixtures[0].id).terms,'Synthetic terms');
+  assert.ok(rows.every(r=>!('checkout' in r)&&!('payment_intent' in r)&&!('uid' in r)));
+  assert.deepEqual((await (await send('orders',undefined,cb)).json()).map(r=>r.id),[fixtures[3].id]);
+  const paid=await send('order-download',{id:fixtures[0].id},ca);
+  assert.equal(paid.status,200);assert.deepEqual((await paid.json()).kit,kit);
+  for(const f of fixtures.slice(1))assert.equal((await send('order-download',{id:f.id},ca)).status,403);
+  assert.equal((await send('order-download',{id:fixtures[0].id},cb)).status,403);
+  const catalog=await (await send('catalog',undefined,ca)).json();
+  assert.ok(catalog.offers.some(x=>x.order_id===fixtures[0].id&&x.state==='paused'));
+  assert.ok(!catalog.offers.some(x=>x.order_id===fixtures[3].id));
+ }finally{DB.close()}
+});
+test('V2 library history preserves actual version access and excludes other accounts',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ try{
+  const a=await send('register',{nickname:'Synthetic library owner',agree:true}),b=await send('register',{nickname:'Synthetic library visitor',agree:true});
+  assert.equal(a.status,201);assert.equal(b.status,201);
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0];
+  await initV2Goods(DB);const id=crypto.randomUUID(),kit=validateKit(makeKit('旅行行李')),now=1796630400;
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(id,'local-fixture',kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now).run();
+  assert.equal((await send('goods-download',{id,version:1},cb)).status,403);
+  assert.equal((await send('goods-claim',{id},ca)).status,200);
+  let history=(await (await send('library-history',undefined,ca)).json()).items;
+  assert.equal(history.length,1);assert.equal(history[0].version,null);
+  assert.equal((await send('goods-feedback',{id,version:1,helpful:true},ca)).status,403);
+  const content=await send('goods-download',{id,version:1},ca);
+  assert.equal(content.status,200);assert.deepEqual((await content.json()).kit,kit);
+  history=(await (await send('library-history',undefined,ca)).json()).items;
+  assert.equal(history[0].version,1);assert.ok(history[0].delivered>0);
+  assert.equal((await send('goods-feedback',{id,version:1,helpful:true},ca)).status,200);
+  assert.deepEqual((await (await send('library-history',undefined,cb)).json()).items,[]);
+  assert.equal((await send('goods-download',{id,version:1},cb)).status,403);
+ }finally{DB.close()}
+});

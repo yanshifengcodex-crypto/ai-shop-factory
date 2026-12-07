@@ -16,6 +16,7 @@
    const feedback=await api('/feedback').catch(()=>null);
    const summary=feedback?feedback.categories.map(x=>x.category+': '+x.interested+' 位感兴趣 / '+x.voters+' 位反馈').join('；'):'反馈读取失败';
    $('editorialFeedbackStatus').textContent=summary||'暂无注册用户主动反馈；不等于没有需求。';
+   $('opsPublishedIntel').textContent=items.filter(x=>x.state==='published').length;$('opsDraftIntel').textContent=items.filter(x=>x.state==='draft').length;
    $('editorialStatus').textContent='待审核 '+items.filter(x=>x.state==='draft').length+' · 已发布 '+items.filter(x=>x.state==='published').length+' · 已撤回 '+items.filter(x=>x.state==='withdrawn').length;
    $('editorialRows').replaceChildren(...(items.length?items.map(row=>{
     const card=node('div');card.className='entry-row editorial-row';
@@ -31,7 +32,7 @@
     }
     return card;
    }):[node('p','暂无动态资讯；用户端仍保留首期精选。')]));
-  }catch(e){$('editorialStatus').textContent='资讯队列读取失败';msg.textContent=e.message}
+  }catch(e){$('opsPublishedIntel').textContent='—';$('opsDraftIntel').textContent='—';$('editorialStatus').textContent='资讯队列读取失败';msg.textContent=e.message}
  }
  $('editorialRefresh').onclick=load;
  $('editorialDraft').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const data=Object.fromEntries(new FormData(f));if(editing)await api('/edit',{...data,id:editing});else await api('/draft',data);resetEdit();await load();msg.textContent='草稿已保存，尚未发布。'}catch(err){msg.textContent=err.message}finally{b.disabled=false}};

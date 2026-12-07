@@ -8,9 +8,10 @@ import {once} from 'node:events';
 import {openDB} from './sqlite.mjs';
 import {domesticAI} from './model.mjs';
 const dir=await mkdtemp(join(tmpdir(),'shop-cn-')),base='http://127.0.0.1:18766',password='local-test-password-123',dbpath=join(dir,'shop.sqlite3');
+const researchToken='ci-local-research-only-token-123456789';
 let proc;
 async function start(){
- proc=spawn(process.execPath,['domestic/server.mjs'],{env:{...process.env,SHOP_PASSWORD:password,PORT:'18766',HOST:'127.0.0.1',SHOP_PUBLIC_ORIGIN:base,SHOP_DB:dbpath,SHOP_CRON:'off',SHOP_CUSTOMER_REGISTRATION:'on',SHOP_CN_AI_ALLOW:'0'},stdio:['ignore','inherit','inherit']});
+ proc=spawn(process.execPath,['domestic/server.mjs'],{env:{...process.env,SHOP_PASSWORD:password,PORT:'18766',HOST:'127.0.0.1',SHOP_PUBLIC_ORIGIN:base,SHOP_DB:dbpath,SHOP_CRON:'off',SHOP_CUSTOMER_REGISTRATION:'on',SHOP_CN_AI_ALLOW:'0',SHOP_RESEARCH_TOKEN:researchToken},stdio:['ignore','inherit','inherit']});
  for(let i=0;i<100;i++){try{const r=await fetch(base+'/health');if(r.ok)return await r.json()}catch{}if(proc.exitCode!==null)throw Error('server exited');await new Promise(r=>setTimeout(r,100))}
  throw Error('server not ready');
 }
@@ -42,6 +43,15 @@ try{
  assert.equal((await post('/api/admin/library/import',collection,cookie)).status,401);
  assert.equal((await (await post('/api/admin/library/import',collection)).json()).imported,1);
  assert.equal((await (await post('/api/admin/library/import',collection)).json()).imported,0);
+ const researchHeaders={Authorization:'Bearer '+researchToken,'Content-Type':'application/json'};
+ const sync=(path,data)=>fetch(base+path,{method:'POST',headers:researchHeaders,body:JSON.stringify(data)});
+ assert.equal((await fetch(base+'/api/research/sources',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"sources":[]}'})).status,401);
+ assert.equal((await sync('/api/research/sources',{sources:[source]})).status,200);
+ assert.equal((await (await sync('/api/research/sources',{sources:[source]})).json()).imported,0);
+ assert.equal((await sync('/api/research/collection',collection)).status,200);
+ assert.equal((await sync('/api/research/publish',{})).status,404);
+ assert.equal((await fetch(base+'/api/admin/library',{headers:researchHeaders})).status,401);
+ assert.equal((await fetch(base+'/api/research/file/'+hash,{headers:researchHeaders})).status,405);
  const filePath='/api/admin/library/file/'+hash;
  assert.equal((await fetch(base+filePath)).status,401);
  assert.equal((await get(filePath)).status,404);
@@ -51,6 +61,7 @@ try{
  assert.equal((await put(Buffer.alloc(pdf.length))).status,400);
  const approval={sha256:hash,rights_checked:true,quality_checked:true,attribution_checked:true,note:'Synthetic local fixture review only; never commercial distribution.'};
  assert.equal((await post('/api/admin/library/review',approval)).status,409);
+ assert.equal((await fetch(base+'/api/research/file/'+hash,{method:'PUT',headers:{Authorization:'Bearer '+researchToken,'Content-Type':'application/pdf'},body:pdf})).status,200);
  assert.equal((await put(pdf)).status,200);
  assert.deepEqual(Buffer.from(await (await get(filePath)).arrayBuffer()),pdf);
  assert.equal((await post('/api/admin/library/review',{...approval,rights_checked:false})).status,400);

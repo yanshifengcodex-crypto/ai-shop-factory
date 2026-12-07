@@ -370,7 +370,7 @@ export async function customer(req,env,{json,body}){
   if(['discovery-preferences','discovery-view','discovery-clear'].includes(path))return userDiscovery(db,uid,path,method,d,json);
   if(path==='inbox-preferences'||path==='inbox-read')return userInbox(db,uid,path,method,d,json);
   if(path==='benefit-progress'||path==='benefit-report')return userBenefitActivity(db,uid,path,method,d,json);
-  if(path==='benefit-bookmarks'||path==='benefit-bookmarks-import')return benefitBookmarks(db,uid,path,method,d,json);
+  if(['benefit-bookmarks','benefit-bookmarks-import','benefit-bookmarks-remove'].includes(path))return benefitBookmarks(db,uid,path,method,d,json);
   if(path==='editorial-feedback')return recordEditorialFeedback(db,uid,d,json);
   if(['benefit-lead-create','benefit-lead-withdraw'].includes(path))return userContributions(db,uid,path,method,d,json);
   if(['support-create','support-detail','support-reply','support-close'].includes(path))return userSupport(db,uid,path,method,d,json);

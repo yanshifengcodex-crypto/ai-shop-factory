@@ -26,7 +26,7 @@
  function editDraft(row=null){
   draftForm.reset();draftForm.elements.version.value=String(row?.version||0);const item=row?.draft||row?.published;
   draftForm.elements.namedItem('id').readOnly=!!row;
-  for(const name of ['id','provider','title','category','type','expires','url','quota','use','steps','risk'])if(item)draftForm.elements.namedItem(name).value=item[name]||'';
+  for(const name of ['id','provider','title','category','type','expires','url','quota','use','steps','eligibility','requirements','guide','risk'])if(item)draftForm.elements.namedItem(name).value=item[name]||'';
   draftForm.hidden=false;draftForm.elements.namedItem(row?'title':'id').focus();
  }
  function renderCatalog(d){

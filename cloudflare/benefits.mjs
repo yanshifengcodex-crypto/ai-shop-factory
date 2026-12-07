@@ -1,0 +1,43 @@
+// Curated public offers. No automated scraping, claiming or revenue assumptions.
+const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
+export const categories=['cloud','ai','software','learning','other'];
+const now=()=>Math.floor(Date.now()/1000);
+const idPattern=/^[a-f0-9-]{36}$/;
+function field(d,k,max){const v=d[k];if(typeof v!=='string'||!v.trim()||v.length>max)throw Error('字段无效：'+k);return v.trim()}
+function https(v){if(typeof v!=='string'||v.length>2000)throw Error('链接无效');const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.port)throw Error('仅支持公开 HTTPS 链接');return u.href}
+export function validateBenefit(d,t=now()){
+ const title=field(d,'title',100),provider=field(d,'provider',60),summary=field(d,'summary',500),conditions=field(d,'conditions',1000);
+ if(!categories.includes(d.category))throw Error('分类无效');
+ const source=https(d.source),claim=https(d.claim);
+ if(typeof d.promoted!=='boolean'||d.promoted&&d.promotion_confirmed!==true)throw Error('请确认推广授权及披露');
+ if(d.reviewed!==true)throw Error('请先核实官方来源、免费范围、领取条件与链接');
+ const expires=d.expires==null||d.expires===''?null:Number(d.expires);
+ if(expires!==null&&(!Number.isSafeInteger(expires)||expires<=t||expires>t+86400*366*5))throw Error('有效期无效');
+ return {title,provider,summary,conditions,category:d.category,source,claim,promoted:d.promoted?1:0,expires};
+}
+async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
+export async function publicBenefits(db,json,t=now()){
+ await init(db);
+ const r=await q(db,'SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) ORDER BY reviewed DESC,id LIMIT 200',t).all();
+ return json({items:r.results,limit:200});
+}
+export async function adminBenefits(db,path,method,d,json,t=now()){
+ await init(db);
+ if(path==='/api/admin/benefits'&&method==='GET')return json({items:(await db.prepare('SELECT * FROM sf_benefits ORDER BY reviewed DESC,id LIMIT 200').all()).results});
+ if(method!=='POST')return json({error:'不支持此操作'},405);
+ if(path==='/api/admin/benefits/save'){
+   let b;try{b=validateBenefit(d,t)}catch(e){return json({error:e.message},400)}
+   const editing=d.id!=null&&d.id!=='';
+   if(editing&&(typeof d.id!=='string'||!idPattern.test(d.id)))return json({error:'编号无效'},400);
+   const args=[b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,t];
+   if(editing){const r=await q(db,'UPDATE sf_benefits SET title=?,provider=?,summary=?,conditions=?,category=?,source=?,claim=?,promoted=?,expires=?,reviewed=? WHERE id=?',...args,d.id).run();return r.meta.changes?json({ok:true,id:d.id}):json({error:'资源不存在'},404)}
+   const id=crypto.randomUUID(),r=await q(db,'INSERT INTO sf_benefits SELECT ?,?,?,?,?,?,?,?,?,?,?,1 WHERE (SELECT COUNT(*) FROM sf_benefits)<200',id,...args).run();
+   return r.meta.changes?json({ok:true,id},201):json({error:'资源库已达到容量上限'},409);
+ }
+ if(path==='/api/admin/benefits/status'){
+   if(typeof d.id!=='string'||!idPattern.test(d.id)||typeof d.active!=='boolean')return json({error:'请求无效'},400);
+   const r=await q(db,'UPDATE sf_benefits SET active=? WHERE id=?',d.active?1:0,d.id).run();
+   return r.meta.changes?json({ok:true}):json({error:'资源不存在'},404);
+ }
+ return json({error:'操作不存在'},404);
+}

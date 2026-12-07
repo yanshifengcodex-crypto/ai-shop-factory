@@ -54,7 +54,7 @@ async function session(db,req,uid,keyHash){
 }
 async function current(db,req){
  const t=token(req);if(!t)return null;
- return stmt(db,'SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?',await digest(t),Math.floor(Date.now()/1000)).first();
+ return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?",await digest(t),Math.floor(Date.now()/1000)).first();
 }
 function product(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)throw Error('商品不存在');return p}
 async function available(db,id){

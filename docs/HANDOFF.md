@@ -1,4 +1,6 @@
 # AI Shop Factory｜项目完整交接
+
+> **2026-12-07 16:07 最新用户决定：解除 V1.6 视觉冻结，V2 全产品重构。** 新开发分支 `v2-product-redesign`，计划与实际进度见 https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/v2-product-redesign/docs/V2_PRODUCT_REDESIGN.md 。目前 V2 未合并 main、未部署，保留 V1.6 公网作为旧体验；下一对话从 V2 分支核验 CI、真实邮箱认证、全量页面和产品功能，同时继续经营闭环。不能宣称 V2 公网可用或邮件真实送达。
 > **最新交接 / 2026-12-07 15:10 北京时间：用户已明确同意冻结 V1.6 前端，开启新聊天。以下最新决定优先于历史章节。**
 >
 > 前端及业务代码验收基线：`eb5a40feaf29882dab90098341f9939ad41c4356`；公开发布标记 `v1-apple-final-r13`。继续 main，不回退到旧基线。Cloudflare preview 47769080962、China container runtime 47769080946、MVP tests 47769080958 实际全部 success；Worker 26 pass / 0 fail；真实 Chromium 验收日志及截图 artifact 16037652826。CI 本地通过不等于生产部署。用户已触发原 Cloudflare 自动部署，但目前没有最新公网响应或部署成功证据；不新建付费服务，不索取密码或 Token，不修改其他项目。

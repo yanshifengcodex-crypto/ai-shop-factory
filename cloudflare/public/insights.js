@@ -1,7 +1,8 @@
 'use strict';
 (()=>{
  const search=document.getElementById('intelSearch'),cards=[...document.querySelectorAll('.intel-card[data-category]')],filters=[...document.querySelectorAll('[data-filter]')];
- const key='sf-intel-saved-v1';let filter='all',saved=new Set(),storageOK=true;
+ const key='sf-intel-saved-v1';let filter=new URLSearchParams(location.search).get('category')||'all',saved=new Set(),storageOK=true;
+ if(!filters.some(b=>b.dataset.filter===filter))filter='all';
  const valid=new Set(cards.map(c=>c.querySelector('[data-save]').dataset.save));
  try{const data=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(data))saved=new Set(data.filter(x=>valid.has(x)))}catch{storageOK=false}
  function persist(){try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{storageOK=false}if(!storageOK)document.getElementById('intelStorage').textContent='浏览器存储不可用；收藏仅保留到本页关闭。'}

@@ -3,7 +3,7 @@ const base='http://127.0.0.1:18765', auth={Authorization:'Basic '+btoa('shop:ci-
 async function get(path,authorized=true){return fetch(base+path,{headers:authorized?auth:{}})}
 async function post(path,data){return fetch(base+path,{method:'POST',headers:{...auth,Origin:base,'Content-Type':'application/json'},body:JSON.stringify(data)})}
 assert.equal((await get('/health',false)).status,200);
-assert.match(await (await get('/',false)).text(),/把生活里的/);
+assert.match(await (await get('/',false)).text(),/发现 AI 机会/);
 assert.match(await (await get('/admin',false)).text(),/登录商品工厂/);
 const login=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{Origin:base,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:'shop',password:'ci-local-test-password-123'})});assert.equal(login.status,303);const cookie=login.headers.get('Set-Cookie').split(';')[0];
 const fallback=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:'shop',password:'ci-local-test-password-123'})});assert.equal(fallback.status,303);assert.equal((await fetch(base+'/api/projects',{headers:{Cookie:cookie}})).status,200);

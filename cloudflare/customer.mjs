@@ -61,9 +61,9 @@ async function session(db,req,uid,keyHash,epoch=null){
  const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)'+(epoch?epochGuard:''),...args,...(epoch?[epoch.k,epoch.generation,now]:[]))]);
  return result[1].meta.changes===1?cookie(req,value,SESSION_TTL):null;
 }
-async function current(db,req){
+async function current(db,req,emailOnly=false){
  const t=token(req);if(!t)return null;
- return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?",await digest(t),Math.floor(Date.now()/1000)).first();
+ return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?"+(emailOnly?' AND e.uid IS NOT NULL':''),await digest(t),Math.floor(Date.now()/1000)).first();
 }
 function product(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)throw Error('商品不存在');return p}
 async function available(db,id){
@@ -95,7 +95,7 @@ const response=(json,data,status=200,setCookie)=>{const r=json(data,status);if(s
 // provider acceptance have passed. No credentials or provider access tokens are stored in D1.
 export function emailAuthConfig(env){
  const url=env.SHOP_AUTH_URL,key=env.SHOP_AUTH_PUBLIC_KEY;
- if(env.SHOP_AUTH_MODE!=='email'||env.SHOP_AUTH_SMTP_READY!=='1'||typeof url!=='string'||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/?$/.test(url)||typeof key!=='string'||key.length<20||key.length>4096||/[\r\n]/.test(key))return null;
+ if(!['email','email-only'].includes(env.SHOP_AUTH_MODE)||env.SHOP_AUTH_SMTP_READY!=='1'||typeof url!=='string'||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/?$/.test(url)||typeof key!=='string'||key.length<20||key.length>4096||/[\r\n]/.test(key))return null;
  return {origin:url.replace(/\/$/,''),key};
 }
 function authEmail(d){const email=field(d,'email',254).toLowerCase();if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Error('字段无效：email');return email}
@@ -246,14 +246,15 @@ async function linkEmailFlow(req,env,db,user,path,d,json){
 }
 
 export async function customer(req,env,{json,body}){
- const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method;
+ const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method,emailOnly=env.SHOP_AUTH_MODE==='email-only';
  if(!db)return json({error:'用户数据库未配置'},503);
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
  try{
   await initCustomers(db);
-  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),checkout_configured:commerceConfigured(env)})}
+  if(method==='GET'&&path==='catalog'){const u=await current(db,req,emailOnly);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:emailOnly?'email-only':env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),checkout_configured:commerceConfigured(env)})}
   if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json);
-  if(method==='POST'&&['register','login'].includes(path)){
+  if(emailOnly&&method==='POST'&&['register','login','email-link-start','email-link','rotate-key','delete-account'].includes(path))return json({error:'请使用新版邮箱账号服务'},403);
+   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'auth:'+ip,20,900))return json({error:'尝试过多，请15分钟后重试'},429);
    if(path==='register'){
@@ -273,7 +274,7 @@ export async function customer(req,env,{json,body}){
    const signed=await session(db,req,u.id,keyHash);if(!signed)return json({error:'密钥已变更，请重新登录'},409);
    return response(json,{user:u},200,signed);
   }
-  const user=await current(db,req);
+  const user=await current(db,req,emailOnly);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);

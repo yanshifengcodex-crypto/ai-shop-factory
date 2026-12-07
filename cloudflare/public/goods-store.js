@@ -3,17 +3,18 @@
 const $=id=>document.getElementById(id),msg=s=>$('goodsMsg').textContent=s;
 const node=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 let busy=false,epoch=0,snapshot=null,filter='all';
-const query=new URLSearchParams(location.search);let focus=query.get('kit')||'';if(!/^[a-f0-9-]{36}$/.test(focus))focus='';
+const query=new URLSearchParams(location.search);if(query.get('view')==='claimed')filter='claimed';let focus=query.get('kit')||'';if(!/^[a-f0-9-]{36}$/.test(focus))focus='';
 const search=$('goodsSearch'),filters=[...document.querySelectorAll('[data-goods-filter]')];
 function clearFocus(){focus='';$('goodsClearFocus').hidden=true}
-for(const b of filters)b.onclick=()=>{filter=b.dataset.goodsFilter;clearFocus();render(snapshot)};
+function setLibraryFilter(next){filter=next;clearFocus();render(snapshot)}
+for(const b of filters)b.onclick=()=>setLibraryFilter(b.dataset.goodsFilter);
 search.oninput=()=>{clearFocus();render(snapshot)};$('goodsClearFocus').onclick=()=>{clearFocus();filter='all';search.value='';render(snapshot)};
 async function api(path,d){const r=await fetch('/api/customer/'+path,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Error(r.status===401?'请先注册或登录个人空间':j.error||'操作失败');return j}
 async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message)}finally{busy=false}}
 function btn(t,fn,cls='secondary'){const b=node('button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
 function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function cell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
-async function file(id,format,version){const d=await api('goods-download',{id,version}),k=d.kit,base='toolkit-'+id.slice(0,8)+'-v'+d.version;
+async function file(id,format,version){const n=epoch,d=await api('goods-download',{id,version});if(n!==epoch)return;const k=d.kit,base='toolkit-'+id.slice(0,8)+'-v'+d.version;
  if(format==='csv')download(base+'.csv','\ufeff'+[['阶段','行动事项','状态','备注'],...k.rows].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
  else download(base+'.md','# '+k.title+'\n\n'+k.summary+'\n\n'+k.sections.map(s=>'## '+s.heading+'\n\n'+s.body).join('\n\n')+'\n\n## 使用限制\n\n'+k.limitations+'\n','text/plain;charset=utf-8');
  await refresh();msg('已请求下载 '+(format==='csv'?'行动表格':'使用指南'));
@@ -28,11 +29,11 @@ function render(d){if(!d)return;snapshot=d;const list=$('goodsCards'),items=d.go
  const link=node('a','查看商品内容预览','muted sf-kit-preview');link.href='/p/'+encodeURIComponent(g.id);copy.append(link);
  if(!g.claimed){controls.append(node('p','领取后可下载指南和行动表格。','sf-kit-delivery'),btn('免费领取',async()=>{if(!d.registered){document.dispatchEvent(new CustomEvent('sf-login-required',{detail:{view:'goods',message:'注册或登录后即可领取资料。'}}));return}await api('goods-claim',{id:g.id});await refresh();msg('领取成功')},'primary'))}
  else{
-  controls.append(node('p','交付内容：使用指南（Markdown）与行动表格（CSV）','sf-kit-delivery'));
+  controls.append(node('p','交付内容：使用指南（Markdown）与行动表格（CSV）','sf-kit-delivery'));if(g.delivered)controls.append(node('small','已获取过当前版本，可再次下载。','muted'));
   const downloads=node('div','','sf-kit-downloads');downloads.append(btn('下载使用指南 (.md)',()=>file(g.id,'md',g.version),'primary'),btn('下载行动表格 (.csv)',()=>file(g.id,'csv',g.version)));controls.append(downloads);
   const feedback=node('div','','sf-kit-feedback');feedback.append(node('small','使用反馈','muted'));
   const yes=btn(g.helpful===1?'有帮助 ✓':'有帮助',async()=>{await api('goods-feedback',{id:g.id,version:g.version,helpful:true});await refresh()}),no=btn(g.helpful===0?'需要改进 ✓':'需要改进',async()=>{await api('goods-feedback',{id:g.id,version:g.version,helpful:false});await refresh()});
-  yes.setAttribute('aria-pressed',String(g.helpful===1));no.setAttribute('aria-pressed',String(g.helpful===0));feedback.append(yes,no);controls.append(feedback);
+  if(!g.delivered){yes.disabled=true;no.disabled=true;feedback.append(node('small','请先获取当前版本内容，再提交反馈。','muted'))}yes.setAttribute('aria-pressed',String(g.helpful===1));no.setAttribute('aria-pressed',String(g.helpful===0));feedback.append(yes,no);controls.append(feedback);
   const versions=node('div','','sf-kit-versions');versions.id='kit-versions-'+g.id;versions.hidden=true;
   const toggle=btn('查看可下载历史版本',async()=>{if(!versions.hidden){versions.hidden=true;toggle.setAttribute('aria-expanded','false');return}const v=await api('goods-versions',{id:g.id});versions.replaceChildren();for(const item of v.versions){const row=node('div','','sf-kit-version-row');row.append(node('span','版本 '+item.version),btn('指南 v'+item.version,()=>file(g.id,'md',item.version)),btn('表格 v'+item.version,()=>file(g.id,'csv',item.version)));versions.append(row)}if(!v.versions.length)versions.append(node('p','暂无可下载的历史版本。','muted'));versions.hidden=false;toggle.setAttribute('aria-expanded','true')});toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',versions.id);controls.append(toggle,versions)
  }

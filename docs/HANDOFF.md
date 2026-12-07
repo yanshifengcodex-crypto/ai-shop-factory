@@ -1,5 +1,14 @@
 # AI Shop Factory｜项目完整交接
 
+## 2026-12-08 最新交付状态（优先于历史章节）
+- 用户要求直接持续开发到可交付，无须逐项确认。用户体验、页面交互、登录与收藏优先；Agent 后置，不继续增加无关板块。当前真实开发分支 `v2-email-only`，PR #2 草稿；main 仍为 bd1784a。不可把历史 V1.6 或旧 v2-product-redesign 视为当前目标。
+- 已核实 397a596 的 Cloudflare 47874930232（51/51 Worker、Chromium 收藏批量管理、搜索历史、跨设备）、China 47874930026、MVP 47874929958 全部成功。16878f0 单会话撤销与密码恢复界面的 China 47875824897 成功；Cloudflare 47875825046 仍运行、MVP 47875824996 排队。
+- 71ed486 / 5610f0f / 31abcca / 9aee14a / b90c70c：正式 Cloudflare 配置固定 email-only；国产 HTTPS 容器固定纯邮箱并透传认证配置，仅显式本地测试可使用 legacy。既有 D1 数据保留；正式 SMTP 就绪仍未设置。62b1878 / 47c5664：健康接口新增 auth_mode、email_auth_configured、registration_enabled（配置状态而非真实投递证明）。eaf015c / 19c9495：隔离本地正式模式 Chromium 门禁测试；不接触真实邮件服务。
+- ccd0396 / de5e20c / dcbed5d / 06829d1 / 399d5ad / 17992b3 / 5bfa3bd / e5a0484 / 2e1459f / 4150c5c / 7be088d：统一可关闭非模态操作提示，保留原页面可访问状态区域，避免覆盖点击；涉及账户、资料、订单、福利收藏、领取反馈、订阅、投稿、售后、发现偏好。40f2d96 增加 Chromium 保存资料及领取真实本地操作反馈测试。最新 Cloudflare 47877322363、China 47877322151、MVP 47877322270 查询时排队，尚未验证。
+- 实际核对 Supabase 项目 aedntklzkqaltjgbysxz：auth.users 总数0，confirmed0，confirmation_attempts0；仅聚合查询，未读取或修改个人凭据。用户曾确认配置网易 SMTP，但真实收信及六位 Token 模板未确认。公网首页与 /health 当前网页工具无法读取，不证明宕机；未合并或部署。
+- P0 出门条件：最新代码完整 CI 全绿；核对已存在 Cloudflare 生产部署权限、真实公开 HTTPS 响应及 D1 绑定；本人可控邮箱完成实际收信、验证、登录、重设、退出与会话隔离；检查完整移动端/桌面路径。无支付渠道与真实到账时保持未配置，不冒充已完成正式交易。没有新增费用。不能绕过需要用户本人收信/授权的步骤或索取密码、验证码。禁止把本地旧密钥夹具当正式账号体验。持续执行可执行的测试与修复，只有真实外部阻塞时才向用户说明。
+
+
 > **2026-12-07 16:07 最新用户决定：解除 V1.6 视觉冻结，V2 全产品重构。** 新开发分支 `v2-product-redesign`，计划与实际进度见 https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/v2-product-redesign/docs/V2_PRODUCT_REDESIGN.md 。目前 V2 未合并 main、未部署，保留 V1.6 公网作为旧体验；下一对话从 V2 分支核验 CI、真实邮箱认证、全量页面和产品功能，同时继续经营闭环。不能宣称 V2 公网可用或邮件真实送达。
 > **最新交接 / 2026-12-07 15:10 北京时间：用户已明确同意冻结 V1.6 前端，开启新聊天。以下最新决定优先于历史章节。**
 >

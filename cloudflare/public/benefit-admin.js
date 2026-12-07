@@ -51,7 +51,14 @@
  }
  $('catalogNew').onclick=()=>editDraft();$('catalogCancel').onclick=()=>{draftForm.reset();draftForm.hidden=true};
  draftForm.onsubmit=e=>{e.preventDefault();task(async()=>{const d=Object.fromEntries(new FormData(draftForm));d.version=Number(d.version);await api('/catalog/draft',d);draftForm.hidden=true;await refresh()})};
- async function refresh(){const [d,c]=await Promise.all([api(),api('/catalog')]);render(d);renderCatalog(c);status.textContent='经营数据已连接。'}
+ const issueLabels={expired:'活动已结束',broken_link:'官方链接失效',unexpected_cost:'出现意外费用',eligibility_changed:'领取资格变化',guide_outdated:'教程过时',other:'其他问题'},progressLabels={applying:'领取中',claimed:'自报已领取',blocked:'遇到困难'};
+ function renderReports(d){
+  const root=$('reportRows');root.replaceChildren();$('reportStatus').textContent=(d.items?.length||0)+' 组待核对反馈 · 用户自报数据';
+  const groups=new Map();for(const x of d.items||[]){if(!groups.has(x.id))groups.set(x.id,{issues:[],progress:[]});groups.get(x.id).issues.push(x)}for(const x of d.progress||[]){if(!groups.has(x.id))groups.set(x.id,{issues:[],progress:[]});groups.get(x.id).progress.push(x)}
+  for(const [id,data] of groups){const row=catalog.find(x=>x.id===id),item=row?.published||row?.draft,a=node('article',null,'benefit-card');a.dataset.reportId=id;a.append(node('h3',item?.title||id));if(data.progress.length)a.append(node('p',data.progress.map(p=>(progressLabels[p.state]||p.state)+' '+p.n).join(' · ')));if(item?.url){const link=node('a','核对官方来源 →');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';a.append(link)}for(const issue of data.issues){a.append(node('strong',(issueLabels[issue.reason]||issue.reason)+' · '+issue.n+' 条'));const b=node('button','已核对此类反馈','secondary');b.type='button';b.onclick=()=>{if(!confirm('确认已经核对相关反馈？此操作不会自动修改或重新发布福利。'))return;task(async()=>{await api('/reports/review',{id,reason:issue.reason,latest:issue.latest,confirm:true});await refresh()})};a.append(b)}root.append(a)}
+  if(!groups.size)root.append(node('p','暂无领取记录或待核对反馈。'));
+ }
+ async function refresh(){const [d,c,r]=await Promise.all([api(),api('/catalog'),api('/reports')]);render(d);renderCatalog(c);renderReports(r);status.textContent='经营数据已连接。'}
 
  async function task(fn){if(busy)return;busy=true;status.textContent='正在处理…';for(const id of ['agentRefresh','agentRun'])$(id).disabled=true;try{await fn()}catch(e){status.textContent=e.message}finally{busy=false;for(const id of ['agentRefresh','agentRun'])$(id).disabled=false}}
  $('agentRefresh').onclick=()=>task(refresh);$('agentRun').onclick=()=>task(async()=>{await api('/run',{});await refresh()});

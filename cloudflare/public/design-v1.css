@@ -475,3 +475,5 @@
 .sf-security summary{cursor:pointer;font-size:14px;font-weight:700}
 .sf-security p{font-size:13px;color:#5b6f61}.sf-security form{max-width:480px}
 @media(max-width:720px){#personalHistory{grid-template-columns:1fr}.sf-personal-history{padding:12px}.sf-personal-history .section-head{gap:5px}.sf-history-card{padding:10px}}
+
+.sf-bookmark-state{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 8px}.sf-bookmark-state p{flex:1;min-width:180px;margin:0!important}.sf-bookmark-state button{min-height:30px;padding:4px 10px;font-size:12px}.sf-public .intel-save[aria-pressed=true]{background:#e5ecdc;color:#235438;border-color:#a7bfa0}

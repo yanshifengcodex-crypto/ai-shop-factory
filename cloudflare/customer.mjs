@@ -3,7 +3,7 @@ import {listGoods,userGoods,initGoods} from './goods.mjs';
 import {attributionStatement} from './growth.mjs';
 import {consentStatement} from './ai.mjs';
 import {publicOffers,customerCommerce} from './commerce.mjs';
-import {recordEditorialFeedback} from './editorial.mjs';
+import {recordEditorialFeedback,editorialBookmarks} from './editorial.mjs';
 const COOKIE='sf_user',SESSION_TTL=7*86400,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const randomHex=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -108,6 +108,7 @@ export async function customer(req,env,{json,body}){
   const user=await current(db,req);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
+  if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
   if(method==='GET'&&path==='orders')return customerCommerce(db,env,uid,path,method,null,json);
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
   if(method==='GET'&&path==='library-history'){
@@ -151,6 +152,7 @@ export async function customer(req,env,{json,body}){
    return response(json,{ok:true},200,cookie(req,'',0));
   }
   if(!await limit(db,'write:'+uid,100,3600))return json({error:'本小时操作次数达到上限'},429);
+  if(path==='editorial-bookmarks'||path==='editorial-bookmarks-import')return editorialBookmarks(db,uid,path,method,d,json);
   if(path==='editorial-feedback')return recordEditorialFeedback(db,uid,d,json);
   if(path.startsWith('order-'))return customerCommerce(db,env,uid,path,method,d,json);
   if(path.startsWith('goods-'))return userGoods(db,uid,path,method,d,json);

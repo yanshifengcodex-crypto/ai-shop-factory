@@ -73,3 +73,39 @@ export async function editorialFeedbackSummary(db){
  const rows=(await db.prepare("SELECT e.category,COUNT(DISTINCT f.uid) voters,COUNT(DISTINCT CASE WHEN f.interest=1 THEN f.uid END) interested,COUNT(DISTINCT CASE WHEN f.interest=0 THEN f.uid END) not_interested FROM sf_editorial_feedback f JOIN sf_editorial e ON e.id=f.article WHERE e.state='published' GROUP BY e.category").all()).results;
  return {categories:rows,note:'注册账号主动反馈；非阅读人数或购买意愿，多个文章的正负反馈可能重叠'};
 }
+
+// Account bookmarks are private, independent of editorial feedback and browser guest storage.
+const bookmarkId=id=>typeof id==='string'&&(/^(intel-[1-6])$/.test(id)||/^edition-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id));
+async function initBookmarks(db){
+ await initEditorial(db);
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_bookmarks(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,article TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(uid,article))").run();
+}
+async function bookmarkList(db,uid){
+ return (await q(db,"SELECT b.article FROM sf_editorial_bookmarks b WHERE b.uid=? AND (b.article IN ('intel-1','intel-2','intel-3','intel-4','intel-5','intel-6') OR EXISTS(SELECT 1 FROM sf_editorial e WHERE 'edition-'||e.id=b.article AND e.state='published')) ORDER BY b.created DESC,b.article LIMIT 100",uid).all()).results.map(x=>x.article);
+}
+function insertBookmark(db,uid,id,now){
+ return q(db,"INSERT INTO sf_editorial_bookmarks SELECT ?,?,? WHERE (SELECT COUNT(*) FROM sf_editorial_bookmarks WHERE uid=?)<100 AND (? IN ('intel-1','intel-2','intel-3','intel-4','intel-5','intel-6') OR EXISTS(SELECT 1 FROM sf_editorial WHERE id=? AND state='published')) ON CONFLICT(uid,article) DO NOTHING",uid,id,now,uid,id,id.slice(8));
+}
+export async function editorialBookmarks(db,uid,path,method,d,json){
+ await initBookmarks(db);
+ if(method==='GET'&&path==='editorial-bookmarks')return json({items:await bookmarkList(db,uid),limit:100});
+ if(method!=='POST')return json({error:'操作无效'},405);
+ // Withdrawn content is not returned and is removed from the current user's saved collection on a write.
+ await q(db,"DELETE FROM sf_editorial_bookmarks WHERE uid=? AND article LIKE 'edition-%' AND NOT EXISTS(SELECT 1 FROM sf_editorial WHERE 'edition-'||id=article AND state='published')",uid).run();
+ if(path==='editorial-bookmarks'){
+  if(!bookmarkId(d?.id)||typeof d.saved!=='boolean')return json({error:'收藏参数无效'},400);
+  if(d.saved)await insertBookmark(db,uid,d.id,Math.floor(Date.now()/1000)).run();
+  else await q(db,'DELETE FROM sf_editorial_bookmarks WHERE uid=? AND article=?',uid,d.id).run();
+  const items=await bookmarkList(db,uid);
+  if(d.saved&&!items.includes(d.id))return json({error:'内容不可收藏或已达到100条上限'},409);
+  return json({items,limit:100});
+ }
+ if(path==='editorial-bookmarks-import'){
+  if(d?.confirm!==true||!Array.isArray(d.ids)||d.ids.length<1||d.ids.length>20||!d.ids.every(bookmarkId))return json({error:'每次可导入1至20条有效收藏，需明确确认'},400);
+  const ids=[...new Set(d.ids)],now=Math.floor(Date.now()/1000);
+  await db.batch(ids.map(id=>insertBookmark(db,uid,id,now)));
+  const items=await bookmarkList(db,uid);
+  return json({items,limit:100,accepted:ids.filter(x=>items.includes(x)).length,requested:ids.length});
+ }
+ return json({error:'操作无效'},404);
+}

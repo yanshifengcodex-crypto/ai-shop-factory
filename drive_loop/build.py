@@ -177,7 +177,28 @@ def make_files(day, topic, rows):
             "实践记录表.csv": csv_data([headers]), "填写示例.csv": csv_data([headers, ["虚构示例", "整理待办", "空列表", "返回空结果", "未测", "待验证", "无", "补测"]]),
             "资源来源清单.csv": csv_data(sources)}
 
-def build(day, out, prior=None, fetch=get_json, opportunity_fetch=public_query):
+def choose_research(day, feedback):
+    default = OPPORTUNITIES[day.toordinal() % len(OPPORTUNITIES)]
+    # Small, explicit heuristic: no feedback means exploration, not rejection.
+    mapping = {
+        "resource": ("learning-support", "AI 学习辅助服务", "AI learning course resources", OPPORTUNITIES[2][3]),
+        "guide": ("small-business-automation", "小团队重复工作自动化", "AI workflow practical tutorial", OPPORTUNITIES[0][3]),
+        "case": ("developer-tools", "独立开发工具", "AI indie business case study", OPPORTUNITIES[1][3]),
+        "opportunity": ("small-business-automation", "小团队重复工作自动化", "AI small business opportunities", OPPORTUNITIES[0][3])
+    }
+    rows = (feedback or {}).get("categories", [])
+    qualified = []
+    for r in rows if isinstance(rows,list) else []:
+        if not isinstance(r,dict) or r.get("category") not in mapping: continue
+        voters,yes,no = (r.get(k) for k in ("voters","interested","not_interested"))
+        if all(type(x) is int and x>=0 for x in (voters,yes,no)) and yes>=3 and voters>=yes and voters>=no and yes>no:
+            qualified.append((yes-no,yes,r["category"]))
+    if qualified:
+        _,_,category=max(qualified)
+        return mapping[category], {"mode":"feedback-priority","category":category,"note":"至少3位注册账号主动感兴趣且正向多于负向；不代表购买意愿"}
+    return default, {"mode":"explore","note":"反馈不足或未连接；按默认探索计划，不判定需求失败"}
+
+def build(day, out, prior=None, fetch=get_json, opportunity_fetch=public_query, feedback=None):
     prior = prior or {}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -206,7 +227,8 @@ def build(day, out, prior=None, fetch=get_json, opportunity_fetch=public_query):
         record["pack"] = pack.name
         record["pack_sha256"] = hashlib.sha256(pack.read_bytes()).hexdigest()
         (out / "promotion-review.md").write_text(f"# {topic[1]}｜七天实践路线\n\n我整理了一份原创练习导航、记录表与公开课程入口。先用匿名小任务验证输出、测量耗时，再决定下一步。原课程可在原站阅读。\n\n待审核：仅使用平台允许的分享方式；不得承诺收益、虚假互动或未经授权的站外引流。\n", encoding="utf-8")
-    opp = OPPORTUNITIES[day.toordinal() % len(OPPORTUNITIES)]
+    opp, selection = choose_research(day, feedback)
+    record['research_selection'] = selection
     try:
         evidence = opportunity_fetch(opp[2], day)
         opp_state = "public-leads" if evidence else "hypothesis-only"
@@ -224,6 +246,7 @@ if __name__ == "__main__":
     p.add_argument("--date", type=dt.date.fromisoformat, default=dt.datetime.now(ZoneInfo("Asia/Shanghai")).date())
     p.add_argument("--output", default="out")
     p.add_argument("--previous")
+    p.add_argument("--feedback")
     p.add_argument("--research-only", action="store_true", help="read-only catalog refresh; never regenerate a pack or change daily memory")
     a = p.parse_args()
     previous = json.loads(Path(a.previous).read_text(encoding="utf-8")) if a.previous else None
@@ -242,6 +265,7 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if previous and previous.get("date", "") >= a.date.isoformat():
         raise SystemExit("Prior day must be earlier; same-day runs require explicit replay in a separate test directory.")
-    r = build(a.date, a.output, previous)
+    feedback = json.loads(Path(a.feedback).read_text(encoding="utf-8")) if a.feedback and Path(a.feedback).is_file() else None
+    r = build(a.date, a.output, previous, feedback=feedback)
     print(json.dumps({k: r.get(k) for k in ("date", "topic", "state", "pack", "pack_sha256", "errors")}, ensure_ascii=False))
     print("Actual source links:", len(r["sources"]), "Opportunity:", r["opportunity"]["state"])

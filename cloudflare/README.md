@@ -12,3 +12,8 @@
 
 本地开发：进入 cloudflare，npm install，创建未提交的 .dev.vars（SHOP_PASSWORD=自己生成的强密码），npm run dev。D1 本地模拟数据库。npm test 执行基础认证和请求校验测试。
 未连接 Cloudflare 账户、未实际部署云端、未完成真实 D1 远程验收。免费套餐配额以官方为准。
+
+## 2026-12-07：原站发布与新版验收（优先）
+用户要求沿用已有 Cloudflare 服务，不切换 Render 或新增付费资源。既有 Worker ai-shop-factory，D1 shop-factory-preview，GitHub main，根目录 cloudflare。公网入口 https://ai-shop-factory.yanshifengcodex.workers.dev/ ，后台 /admin/evolution。登录 shop，使用原有 SHOP_PASSWORD Secret。
+- GitHub Cloudflare preview CI 通过只说明本地运行与测试通过，不代表生产部署。原站使用已有 Cloudflare Git 集成或 Dashboard 中既有 Worker 的 Builds/Deployments 发布 main 最新版本；保持当前 D1 数据库绑定与 Secret，核对 D1 ID 后再部署，不自动创建替代数据库、不覆盖数据。新版文件库 R2 绑定 MATERIAL_FILES 尚未配置，先保留真实未配置状态；不升级付费方案。真实生产发布权限目前未连接 ChatGPT。
+- GitHub Actions Public preview smoke 新增 V1 首页、资讯、CSS、SVG 和动态资讯 API 的原域名检查。仅在实际成功后告知新版可访问；它不验证精确 SHA、管理员登录、支付、网盘或 Cron。Render 未创建服务，domestic/ui-preview.mjs 是未启用的独立只读备用方案，不是部署目标。

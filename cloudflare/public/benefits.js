@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id),cards=$('benefitCards'),status=$('benefitStatus'),empty=$('benefitEmpty');
  const categories={cloud:'云服务器 / 部署',ai:'AI 模型 / 算力',data:'数据库 / 存储',dev:'开发 / 自动化',learn:'学习 / 学生'},types={ongoing:'长期免费',quota:'限量免费',trial:'限时试用',eligible:'资格专享'};
  const states={reachable:'来源可访问',redirect:'来源发生跳转，需复核',review_needed:'来源响应异常，需复核',unreachable:'来源暂不可访问',first_observation:'首次观察',unchanged:'片段未变化',changed:'片段变化，需复核'};
- const allowedHosts=new Set(['developers.cloudflare.com','docs.oracle.com','cloud.tencent.com','help.aliyun.com','ai.google.dev','modelscope.cn','supabase.com','docs.github.com','education.github.com','aws.amazon.com','developers.google.com','huggingface.co']);
+ const allowedHosts=new Set(['developers.cloudflare.com','docs.oracle.com','cloud.tencent.com','help.aliyun.com','ai.google.dev','modelscope.cn','supabase.com','docs.github.com','education.github.com','aws.amazon.com','developers.google.com','huggingface.co','docs.cloud.google.com']);
  let items=[],loading=false,available=false,referrals={},observations={},feedback={},ranking=[];
  let recordedFocus=null;
  const progressLabels={applying:'领取中',claimed:'已领取（本人记录）',blocked:'遇到困难',none:'未记录'},issueLabels={expired:'活动已结束',broken_link:'官方链接失效',unexpected_cost:'出现意外费用',eligibility_changed:'领取资格有变化',guide_outdated:'领取教程过时',other:'其他问题'};

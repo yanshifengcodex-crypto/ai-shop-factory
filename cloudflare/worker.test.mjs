@@ -691,3 +691,34 @@ test('Official referral manager requires operator authorization and explicit con
   assert.equal((await (await get('/api/benefits')).json()).referrals[id],undefined);
  }finally{DB.close()}
 });
+
+
+test('Benefit catalog separates drafts from published snapshots, enforces review and withdrawal',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const root='/api/admin/benefits/catalog',id='fixture-resource';
+ const post=(action,data,authHeaders=headers)=>worker.fetch(new Request(url+root+'/'+action,{method:'POST',headers:{...authHeaders,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const get=async()=> (await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items;
+ const draft={id,version:0,provider:'Local test fixture',title:'Synthetic benefit draft',category:'cloud',type:'trial',quota:'Only synthetic local test data',use:'Test catalog lifecycle',steps:'Review official eligibility',risk:'Not an actual offer',url:'https://developers.cloudflare.com/workers/platform/limits/'};
+ const checked={source_checked:true,quota_checked:true,cost_checked:true};
+ try{
+  assert.equal((await worker.fetch(new Request(url+root),env)).status,401);
+  assert.equal((await post('draft',draft,{})).status,401);
+  assert.equal((await post('draft',{...draft,url:'https://example.org/not-approved'})).status,400);
+  assert.equal((await post('draft',draft)).status,201);
+  assert.equal((await get()).length,9);
+  assert.equal((await post('publish',{id,version:1})).status,400);
+  assert.equal((await post('publish',{id,version:1,...checked})).status,200);
+  assert.equal((await get()).find(x=>x.id===id).title,draft.title);
+  assert.equal((await post('draft',{...draft,version:1})).status,409);
+  assert.equal((await post('draft',{...draft,version:2,title:'Second draft'})).status,201);
+  assert.equal((await get()).find(x=>x.id===id).title,draft.title);
+  assert.equal((await post('publish',{id,version:3,...checked})).status,200);
+  assert.equal((await get()).find(x=>x.id===id).title,'Second draft');
+  assert.equal((await post('draft',{...draft,version:4,expires:'2000-01-01'})).status,201);
+  assert.equal((await post('publish',{id,version:5,...checked})).status,400);
+  assert.equal((await post('withdraw',{id,version:5,confirm:true})).status,200);
+  assert.equal((await get()).some(x=>x.id===id),false);
+  assert.equal((await post('withdraw',{id:'cloudflare-workers',version:0,confirm:true})).status,200);
+  assert.equal((await get()).some(x=>x.id==='cloudflare-workers'),false);
+ }finally{DB.close()}
+});

@@ -76,6 +76,7 @@ async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS p
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(req.method==='GET'&&['/benefits','/benefits.js','/benefits.css'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
+  if(req.method==='GET'&&['/inbox','/inbox.js','/inbox.css'].includes(path))return asset(req,env,path==='/inbox'?'/inbox.html':path);
   if(req.method==='GET'&&['/search','/discovery.js','/discovery.css'].includes(path))return asset(req,env,path==='/search'?'/search.html':path);
   if(path==='/api/discovery'&&req.method==='GET'){if(!env.DB)return json({error:'搜索服务暂不可用'},503);const p=new URL(req.url).searchParams,q=p.get('q')||'',kind=p.get('kind')||'';if(q.length>100||!['','benefit','insight','resource','tool'].includes(kind))return json({error:'搜索条件无效'},400);try{return json(searchDiscovery(await discovery(env.DB),q,kind))}catch{return json({error:'搜索暂不可用'},503)}}
   if(path==='/api/benefits'&&req.method==='GET'){try{return json({...await publicBenefits(env.DB),...await benefitDaily(env.DB),feedback:await benefitActivitySummary(env.DB)})}catch{return json({error:'寻宝目录暂不可用'},503)}}

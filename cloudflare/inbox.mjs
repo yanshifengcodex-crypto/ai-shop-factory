@@ -42,7 +42,7 @@ export async function inboxSnapshot(db,uid,now=Date.now()){
  }
  // Review results are transactional service messages, not marketing subscriptions.
  const reports=(await q(db,'SELECT benefit,reason,updated FROM sf_benefit_reports WHERE uid=? AND reviewed=1 AND updated>=? ORDER BY updated DESC LIMIT 50',uid,after).all()).results;
- for(const r of reports){const x=benefits.find(b=>b.id===r.benefit);event('report:'+r.benefit+':'+r.updated,'report','你的福利反馈已核对',x?x.title:'相关资源已下架或过期','/benefits?view=progress',r.updated)}
+ for(const r of reports){const x=benefits.find(b=>b.id===r.benefit);event('report:'+r.benefit+':'+r.updated,'report','你的福利反馈已核对',x?x.title:'相关资源已下架或过期',x?'/benefits?id='+encodeURIComponent(x.id):'/benefits?view=progress',r.updated)}
  const seen=new Set((await q(db,'SELECT event FROM sf_inbox_read WHERE uid=? AND created>=?',uid,now-90*DAY).all()).results.map(x=>x.event));
  const messages=events.sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id)).slice(0,100).map(x=>({...x,read:seen.has(x.id)}));
  return {preferences:{topics:pref.topics.map(x=>x.topic),expiry:pref.expiry},messages,unread:messages.filter(x=>!x.read).length,limit:100,delivery:'in-app-on-visit'};
@@ -62,7 +62,8 @@ export async function userInbox(db,uid,path,method,d,json){
   if(!Array.isArray(d?.ids)||d.ids.length>100||d.ids.length<1||d.ids.some(x=>typeof x!=='string'||x.length>150))return json({error:'消息编号无效'},400);
   const snapshot=await inboxSnapshot(db,uid,now),allowed=new Set(snapshot.messages.map(x=>x.id)),ids=[...new Set(d.ids)];
   if(ids.some(x=>!allowed.has(x)))return json({error:'消息已更新，请刷新'},409);
-  await db.batch([q(db,'DELETE FROM sf_inbox_read WHERE uid=? AND created<?',uid,now-90*DAY),...ids.map(x=>q(db,'INSERT INTO sf_inbox_read VALUES(?,?,?) ON CONFLICT(uid,event) DO NOTHING',uid,x,now))]);
+  await q(db,'DELETE FROM sf_inbox_read WHERE uid=? AND created<?',uid,now-90*DAY).run();
+  for(let i=0;i<ids.length;i+=40)await db.batch(ids.slice(i,i+40).map(x=>q(db,'INSERT INTO sf_inbox_read VALUES(?,?,?) ON CONFLICT(uid,event) DO NOTHING',uid,x,now)));
   return json(await inboxSnapshot(db,uid,now));
  }
  return json({error:'操作无效'},404);

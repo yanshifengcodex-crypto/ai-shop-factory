@@ -39,6 +39,7 @@
   finally{writing=false;render();$('benefitManageStatus').textContent=message;updateCollection(message)}
  }
  function updateCollection(message=''){
+  if(message)document.dispatchEvent(new CustomEvent('sf-feedback',{detail:{message}}));
   const returnPath=location.pathname+location.search; $('benefitSignIn').href='/account?return='+encodeURIComponent(returnPath);
   const active=new Set(items.map(x=>x.id)),count=[...saved].filter(x=>active.has(x)).length;
   $('benefitSavedCount').textContent=String(count);
@@ -58,7 +59,7 @@
  }
  async function activityApi(path,data){const r=await fetch('/api/customer/'+path,{cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});const d=await r.json();if(!r.ok){const e=Error(d.error||'领取记录连接失败');e.status=r.status;throw e}if(!Array.isArray(d.progress)||!Array.isArray(d.reports))throw Error('领取记录异常');return d}
  async function connectActivity(){activity=null;if(mode!=='account')return;try{activity=await activityApi('benefit-activity')}catch(e){$('benefitActivityStatus').textContent='领取记录暂不可用，请刷新重试。';if(e.status===401){mode='error';saved=new Set()}}}
- async function writeActivity(path,data){if(mode!=='account'||!activity||activityBusy||writing||loading)return;activityBusy=true;let message='';try{activity=await activityApi(path,data);message=path==='benefit-report'?'反馈已提交，等待小拾核对。':'已保存你的领取记录。'}catch(e){message=e.message;if(e.status===401){activity=null;mode='error';saved=new Set()}}finally{activityBusy=false;render();$('benefitActivityStatus').textContent=message}}
+ async function writeActivity(path,data){if(mode!=='account'||!activity||activityBusy||writing||loading)return;activityBusy=true;let message='';try{activity=await activityApi(path,data);message=path==='benefit-report'?'反馈已提交，等待小拾核对。':'已保存你的领取记录。'}catch(e){message=e.message;if(e.status===401){activity=null;mode='error';saved=new Set()}}finally{activityBusy=false;render();$('benefitActivityStatus').textContent=message;if(message)document.dispatchEvent(new CustomEvent('sf-feedback',{detail:{message}}))}}
  function activityPanel(item){
   const section=make('section',null,'benefit-claim-guide benefit-activity');section.append(make('h4','我的领取进度'));
   const current=activity?.progress.find(x=>x.id===item.id),report=activity?.reports.find(x=>x.id===item.id);

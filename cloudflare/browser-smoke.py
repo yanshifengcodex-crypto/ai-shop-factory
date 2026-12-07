@@ -206,13 +206,69 @@ def main():
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.set_viewport_size({'width':390,'height':844})
+        # First connection failure is simulated; recovery uses actual local Worker.
+        a.route('**/api/customer/catalog',lambda route:route.fulfill(status=503,content_type='application/json',body='{"error":"本地故障注入"}'))
         a.goto(BASE+'/account')
+        expect(a.locator('#accountRetry')).to_be_visible()
+        expect(a.locator('#register button.primary')).to_be_disabled()
+        expect(a.locator('#login button.primary')).to_be_disabled()
+        a.unroute('**/api/customer/catalog')
+        requests=[]
+        a.on('request',lambda r:requests.append(r.url) if r.url==BASE+'/api/customer/catalog' else None)
+        a.locator('#accountRetry').click()
         expect(a.locator('#accountReady')).to_contain_text('账号服务已就绪')
+        expect(a.locator('#login button.primary')).to_be_enabled()
+        assert len(requests)==1,requests
         a.screenshot(path='account-mobile.png',full_page=True)
+        # Existing published fixture from smoke.mjs: a guest must authenticate before claiming.
+        a.goto(BASE+'/resources')
+        expect(a.locator('#goodsCards .card').first).to_be_visible()
+        a.locator('#goodsCards .card').first.get_by_role('button',name='免费领取').click()
+        expect(a.locator('#my')).to_be_visible()
+        expect(a.locator('#notice')).to_contain_text('登录后即可领取资料')
+        # Format-correct but wrong synthetic key must be rejected; no key is recorded in logs.
+        a.locator('#login [name=access_key]').fill('sf_'+'0'*64)
+        a.locator('#toggleLoginKey').click()
+        expect(a.locator('#loginKey')).to_have_attribute('type','text')
+        a.locator('#toggleLoginKey').click()
+        expect(a.locator('#loginKey')).to_have_attribute('type','password')
+        with a.expect_response(lambda r:r.url==BASE+'/api/customer/login' and r.request.method=='POST') as denied:
+            a.locator('#login button.primary').click()
+        assert denied.value.status==401
+        expect(a.locator('#notice')).to_contain_text('登录密钥无效')
+        expect(a.locator('#accountBadge')).to_have_text('游客')
+        assert a.request.get(BASE+'/api/customer/me').status==401
         a.locator('#login [name=access_key]').fill(key)
-        a.locator('#login button').click()
+        a.locator('#login button.primary').click()
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         expect(a.locator('#myToolCount')).to_have_text('0')
+        expect(a.locator('#accountResumeButton')).to_be_enabled()
+        expect(a.locator('#loginKey')).to_have_value('')
+        assert not a.evaluate("(key)=>JSON.stringify(localStorage).includes(key)||JSON.stringify(sessionStorage).includes(key)",key)
+        a.locator('#accountResumeButton').click()
+        expect(a.locator('#goods')).to_be_visible()
+        card=a.locator('#goodsCards .card').first
+        expect(card.get_by_role('button',name='免费领取')).to_be_visible()
+        card.get_by_role('button',name='免费领取').click()
+        expect(a.locator('#goodsMsg')).to_contain_text('领取成功')
+        expect(a.locator('#myGoodsCount')).to_have_text('1')
+        with a.expect_download() as guide_download:
+            card.get_by_role('button',name='下载使用指南 (.md)',exact=True).click()
+        assert guide_download.value.suggested_filename.endswith('.md')
+        assert len(guide_download.value.path().read_bytes())>100
+        expect(a.locator('#goodsMsg')).to_contain_text('已请求下载')
+        with a.expect_download() as csv_download:
+            card.get_by_role('button',name='下载行动表格 (.csv)',exact=True).click()
+        assert csv_download.value.suggested_filename.endswith('.csv')
+        assert '行动事项' in csv_download.value.path().read_text(encoding='utf-8-sig')
+        expect(a.locator('#goodsMsg')).to_contain_text('已请求下载')
+        # A separate browser has no access to the first account's resources.
+        anonymous=browser.new_page()
+        assert anonymous.request.get(BASE+'/api/customer/me').status==401
+        assert anonymous.request.get(BASE+'/api/customer/goods').status==401
+        assert anonymous.request.get(BASE+'/api/customer/entries?product=home').status==401
+        anonymous.close()
+        print('PASS account initialization recovery, wrong key rejection, secure input, login continuation, free claim and actual file downloads')
         a.goto(BASE+'/tools')
         expect(a.locator('#cards .card').first).to_be_visible()
         a.locator('#cards .card').first.locator('button').click()
@@ -223,8 +279,12 @@ def main():
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
         a.locator('#logout').click()
         expect(a.locator('#accountBadge')).to_have_text('游客')
+        assert a.request.get(BASE+'/api/customer/me').status==401
+        expect(a.locator('#entries')).to_be_empty()
+        expect(a.locator('#keyBox')).to_be_hidden()
+        expect(a.locator('#login button.primary')).to_be_enabled()
         a.locator('#login [name=access_key]').fill(key)
-        a.locator('#login button').click()
+        a.locator('#login button.primary').click()
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         a.locator('#claimed button').first.click()
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
@@ -238,7 +298,20 @@ def main():
         a.goto(BASE+'/account')
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         expect(a.locator('#myToolCount')).to_have_text('1')
+        expect(a.locator('#myGoodsCount')).to_have_text('1')
         a.set_viewport_size({'width':1440,'height':1080})
         a.screenshot(path='account-desktop.png',full_page=True)
+        # Delete only the temporary test account created in this browser run.
+        a.locator('.danger summary').click()
+        a.locator('#deleteAccount [name=access_key]').fill(key)
+        a.locator('#deleteAccount [name=confirm]').check()
+        a.once('dialog',lambda dialog:dialog.accept())
+        a.locator('#deleteAccount button').click()
+        expect(a.locator('#notice')).to_contain_text('账号已删除')
+        expect(a.locator('#accountBadge')).to_have_text('游客')
+        assert a.request.get(BASE+'/api/customer/me').status==401
+        response=a.request.post(BASE+'/api/customer/login',data={'access_key':key},headers={'Origin':BASE})
+        assert response.status==401
+        print('PASS logout, login persistence, account deletion and deleted credential rejection')
         browser.close()
 if __name__=='__main__':main()

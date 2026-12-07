@@ -163,3 +163,11 @@
 - 官方证据：https://developers.cloudflare.com/d1/platform/pricing/ （读写额度）及 https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/ （超额查询失败）；https://docs.cloud.google.com/free/docs/free-cloud-features?hl=zh-CN 与 https://cloud.google.com/vpc/network-pricing （区域、规格与额外费用）；https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits （公开仓库免费、限制商业站点用途）；https://huggingface.co/docs/hub/spaces-overview （静态免费，新建计算型通常需要付费计划）。另核对 https://help.aliyun.com/zh/model-studio/new-free-quota 与 https://www.modelscope.cn/magicube/usage，保留原保守说明，未批量刷新其他资源的核对日期。
 - 8168988 / a13924e：更新资源总数、分类筛选、搜索、推荐及指南风险断言，不降低功能验收。最新 CI Cloudflare 47870007638、China 47870007711、MVP 47870007574 运行中。
 - 公网 /health 与 /api/benefits 本次网页工具仍无法访问，未核实生产状态。真实邮箱、正式支付、生产运营及收益仍待验证。未新增费用，不开通新云资源，不扩展统一 Agent，PR #2 未合并。
+
+
+## 2026-12-08 第二十一至二十二轮：用户交互优先、登录续接与个人资料
+- 用户明确当前以用户交互、页面设计、登录、收藏及各项用户功能为核心；内容研究/生产与自主经营后置至统一 Agent。保持真实内容边界，不继续追求资源数量。
+- 5d7395b / 74c4403 / 6a2d39e / c73e903 / 4e78573 / 90eb06e / 218f188 / 9acbd24 / aa9b281 / 97cf137：首次加载隐藏旧版表单；福利详情、消息、发现、投稿及售后登录返回保留站内白名单路径、资源/订单上下文；邮箱成功后返回，已有会话可继续，访客可返回不登录；拦截外部/管理端跳转；发送注册验证码后60秒重发倒计时。真实邮箱尚未验证。
+- 19d578b 的 Cloudflare 47871131792：51/51 Worker 通过，浏览器福利显示12/13失败。定位前端官方域名白名单缺 docs.cloud.google.com；4fcbe65 修复，Cloudflare 47872559694 尚运行，China 47872559821 成功。不能宣称全站已通过。
+- 6376b6f / d969bc6 / 0c4c2f7 / b08b1b2 / 0c0a67e / 5680ad9 / 2d1b767 / b810564 / 4feda33 / b2dc536 / 2b6ba01 / a3019e8 / 17dd2f0 / 8c9b952 / 7fb1a43：新增账号私有头像偏好（昵称首字及6款内置样式，不上传照片或请求外部图像），个人资料原子写入、共享导航头像和未读角标，账号隔离、注销/退出时清除、恢复页面和可见时刷新；站内消息阅读后更新角标。导航摘要仅返回当前用户昵称、头像及未读数，失败不伪造未读。
+- 3c16e10 / fd3ee5a：专项后端与 Chromium 测试账号隔离、头像保存、跨设备同步、访客不显示私人头像及未读、已读角标清除。Cloudflare 47873112413、China 47873112479、MVP 47873112402 查询时排队。PR #2 尚未合并，未部署公网，真实邮箱/支付仍待验收；无新增付费服务。后续优先收藏体验、操作反馈、个人设置及完整用户路径，不扩大 Agent。

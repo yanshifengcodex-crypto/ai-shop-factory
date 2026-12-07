@@ -5,6 +5,15 @@
 >
 > **新对话首要任务**：核实原域名 `/health` 与最新标记、实际用户页面及授权条件下的临时账号业务验收；其后转向两条经营闭环，不再无限迭代 CSS。未经授权的外部渠道、真实支付、真实收益和生产数据操作不冒充完成。用户希望自主推进、尽量无需逐项确认；必要的合法授权不可绕过。
 
+
+## 2026-12-07 V1.6 冻结后第一轮经营开发（最新）
+- V1.6 前端和 Cloudflare 架构不变。本轮原公网 /health 和首页分别经容器及网页读取均无法取得响应（容器 DNS 解析失败，网页工具不可访问）；连接浏览器需要原始浏览器上下文，当前不可用；未发现可用 Cloudflare 管理插件。不能据此认定网站宕机或自动部署成功。未改生产数据库、未新建服务、未索取凭据。
+- Loop A：441a113 实现 drive_loop/demand_research.py 的需求驱动原创行动资料 ZIP，覆盖七类需求，考研到期自动切换就业等其他有效需求；真实字节读回和 SHA256 清单、原始链接而非第三方文件、来源可达性未重新核验标记、待审状态。3607290 添加3项测试，Drive-first 47770628630 和 MVP 47770628634 均 success，23项经营测试通过。
+- Loop B：545bce6 实现 drive_loop/experiments.py 的三类本地原型工具候选包（账目核对、数据校验、答案核验），独立标准库 Python CLI、JSON示例、预期输出、说明、哈希清单，输入1MiB和每组10000条限制；dea3f5a 增加实际解包运行及异常输入检查。Drive-first 47770885930 / MVP 47770886110 均 success，经营测试24/24。测试使用合成数据，非真实客户试用、公开发布或成交。
+- 实际运行 47770885930 获取8条公开资源线索，anthropics/courses anchor unavailable；同日需求/原型记录已保留，没有重新生成当日经营包。研究同步日志明确 blocked：SHOP_SYNC_ORIGIN 或独立 scoped secret 未配置，不能视为已同步生产。新增 ZIP/CLI 在CI实际生成、读取和执行，尚未通过新一日经营运行生成正式候选产物或人工质量审核，不算交付。
+- 下一顺序：公网发布标记及生产D1、用户流程真实验收；已有权限下确认研究同步与私有R2，再审核并交付原创候选、真实渠道回执与归因；新一日调度观察需求资料包/原型候选输出，推动真实试用反馈，再依证据调整选题。无合法渠道授权、商户资质、真实到账凭证不计商业完成。继续免费资源优先、视觉冻结、禁止重复此前被阻断工作流操作。
+
+
 ## 最新基线与接续清单（优先于旧章节）
 1. 设计已冻结：用户确认的暖白/森林绿 V1 原稿体系，仓库级 Apple Design 与 Animation Performance skills（MIT、固定版本），18个页面/模块累计优化，实际 Chromium 双端、320px 主导航、44px 触控、减少动画、键盘导航等验收。V1.5 高清705×243原稿裁切及资料下载分区/历史版本已验收。V1.6 修复后台短页面靠顶、按路由加载情报、需求字数重置。除真实缺陷、可访问性或业务必要变更外，停止视觉微调。
 2. 代码及真实验收：https://github.com/yanshifengcodex-crypto/ai-shop-factory/commit/eb5a40feaf29882dab90098341f9939ad41c4356 ；https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/47769080962 ；截图 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/47769080962/artifacts/16037652826 。设计详情 `docs/design/v1-approved/APPLE_POLISH.md`、`APPLE_WORKSPACES.md`、`APPLE_VISUAL_AUDIT.md`、`ASSETS.md`。V1.6截图已生成，最后一轮截图尚未逐张人工复核；V1.5已检查桌面/手机联系表。完整原始三张PNG尚未归档Git，非像素级100%还原；未实测生产LCP/INP。

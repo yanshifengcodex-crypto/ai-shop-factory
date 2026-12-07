@@ -34,6 +34,12 @@ export async function adminEditorial(db,path,method,d,json){
   const r=await q(db,"INSERT INTO sf_editorial SELECT ?,?,?,?,?,?,?,?,?, 'draft',?,NULL WHERE (SELECT COUNT(*) FROM sf_editorial)<200 ON CONFLICT(source,title) DO NOTHING",id,x.category,x.title,x.summary,x.action,x.risk,x.source,x.source_label,x.day,Math.floor(Date.now()/1000)).run();
   return r.meta.changes?json({id},201):json({error:'同来源标题已存在或达到200条上限'},409);
  }
+ if(path==='/api/admin/editorial/edit'){
+  if(typeof d?.id!=='string'||!/^[-a-f0-9]{36}$/.test(d.id))return json({error:'编号无效'},400);
+  let x;try{x=validateEditorial(d)}catch{return json({error:'请检查分类、日期、来源和内容长度'},400)}
+  const r=await q(db,"UPDATE sf_editorial SET category=?,title=?,summary=?,action=?,risk=?,source=?,source_label=?,day=? WHERE id=? AND state='draft'",x.category,x.title,x.summary,x.action,x.risk,x.source,x.source_label,x.day,d.id).run();
+  return r.meta.changes?json({ok:true}):json({error:'只有待审核草稿可以修改'},409);
+ }
  if(path==='/api/admin/editorial/import'){
   // Explicitly import the research artifact, not arbitrary published content.
   if(!d||d.published!==false||!Array.isArray(d.items)||d.items.length!==1||d.state!=='review-required')return json({error:'仅接收单条待审核研究产物'},400);

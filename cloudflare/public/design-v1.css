@@ -430,3 +430,36 @@
 .sf-public .sf-illustration[data-art="3"]::after{background-position:60% center}
 .sf-public .sf-illustration[data-art="4"]::after{background-position:80% center}
 .sf-public .sf-illustration[data-art="5"]::after{background-position:100% center}
+
+/* V1 account experience: real session states, no mock identity providers. */
+.sf-public .sf-account-page{max-width:1100px;margin:0 auto!important;padding:24px 28px!important}
+.sf-account-status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sf-account-status button{min-height:32px;padding:5px 10px;font-size:12px}
+.sf-public .sf-account-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;overflow:hidden;padding:0;background:#f1eee4;border:1px solid #e8e3d7}
+.sf-public .sf-account-intro>div{padding:24px}
+.sf-public .sf-account-intro h3{font-size:clamp(23px,2.8vw,35px);letter-spacing:-.055em;line-height:1.3;margin:5px 0 8px;color:#163a29}
+.sf-public .sf-account-intro img{width:100%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 12%)}
+.sf-public .sf-account-intro .eyebrow{font-size:11px;color:#607953}
+.sf-account-benefits{display:flex;gap:6px;flex-wrap:wrap;margin-top:15px}
+.sf-account-benefits span{font-size:11px;color:#345b42;border:1px solid #ccd7c1;background:#f3f5eb;border-radius:20px;padding:4px 9px}
+.sf-account-explainer{font-size:13px;color:#526459}
+.sf-public .auth-grid{gap:15px}
+.sf-public .auth-grid form{display:flex;flex-direction:column;align-items:stretch;background:var(--sf-paper);padding:20px;border-radius:13px;box-shadow:0 2px 8px #383c2310}
+.sf-public .auth-grid h3{margin:3px 0 0;font-size:23px}
+.sf-public .auth-grid form>p.muted{font-size:13px;margin:0 0 8px}
+.sf-public .auth-grid form>.primary{margin-top:auto;min-height:43px}
+.sf-public .auth-grid form .check{margin-bottom:16px}
+.sf-key-input{display:flex;align-items:stretch;gap:6px;margin:0}
+.sf-key-input input{flex:1;min-width:0;margin:0!important}
+.sf-key-input button{min-width:57px;padding:6px 10px;white-space:nowrap}
+.sf-auth-help{font-size:12px;color:#5c6c61;margin:7px 0 16px;line-height:1.55}
+.sf-member-profile{display:flex;gap:12px;align-items:center;min-width:0}
+.sf-member-profile p{margin:0}
+.sf-member-profile #welcome{font-weight:750;font-size:22px;overflow-wrap:anywhere}
+.sf-member-profile .muted{font-size:12px}
+.sf-public .member-head{background:#eff2e9;border:1px solid #e0e5d8;border-radius:12px;padding:16px}
+.sf-account-resume{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #cddbc6;background:#eaf1e5;border-radius:10px;margin:12px 0}
+.sf-account-resume span{font-size:14px;color:#2f573d;font-weight:650}
+.sf-public .keybox{border-radius:12px;background:#f5efdf;border-color:#e2d1ab}
+.sf-public .keybox code{font-size:13px}
+@media(max-width:720px){.sf-public .sf-account-page{padding:15px!important}.sf-public .sf-account-intro{grid-template-columns:1fr}.sf-public .sf-account-intro>div{padding:17px}.sf-public .sf-account-intro img{height:116px;mask-image:none}.sf-public .auth-grid form{padding:16px}.sf-member-profile #welcome{font-size:18px}.sf-public .member-head{align-items:flex-start;flex-wrap:wrap}.sf-account-resume{align-items:flex-start;flex-direction:column}}

@@ -570,3 +570,36 @@ test('V2 password reset invalidates old app sessions and delayed login responses
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_epochs WHERE blocked_until=0').first()).n,1);
  }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
 });
+
+
+test('Email-only mode refuses legacy registration, login, migration and old cookies without deleting data',async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;
+ const env={DB,SHOP_PASSWORD:secret};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ try{
+  const old=await send('register',{nickname:'Local legacy fixture',agree:true});assert.equal(old.status,201);const oldCookie=cookie(old),oldAccount=await old.json();
+  assert.equal((await send('claim',{product:'home'},oldCookie)).status,200);
+  Object.assign(env,{SHOP_AUTH_MODE:'email-only',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'});
+  const catalog=await (await send('catalog',undefined,oldCookie)).json();assert.equal(catalog.auth_mode,'email-only');assert.equal(catalog.registered,false);assert.equal(catalog.email_auth_ready,false);
+  assert.equal((await send('register',{nickname:'Fixture',agree:true})).status,403);
+  assert.equal((await send('login',{access_key:oldAccount.access_key})).status,403);
+  assert.equal((await send('me',undefined,oldCookie)).status,401);
+  for(const path of ['email-link-start','email-link','rotate-key','delete-account'])assert.equal((await send(path,{},oldCookie)).status,403);
+  assert.equal((await send('email-login',{email:'fixture@example.com',password:'fixture-password-123'})).status,503);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_events WHERE uid=? AND claimed IS NOT NULL').bind(oldAccount.user.id).first()).n,1);
+  env.SHOP_AUTH_SMTP_READY='1';
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,env.SHOP_AUTH_URL);
+   if(u.pathname==='/auth/v1/token')return Response.json({access_token:'synthetic-email-only-token'});
+   if(u.pathname==='/auth/v1/user')return Response.json({id:'12345678-1234-4234-8234-123456789abc',email:'fixture@example.com',email_confirmed_at:'2026-12-07T00:00:00Z'});
+   throw Error('Unexpected fixture call');
+  };
+  const fresh=await send('email-login',{email:'fixture@example.com',password:'fixture-password-123'});assert.equal(fresh.status,200);const newCookie=cookie(fresh),account=await fresh.json();
+  assert.equal(account.user.auth_method,'email');assert.notEqual(account.user.id,oldAccount.user.id);
+  assert.equal((await send('me',undefined,newCookie)).status,200);
+  assert.equal((await send('me',undefined,oldCookie)).status,401);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n,2);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});

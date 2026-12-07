@@ -38,7 +38,8 @@ export async function prepareOffers(db,validate,now=Math.floor(Date.now()/1000))
 }
 export async function publicOffers(db,uid){
  await initCommerce(db);
- return (await q(db,"SELECT o.id,o.gid,o.title,o.summary,o.price,o.state,o.terms,r.id order_id,r.state order_state FROM sf_offers o LEFT JOIN sf_orders r ON r.offer_id=o.id AND r.uid=? WHERE o.state='active' OR r.id IS NOT NULL ORDER BY o.created DESC LIMIT 50",uid||'').all()).results;
+ const rows=(await q(db,"SELECT o.id,o.gid,o.title,o.summary,o.price,o.state,o.terms,o.payload,r.id order_id,r.state order_state FROM sf_offers o LEFT JOIN sf_orders r ON r.offer_id=o.id AND r.uid=? WHERE o.state='active' OR r.id IS NOT NULL ORDER BY o.created DESC LIMIT 50",uid||'').all()).results;
+ return rows.map(({payload,...o})=>{let preview=null;try{const kit=JSON.parse(payload);preview={headings:kit.sections.slice(0,10).map(s=>String(s.heading)),rows:kit.rows.length,limitations:String(kit.limitations||'')}}catch{}return {...o,preview}});
 }
 export async function customerCommerce(db,env,uid,path,method,d,json){
  await initCommerce(db);

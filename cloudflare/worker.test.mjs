@@ -751,6 +751,15 @@ test('Treasure bookmarks are account-private, explicitly imported, idempotent an
   const imported=await (await send('benefit-bookmarks-import',{ids:['oracle-compute','nonexistent-fixture'],confirm:true},b)).json();
   assert.equal(imported.accepted,1);assert.equal(imported.requested,2);assert.deepEqual(await list(b),['oracle-compute']);
   assert.equal((await send('benefit-bookmarks',{id:'nonexistent-fixture',saved:true},a)).status,409);
+  assert.equal((await send('benefit-bookmarks-remove',{ids:['oracle-compute'],confirm:true})).status,401);
+  assert.equal((await send('benefit-bookmarks-remove',{ids:['cloudflare-workers'],confirm:false},a)).status,400);
+  assert.equal((await send('benefit-bookmarks',{id:'oracle-compute',saved:true},a)).status,200);
+  const batch=await (await send('benefit-bookmarks-remove',{ids:['oracle-compute','oracle-compute','nonexistent-fixture'],confirm:true},a)).json();
+  assert.equal(batch.removed,1);assert.deepEqual(batch.items,['cloudflare-workers']);
+  assert.deepEqual(await list(b),['oracle-compute']);
+  assert.equal((await send('benefit-bookmarks-remove',{ids:['oracle-compute'],confirm:true},a)).status,200);
+  assert.deepEqual(await list(b),['oracle-compute']);
+
   assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits/catalog/withdraw',{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify({id:'cloudflare-workers',version:0,confirm:true})}),env)).status,200);
   assert.deepEqual(await list(a),[]);assert.deepEqual(await list(b),['oracle-compute']);
   assert.equal((await send('benefit-bookmarks',{id:'cloudflare-workers',saved:true},a)).status,409);

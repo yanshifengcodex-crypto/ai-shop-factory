@@ -3,7 +3,9 @@
  const categories={cloud:'云服务器 / 部署',ai:'AI 模型 / 算力',data:'数据库 / 存储',dev:'开发 / 自动化',learn:'学习 / 学生'},types={ongoing:'长期免费',quota:'限量免费',trial:'限时试用',eligible:'资格专享'};
  const states={reachable:'来源可访问',redirect:'来源发生跳转，需复核',review_needed:'来源响应异常，需复核',unreachable:'来源暂不可访问',first_observation:'首次观察',unchanged:'片段未变化',changed:'片段变化，需复核'};
  const allowedHosts=new Set(['developers.cloudflare.com','docs.oracle.com','cloud.tencent.com','help.aliyun.com','ai.google.dev','modelscope.cn','supabase.com','docs.github.com','education.github.com','aws.amazon.com','developers.google.com','huggingface.co']);
- let items=[],loading=false,available=false,referrals={},observations={};
+ let items=[],loading=false,available=false,referrals={},observations={},feedback={};
+ const progressLabels={applying:'领取中',claimed:'已领取（本人记录）',blocked:'遇到困难',none:'未记录'},issueLabels={expired:'活动已结束',broken_link:'官方链接失效',unexpected_cost:'出现意外费用',eligibility_changed:'领取资格有变化',guide_outdated:'领取教程过时',other:'其他问题'};
+ let progressOnly=new URL(location.href).searchParams.get('view')==='progress',activity=null,activityBusy=false;
  const savedKey='sf-benefit-saved-v1',idPattern=/^[a-z0-9][a-z0-9-]{2,39}$/;
  let localSaved=new Set(),saved=new Set(),mode='loading',savedOnly=new URL(location.href).searchParams.get('view')==='saved',writing=false,storageOK=true;
  let focusId=new URL(location.href).searchParams.get('id');if(!idPattern.test(focusId||''))focusId=null;
@@ -12,7 +14,8 @@
  function updateCollection(message=''){
   const active=new Set(items.map(x=>x.id)),count=[...saved].filter(x=>active.has(x)).length;
   $('benefitSavedCount').textContent=String(count);
-  $('benefitAll').setAttribute('aria-pressed',String(!savedOnly));$('benefitSaved').setAttribute('aria-pressed',String(savedOnly));
+  $('benefitAll').setAttribute('aria-pressed',String(!savedOnly&&!progressOnly));
+  $('benefitProgress').setAttribute('aria-pressed',String(progressOnly));$('benefitProgress').disabled=mode==='loading'||mode==='error'||activityBusy||writing;$('benefitProgressCount').textContent=String(activity?.progress?.length||0);$('benefitSaved').setAttribute('aria-pressed',String(savedOnly));
   $('benefitSaved').disabled=mode==='loading'||mode==='error'||writing;
   $('benefitImport').hidden=mode!=='account'||![...localSaved].some(id=>active.has(id)&&!saved.has(id));$('benefitImport').disabled=writing;
   $('benefitResetFocus').hidden=!focusId;
@@ -23,6 +26,18 @@
   const r=await fetch('/api/customer/'+path,{cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});
   if(r.status===401){const e=Error('登录已失效');e.status=401;throw e}
   const d=await r.json();if(!r.ok||!Array.isArray(d.items))throw Error(d.error||'收藏服务暂不可用');return d;
+ }
+ async function activityApi(path,data){const r=await fetch('/api/customer/'+path,{cache:'no-store',...(data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})});const d=await r.json();if(!r.ok){const e=Error(d.error||'领取记录连接失败');e.status=r.status;throw e}if(!Array.isArray(d.progress)||!Array.isArray(d.reports))throw Error('领取记录异常');return d}
+ async function connectActivity(){activity=null;if(mode!=='account')return;try{activity=await activityApi('benefit-activity')}catch(e){$('benefitActivityStatus').textContent='领取记录暂不可用，请刷新重试。';if(e.status===401){mode='error';saved=new Set()}}}
+ async function writeActivity(path,data){if(mode!=='account'||!activity||activityBusy||writing||loading)return;activityBusy=true;let message='';try{activity=await activityApi(path,data);message=path==='benefit-report'?'反馈已提交，等待小拾核对。':'已保存你的领取记录。'}catch(e){message=e.message;if(e.status===401){activity=null;mode='error';saved=new Set()}}finally{activityBusy=false;render();$('benefitActivityStatus').textContent=message}}
+ function activityPanel(item){
+  const section=make('section',null,'benefit-claim-guide benefit-activity');section.append(make('h4','我的领取进度'));
+  const current=activity?.progress.find(x=>x.id===item.id),report=activity?.reports.find(x=>x.id===item.id);
+  section.append(make('p',current?'当前：'+progressLabels[current.state]:'还没有领取记录。'));
+  if(mode==='guest'){const link=make('a','登录后记录领取进度与反馈 →');link.href='/account';section.append(link);return section}
+  if(!activity){section.append(make('p','领取记录暂不可用，请刷新目录。'));return section}
+  const controls=make('div',null,'benefit-activity-actions');for(const [state,label] of Object.entries(progressLabels)){const b=make('button',state==='none'?'清除记录':label,'secondary');b.type='button';b.dataset.progress=state;b.disabled=activityBusy||writing||(state==='none'&&!current);b.setAttribute('aria-pressed',String(current?.state===state));b.onclick=()=>writeActivity('benefit-progress',{id:item.id,state});controls.append(b)}section.append(controls,make('p','仅记录你自己的真实体验，不代表平台或官方已验证领取。'));
+  const form=make('form',null,'benefit-report-form'),label=make('label','发现问题？'),select=make('select');select.name='reason';select.required=true;const blank=make('option','请选择问题类型');blank.value='';select.append(blank);for(const [value,text] of Object.entries(issueLabels)){const o=make('option',text);o.value=value;select.append(o)}label.append(select);const confirmLabel=make('label',null,'check'),check=make('input');check.type='checkbox';check.required=true;confirmLabel.append(check,document.createTextNode(' 我确实遇到了此问题，仅提交问题类别，不提交个人信息。'));const button=make('button','提交反馈','secondary');button.type='submit';button.disabled=activityBusy||writing;form.append(label,confirmLabel,button);form.onsubmit=e=>{e.preventDefault();writeActivity('benefit-report',{id:item.id,reason:select.value,confirm:check.checked})};if(report)section.append(make('p','最近反馈：'+issueLabels[report.reason]+' · '+(report.reviewed?'已处理核对':'待核对')));section.append(form);return section;
  }
  async function connectCollection(){
   mode='loading';saved=new Set();updateCollection();
@@ -60,10 +75,11 @@
   document.body.classList.toggle('benefit-detail-mode',!!focusId);$('benefitTitle').textContent=focusId?'宝藏详情':'小拾的宝藏清单';
   const q=$('benefitSearch').value.trim().toLowerCase(),category=$('benefitCategory').value,type=$('benefitType').value,sort=$('benefitSort').value;
   updateCollection();
-  const filtered=items.filter(x=>(!focusId||x.id===focusId)&&(!savedOnly||saved.has(x.id))&&(!category||x.category===category)&&(!type||x.type===type)&&(!q||[x.provider,x.title,x.quota,x.use,categories[x.category],types[x.type]].some(v=>String(v).toLowerCase().includes(q))));
+  const filtered=items.filter(x=>(!focusId||x.id===focusId)&&(!savedOnly||saved.has(x.id))&&(!progressOnly||activity?.progress.some(p=>p.id===x.id))&&(!category||x.category===category)&&(!type||x.type===type)&&(!q||[x.provider,x.title,x.quota,x.use,categories[x.category],types[x.type]].some(v=>String(v).toLowerCase().includes(q))));
   if(sort==='latest')filtered.sort((a,b)=>b.reviewed.localeCompare(a.reviewed)||a.id.localeCompare(b.id));
   if(sort==='ending')filtered.sort((a,b)=>(a.expires||'9999-12-31').localeCompare(b.expires||'9999-12-31')||a.id.localeCompare(b.id));
   empty.textContent=focusId?'这个宝藏可能已过期或下架，去看看其他资源吧。':savedOnly?'还没有符合条件的收藏，去发现新的宝藏吧。':'没有符合条件的福利，请调整筛选条件。';
+  const archived=$('benefitUnavailable');archived.replaceChildren();archived.hidden=true;if(progressOnly){if(mode==='guest'){empty.textContent='登录后即可记录领取进度。'}else if(!activity)empty.textContent='领取记录暂不可用，请刷新重试。';else {empty.textContent='还没有正在使用的福利领取记录。';for(const p of activity.progress.filter(x=>!x.available)){archived.hidden=false;const row=make('div',null,'benefit-claim-guide');row.append(make('p','已下架资源 '+p.id+' · '+progressLabels[p.state]));const b=make('button','清除历史记录','secondary');b.type='button';b.onclick=()=>writeActivity('benefit-progress',{id:p.id,state:'none'});row.append(b);archived.append(row)}}}
   status.textContent='显示 '+filtered.length+' / '+items.length+' 项官方资源；领取资格以官方为准。';empty.hidden=filtered.length!==0;
   for(const x of filtered){
    const article=make('article',null,'benefit-card');article.dataset.benefit=x.id;
@@ -79,6 +95,7 @@
    }
    const proof=make('div',null,'benefit-proof');const observation=observations[x.id]||x.source_check;proof.append(make('p','官方资料核对：'+x.reviewed+(x.review_status==='review_due'?' · 待重新核对':'')),make('p',observation?(states[observation.state]||'需复核')+' · '+observation.checked:'尚无自动来源观察记录'));
    article.append(proof);
+   if(focusId||progressOnly){const counts=feedback[x.id]||{};article.append(make('p',counts.claimed||counts.blocked?'历史用户自报：'+(counts.claimed?counts.claimed+' 人已领取；':'')+(counts.blocked?counts.blocked+' 人遇到困难。':'')+'不代表当前权益有效。':'暂无足够样本展示历史领取反馈。'));article.append(activityPanel(x))}
    const referral=referrals[x.id];
    if(referral&&referral.path==='/go/benefit/'+x.id){
     article.append(make('p',referral.disclosure,'benefit-disclosure'));
@@ -106,13 +123,14 @@
   }
  }
  async function load(){
-  if(loading||writing)return;loading=true;available=false;cards.replaceChildren();empty.hidden=true;$('benefitRefresh').disabled=true;status.textContent='正在读取福利目录…';
-  try{const r=await fetch('/api/benefits',{cache:'no-store'});if(!r.ok)throw Error('unavailable');const d=await r.json();if(!Array.isArray(d.items))throw Error('invalid');items=d.items.filter(x=>x&&categories[x.category]&&types[x.type]&&official(x.url));observations=d.observations&&typeof d.observations==='object'?d.observations:{};referrals=d.referrals&&typeof d.referrals==='object'?d.referrals:{};renderDaily(d.latest);await connectCollection();available=true;render()}
-  catch{items=[];referrals={};mode='error';saved=new Set();updateCollection();renderDaily(null);status.textContent='暂时无法读取福利目录，请刷新重试。'}
+  if(loading||writing||activityBusy)return;loading=true;available=false;cards.replaceChildren();empty.hidden=true;$('benefitRefresh').disabled=true;status.textContent='正在读取福利目录…';
+  try{const r=await fetch('/api/benefits',{cache:'no-store'});if(!r.ok)throw Error('unavailable');const d=await r.json();if(!Array.isArray(d.items))throw Error('invalid');items=d.items.filter(x=>x&&categories[x.category]&&types[x.type]&&official(x.url));observations=d.observations&&typeof d.observations==='object'?d.observations:{};referrals=d.referrals&&typeof d.referrals==='object'?d.referrals:{};feedback=d.feedback&&typeof d.feedback==='object'?d.feedback:{};renderDaily(d.latest);await connectCollection();await connectActivity();available=true;render()}
+  catch{items=[];referrals={};mode='error';saved=new Set();activity=null;updateCollection();renderDaily(null);status.textContent='暂时无法读取福利目录，请刷新重试。'}
   finally{loading=false;$('benefitRefresh').disabled=false}
  }
- $('benefitAll').onclick=()=>{savedOnly=false;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('view');history.replaceState(null,'',u);render()};
- $('benefitSaved').onclick=()=>{savedOnly=true;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.set('view','saved');history.replaceState(null,'',u);$('benefitSearch').value='';$('benefitCategory').value='';$('benefitType').value='';render()};
+ $('benefitAll').onclick=()=>{savedOnly=false;progressOnly=false;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.delete('view');history.replaceState(null,'',u);render()};
+ $('benefitSaved').onclick=()=>{savedOnly=true;progressOnly=false;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.set('view','saved');history.replaceState(null,'',u);$('benefitSearch').value='';$('benefitCategory').value='';$('benefitType').value='';render()};
+ $('benefitProgress').onclick=()=>{progressOnly=true;savedOnly=false;focusId=null;const u=new URL(location.href);u.searchParams.delete('id');u.searchParams.set('view','progress');history.replaceState(null,'',u);$('benefitSearch').value='';$('benefitCategory').value='';$('benefitType').value='';render()};
  $('benefitResetFocus').onclick=()=>{$('benefitAll').click()};$('benefitImport').onclick=importSaved;
  window.addEventListener('pageshow',e=>{if(e.persisted)load()});
  $('benefitSearch').addEventListener('input',render);$('benefitCategory').addEventListener('change',render);$('benefitType').addEventListener('change',render);$('benefitSort').addEventListener('change',render);$('benefitRefresh').addEventListener('click',load);load();

@@ -44,6 +44,7 @@ jobs:
           homepage = read("/", "text/html").decode("utf-8")
           if "store.js" not in homepage:
               raise RuntimeError("Expected public store homepage")
+          print("Homepage V1 marker:", "design-v1.css" in homepage and "发现 AI 副业机会" in homepage, flush=True)
           catalog = json.loads(read("/api/customer/catalog", "application/json"))
           for key in ("products", "goods", "offers"):
               if not isinstance(catalog.get(key), list):
@@ -52,5 +53,21 @@ jobs:
               raise RuntimeError("No public starter products")
           print("Public catalog counts:", {key: len(catalog[key]) for key in ("products", "goods", "offers")})
           print("Registration open:", catalog.get("registration_open"))
-          print("Public health, store and catalog verified. No authenticated operations, deployment, payment or revenue verified.")
+          checks_v1 = {}
+          checks_v1["home"] = "design-v1.css" in homepage and "发现 AI 副业机会" in homepage
+          for path, typ, marker in [
+              ("/insights", "text/html", "editorialFeedStatus"),
+              ("/design-v1.css", "text/css", "--sf-canvas"),
+              ("/desk-illustration.svg", "image/svg+xml", "<svg"),
+              ("/api/editorial", "application/json", '"items"')
+          ]:
+              try:
+                  checks_v1[path] = marker in read(path, typ).decode("utf-8")
+              except Exception as e:
+                  checks_v1[path] = False
+                  print("V1 probe:", path, type(e).__name__, flush=True)
+          print("V1 public deployment markers:", json.dumps(checks_v1), flush=True)
+          if not all(checks_v1.values()):
+              raise RuntimeError("Existing site is reachable but latest public V1 assets/API not verified")
+          print("V1 public markers verified; exact deployed commit and authenticated operations still unverified.")
           PY

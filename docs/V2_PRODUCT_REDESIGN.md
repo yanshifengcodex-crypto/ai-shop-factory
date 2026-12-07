@@ -57,3 +57,9 @@
 - 现有 Supabase connector 不提供 Auth configuration/SMTP/templates 修改工具；未修改真实 Auth 设置、未开通 SMTP、未发送邮件。官方默认 SMTP 仅组织团队预授权地址，2 封/小时，不能用于公开注册。Brevo 免费事务邮件为候选，官方每日 300 封免费额度，实际账号与发件人/域名验证、事务发送资格尚未确认；不擅自购买域名或套餐。参考 https://supabase.com/docs/guides/auth/auth-smtp 、 https://supabase.com/docs/guides/auth/auth-email-templates 、 https://www.brevo.com/products/transactional-email/ 。
 - 手工配置入口：https://supabase.com/dashboard/project/aedntklzkqaltjgbysxz/auth 。需要启用 email provider、Confirm email、设置最少12字符密码、配置6位 email OTP、限制 OTP 时效及发送频率；注册确认与找回密码邮件模板使用 {{ .Token }}；配置合法 custom SMTP、发件人验证。保持邮箱确认，不使用数据库直写 auth.users 冒充邮箱验证。
 - Cloudflare 原 Worker 无已连接的生产配置能力。最终验收后在原 Worker Settings / Variables and Secrets 配置 SHOP_AUTH_URL=https://aedntklzkqaltjgbysxz.supabase.co、SHOP_AUTH_PUBLIC_KEY（仅 publishable key），正式 mail 流程验证后再切换 SHOP_AUTH_MODE=email、SHOP_AUTH_SMTP_READY=1。不要在前期误设 ready；不用 service_role key。保留原 D1 与原 SHOP_PASSWORD。未合并 main 或部署 V2。
+
+
+## 2026-12-07 第七轮：接入真实 Supabase 项目配置
+- 用户反馈已完成网易 163 SMTP 自定义配置。认证日志 18:40（北京时间）显示配置重新加载，邮件发送限额变更为 30/小时；18:46 首次手机本地 HTML 测试未收到邮件，数据库 0 auth.users / 0 confirmed / 0 confirmation_sent，所查 auth 日志未见该次 signup 请求。尚不能判断网易 SMTP 是否正常。不得把已填写 SMTP 等同于已完成真实投递。
+- 17aa452 在 V2 的 cloudflare/wrangler.jsonc 增加已核实项目 URL 与 Supabase 官方标记为可公开的 sb_publishable_ key，仅用于公共 Auth API；不是 service_role 或 SMTP 密钥。保留原 Worker 名、D1 绑定、cron 与 AI 绑定。未设 SHOP_AUTH_MODE 或 SHOP_AUTH_SMTP_READY，未开放正式注册。此前计划由 Dashboard 设置这两个公共参数，现改为版本化配置以减少用户手工复制。
+- 真实公网仍使用现有 main 部署。V2 单元测试前次 37/37，完整 smoke 仍受旧标题断言阻塞；此前受限制操作不重试或绕过。原 Cloudflare 生产配置与部署权限尚未接通。需要在合法部署路径完成 V2 完整验收，使用真实 HTTPS 页面验证网易注册邮件、六位验证码和密码恢复，才允许启用正式邮箱注册。当前无费用增加、无真实邮件投递证明、不改生产数据。

@@ -39,6 +39,11 @@ jobs:
           else
             echo "First execution: no previous successful run"
           fi
+      - name: Retrieve aggregate feedback for research selection (optional)
+        env:
+          SHOP_SYNC_ORIGIN: ${{ vars.SHOP_SYNC_ORIGIN }}
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: python drive_loop/sync.py feedback --root prior
       - name: Research public sources and generate actual candidate package
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,10 +61,10 @@ jobs:
                 python drive_loop/build.py --date "$today" --output drive_loop/out --previous prior/state.json --research-only
               fi
             else
-              python drive_loop/build.py --date "$today" --output drive_loop/out --previous prior/state.json
+              python drive_loop/build.py --date "$today" --output drive_loop/out --previous prior/state.json --feedback prior/feedback.json
             fi
           else
-            python drive_loop/build.py --date "$today" --output drive_loop/out
+            python drive_loop/build.py --date "$today" --output drive_loop/out --feedback prior/feedback.json
           fi
       - name: Research timely user needs and PDF textbook candidates
         run: |

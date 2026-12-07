@@ -586,3 +586,26 @@ test('benefits public route and admin isolation',async()=>{
  assert.equal(await (await worker.fetch(new Request(url+'/admin/benefits',{headers}),env)).text(),'/benefits.html');
  assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits',{headers}),env)).status,503);
 });
+
+test('benefits SQLite lifecycle: create, read, edit, expire, withdraw, isolate admin',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ const post=(path,data,h=headers,origin=url)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...h,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const d={title:'Synthetic CI offer',provider:'Example',summary:'Fixture',conditions:'No real offer',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:false,expires:Math.floor(Date.now()/1000)+3600};
+ const list=async()=> (await (await get('/api/benefits')).json()).items;
+ try{
+  assert.deepEqual(await list(),[]);
+  assert.equal((await post('/api/admin/benefits/save',d,{})).status,401);
+  assert.equal((await post('/api/admin/benefits/save',d,headers,'https://foreign.example')).status,400);
+  assert.equal((await post('/api/admin/benefits/save',{...d,reviewed:false})).status,400);
+  const created=await post('/api/admin/benefits/save',d);assert.equal(created.status,201);
+  const {id}=await created.json();assert.equal((await list())[0].id,id);
+  assert.equal((await post('/api/admin/benefits/save',{...d,id,title:'Edited fixture',promoted:true,promotion_confirmed:true})).status,200);
+  assert.equal((await list())[0].title,'Edited fixture');assert.equal((await list())[0].promoted,1);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:false})).status,200);assert.deepEqual(await list(),[]);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true})).status,200);assert.equal((await list()).length,1);
+  await DB.prepare('UPDATE sf_benefits SET expires=0 WHERE id=?').bind(id).run();
+  assert.deepEqual(await list(),[]);
+  assert.equal((await (await get('/api/admin/benefits',headers)).json()).items.length,1);
+ }finally{DB.close()}
+});

@@ -25,6 +25,8 @@
   const details=make('details');details.append(make('summary','风险与证据边界'),make('p',row.risk));a.append(details);
   const source=make('div',undefined,'intel-source'),link=sourceLink(row);source.append(make('span',row.source_label));if(link)source.append(link);a.append(source);
   const save=make('button','收藏','intel-save secondary');save.type='button';save.dataset.save='edition-'+row.id;save.setAttribute('aria-pressed','false');a.append(save);
+  const feedback=make('div',undefined,'feedback');feedback.append(make('small','主动反馈（登录后保存，供选题分析）'));
+  for(const [interest,label] of [[true,'想了解更多'],[false,'暂不感兴趣']]){const b=make('button',label,'secondary');b.type='button';b.onclick=async()=>{b.disabled=true;try{const r=await fetch('/api/customer/editorial-feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,interest,consent:true})});notice.textContent=r.status===401?'请先登录个人空间再提交反馈。':r.ok?'已保存反馈；可随时修改。':'反馈暂未保存。'}catch{notice.textContent='反馈暂未保存。'}finally{b.disabled=false}};feedback.append(b)}const notice=make('p','');notice.setAttribute('role','status');feedback.append(notice);a.append(feedback);
   return a;
  }
  async function load(){

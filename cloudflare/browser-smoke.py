@@ -289,6 +289,7 @@ def main():
         a.route('**/api/customer/catalog',lambda route:route.fulfill(status=503,content_type='application/json',body='{"error":"本地故障注入"}'))
         a.goto(BASE+'/account')
         expect(a.locator('#accountRetry')).to_be_visible()
+        expect(a.locator('#catalogConnection')).to_be_visible()
         expect(a.locator('#register button.primary')).to_be_disabled()
         expect(a.locator('#login button.primary')).to_be_disabled()
         a.unroute('**/api/customer/catalog')
@@ -296,6 +297,7 @@ def main():
         a.on('request',lambda r:requests.append(r.url) if r.url==BASE+'/api/customer/catalog' else None)
         a.locator('#accountRetry').click()
         expect(a.locator('#accountReady')).to_contain_text('账号服务已就绪')
+        expect(a.locator('#catalogConnection')).to_be_hidden()
         expect(a.locator('#login button.primary')).to_be_enabled()
         assert len(requests)==1,requests
         a.screenshot(path='home-account-guest-mobile.png',full_page=True)

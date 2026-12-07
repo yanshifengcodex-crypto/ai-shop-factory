@@ -58,7 +58,7 @@
  document.addEventListener('sf-overview-data',e=>{
   const d=e.detail,s=d.current,t=s.growth?.totals;
   const preview=$('opsHistoryPreview');
-  preview.replaceChildren(...(d.history.length?d.history.slice(0,4).map(row=>{const n=node('div','');n.className='sf-ops-channel';n.append(node('b',row.day||'日期缺失'),node('span','基础循环记录'));return n}):[node('p','暂无经营循环记录；独立研究任务见研发产出。')]));
+  preview.replaceChildren(...(d.history.length?d.history.slice(0,4).map(row=>{const n=node('div','');n.className='sf-ops-history-row';n.append(node('b',row.day||'日期缺失'),node('span','基础经营循环'),node('span',Array.isArray(row.actions)?row.actions.length+' 项任务':'任务数未知'),node('span','基础支出 '+(Number.isFinite(row.spend)?'¥'+row.spend:'—')),node('span','已有快照 · 非商业验证'));return n}):[node('p','暂无经营循环记录；独立研究任务见研发产出。')]));
   text('opsConnection','经营数据已连接');$('opsConnection').dataset.state='connected';
   const p=d.loopPlan;
   if(p){text('opsFocus','下一轮建议：'+p.reason);text('opsPrevious',p.previous_day?'继承 '+p.previous_day+' 的经营记录 · 当前仅决策建议，执行尚未接入通用调度':'首次规划 · 当前仅决策建议，执行尚未接入通用调度')}

@@ -920,5 +920,19 @@ test('Private support tickets enforce ownership, duplicate protection, replies a
   assert.equal((await send('support-reply',{id:ticket.id,version:4,message:'Closed',confirm:true},a)).status,409);
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_orders').first()).n,0);
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_pay_refunds').first()).n,0);
+  // Synthetic in-memory order: no provider requests, no real purchase.
+  const me=await (await send('me',undefined,a)).json(),uid=me.user.id,gid=crypto.randomUUID(),offer=crypto.randomUUID(),order=crypto.randomUUID(),now=Math.floor(Date.now()/1000);
+  const kit={title:'Fixture only',summary:'Synthetic preview',sections:[{heading:'公开目录',body:'PRIVATE_SYNTHETIC_PAID_BODY'}],rows:[['step','private row','待完成','']],limitations:'Local fixture only'};
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(gid,'support-fixture','Local fixture','Synthetic only','kit',JSON.stringify(kit),'test',now,now).run();
+  await DB.prepare("INSERT INTO sf_offers VALUES(?,?,?,?,?,'active',990,?,?,?,?)").bind(offer,gid,kit.title,kit.summary,JSON.stringify(kit),'https://buy.stripe.com/fixtureOnly','plink_fixture','Synthetic terms',now).run();
+  await DB.prepare("INSERT INTO sf_orders VALUES(?,?,?,?,?,?,NULL,'paid',?,?,?,?)").bind(order,uid,offer,990,'https://buy.stripe.com/fixtureOnly','plink_fixture','cs_test_fixture','pi_fixture',now,now).run();
+  const catalog=await (await send('catalog',undefined,b)).json(),preview=catalog.offers.find(x=>x.id===offer);
+  assert.deepEqual(preview.preview.headings,['公开目录']);assert.equal(preview.preview.rows,1);assert.ok(!JSON.stringify(preview).includes('PRIVATE_SYNTHETIC_PAID_BODY'));
+  assert.equal((await send('support-create',{...draft,kind:'refund_request',order_id:order},b)).status,404);
+  const refund=await send('support-create',{...draft,kind:'refund_request',order_id:order},a);assert.equal(refund.status,201);
+  const refundTicket=await refund.json();assert.equal(refundTicket.order_state,'paid');
+  assert.equal((await admin('/close',{id:refundTicket.id,version:1,confirm:true})).status,200);
+  assert.equal((await DB.prepare('SELECT state FROM sf_orders WHERE id=?').bind(order).first()).state,'paid');
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_pay_refunds').first()).n,0);
  }finally{DB.close()}
 });

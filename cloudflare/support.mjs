@@ -1,11 +1,12 @@
 // In-app service requests. A ticket never charges, refunds, changes payment state or grants downloads.
 import {initCommerce} from './commerce.mjs';
+import {initGoods} from './goods.mjs';
 const q=(db,s,...v)=>db.prepare(s).bind(...v);
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const TYPES=new Set(['payment_pending','download_problem','refund_request','content_problem','account_problem','other']);
 const clean=(x,max)=>typeof x==='string'&&x.trim().length>0&&x.trim().length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(x);
 export async function initSupport(db){
- await initCommerce(db);
+ await initGoods(db);await initCommerce(db);
  await db.batch([
  'CREATE TABLE IF NOT EXISTS sf_support(id TEXT PRIMARY KEY,uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,order_id TEXT REFERENCES sf_orders(id),kind TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL,version INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_support_messages(id TEXT PRIMARY KEY,ticket TEXT NOT NULL REFERENCES sf_support(id) ON DELETE CASCADE,role TEXT NOT NULL,message TEXT NOT NULL,created INTEGER NOT NULL)',
@@ -16,7 +17,7 @@ export async function initSupport(db){
 async function detail(db,id,uid){
  const ticket=await q(db,'SELECT t.id,t.order_id,t.kind,t.state,t.created,t.updated,t.version,o.state order_state,o.price,f.title FROM sf_support t LEFT JOIN sf_orders o ON o.id=t.order_id LEFT JOIN sf_offers f ON f.id=o.offer_id WHERE t.id=?'+(uid?' AND t.uid=?':''),id,...(uid?[uid]:[])).first();
  if(!ticket)return null;
- const messages=(await q(db,'SELECT role,message,created FROM sf_support_messages WHERE ticket=? ORDER BY created,id LIMIT 40',id).all()).results;
+ const messages=(await q(db,'SELECT role,message,created FROM sf_support_messages WHERE ticket=? ORDER BY created,rowid LIMIT 40',id).all()).results;
  return {...ticket,messages};
 }
 export async function userSupport(db,uid,path,method,d,json){

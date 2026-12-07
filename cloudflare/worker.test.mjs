@@ -341,11 +341,29 @@ test('V2 other-session logout requires confirmation and retains current and unre
   const second=await request('login',{access_key:key});assert.equal(second.status,200);const a2=cookie(second);
   const unrelated=await request('register',{nickname:'Local Two',agree:true});assert.equal(unrelated.status,201);const b=cookie(unrelated);
   assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:2,other_sessions:1,current:true});
+  assert.equal((await request('account-sessions')).status,401);
+  const sessions=(await (await request('account-sessions',undefined,a)).json()).items;
+  const other=(await (await request('account-sessions',undefined,b)).json()).items;
+  assert.equal(sessions.length,2);assert.equal(sessions[0].current,true);
+  assert.equal(other.length,1);assert.ok(sessions.every(x=>Object.keys(x).sort().join(',')==='current,expires,id'));
+  assert.ok(sessions.every(x=>/^[a-f0-9]{64}$/.test(x.id)));
+  const hashes=(await DB.prepare('SELECT token_hash FROM sf_sessions').all()).results.map(x=>x.token_hash);
+  assert.ok(sessions.every(x=>!hashes.includes(x.id)));
+  assert.equal((await request('logout-session',{id:other[0].id,confirm:true},a)).status,409);
+  assert.equal((await request('logout-session',{id:sessions[0].id,confirm:true},a)).status,409);
+  assert.equal((await request('logout-session',{id:sessions[1].id,confirm:false},a)).status,400);
+  assert.equal((await request('logout-session',{id:sessions[1].id,confirm:true},a)).status,200);
+  assert.equal((await request('me',undefined,a2)).status,401);
+  assert.equal((await request('me',undefined,b)).status,200);
+  assert.equal((await request('logout-session',{id:sessions[1].id,confirm:true},a)).status,409);
+  // Create a fresh second session to also preserve bulk-revocation coverage.
+  const third=await request('login',{access_key:key});assert.equal(third.status,200);const a3=cookie(third);
+
   assert.equal((await request('logout-other-sessions',{},a)).status,400);
-  assert.equal((await request('me',undefined,a2)).status,200);
+  assert.equal((await request('me',undefined,a3)).status,200);
   const revoked=await request('logout-other-sessions',{confirm:true},a);assert.equal(revoked.status,200);assert.equal((await revoked.json()).revoked,1);
   assert.equal((await request('me',undefined,a)).status,200);
-  assert.equal((await request('me',undefined,a2)).status,401);
+  assert.equal((await request('me',undefined,a3)).status,401);
   assert.equal((await request('me',undefined,b)).status,200);
   assert.deepEqual(await (await request('account-security',undefined,a)).json(),{active_sessions:1,other_sessions:0,current:true});
  }finally{DB.close()}

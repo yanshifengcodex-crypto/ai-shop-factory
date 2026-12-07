@@ -94,3 +94,10 @@
 @media(max-width:1150px){.sf-v1 .ops-loop{grid-template-columns:150px minmax(0,1fr)}.sf-v1 .ops-loop ol{grid-template-columns:repeat(3,minmax(0,1fr))}.sf-v1 .ops-loop li:nth-child(3):after{display:none}.sf-ops-lower{grid-template-columns:1fr}}
 @media(max-width:850px){.sf-v1 .ops-hero{grid-template-columns:1fr}.sf-v1 .ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-v1 .ops-loop{display:block}.sf-v1 .ops-loop ol{border-left:0;border-top:1px solid var(--sf-border);margin-top:13px;padding:12px 0}.sf-v1 .ops-loop h2{margin:6px 0}.sf-v1 .ops-loop>.ops-link{display:block;margin-top:8px}}
 @media(max-width:420px){.sf-v1 .ops-hero{padding:16px}.sf-v1 .ops-loop ol{gap:10px}.sf-v1 .ops-loop li a{font-size:12px}.sf-v1 .ops-loop li span{font-size:10px}}
+
+/* Editorial desk, consistent with the approved workspace. */
+.sf-v1 .editorial-row{display:block;border:1px solid var(--sf-border);border-radius:10px;margin:12px 0;padding:16px;background:var(--sf-paper)}
+.sf-v1 #editorial details{padding:12px 0;border-bottom:1px solid var(--sf-border)}
+.sf-v1 #editorial details summary{cursor:pointer;font-weight:650;color:var(--sf-primary)}
+.sf-v1 #editorial form{margin:12px 0}.sf-v1 #editorialRows a{display:inline-block;margin:8px 10px 8px 0;color:var(--sf-primary);font-weight:650}
+.sf-v1 .intel-card[id^="edition-"]{scroll-margin-top:24px}

@@ -29,6 +29,7 @@ export async function initCustomers(db){
  'CREATE TABLE IF NOT EXISTS sf_email_identities(subject TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE REFERENCES sf_users(id) ON DELETE CASCADE)',
  'CREATE TABLE IF NOT EXISTS sf_sessions(token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, expires INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS sf_sessions_uid ON sf_sessions(uid)',
+ 'CREATE TABLE IF NOT EXISTS sf_email_epochs(k TEXT PRIMARY KEY, generation TEXT NOT NULL, blocked_until INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_limits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_events(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, pid TEXT NOT NULL, variant TEXT NOT NULL, delivered INTEGER NOT NULL, claimed INTEGER, helpful INTEGER, PRIMARY KEY(uid,pid))',
  'CREATE TABLE IF NOT EXISTS sf_votes(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, topic TEXT NOT NULL, PRIMARY KEY(uid,topic))',
@@ -47,9 +48,17 @@ export async function limit(db,key,max,seconds,now=Math.floor(Date.now()/1000)){
  const r=await stmt(db,'INSERT INTO sf_limits(k,n,expires) VALUES(?,1,?) ON CONFLICT(k) DO UPDATE SET n=n+1 WHERE n<?',k,(bucket+1)*seconds,max).run();
  return r.meta.changes===1;
 }
-async function session(db,req,uid,keyHash){
+// Capture the email generation before contacting the provider. A password reset
+// advances it so earlier in-flight authentication cannot mint an app session.
+const epochGuard=' AND NOT EXISTS(SELECT 1 FROM sf_email_epochs WHERE k=? AND (generation<>? OR blocked_until>?))';
+async function emailEpoch(db,k){
+ const row=await stmt(db,'SELECT generation,blocked_until FROM sf_email_epochs WHERE k=?',k).first();
+ return {k,generation:row?.generation||'',blocked:!!row&&row.blocked_until>Math.floor(Date.now()/1000)};
+}
+async function session(db,req,uid,keyHash,epoch=null){
  const value=randomHex(),now=Math.floor(Date.now()/1000);
- const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',await digest(value),uid,now+SESSION_TTL,uid,keyHash)]);
+ const args=[await digest(value),uid,now+SESSION_TTL,uid,keyHash];
+ const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)'+(epoch?epochGuard:''),...args,...(epoch?[epoch.k,epoch.generation,now]:[]))]);
  return result[1].meta.changes===1?cookie(req,value,SESSION_TTL):null;
 }
 async function current(db,req){
@@ -155,18 +164,24 @@ async function emailFlow(req,env,db,path,d,json){
   const password=authPassword(d,true),code=authCode(d),r=await providerAuth(config,'verify',{email,token:code,type:'recovery'});
   if(!r.ok)return invalid();
   const verified=await verifiedProviderUser(config,r.data,email);if(!verified)return invalid();
-  const account=await stmt(db,'SELECT uid FROM sf_email_identities WHERE subject=?',verified.subject).first();
-  // Revoke existing app sessions before changing the password; also revoke after.
-  if(account)await stmt(db,'DELETE FROM sf_sessions WHERE uid=?',account.uid).run();
-  const changed=await providerAuth(config,'password',{password},fetch,verified.token);
-  if(!changed.ok)return json({error:'密码更新失败，请重新申请验证码'},400);
-  if(account)await stmt(db,'DELETE FROM sf_sessions WHERE uid=?',account.uid).run();
-  await providerAuth(config,'logout',{},fetch,verified.token).catch(()=>{});
-  return response(json,{ok:true,message:'密码已更新，请重新登录'},200,cookie(req,'',0));
+  // Only verified recovery may advance the generation. A bounded lock
+   // excludes concurrent login/link while the provider updates the password.
+   const generation=randomHex(),now=Math.floor(Date.now()/1000);
+   const acquired=await stmt(db,'INSERT INTO sf_email_epochs VALUES(?,?,?) ON CONFLICT(k) DO UPDATE SET generation=excluded.generation,blocked_until=excluded.blocked_until WHERE blocked_until<=?',rateKey,generation,now+120,now).run();
+   if(acquired.meta.changes!==1)return json({error:'密码正在更新，请稍后重试'},409);
+   const revoke=()=>stmt(db,'DELETE FROM sf_sessions WHERE uid IN (SELECT uid FROM sf_email_identities WHERE subject=?)',verified.subject);
+   await revoke().run();
+   const changed=await providerAuth(config,'password',{password},fetch,verified.token);
+   if(!changed.ok)return json({error:'密码更新失败，请稍后重新申请验证码'},400);
+   await providerAuth(config,'logout',{},fetch,verified.token).catch(()=>{});
+   await db.batch([revoke(),stmt(db,'UPDATE sf_email_epochs SET blocked_until=0 WHERE k=? AND generation=?',rateKey,generation)]);
+   return response(json,{ok:true,message:'密码已更新，请重新登录'},200,cookie(req,'',0));
  }
  if(path!=='email-login'&&path!=='email-verify')return json({error:'操作无效'},404);
  if(path==='email-verify'&&env.SHOP_CUSTOMER_REGISTRATION==='off')return json({error:'注册暂未开放'},403);
- const r=path==='email-login'?await providerAuth(config,'login',{email,password:authPassword(d)}):await providerAuth(config,'verify',{email,token:authCode(d),type:'email'});
+ const epoch=await emailEpoch(db,rateKey);
+  if(epoch.blocked)return json({error:'密码正在更新，请稍后重试'},409);
+  const r=path==='email-login'?await providerAuth(config,'login',{email,password:authPassword(d)}):await providerAuth(config,'verify',{email,token:authCode(d),type:'email'});
  if(!r.ok)return r.status>=500?json({error:'认证服务暂不可用'},503):invalid();
  const verified=await verifiedProviderUser(config,r.data,email);if(!verified)return invalid();
  let u=await stmt(db,'SELECT u.id,u.nickname,u.key_hash FROM sf_email_identities e JOIN sf_users u ON u.id=e.uid WHERE e.subject=?',verified.subject).first();
@@ -176,7 +191,7 @@ async function emailFlow(req,env,db,path,d,json){
   u=await emailIdentity(db,verified,d.ref);
  }
  if(!u)return json({error:'账号服务暂不可用'},503);
- const signed=await session(db,req,u.id,u.key_hash);
+ const signed=await session(db,req,u.id,u.key_hash,epoch);
  if(!signed)return json({error:'会话创建失败，请重试'},409);
  return response(json,{user:{id:u.id,nickname:u.nickname,auth_method:'email'}},200,signed);
 }
@@ -185,11 +200,11 @@ async function emailFlow(req,env,db,path,d,json){
 // Link only a provider identity already checked by verifiedProviderUser.
 // The original uid remains unchanged. A single transactional batch invalidates
 // the old credential and all old sessions, without merging unrelated accounts.
-export async function linkLegacyIdentity(db,req,user,oldKey,verified){
+export async function linkLegacyIdentity(db,req,user,oldKey,verified,epoch=null){
  if(user?.auth_method!=='legacy'||!token(req)||typeof oldKey!=='string'||!/^sf_[a-f0-9]{64}$/.test(oldKey)||!verified||typeof verified.subject!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(verified.subject))return null;
  const uid=user.id,subject=verified.subject,oldHash=await digest(oldKey),newHash=await digest(randomHex()),currentHash=await digest(token(req)),value=randomHex(),nextHash=await digest(value),now=Math.floor(Date.now()/1000);
  const tasks=[
-  stmt(db,'INSERT INTO sf_email_identities(subject,uid) SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?) AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? OR uid=?) ON CONFLICT DO NOTHING',subject,uid,uid,oldHash,uid,currentHash,now,subject,uid),
+  stmt(db,'INSERT INTO sf_email_identities(subject,uid) SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?) AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? OR uid=?)'+(epoch?epochGuard:'')+' ON CONFLICT DO NOTHING',subject,uid,uid,oldHash,uid,currentHash,now,subject,uid,...(epoch?[epoch.k,epoch.generation,now]:[])),
   stmt(db,'UPDATE sf_users SET key_hash=? WHERE id=? AND key_hash=? AND EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? AND uid=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?)',newHash,uid,oldHash,subject,uid,uid,currentHash,now),
   stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',uid,uid,newHash),
   stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',nextHash,uid,now+SESSION_TTL,uid,newHash)
@@ -219,11 +234,13 @@ async function linkEmailFlow(req,env,db,user,path,d,json){
   return json({accepted:true,message:'如果邮箱符合条件，请查收验证码；已验证的邮箱可使用密码继续迁移。'},202);
  }
  if(d.confirm!==true)return json({error:'请确认迁移并退出旧会话'},400);
- const r=d.method==='password'?await providerAuth(config,'login',{email,password:authPassword(d)}):d.method==='code'?await providerAuth(config,'verify',{email,token:authCode(d),type:'email'}):null;
+ const epoch=await emailEpoch(db,rateKey);
+  if(epoch.blocked)return json({error:'密码正在更新，请稍后重试'},409);
+  const r=d.method==='password'?await providerAuth(config,'login',{email,password:authPassword(d)}):d.method==='code'?await providerAuth(config,'verify',{email,token:authCode(d),type:'email'}):null;
  if(!r||!r.ok)return json({error:'邮箱、密码或验证码无效，请检查后重试'},403);
  const verified=await verifiedProviderUser(config,r.data,email);
  if(!verified)return json({error:'邮箱尚未验证或认证失败'},403);
- const linked=await linkLegacyIdentity(db,req,user,oldKey,verified);
+ const linked=await linkLegacyIdentity(db,req,user,oldKey,verified,epoch);
  if(!linked)return json({error:'无法关联：邮箱可能已有拾用账号，或旧会话已失效。未合并任何账号，请核对后重试。'},409);
  return response(json,{user:linked.user},200,linked.cookie);
 }

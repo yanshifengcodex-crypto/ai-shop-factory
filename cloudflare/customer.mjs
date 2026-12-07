@@ -1,7 +1,7 @@
 import {userContributions} from './contributions.mjs';
 import {userSupport} from './support.mjs';
 import {userDiscovery} from './personal-discovery.mjs';
-import {userInbox} from './inbox.mjs';
+import {userInbox,inboxSnapshot} from './inbox.mjs';
 import {benefitBookmarks,userBenefitActivity} from './benefits.mjs';
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
 import {listGoods,userGoods,initGoods} from './goods.mjs';
@@ -34,6 +34,7 @@ export async function initCustomers(db){
  'CREATE TABLE IF NOT EXISTS sf_email_identities(subject TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE REFERENCES sf_users(id) ON DELETE CASCADE)',
  'CREATE TABLE IF NOT EXISTS sf_sessions(token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, expires INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS sf_sessions_uid ON sf_sessions(uid)',
+ 'CREATE TABLE IF NOT EXISTS sf_profiles(uid TEXT PRIMARY KEY REFERENCES sf_users(id) ON DELETE CASCADE,avatar TEXT NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_email_epochs(k TEXT PRIMARY KEY, generation TEXT NOT NULL, blocked_until INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_limits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_events(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, pid TEXT NOT NULL, variant TEXT NOT NULL, delivered INTEGER NOT NULL, claimed INTEGER, helpful INTEGER, PRIMARY KEY(uid,pid))',
@@ -286,6 +287,7 @@ export async function customer(req,env,{json,body}){
   if(method==='GET'&&path==='benefit-leads')return userContributions(db,uid,path,method,null,json);
   if(method==='GET'&&path==='support')return userSupport(db,uid,path,method,null,json);
   if(method==='GET'&&path==='personal-discovery')return userDiscovery(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='navigation'){const profile=await stmt(db,'SELECT avatar FROM sf_profiles WHERE uid=?',uid).first();let unread=null;try{unread=(await inboxSnapshot(db,uid)).unread}catch{}return json({nickname:user.nickname,avatar:profile?.avatar||'initial',unread})}
   if(method==='GET'&&path==='inbox')return userInbox(db,uid,path,method,null,json);
   if(method==='GET'&&path==='benefit-activity')return userBenefitActivity(db,uid,path,method,null,json);
   if(method==='GET'&&path==='benefit-bookmarks')return benefitBookmarks(db,uid,path,method,null,json);
@@ -304,7 +306,8 @@ export async function customer(req,env,{json,body}){
   }
   if(method==='GET'&&path==='me'){
    const votes=(await stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',uid).all()).results.map(x=>x.topic);
-   return json({user,votes});
+   const profile=await stmt(db,'SELECT avatar FROM sf_profiles WHERE uid=?',uid).first();
+   return json({user:{...user,avatar:profile?.avatar||'initial'},votes});
   }
   if(method==='GET'&&path==='entries'){
    const pid=new URL(req.url).searchParams.get('product');await available(db,pid);
@@ -323,9 +326,13 @@ export async function customer(req,env,{json,body}){
    if(path==='update-profile'){
     const nickname=field(d,'nickname',32).normalize('NFC');
     if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(nickname))return json({error:'昵称不能包含控制字符'},400);
-    const changed=await stmt(db,'UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',nickname,uid,sessionHash,uid,now).run();
-    if(changed.meta.changes!==1)return json({error:'登录已失效'},401);
-    return json({user:{id:uid,nickname,created:user.created,auth_method:user.auth_method}});
+    const allowed=new Set(['initial','sky','leaf','sun','moon','spark','wave']);
+    if(d.avatar!==undefined&&!allowed.has(d.avatar))return json({error:'头像样式无效'},400);
+    const changes=[stmt(db,'UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',nickname,uid,sessionHash,uid,now)];
+    if(d.avatar!==undefined)changes.push(stmt(db,'INSERT INTO sf_profiles SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?) ON CONFLICT(uid) DO UPDATE SET avatar=excluded.avatar',uid,d.avatar,sessionHash,uid,now));
+    const result=await db.batch(changes);if(result[0].meta.changes!==1)return json({error:'登录已失效'},401);
+    const profile=await stmt(db,'SELECT avatar FROM sf_profiles WHERE uid=?',uid).first();
+    return json({user:{id:uid,nickname,created:user.created,auth_method:user.auth_method,avatar:profile?.avatar||'initial'}});
    }
    if(d.confirm!==true)return json({error:'请确认退出其他会话'},400);
    const results=await db.batch([

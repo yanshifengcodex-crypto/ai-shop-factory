@@ -2,7 +2,7 @@ import {adminContributions} from './contributions.mjs';
 import {adminSupport} from './support.mjs';
 import {benefitRanking} from './personal-discovery.mjs';
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
-import {customer,initCustomers} from './customer.mjs';
+import {customer,initCustomers,emailAuthConfig} from './customer.mjs';
 import {adminGoods,produce,initGoods,validateKit} from './goods.mjs';
 import {adminAI,runAI} from './ai.mjs';
 import {adminVersions} from './versions.mjs';
@@ -87,7 +87,7 @@ export default {async fetch(req,env){
   if(path==='/api/discovery'&&req.method==='GET'){if(!env.DB)return json({error:'搜索服务暂不可用'},503);const p=new URL(req.url).searchParams,q=p.get('q')||'',kind=p.get('kind')||'';if(q.length>100||!['','benefit','insight','resource','tool'].includes(kind))return json({error:'搜索条件无效'},400);try{return json(searchDiscovery(await discovery(env.DB),q,kind))}catch{return json({error:'搜索暂不可用'},503)}}
   if(path==='/api/benefits'&&req.method==='GET'){try{return json({...await publicBenefits(env.DB),...await benefitDaily(env.DB),feedback:await benefitActivitySummary(env.DB),ranking:await benefitRanking(env.DB)})}catch{return json({error:'寻宝目录暂不可用'},503)}}
   if(path.startsWith('/go/benefit/')&&req.method==='GET'){try{const id=path.slice('/go/benefit/'.length),href=await benefitRedirect(env.DB,id);return href?new Response(null,{status:302,headers:{...security,Location:href,'Cache-Control':'no-store'}}):json({error:'推广链接未开放或需重新核对'},404)}catch{return json({error:'推广链接暂不可用'},503)}}
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',ui_release:'v2-xiaoshi-platform-r1',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',ui_release:'v2-xiaoshi-platform-r1',db_bound:!!env.DB,assets_bound:!!env.ASSETS,auth_mode:env.SHOP_AUTH_MODE==='email-only'?'email-only':env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_configured:!!emailAuthConfig(env),registration_enabled:env.SHOP_CUSTOMER_REGISTRATION!=='off'&&(env.SHOP_AUTH_MODE!=='email-only'||!!emailAuthConfig(env))});
   if(req.method==='GET'&&['/','/account','/resources','/tools','/orders','/request','/insights','/insights.css','/insights.js','/editorial-public.js','/design-v1.css','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/approved-thumbs.webp','/store.css','/store.js','/navigation.js','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,['/','/account','/resources','/tools','/orders','/request'].includes(path)?'/store.html':path==='/insights'?'/insights.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}

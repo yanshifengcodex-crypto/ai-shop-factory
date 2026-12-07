@@ -181,6 +181,53 @@ async function emailFlow(req,env,db,path,d,json){
  return response(json,{user:{id:u.id,nickname:u.nickname,auth_method:'email'}},200,signed);
 }
 
+
+// Link only a provider identity already checked by verifiedProviderUser.
+// The original uid remains unchanged. A single transactional batch invalidates
+// the old credential and all old sessions, without merging unrelated accounts.
+export async function linkLegacyIdentity(db,req,user,oldKey,verified){
+ if(user?.auth_method!=='legacy'||!token(req)||typeof oldKey!=='string'||!/^sf_[a-f0-9]{64}$/.test(oldKey)||!verified||typeof verified.subject!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(verified.subject))return null;
+ const uid=user.id,subject=verified.subject,oldHash=await digest(oldKey),newHash=await digest(randomHex()),currentHash=await digest(token(req)),value=randomHex(),nextHash=await digest(value),now=Math.floor(Date.now()/1000);
+ const tasks=[
+  stmt(db,'INSERT INTO sf_email_identities(subject,uid) SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?) AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? OR uid=?) ON CONFLICT DO NOTHING',subject,uid,uid,oldHash,uid,currentHash,now,subject,uid),
+  stmt(db,'UPDATE sf_users SET key_hash=? WHERE id=? AND key_hash=? AND EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? AND uid=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?)',newHash,uid,oldHash,subject,uid,uid,currentHash,now),
+  stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',uid,uid,newHash),
+  stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',nextHash,uid,now+SESSION_TTL,uid,newHash)
+ ];
+ const result=await db.batch(tasks);
+ if(result[0].meta.changes!==1||result[1].meta.changes!==1||result[3].meta.changes!==1)return null;
+ return {user:{id:uid,nickname:user.nickname,created:user.created,auth_method:'email'},cookie:cookie(req,value,SESSION_TTL)};
+}
+async function linkEmailFlow(req,env,db,user,path,d,json){
+ const config=emailAuthConfig(env);
+ if(!config||env.SHOP_CUSTOMER_REGISTRATION==='off')return json({error:'邮箱迁移服务暂未开放'},503);
+ if(user.auth_method!=='legacy')return json({error:'此账号已使用邮箱登录'},409);
+ const uid=user.id,ip=await opaqueIP(req,env.SHOP_PASSWORD),email=authEmail(d),oldKey=field(d,'access_key',67,67);
+ if(!await limit(db,'email-link:'+uid,10,900)||!await limit(db,'email-link-ip:'+ip,20,900))return json({error:'尝试过多，请稍后再试'},429);
+ const owner=await stmt(db,'SELECT id FROM sf_users WHERE id=? AND key_hash=? AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE uid=?)',uid,await digest(oldKey),uid).first();
+ if(!owner||!/^sf_[a-f0-9]{64}$/.test(oldKey))return json({error:'原密钥不正确'},403);
+ const rateKey=await digest('email-v2:'+env.SHOP_PASSWORD+':'+email);
+ if(!await limit(db,'email-address:'+rateKey,10,900))return json({error:'尝试过多，请稍后再试'},429);
+ if(path==='email-link-start'){
+  if(d.agree!==true)return json({error:'请确认迁移说明'},400);
+  const password=authPassword(d,true);
+  if(!await limit(db,'email-send:'+ip,5,3600)||!await limit(db,'email-send-address:'+rateKey,3,3600))return json({error:'发送请求过多，请稍后再试'},429);
+  const r=await providerAuth(config,'signup',{email,password,data:{nickname:user.nickname}});
+  if(r.ok&&r.data?.access_token)return json({error:'邮箱确认配置异常，迁移暂不可用'},503);
+  if(r.status===429)return json({error:'请求过多，请稍后再试'},429);
+  if(!r.ok&&r.status>=500)return json({error:'邮件服务暂时不可用'},503);
+  return json({accepted:true,message:'如果邮箱符合条件，请查收验证码；已验证的邮箱可使用密码继续迁移。'},202);
+ }
+ if(d.confirm!==true)return json({error:'请确认迁移并退出旧会话'},400);
+ const r=d.method==='password'?await providerAuth(config,'login',{email,password:authPassword(d)}):d.method==='code'?await providerAuth(config,'verify',{email,token:authCode(d),type:'email'}):null;
+ if(!r||!r.ok)return json({error:'邮箱、密码或验证码无效，请检查后重试'},403);
+ const verified=await verifiedProviderUser(config,r.data,email);
+ if(!verified)return json({error:'邮箱尚未验证或认证失败'},403);
+ const linked=await linkLegacyIdentity(db,req,user,oldKey,verified);
+ if(!linked)return json({error:'无法关联：邮箱可能已有拾用账号，或旧会话已失效。未合并任何账号，请核对后重试。'},409);
+ return response(json,{user:linked.user},200,linked.cookie);
+}
+
 export async function customer(req,env,{json,body}){
  const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method;
  if(!db)return json({error:'用户数据库未配置'},503);
@@ -204,7 +251,7 @@ export async function customer(req,env,{json,body}){
    }
    const key=field(d,'access_key',67,67);
    if(!/^sf_[a-f0-9]{64}$/.test(key))return json({error:'登录密钥无效'},401);
-   const keyHash=await digest(key),u=await stmt(db,'SELECT id,nickname FROM sf_users WHERE key_hash=?',keyHash).first();
+   const keyHash=await digest(key),u=await stmt(db,'SELECT id,nickname FROM sf_users WHERE key_hash=? AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE uid=sf_users.id)',keyHash).first();
    if(!u)return json({error:'登录密钥无效'},401);
    const signed=await session(db,req,u.id,keyHash);if(!signed)return json({error:'密钥已变更，请重新登录'},409);
    return response(json,{user:u},200,signed);
@@ -236,6 +283,7 @@ export async function customer(req,env,{json,body}){
   }
   if(method!=='POST')return json({error:'Not found'},404);
   const d=await body(req);
+  if(path==='email-link-start'||path==='email-link')return await linkEmailFlow(req,env,db,user,path,d,json);
   if(path==='logout'){
    await stmt(db,'DELETE FROM sf_sessions WHERE token_hash=?',await digest(token(req))).run();
    return response(json,{ok:true},200,cookie(req,'',0));

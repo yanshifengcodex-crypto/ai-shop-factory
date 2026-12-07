@@ -494,6 +494,22 @@ def main():
         bookmark_device.locator('#intel-4 [data-save]').click()
         expect(bookmark_device.locator('.intel-card:visible')).to_have_count(0)
         assert a.request.get(BASE+'/api/customer/editorial-bookmarks').json()['items']==[]
+        # Account collection survives a different device; the account shortcut opens the saved view.
+        bookmark_device.goto(BASE+'/benefits?id=cloudflare-workers')
+        expect(bookmark_device.locator('#benefitStorage')).to_contain_text('收藏已连接当前账号')
+        bookmark_device.locator('[data-benefit="cloudflare-workers"]').get_by_role('button',name='收藏',exact=True).click()
+        expect(bookmark_device.locator('#benefitSavedCount')).to_have_text('1')
+        assert a.request.get(BASE+'/api/customer/benefit-bookmarks').json()['items']==['cloudflare-workers']
+        bookmark_device.goto(BASE+'/account')
+        expect(bookmark_device.locator('.sf-member-links a[href="/benefits?view=saved"]')).to_be_visible()
+        bookmark_device.locator('.sf-member-links a[href="/benefits?view=saved"]').click()
+        expect(bookmark_device.locator('#benefitSaved')).to_have_attribute('aria-pressed','true')
+        expect(bookmark_device.locator('.benefit-card')).to_have_count(1)
+        expect(bookmark_device.locator('[data-benefit="cloudflare-workers"]')).to_be_visible()
+        bookmark_device.locator('[data-benefit="cloudflare-workers"]').get_by_role('button',name='已收藏',exact=True).click()
+        expect(bookmark_device.locator('#benefitEmpty')).to_be_visible()
+        assert a.request.get(BASE+'/api/customer/benefit-bookmarks').json()['items']==[]
+        print('PASS My Treasures account shortcut and cross-device bookmark sync')
         bookmark_device.close()
         print('PASS account bookmark sync, explicit guest import, cross-device removal and withdrawn article exclusion')
         expect(a.locator('#loginKey')).to_have_value('')

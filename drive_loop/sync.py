@@ -18,13 +18,17 @@ def destination(raw):
         raise ValueError("SHOP_SYNC_ORIGIN must be an HTTPS origin")
     return "https://"+u.netloc
 
-def post(origin, token, endpoint, data, binary=False):
+def post(origin, token, endpoint, data, binary=False, response_json=False):
     payload=data if binary else json.dumps(data,ensure_ascii=False).encode()
     if not binary and len(payload)>32768:
         raise ValueError("research JSON too large")
     req=urllib.request.Request(origin+endpoint,data=payload,method="PUT" if binary else "POST",headers={"Authorization":"Bearer "+token,"Content-Type":"application/pdf" if binary else "application/json"})
     try:
         with urllib.request.build_opener(NoRedirect()).open(req,timeout=90) as r:
+            if response_json:
+                raw=r.read(32769)
+                if len(raw)>32768: raise ValueError("response too large")
+                return json.loads(raw)
             return r.status
     except urllib.error.HTTPError as e:
         # 409 for editorial duplicate only; no secret, response body or full URL in logs.
@@ -74,7 +78,7 @@ def sync_collection(origin,token,root,send=post):
         print("Private file sync HTTP",send(origin,token,"/api/research/file/"+digest,data,True))
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("mode",choices=["daily","collection"]);p.add_argument("--root",required=True)
+    p=argparse.ArgumentParser();p.add_argument("mode",choices=["daily","collection","feedback"]);p.add_argument("--root",required=True)
     a=p.parse_args()
     origin=os.environ.get("SHOP_SYNC_ORIGIN","");token=os.environ.get("SHOP_RESEARCH_TOKEN","")
     if not origin or not token:
@@ -82,4 +86,10 @@ if __name__=="__main__":
     elif not 32<=len(token)<=256:
         raise SystemExit("Invalid scoped research secret length")
     else:
-        (sync_daily if a.mode=="daily" else sync_collection)(destination(origin),token,Path(a.root))
+        if a.mode=="feedback":
+            root=Path(a.root);root.mkdir(parents=True,exist_ok=True)
+            feedback=post(destination(origin),token,"/api/research/feedback",{},response_json=True)
+            (root/"feedback.json").write_text(json.dumps(feedback,ensure_ascii=False,indent=2),encoding="utf-8")
+            print("Aggregate feedback retrieved; no personal identifiers.")
+        else:
+            (sync_daily if a.mode=="daily" else sync_collection)(destination(origin),token,Path(a.root))

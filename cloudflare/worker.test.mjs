@@ -523,3 +523,50 @@ test('V2 migration forms and script are present and do not replace existing sign
  for(const id of ['emailMigration','emailLinkStart','emailLinkFinish','emailLinkMethod','emailLinkCodeWrap','emailLinkPasswordWrap','emailMigrationMessage','login','emailLogin'])assert.equal((html.match(new RegExp('id="'+id+'"','g'))||[]).length,1);
  assert.doesNotThrow(()=>new Script(readFileSync(new URL('./public/store.js',import.meta.url),'utf8')));
 });
+
+
+test('V2 password reset invalidates old app sessions and delayed login responses', {timeout:10000}, async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;
+ const origin='https://abcdefghijklmnopqrst.supabase.co',subject='87654321-1234-4234-8234-123456789abc',email='reset-fixture@example.com';
+ const oldPassword='fixture-old-password-123',newPassword='fixture-new-password-123';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:origin,SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const cookie=r=>r.headers.get('Set-Cookie').split(';')[0];
+ let password=oldPassword,delay=false,releaseLogin,loginArrived,releaseReset,resetArrived;
+ const loginGate=new Promise(r=>releaseLogin=r),loginSeen=new Promise(r=>loginArrived=r);
+ const resetGate=new Promise(r=>releaseReset=r),resetSeen=new Promise(r=>resetArrived=r);
+ let pendingLogin,pendingReset;
+ try{
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,origin);
+   const data=init.body?JSON.parse(init.body):{};
+   if(u.pathname==='/auth/v1/token'){
+    if(data.password!==password)return Response.json({}, {status:400});
+    if(delay){delay=false;loginArrived();await loginGate}
+    return Response.json({access_token:'synthetic-login-token'});
+   }
+   if(u.pathname==='/auth/v1/verify'){
+    assert.equal(data.type,'recovery');return data.token==='123456'?Response.json({access_token:'synthetic-recovery-token'}):Response.json({}, {status:400});
+   }
+   if(u.pathname==='/auth/v1/user'&&init.method==='GET')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
+   if(u.pathname==='/auth/v1/user'&&init.method==='PUT'){assert.equal(init.headers.Authorization,'Bearer synthetic-recovery-token');resetArrived();await resetGate;password=data.password;return Response.json({id:subject})}
+   if(u.pathname==='/auth/v1/logout')return new Response(null,{status:204});
+   throw Error('Unexpected fixture call');
+  };
+  const first=await send('email-login',{email,password:oldPassword});assert.equal(first.status,200);
+  const existing=cookie(first),id=(await first.json()).user.id;
+  assert.equal((await send('email-reset',{email,password:newPassword,code:'000000'})).status,401);
+  assert.equal((await send('me',undefined,existing)).status,200);
+  delay=true;pendingLogin=send('email-login',{email,password:oldPassword});await loginSeen;
+  pendingReset=send('email-reset',{email,password:newPassword,code:'123456'});await resetSeen;
+  assert.equal((await send('me',undefined,existing)).status,401);
+  assert.equal((await send('email-login',{email,password:oldPassword})).status,409);
+  releaseReset();const reset=await pendingReset;assert.equal(reset.status,200);assert.match(reset.headers.get('Set-Cookie'),/Max-Age=0/);
+  releaseLogin();const stale=await pendingLogin;assert.equal(stale.status,409);assert.equal(stale.headers.get('Set-Cookie'),null);
+  assert.equal((await send('email-login',{email,password:oldPassword})).status,401);
+  const fresh=await send('email-login',{email,password:newPassword});assert.equal(fresh.status,200);assert.equal((await fresh.json()).user.id,id);
+  assert.equal((await send('me',undefined,cookie(fresh))).status,200);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_sessions').first()).n,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_epochs WHERE blocked_until=0').first()).n,1);
+ }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
+});

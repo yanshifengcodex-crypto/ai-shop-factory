@@ -124,3 +124,6 @@
 - 代码 b3e4e68、1bd4769、8fb0666、9962d5d、3a7b41a、10cbe85、f139fd2。用户端公开路由仅新增所需静态资源，经营API仍鉴权。新增 Chromium 游客阅读、6条内容、案例分类/搜索/收藏刷新与手机溢出检查，截图路径 insights-mobile.png / insights-desktop.png。
 - 每日研究 Loop 新增 editorial.py/test_editorial.py，0efdace 接入工作流，使用真实研究线索生成待审情报候选，保留来源，不自动发布，不捏造收益。真实 run 47719478347 success，16/16测试，1条候选，published=False，artifact 16016631837。用户端首期仍为静态编辑精选，自动审核/同步、正式经营实录与真实内容转化归因未完成。
 - 首次前端回归47719411132 Worker 24/24通过，但旧首页标语断言导致后续未执行；d611417 已更新断言。最新容器47719523273 success，完整前端47719523237和MVP47719523309最后查询进行中；公网部署未完成。
+
+## 2026-12-07 已确认视觉基线 V1.0（最高优先级）
+用户确认三张设计稿满意，要求保存 GitHub 和开发计划。后续先读 [设计基线](design/v1-approved/README.md) 与 [实施计划](design/v1-approved/IMPLEMENTATION.md)，按首页、资讯页、经营工作台三稿实现，不再自行更换风格。原图 SHA256 与验收脚本已入库；本地原始 PNG 已打包备份，当前 GitHub 连接无法直接传本地二进制，三张原图仍须原样补入 docs/design/v1-approved/images/，运行 verify_images.py 验证。图中示例数字、授权、收入和域名不是事实。尚未按新确认图开发或部署；以真实截图对照、功能回归、用户视觉确认和公网验证为准。

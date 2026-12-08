@@ -515,6 +515,30 @@ def main():
         a.locator('#claimed button').first.click()
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
         capture(a,'home-tool-records-mobile.png')
+        # Guest cost calculator works independently of account and API writes.
+        trial=browser.new_page(viewport={'width':320,'height':740})
+        trial.goto(BASE+'/tools')
+        expect(trial.locator('#quickBudget')).to_be_visible()
+        writes=[]
+        def track_write(req):
+            if req.method not in ('GET','HEAD','OPTIONS'):writes.append(req.url)
+        trial.on('request',track_write)
+        for field,value in [('model','19.99'),('server','10.01'),('software','5.50')]:
+            trial.locator('#quickBudget [name='+field+']').fill(value)
+        trial.locator('#quickBudget button[type=submit]').click()
+        expect(trial.locator('#quickBudgetMonth')).to_have_text('¥35.50')
+        expect(trial.locator('#quickBudgetYear')).to_have_text('¥426.00')
+        trial.locator('#quickBudget [name=model]').fill('-1')
+        expect(trial.locator('#quickBudgetMonth')).to_have_text('—')
+        trial.locator('#quickBudget button[type=reset]').click()
+        expect(trial.locator('#quickBudgetYear')).to_have_text('¥0.00')
+        trial.locator('#quickBudgetContinue').click()
+        expect(trial.locator('#cards .card')).to_have_count(1)
+        expect(trial.locator('#cards')).to_contain_text('副业成本预算表')
+        assert trial.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        assert writes==[]
+        trial.close()
+        print('PASS guest calculator correct cent arithmetic, validation, reset, narrow layout and no writes')
         # Verify that non-home routes do not request a hidden editorial feed.
         editorial_requests=[]
         def track_editorial(req):

@@ -611,6 +611,17 @@ def main():
         expect(a.locator('#accountBadge')).to_have_text('已登录')
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
 
+        # All public sections expose the same primary navigation and a search shortcut.
+        nav_paths=['/benefits','/insights','/resources','/tools','/account','/orders']
+        for route in ['/','/benefits','/insights','/resources','/tools','/account','/orders','/search','/favorites']:
+            a.set_viewport_size({'width':320,'height':740})
+            a.goto(BASE+route)
+            assert a.locator('.nav nav a').evaluate_all("(links) => links.map(a=>a.getAttribute('href'))")==nav_paths
+            expect(a.locator('.nav a[href="/search"]')).to_be_visible()
+            assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        a.set_viewport_size({'width':390,'height':844})
+        print('PASS consistent navigation across all nine public routes at 320px')
+
         # Unified search and favorites use actual published catalogs and existing account stores.
         a.goto(BASE+'/search')
         expect(a.locator('#exploreAccount')).to_have_text('当前账号收藏已同步')

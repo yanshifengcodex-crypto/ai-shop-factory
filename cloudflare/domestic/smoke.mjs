@@ -20,8 +20,8 @@ const auth={Authorization:'Basic '+btoa('shop:'+password)};
 const get=(path,cookie)=>fetch(base+path,{headers:cookie?{Cookie:cookie}:auth});
 const post=(path,data,cookie)=>fetch(base+path,{method:'POST',headers:{...(cookie?{Cookie:cookie}:auth),Origin:base,'Content-Type':'application/json'},body:JSON.stringify(data)});
 try{
- const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v8');assert.equal(h.ui_release,'v1-apple-final-r13');
- assert.equal((await fetch(base+'/')).status,200);
+ const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v9');assert.equal(h.ui_release,'v2-sidedo-r1');
+ for(const route of ['/','/account','/resources','/tools','/orders','/benefits','/insights','/search','/favorites']){const page=await fetch(base+route);assert.equal(page.status,200,route);const html=await page.text();assert.match(html,/<title>[^<]*SideDo/);assert.match(html,/多鱼/);assert.doesNotMatch(html,/拾用|小拾/)}
  assert.equal((await fetch(base+'/api/admin/growth')).status,401);
  const r=await post('/api/customer/register',{nickname:'本地测试A',agree:true});assert.equal(r.status,201,await r.clone().text());const cookie=r.headers.get('set-cookie').split(';')[0];
  const b=await post('/api/customer/register',{nickname:'本地测试B',agree:true});assert.equal(b.status,201);const other=b.headers.get('set-cookie').split(';')[0];

@@ -74,6 +74,7 @@ async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS p
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
   if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v8',ui_release:'v1-apple-final-r13',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(path==='/api/benefits/click'){
     if(req.method!=='POST')return json({error:'不支持此操作'},405);

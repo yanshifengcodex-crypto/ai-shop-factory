@@ -20,9 +20,9 @@ const auth={Authorization:'Basic '+btoa('shop:'+password)};
 const get=(path,cookie)=>fetch(base+path,{headers:cookie?{Cookie:cookie}:auth});
 const post=(path,data,cookie)=>fetch(base+path,{method:'POST',headers:{...(cookie?{Cookie:cookie}:auth),Origin:base,'Content-Type':'application/json'},body:JSON.stringify(data)});
 try{
- const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v9');assert.equal(h.ui_release,'v2-sidedo-duoyu-r2');
+ const h=await start();assert.equal(h.edition,'china-container');assert.equal(h.revision,'dual-v9');assert.equal(h.ui_release,'v2-sidedo-duoyu-r3');
  for(const route of ['/','/account','/resources','/tools','/orders','/benefits','/insights','/search','/favorites']){const page=await fetch(base+route);assert.equal(page.status,200,route);const html=await page.text();assert.match(html,/<title>[^<]*SideDo/);assert.match(html,/多鱼/);assert.doesNotMatch(html,/拾用|小拾/)}
- const cat=await fetch(base+'/duoyu.svg');assert.equal(cat.status,200);assert.match(cat.headers.get('content-type'),/image\/svg\+xml/);assert.match(await cat.text(),/viewBox="0 0 48 48"/);
+ const cat=await fetch(base+'/duoyu.svg');assert.equal(cat.status,200);assert.match(cat.headers.get('content-type'),/image\/svg\+xml/);const catSvg=await cat.text();assert.match(catSvg,/viewBox="0 0 48 48"/);assert.match(catSvg,/#BD3832/i);assert.doesNotMatch(catSvg,/#168567/i);
  assert.equal((await fetch(base+'/api/admin/growth')).status,401);
  const r=await post('/api/customer/register',{nickname:'本地测试A',agree:true});assert.equal(r.status,201,await r.clone().text());const cookie=r.headers.get('set-cookie').split(';')[0];
  const b=await post('/api/customer/register',{nickname:'本地测试B',agree:true});assert.equal(b.status,201);const other=b.headers.get('set-cookie').split(';')[0];

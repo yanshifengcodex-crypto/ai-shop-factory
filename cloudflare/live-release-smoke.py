@@ -1,4 +1,4 @@
-"""Public release verification. Read-only guest and local browser interactions."""
+"""Public release verification. Read-only guest plus one isolated, cleaned-up legacy test account."""
 import json
 import re
 import time
@@ -42,6 +42,47 @@ with sync_playwright() as p:
     print('Actual provider flags', report['provider_flags'], flush=True)
     record('public catalog and API')
     req.dispose()
+    # Exactly one disposable account. Do not log credentials, submit public content,
+    # click external referral links or initiate payment. Always attempt deletion.
+    if cat.get('auth_mode') == 'legacy' and cat.get('registration_open'):
+        import secrets
+        auth = p.request.new_context(base_url=BASE,timeout=12000,extra_http_headers={'Origin':BASE})
+        key = None
+        try:
+            created=auth.post('/api/customer/register',data={'nickname':'release-check-'+secrets.token_hex(4),'agree':True})
+            assert created.status==201, ('test registration',created.status)
+            payload=created.json()
+            key=payload['access_key']
+            assert re.fullmatch(r'sf_[a-f0-9]{64}',key)
+            uid=payload['user']['id']
+            assert auth.get('/api/customer/me').json()['user']['id']==uid
+            for product in ('sidebudget','sidecheck'):
+                assert auth.post('/api/customer/claim',data={'product':product}).status==200
+            assert auth.post('/api/customer/entry',data={'product':'sidebudget','label':'release-test','note':'disposable','planned':3550,'actual':2500}).status==201
+            assert auth.post('/api/customer/entry',data={'product':'sidecheck','label':'release-test','note':'disposable','status':'待验证'}).status==201
+            assert auth.post('/api/customer/logout',data={}).status==200
+            assert auth.get('/api/customer/me').status==401
+            assert auth.post('/api/customer/login',data={'access_key':key}).status==200
+            money=auth.get('/api/customer/entries?product=sidebudget').json()
+            tasks=auth.get('/api/customer/entries?product=sidecheck').json()
+            assert len(money)==1 and money[0]['actual']==2500 and money[0]['planned']==3550
+            assert len(tasks)==1 and tasks[0]['status']=='待验证'
+            assert auth.post('/api/customer/remove-entry',data={'product':'sidebudget','id':money[0]['id']}).status==200
+            assert auth.get('/api/customer/entries?product=sidebudget').json()==[]
+            record('disposable legacy registration, tool persistence, logout/login and removal')
+        finally:
+            try:
+                if key:
+                    if auth.get('/api/customer/me').status==401:
+                        assert auth.post('/api/customer/login',data={'access_key':key}).status==200, 'test cleanup login'
+                    deleted=auth.post('/api/customer/delete-account',data={'access_key':key,'confirm':'DELETE'})
+                    assert deleted.status==200, ('test account cleanup',deleted.status)
+                    assert auth.post('/api/customer/login',data={'access_key':key}).status==401, 'deleted credential still accepted'
+                    record('disposable test account permanently removed')
+            finally:
+                auth.dispose()
+    else:
+        record('legacy test account','not applicable: actual provider mode or registration closed')
     browser = p.chromium.launch()
     try:
         for width in (320,390,1440):

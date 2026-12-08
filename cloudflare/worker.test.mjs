@@ -689,3 +689,27 @@ test('discovery pages and static assets remain public with security headers',asy
   const r=await worker.fetch(new Request(url+p),env);assert.equal(r.status,200);assert.equal(await r.text(),p);
  }
 });
+
+test('benefits pagination retains old records and can publish beyond historical capacity',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ const post=(path,data,h=headers)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...h,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const d={title:'Pagination fixture',provider:'Example',summary:'Synthetic test',conditions:'No real offer',category:'cloud',source:'https://example.com',claim:'https://example.com/claim',reviewed:true,promoted:false};
+ try{
+  const first=await post('/api/admin/benefits/save',d);assert.equal(first.status,201);const {id}=await first.json();
+  const ts=Math.floor(Date.now()/1000),stmts=[];
+  for(let i=0;i<201;i++)stmts.push(DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),'Archived '+i,'Example','Test','Test','cloud','https://example.com','https://example.com/claim',0,null,ts-i,0));
+  for(let i=0;i<stmts.length;i+=50)await DB.batch(stmts.slice(i,i+50));
+  const last=await post('/api/admin/benefits/save',{...d,title:'New resource after archive'});assert.equal(last.status,201);
+  const page1=await (await get('/api/admin/benefits',headers)).json();assert.equal(page1.items.length,200);assert.equal(page1.next_offset,200);
+  const page2=await (await get('/api/admin/benefits?offset=200',headers)).json();assert.equal(page2.items.length,3);assert.equal(page2.next_offset,null);
+  assert.equal(new Set([...page1.items,...page2.items].map(x=>x.id)).size,203);
+  const publicPage=await (await get('/api/benefits')).json();assert.equal(publicPage.items.length,2);assert.equal(publicPage.next_offset,null);
+  const direct=await (await get('/api/benefits?id='+id)).json();assert.equal(direct.items[0].id,id);
+  assert.equal((await get('/api/benefits?offset=-1')).status,400);
+  assert.equal((await get('/api/admin/benefits?offset=1.5',headers)).status,400);
+  await DB.prepare('UPDATE sf_benefits SET active=1').run();
+  const a=await (await get('/api/benefits')).json();const b=await (await get('/api/benefits?offset='+a.next_offset)).json();
+  assert.equal(a.items.length,200);assert.equal(b.items.length,3);assert.equal(new Set([...a.items,...b.items].map(x=>x.id)).size,203);
+ }finally{DB.close()}
+});

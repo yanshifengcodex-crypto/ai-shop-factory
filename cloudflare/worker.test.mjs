@@ -245,7 +245,7 @@ test('editorial write endpoints require existing operator auth and same-origin p
 
 
 
-import {emailAuthConfig,providerAuth,verifiedProviderUser} from './customer.mjs';
+import {emailAuthConfig,providerAuth,verifiedProviderUser,emailDeletionConfig,retryEmailDeletions} from './customer.mjs';
 test('V2 email auth only enables explicitly configured trusted origin',()=>{
  const env={SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
  assert.equal(emailAuthConfig({}),null);
@@ -725,5 +725,61 @@ test('benefit click bursts are bounded while current claim navigation stays usab
   assert.equal((await worker.fetch(new Request(url+'/benefits/go/'+id),env)).status,302);
   assert.equal((await recordBenefitClick(DB,{id},json,t+60)).status,200);
   const rows=await adminBenefits(DB,'/api/admin/benefits','GET',null,json,t+60);assert.equal((await rows.json()).items[0].clicks_30d,2);
+ }finally{DB.close()}
+});
+
+test('email account deletion reauthenticates, revokes sessions and retries safely',async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;
+ const origin='https://abcdefghijklmnopqrst.supabase.co',subject='87654321-1234-4234-8234-123456789abc',email='delete-fixture@example.com',password='fixture-password-123';
+ const adminKey='eyJhbGciOiJIUzI1NiJ9.'+btoa(JSON.stringify({role:'service_role'})).replace(/=+$/,'')+'.synthetic-signature';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:origin,SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests',SHOP_AUTH_DELETE_READY:'1',SHOP_AUTH_SERVICE_ROLE_KEY:adminKey};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ let failDelete=true,deleteCalls=0;
+ try{
+  assert.equal(emailDeletionConfig({...env,SHOP_AUTH_DELETE_READY:'0'}),null);
+  assert.equal(emailDeletionConfig({...env,SHOP_AUTH_SERVICE_ROLE_KEY:env.SHOP_AUTH_PUBLIC_KEY}),null);
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,origin);
+   const d=init.body?JSON.parse(init.body):{};
+   if(u.pathname==='/auth/v1/token')return d.password===password?Response.json({access_token:'synthetic-token'}):Response.json({}, {status:400});
+   if(u.pathname==='/auth/v1/user')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
+   if(u.pathname==='/auth/v1/logout')return new Response(null,{status:204});
+   if(u.pathname==='/auth/v1/admin/users/'+subject){deleteCalls++;assert.equal(init.method,'DELETE');assert.equal(init.headers.Authorization,'Bearer '+adminKey);assert.equal(d.should_soft_delete,false);return failDelete?Response.json({}, {status:503}):Response.json({})}
+   throw Error('Unexpected fixture call');
+  };
+  const first=await send('email-login',{email,password});assert.equal(first.status,200);const ca=first.headers.get('Set-Cookie').split(';')[0],uid=(await first.json()).user.id;
+  const second=await send('email-login',{email,password});assert.equal(second.status,200);const cb=second.headers.get('Set-Cookie').split(';')[0];
+  assert.equal((await send('delete-account',{email,password,confirm:'NO'},ca)).status,400);
+  assert.equal((await send('delete-account',{email,password:'wrong',confirm:'DELETE'},ca)).status,403);
+  assert.equal(deleteCalls,0);assert.equal((await send('me',undefined,cb)).status,200);
+  const accepted=await send('delete-account',{email,password,confirm:'DELETE'},ca);assert.equal(accepted.status,202);assert.equal((await accepted.json()).completed,false);
+  assert.match(accepted.headers.get('Set-Cookie'),/Max-Age=0/);
+  assert.equal((await send('me',undefined,ca)).status,401);assert.equal((await send('me',undefined,cb)).status,401);
+  assert.equal((await send('email-login',{email,password})).status,409);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users WHERE id=?').bind(uid).first()).n,1);
+  failDelete=false;await retryEmailDeletions(DB,env);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users WHERE id=?').bind(uid).first()).n,0);
+  const record=await DB.prepare('SELECT * FROM sf_email_deletions').first();assert.ok(record.completed);assert.equal(record.subject,null);assert.equal(record.uid,null);
+  assert.equal((await send('email-login',{email,password})).status,409);assert.equal(deleteCalls,2);
+  await retryEmailDeletions(DB,env);assert.equal(deleteCalls,2);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});
+test('customer order pagination and deep links remain owner scoped beyond fifty orders',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const kit=validateKit(makeKit('旅行行李')),now=1796630400;
+ try{
+  const a=await send('register',{nickname:'Order owner',agree:true}),b=await send('register',{nickname:'Other',agree:true});
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0],uid=(await a.json()).user.id;
+  await initV2Goods(DB);await initV2Commerce(DB);
+  const ids=[];
+  for(let i=0;i<51;i++){const gid=crypto.randomUUID(),oid=crypto.randomUUID(),id=crypto.randomUUID();ids.push(id);
+   await DB.batch([DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(gid,'pagination-order-'+i,kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now),DB.prepare('INSERT INTO sf_offers VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(oid,gid,'Order '+i,kit.summary,JSON.stringify(kit),'paused',990,'https://example.invalid/fixture','fixture-'+i,'Synthetic terms',now),DB.prepare('INSERT INTO sf_orders VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,uid,oid,990,'https://example.invalid/fixture','fixture-'+i,null,'paid',null,null,now+i,now+i)]);
+  }
+  const first=await send('orders',undefined,ca);assert.equal(first.headers.get('X-Next-Offset'),'50');assert.equal((await first.json()).length,50);
+  const next=await send('orders?offset=50',undefined,ca);assert.equal(next.headers.get('X-Next-Offset'),null);assert.deepEqual((await next.json()).map(x=>x.id),[ids[0]]);
+  assert.deepEqual((await (await send('orders?id='+ids[0],undefined,ca)).json()).map(x=>x.id),[ids[0]]);
+  assert.deepEqual(await (await send('orders?id='+ids[0],undefined,cb)).json(),[]);
+  assert.equal((await send('orders?offset=-1',undefined,ca)).status,400);
  }finally{DB.close()}
 });

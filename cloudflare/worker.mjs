@@ -28,13 +28,33 @@ const SESSION='shop_session',TTL=8*60*60,enc=new TextEncoder();
 function b64url(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function sessionKey(password){return crypto.subtle.importKey('raw',enc.encode('shop-session-v1:'+password),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}
 async function sessionToken(password){const payload=(Math.floor(Date.now()/1000)+TTL)+'.'+crypto.randomUUID();return payload+'.'+b64url(await crypto.subtle.sign('HMAC',await sessionKey(password),enc.encode(payload)))}
-async function validSession(req,password){
+async function verifiedOperatorSession(req,password){
   const values=(req.headers.get('Cookie')||'').split(';').map(s=>s.trim()).filter(s=>s.startsWith(SESSION+'='));
-  if(values.length!==1)return false;
+  if(values.length!==1)return null;
   const m=values[0].slice(SESSION.length+1).match(/^(\d{10})\.([a-f0-9-]{36})\.([A-Za-z0-9_-]{43})$/);
-  if(!m)return false;
-  const now=Math.floor(Date.now()/1000),expiry=Number(m[1]);if(expiry<=now||expiry>now+TTL)return false;
-  try{const sig=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));return await crypto.subtle.verify('HMAC',await sessionKey(password),sig,enc.encode(m[1]+'.'+m[2]))}catch{return false}
+  if(!m)return null;
+  const now=Math.floor(Date.now()/1000),expires=Number(m[1]);
+  if(expires<=now||expires>now+TTL)return null;
+  try{
+    const sig=Uint8Array.from(atob(m[3].replace(/-/g,'+').replace(/_/g,'/')+'='),x=>x.charCodeAt(0));
+    const valid=await crypto.subtle.verify('HMAC',await sessionKey(password),sig,enc.encode(m[1]+'.'+m[2]));
+    return valid?{id:m[2],expires}:null;
+  }catch{return null}
+}
+const operatorRevocations='CREATE TABLE IF NOT EXISTS sf_operator_revocations(id TEXT PRIMARY KEY, expires INTEGER NOT NULL)';
+async function isOperatorSessionActive(db,session){
+  if(!db||!session)return false;
+  try{
+    const [,revoked]=await db.batch([db.prepare(operatorRevocations),db.prepare('SELECT id FROM sf_operator_revocations WHERE id=?').bind(session.id)]);
+    return revoked.results?.length===0;
+  }catch{return false}
+}
+async function revokeOperatorSession(db,session){
+  await db.batch([
+    db.prepare(operatorRevocations),
+    db.prepare('DELETE FROM sf_operator_revocations WHERE expires<=?').bind(Math.floor(Date.now()/1000)),
+    db.prepare('INSERT INTO sf_operator_revocations(id,expires) VALUES(?,?) ON CONFLICT(id) DO NOTHING').bind(session.id,session.expires)
+  ]);
 }
 async function equalPassword(a,b){const x=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(a))),y=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(b)));let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0}
 function loginPage(error='',status=200){
@@ -55,7 +75,8 @@ async function login(req,env){
 }
 export async function auth(req,env){
   if(typeof env.SHOP_PASSWORD!=='string'||env.SHOP_PASSWORD.length<16)return false;
-  if(await validSession(req,env.SHOP_PASSWORD))return true;
+  const session=await verifiedOperatorSession(req,env.SHOP_PASSWORD);
+  if(await isOperatorSessionActive(env.DB,session))return true;
   const h=req.headers.get('Authorization')||'';
   if(!h.startsWith('Basic '))return false;
   try {
@@ -110,6 +131,10 @@ export default {async fetch(req,env){
   if(path==='/login'&&req.method==='POST')return login(req,env);
   if(path==='/logout'&&req.method==='POST'){
     if(!sameOrigin(req))return json({error:'来源验证失败'},403);
+    const session=await verifiedOperatorSession(req,env.SHOP_PASSWORD);
+    if(session){
+      try{await revokeOperatorSession(env.DB,session)}catch{return json({error:'暂时无法退出，请稍后重试'},503)}
+    }
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){

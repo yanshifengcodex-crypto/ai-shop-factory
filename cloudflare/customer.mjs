@@ -329,7 +329,7 @@ export async function customer(req,env,{json,body}){
   const user=await current(db,req);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
-  if(method==='GET'&&path==='benefit-personal')return personalBenefits(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='benefit-personal')return personalBenefits(db,uid,path,method,{include:new URL(req.url).searchParams.get('include')},json);
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
   if(method==='GET'&&path==='orders'){const p=new URL(req.url).searchParams;return customerCommerce(db,env,uid,path,method,{offset:p.get('offset'),id:p.get('id')},json)}
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);

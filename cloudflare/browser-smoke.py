@@ -453,7 +453,7 @@ def main():
         bookmark_device=browser.new_page()
         assert bookmark_device.request.get(BASE+'/api/customer/editorial-bookmarks').status==401
         assert bookmark_device.request.post(BASE+'/api/customer/login',data={'access_key':key},headers={'Origin':BASE}).status==200
-        bookmark_device.goto(BASE+'/insights?category=saved')
+        bookmark_device.goto(BASE+'/insights?category=saved',wait_until='domcontentloaded')
         expect(bookmark_device.locator('#intelStorage')).to_contain_text('收藏同步至当前账号')
         expect(bookmark_device.locator('.intel-card:visible')).to_have_count(1)
         expect(bookmark_device.locator('#intel-4 [data-save]')).to_have_text('已收藏')
@@ -869,5 +869,23 @@ def main():
         response=a.request.post(BASE+'/api/customer/login',data={'access_key':key},headers={'Origin':BASE})
         assert response.status==401
         print('PASS logout, login persistence, account deletion and deleted credential rejection')
+        page.goto(BASE+'/admin/evolution#production',wait_until='domcontentloaded')
+        page.get_by_text('新建原创资料',exact=True).click()
+        create=page.locator('#factoryCreate')
+        create.locator('[name=title]').fill('浏览器验收资料')
+        create.locator('[name=summary]').fill('用于验证人工创建资料入库和审核发布。')
+        create.locator('[name=limitations]').fill('仅在隔离的验收环境使用。')
+        create.locator('[name=steps]').fill('目标｜写出本次要完成的步骤和验收标准。\n成本｜登记计划用时、费用和可以接受的上限。\n执行｜记录实际完成的步骤及遇到的问题。\n复盘｜核对实际结果与目标并记录下一步。')
+        create.get_by_role('button',name='保存待审草稿').click()
+        card=page.locator('#factoryGoods article').filter(has_text='浏览器验收资料')
+        expect(card).to_contain_text('待审核')
+        for checkbox in card.get_by_role('checkbox').all():
+            checkbox.check()
+        card.get_by_role('button',name='审核并发布').click()
+        expect(card).to_contain_text('已发布')
+        card.get_by_role('checkbox').check()
+        card.get_by_role('button',name='停止新领取').click()
+        expect(card).to_contain_text('已停止新领取')
+        print('PASS operator browser creates, reviews, publishes and withdraws original material')
         browser.close()
 if __name__=='__main__':main()

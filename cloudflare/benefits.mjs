@@ -17,9 +17,10 @@ export function validateBenefit(d,t=now()){
 }
 async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
 const pageOffset=v=>{const n=Number(v??0);if(!Number.isSafeInteger(n)||n<0||n>100000)throw Error('分页参数无效');return n};
-export async function publicBenefits(db,json,t=now(),offset=0){
+export async function publicBenefits(db,json,t=now(),offset=0,id=null){
  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
  await init(db);
+ if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,'SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',id,t).first();return json({items:row?[row]:[],limit:200,next_offset:null})}
  const r=await q(db,'SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?',t,offset).all();
  return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null});
 }

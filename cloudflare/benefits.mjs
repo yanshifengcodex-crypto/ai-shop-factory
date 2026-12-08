@@ -41,7 +41,13 @@ export async function adminBenefits(db,path,method,d,json,t=now()){
  }
  if(path==='/api/admin/benefits/status'){
    if(typeof d.id!=='string'||!idPattern.test(d.id)||typeof d.active!=='boolean')return json({error:'请求无效'},400);
-   const r=await q(db,'UPDATE sf_benefits SET active=? WHERE id=?',d.active?1:0,d.id).run();
+   if(d.active){
+    const row=await q(db,'SELECT promoted,expires FROM sf_benefits WHERE id=?',d.id).first();if(!row)return json({error:'资源不存在'},404);
+    if(row.expires!==null&&row.expires<=t)return json({error:'资源已过期，请更新有效期并重新核实'},409);
+    if(d.reviewed!==true||(row.promoted&&d.promotion_confirmed!==true))return json({error:'重新发布前请复核官方条件及推广授权'},400);
+    const r=await q(db,'UPDATE sf_benefits SET active=1,reviewed=? WHERE id=? AND (expires IS NULL OR expires>?) AND (promoted=0 OR ?=1)',t,d.id,t,d.promotion_confirmed===true?1:0).run();return r.meta.changes?json({ok:true}):json({error:'资源状态已变化，请重新核实'},409);
+   }
+   const r=await q(db,'UPDATE sf_benefits SET active=0 WHERE id=?',d.id).run();
    return r.meta.changes?json({ok:true}):json({error:'资源不存在'},404);
  }
  return json({error:'操作不存在'},404);
@@ -83,4 +89,11 @@ export async function recordBenefitClick(db,d,json,t=now()){
  const result=await q(db,'INSERT INTO sf_benefit_click_days(bid,day,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,day) DO UPDATE SET clicks=clicks+1 WHERE clicks<10000',day,d.id,t).run();
  if(!result.meta.changes){const row=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();return row?json({error:'当日统计已达上限'},429):json({error:'福利已失效或不存在'},404)}
  return json({ok:true});
+}
+
+// Resolve the current authorized destination at navigation time, never from caller input.
+export async function benefitDestination(db,id,t=now()){
+ if(!idPattern.test(id))return null;await init(db);
+ const row=await q(db,'SELECT claim FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',id,t).first();
+ if(!row)return null;try{return https(row.claim)}catch{return null}
 }

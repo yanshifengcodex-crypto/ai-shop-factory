@@ -25,7 +25,7 @@ console.log('Local Workers and D1 integration smoke passed (synthetic test data)
 const cust=(path,opts={})=>fetch(base+'/api/customer/'+path,{...opts,headers:{...(opts.method==='POST'?{Origin:base,'Content-Type':'application/json'}:{}),...(opts.headers||{})}});
 const postCustomer=(path,data,cookie)=>cust(path,{method:'POST',body:JSON.stringify(data),headers:cookie?{Cookie:cookie}:{}});
 assert.equal((await cust('entries?product=home')).status,401);
-const guests=await (await cust('catalog')).json();assert.equal(guests.registered,false);assert.equal(guests.products.length,2);
+const guests=await (await cust('catalog')).json();assert.equal(guests.registered,false);assert.equal(guests.products.length,4);assert.ok(guests.products.some(x=>x.id==='sidebudget'));assert.ok(guests.products.some(x=>x.id==='sidecheck'));
 async function register(nickname){const r=await postCustomer('register',{nickname,agree:true,ref:'ci-demo'});assert.equal(r.status,201,await r.clone().text());const j=await r.json();assert.match(j.access_key,/^sf_[a-f0-9]{64}$/);return {key:j.access_key,cookie:r.headers.get('Set-Cookie').split(';')[0],uid:j.user.id}}
 assert.equal((await post('/api/admin/growth/campaign',{code:'ci-demo',name:'CI channel',channel:'CI',product:'home'})).status,201);
 assert.equal((await post('/api/admin/growth/campaign',{code:'ci-demo',name:'duplicate',channel:'CI',product:'home'})).status,409);
@@ -141,7 +141,7 @@ console.log('Version evolution passed: actual version-specific feedback, mock AI
 
 const coldResponse=await get('/__ci/cold-test');assert.equal(coldResponse.status,200,await coldResponse.clone().text());const cold=await coldResponse.json();
 assert.equal(cold.users,0);assert.equal(cold.receipts,0);assert.equal(cold.result.state,'research-leads');assert.equal(cold.result.published,true);assert.equal(cold.pilots,1);assert.equal(cold.tasks,1);assert.equal(cold.page,200);assert.equal(cold.sitemap,true);assert.equal(cold.duplicate,true);
-assert.equal((await get('/p/'+g.id,false)).status,200);
+{const detail=await get('/p/'+g.id,false);assert.equal(detail.status,200);const html=await detail.text();assert.match(html,/SideDo/);assert.doesNotMatch(html,/拾用|AI SHOP FACTORY/);assert.match(html,/href="\/benefits"/);assert.match(html,/href="\/search"/);}
 assert.equal((await get('/api/admin/cold',false)).status,401);
 console.log('Cold-start passed in a separate empty local DB: zero users, mocked public leads, published preapproved sample, campaign, public page, no fake income.');
 

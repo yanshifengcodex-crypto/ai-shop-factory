@@ -267,7 +267,7 @@ def main():
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
         expect(a.locator('.v2-hero-shortcuts a')).to_have_count(3)
-        assert a.locator('.v2-hero-shortcuts a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/insights','/resources','/tools']
+        assert a.locator('.v2-hero-shortcuts a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/insights','/resources','/tools?q=副业成本预算表']
         assert a.locator('.v2-hero-shortcuts a').evaluate_all("links=>links.every(x=>x.getBoundingClientRect().height>=44)")
         expect(a.locator('.nav nav a[href="/orders"]')).to_be_visible()
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)

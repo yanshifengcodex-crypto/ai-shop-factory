@@ -260,7 +260,7 @@ test('V2 provider flow checks confirmed identity from trusted user endpoint',asy
  const fake=async(url,init)=>{
   calls++;
   assert.equal(new URL(url).origin,config.origin);
-  assert.equal(init.redirect,'error');
+  assert.equal(init.redirect,'manual');
   assert.equal(init.headers.apikey,config.key);
   if(url.endsWith('/token?grant_type=password')){
    assert.equal(init.method,'POST');assert.equal(JSON.parse(init.body).email,email);
@@ -277,6 +277,8 @@ test('V2 provider flow checks confirmed identity from trusted user endpoint',asy
  const unchecked=async()=>Response.json({id,email,email_confirmed_at:null});
  assert.equal(await verifiedProviderUser(config,login.data,email,unchecked),null);
  assert.equal(await verifiedProviderUser(config,login.data,'different@example.com',fake),null);
+ const redirected=await providerAuth(config,'signup',{},async()=>Response.redirect('https://example.org',302));
+ assert.deepEqual(redirected,{ok:false,status:503,data:{error_code:'provider_redirect'}});
  await assert.rejects(()=>providerAuth({...config,origin:'https://example.org'},'login',{},fake));
  await assert.rejects(()=>providerAuth(config,'arbitrary-operation',{},fake));
 });

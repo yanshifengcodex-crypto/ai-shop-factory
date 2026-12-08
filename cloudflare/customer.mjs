@@ -123,7 +123,7 @@ export {verifiedProviderUser};
 async function emailIdentity(db,verified,ref){
  const existing=await stmt(db,'SELECT u.id,u.nickname,u.key_hash FROM sf_email_identities e JOIN sf_users u ON u.id=e.uid WHERE e.subject=?',verified.subject).first();
  if(existing)return existing;
- const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000),keyHash=await digest(randomHex()),nickname=verified.nickname||'拾用用户';
+ const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000),keyHash=await digest(randomHex()),nickname=verified.nickname||'SideDo用户';
  // Stable provider UUID only; never merge by unverified email or nickname.
  const attribution=await attributionStatement(db,id,ref,now);
  const tasks=[
@@ -242,7 +242,7 @@ async function linkEmailFlow(req,env,db,user,path,d,json){
  const verified=await verifiedProviderUser(config,r.data,email);
  if(!verified)return json({error:'邮箱尚未验证或认证失败'},403);
  const linked=await linkLegacyIdentity(db,req,user,oldKey,verified,epoch);
- if(!linked)return json({error:'无法关联：邮箱可能已有拾用账号，或旧会话已失效。未合并任何账号，请核对后重试。'},409);
+ if(!linked)return json({error:'无法关联：邮箱可能已有SideDo账号，或旧会话已失效。未合并任何账号，请核对后重试。'},409);
  return response(json,{user:linked.user},200,linked.cookie);
 }
 

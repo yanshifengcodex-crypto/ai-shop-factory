@@ -680,7 +680,11 @@ def main():
         guest.evaluate("() => { Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('CI denied'))}}) }")
         fixture.get_by_role('button',name='分享',exact=True).click()
         expect(guest.locator('#benefitShare')).to_be_visible()
-        expect(guest.locator('#benefitShare input')).to_have_value(re.compile(r'.*/benefits\\?item=[a-f0-9-]+
+        expect(guest.locator('#benefitShare input')).to_have_value(re.compile(r'.*/benefits\?item=[a-f0-9-]+$'))
+        guest.locator('#benefitShareClose').click()
+        expect(guest.locator('#benefitShare')).to_be_hidden()
+        print('PASS share clipboard denial offers selectable fallback')
+        guest.goto(BASE+'/insights')
         expect(guest.locator('#intelStorage')).to_contain_text('游客收藏')
         intel_save=guest.locator('#intel-1 [data-save]')
         expect(intel_save).to_be_enabled()

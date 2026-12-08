@@ -571,7 +571,7 @@ test('V2 password reset invalidates old app sessions and delayed login responses
  }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
 });
 
-import {validateBenefit} from './benefits.mjs';
+import {validateBenefit,recordBenefitClick,adminBenefits} from './benefits.mjs';
 test('benefits require verified source, HTTPS, valid expiry and promotion disclosure',()=>{
  const t=1800000000,d={title:'CI fixture',provider:'Example',summary:'Test only',conditions:'Test only',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:false,expires:t+3600};
  assert.equal(validateBenefit(d,t).expires,t+3600);
@@ -711,5 +711,19 @@ test('benefits pagination retains old records and can publish beyond historical 
   await DB.prepare('UPDATE sf_benefits SET active=1').run();
   const a=await (await get('/api/benefits')).json();const b=await (await get('/api/benefits?offset='+a.next_offset)).json();
   assert.equal(a.items.length,200);assert.equal(b.items.length,3);assert.equal(new Set([...a.items,...b.items].map(x=>x.id)).size,203);
+ }finally{DB.close()}
+});
+
+test('benefit click bursts are bounded while current claim navigation stays usable',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB},t=1800000000,json=(data,status=200)=>Response.json(data,{status});
+ const d={title:'Burst fixture',provider:'Example',summary:'Test',conditions:'Test only',category:'cloud',source:'https://example.com',claim:'https://example.com/claim',reviewed:true,promoted:false};
+ try{
+  const created=await adminBenefits(DB,'/api/admin/benefits/save','POST',d,json,t);assert.equal(created.status,201);const {id}=await created.json();
+  assert.equal((await recordBenefitClick(DB,{id},json,t)).status,200);
+  await DB.prepare('UPDATE sf_benefit_click_minutes SET clicks=120 WHERE bid=? AND minute=?').bind(id,Math.floor(t/60)).run();
+  assert.equal((await recordBenefitClick(DB,{id},json,t)).status,429);
+  assert.equal((await worker.fetch(new Request(url+'/benefits/go/'+id),env)).status,302);
+  assert.equal((await recordBenefitClick(DB,{id},json,t+60)).status,200);
+  const rows=await adminBenefits(DB,'/api/admin/benefits','GET',null,json,t+60);assert.equal((await rows.json()).items[0].clicks_30d,2);
  }finally{DB.close()}
 });

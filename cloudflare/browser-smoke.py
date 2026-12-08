@@ -356,15 +356,15 @@ def main():
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.set_viewport_size({'width':390,'height':844})
         # First connection failure is simulated; recovery uses actual local Worker.
-        a.route('**/api/customer/catalog',lambda route:route.fulfill(status=503,content_type='application/json',body='{"error":"本地故障注入"}'))
+        a.route('**/api/customer/catalog?identity=1',lambda route:route.fulfill(status=503,content_type='application/json',body='{"error":"本地故障注入"}'))
         a.goto(BASE+'/account')
         expect(a.locator('#accountRetry')).to_be_visible()
         expect(a.locator('#catalogConnection')).to_be_visible()
         expect(a.locator('#register button.primary')).to_be_disabled()
         expect(a.locator('#login button.primary')).to_be_disabled()
-        a.unroute('**/api/customer/catalog')
+        a.unroute('**/api/customer/catalog?identity=1')
         requests=[]
-        a.on('request',lambda r:requests.append(r.url) if r.url==BASE+'/api/customer/catalog' else None)
+        a.on('request',lambda r:requests.append(r.url) if r.url==BASE+'/api/customer/catalog?identity=1' else None)
         a.locator('#accountRetry').click()
         expect(a.locator('#accountReady')).to_contain_text('账号服务已就绪')
         expect(a.locator('#catalogConnection')).to_be_hidden()

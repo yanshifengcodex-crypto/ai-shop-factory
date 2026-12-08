@@ -18,3 +18,8 @@ fd5602167be7e1cbc4736c190f7a4979cfee0bdd 三项 CI success（47944913603/4794491
 3450be60cd71ecf74342961033122634f4fcf4d8 已验证三项 CI 全通过（Cloudflare 47945693194、China 47945693189、MVP 47945693279）。日志确认 43/43 Worker 测试、真实 Chromium 外链点击及管理员聚合统计、撤回历史测试通过。
 新增 /search、/favorites 及 explore.html/css/js：客户端合并既有公开资讯（含静态六条与已发布动态）、福利、资料与工具目录；分类及关键词过滤，结果链接回对应详情或工具搜索。复用资讯/福利账号收藏 API 和既有游客本机收藏，不新建第二套收藏数据。私有失效福利历史仅在收藏中心展示，不提供失效领取链接。部分目录失败显示警告，不将连接失败当作空结果。资料、工具仍按已领取权益管理，未新增资料/工具收藏功能。未实现全文索引或分页，受现有目录上限约束。
 ed60d199/d9a24e3d 已新增 Chromium 实际搜索、过滤、跳转、收藏跨页持久化、游客隔离、三屏截图及 Worker 路由测试。最新 CI 尚未确认；先修复失败再合并 PR #3。仍无生产数据修改或 Agent 设计。
+
+## 2026-12-08 搜索与品牌后续
+d9a24e3de35a574d58c4bd08956bd8e9c84373f8 三项 CI 全部 success（Cloudflare 47949911165、China 47949911056、MVP 47949911041）。实际日志确认 Worker 44/44、Chromium 全站搜索、分类、跳转、收藏同步、游客隔离及响应式布局通过；artifact 16119120292，未人工查看截图。
+f9f2ffc8568c4ab06d9be8ed67ace8e2897f7ada 新增搜索关键词/类型 URL 保留与刷新恢复、游客登录引导、health revision dual-v9 / ui_release v2-discovery-r1 及回归测试；新 CI 待核实。
+用户指出现有邮箱命名为 nowdo，询问平台名是否合适。品牌尚未定案：NowDo 行动导向与长期定位契合，但公开检索发现 NowDo.AI、Nowdo Checklist & Planner 及其他同名效率产品，且有 NOWDO 第35类商标检索结果；不能据此判断商标权属或可注册性。参考 https://apps.apple.com/cn/app/nowdo-ai/id6783358575 和 https://play.google.com/store/apps/details?id=com.nowdo 。建议先保留拾用作为临时用户品牌、小拾作为角色、AI Shop Factory 作为内部项目名，进一步核查正式商标及域名后统一前台、邮件显示名、帮助页与营销物料。既有邮箱可保留为技术发件账号，真实邮件投递及发件显示名未核实；勿擅自变更认证、SMTP、域名、仓库或数据库。PR #3 仍为 draft，main 未改动。

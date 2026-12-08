@@ -13,7 +13,8 @@ export function supabaseFiles(env) {
     return fetch(base + path, {
       ...options,
       headers: { ...headers, ...options.headers },
-      redirect: 'error',
+      // Never forward the service credential to a redirect target.
+      redirect: 'manual',
       signal: AbortSignal.timeout(20000)
     });
   }

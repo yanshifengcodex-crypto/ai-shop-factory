@@ -33,6 +33,37 @@ def main():
         assert login.value.status==303,login.value.status
         expect(page).to_have_url(BASE+'/admin/evolution')
         expect(page.locator('#opsConnection')).to_have_text('经营数据已连接',timeout=15000)
+        # Actual served script, client validation and request/response handling.
+        # Network fixtures do not send real mail.
+        page.goto(BASE+'/admin/email-check')
+        expect(page.locator('#emailCheckStatus')).to_contain_text('准备就绪')
+        send=page.locator('[data-op="email-register"]')
+        expect(send).to_be_enabled()
+        send.click()
+        expect(page.locator('#emailCheckStatus')).to_contain_text('有效的测试邮箱')
+        page.locator('#emailCheck [name=email]').fill('browser-fixture@example.com')
+        send.click()
+        expect(page.locator('#emailCheckStatus')).to_contain_text('请先勾选')
+        page.locator('#emailCheck [name=agree]').check()
+        send.click()
+        expect(page.locator('#emailCheckStatus')).to_contain_text('12至128位')
+        page.locator('#emailCheck [name=password]').fill('synthetic-test-password-123')
+        requests=[]
+        def simulate_email(route):
+            requests.append(route.request.post_data_json)
+            route.fulfill(status=202,content_type='application/json',body='{"accepted":true}')
+        endpoint=BASE+'/api/admin/email-check/email-register'
+        page.route(endpoint,simulate_email)
+        send.click()
+        expect(page.locator('#emailCheckStatus')).to_contain_text('尚未确认投递')
+        assert len(requests)==1 and requests[0]['agree'] is True
+        page.unroute(endpoint)
+        page.route(endpoint,lambda r:r.fulfill(status=400,content_type='application/json',body='{"error":"邮件请求未被认证服务接受","provider_code":"email_address_invalid"}'))
+        send.click()
+        expect(page.locator('#emailCheckStatus')).to_contain_text('email_address_invalid')
+        page.unroute(endpoint)
+        expect(send).to_be_enabled()
+        print('PASS email acceptance browser script and explicit validation and response')
         page.goto(BASE+'/admin')
         expect(page.locator('#new')).to_be_visible()
         expect(page.locator('.legacy-hero')).to_be_visible()

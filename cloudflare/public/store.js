@@ -23,6 +23,14 @@ function account(){const on=!!user;$('profileNickname').value=on?user.nickname:'
 let toolFilter=new URLSearchParams(location.search).get('view')==='claimed'?'claimed':'all';
 const toolSearch=$('toolSearch');toolSearch.value=(new URLSearchParams(location.search).get('q')||'').slice(0,100);const toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
 toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
+// Local-only quick calculation: integer cents, no persistence or request.
+const quickBudget=$('quickBudget');
+if(quickBudget){
+ const format=n=>'¥'+(n/100).toFixed(2);
+ function calculate(){const raw=['model','server','software'].map(k=>quickBudget.elements[k].value);const valid=quickBudget.checkValidity()&&raw.every(v=>v!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100000);if(!valid){$('quickBudgetMonth').textContent='—';$('quickBudgetYear').textContent='—';$('quickBudgetStatus').textContent='请输入 0 至 100000 元的有效金额，最多两位小数。';return}const cents=raw.reduce((sum,v)=>sum+Math.round(Number(v)*100),0);$('quickBudgetMonth').textContent=format(cents);$('quickBudgetYear').textContent=format(cents*12);$('quickBudgetStatus').textContent='多鱼：先把固定成本算清楚。此结果仅为估算，没有保存或上传。'}
+ quickBudget.addEventListener('input',calculate);quickBudget.addEventListener('submit',e=>{e.preventDefault();calculate()});quickBudget.addEventListener('reset',()=>setTimeout(()=>{$('quickBudgetMonth').textContent='¥0.00';$('quickBudgetYear').textContent='¥0.00';$('quickBudgetStatus').textContent='已清空试算。没有上传或保存数据。'},0));
+ $('quickBudgetContinue').onclick=()=>{toolFilter='all';toolSearch.value='副业成本预算表';cards();$('toolSearch').focus();$('cards').scrollIntoView({block:'center'})};
+}
 const demandInput=$('request').elements.topic;function demandCount(){$('requestCount').textContent=demandInput.value.length+' / 80'}demandInput.addEventListener('input',demandCount);
 function toolIcon(id){
  const ns='http://www.w3.org/2000/svg',wrap=el('div','','picon sf-tool-symbol'),svg=document.createElementNS(ns,'svg');wrap.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.65');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');

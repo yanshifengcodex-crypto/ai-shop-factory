@@ -785,6 +785,17 @@ test('customer order pagination and deep links remain owner scoped beyond fifty 
   const next=await send('orders?offset=50',undefined,ca);assert.equal(next.headers.get('X-Next-Offset'),null);assert.deepEqual((await next.json()).map(x=>x.id),[ids[0]]);
   assert.deepEqual((await (await send('orders?id='+ids[0],undefined,ca)).json()).map(x=>x.id),[ids[0]]);
   assert.deepEqual(await (await send('orders?id='+ids[0],undefined,cb)).json(),[]);
+
   assert.equal((await send('orders?offset=-1',undefined,ca)).status,400);
+  assert.equal((await (await send('catalog',undefined,ca)).json()).order_count,51);
+  await DB.prepare("UPDATE sf_offers SET state='active'").run();
+  const shop1=await (await send('offers')).json();assert.equal(shop1.items.length,50);assert.equal(shop1.next_offset,50);
+  const shop2=await (await send('offers?offset=50')).json();assert.equal(shop2.items.length,1);assert.equal(shop2.next_offset,null);
+  assert.deepEqual((await (await send('offers',undefined,ca)).json()).items,[]);
+  assert.equal((await send('offers?offset=-1')).status,400);
+  const admin=async(query='')=>worker.fetch(new Request(url+'/api/admin/commerce'+query,{headers}),env);
+  const admin1=await (await admin()).json();assert.equal(admin1.offers.length,50);assert.equal(admin1.next.offers,50);
+  const admin2=await (await admin('?offers=50')).json();assert.equal(admin2.offers.length,1);assert.equal(admin2.next.offers,null);
+  assert.equal((await admin('?orders=-1')).status,400);
  }finally{DB.close()}
 });

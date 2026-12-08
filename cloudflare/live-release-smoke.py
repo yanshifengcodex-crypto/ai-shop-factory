@@ -36,6 +36,19 @@ with sync_playwright() as p:
     for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
         assert req.get(path).status == 401, path
     record('anonymous private API rejected')
+    # This file was uploaded and downloaded through the live operator console.
+    pdf_hash = '9bb2838c0aca1f8b5386136bb61235e8705585076468b5fc8dd1561f6d9208a6'
+    private_file = req.get('/api/admin/library/file/' + pdf_hash, max_redirects=0)
+    assert private_file.status == 401, private_file.status
+    record('anonymous Worker PDF download rejected (HTTP 401)')
+
+    storage_origin = 'https://aedntklzkqaltjgbysxz.supabase.co'
+    object_path = '/sidedo-private-materials/review/' + pdf_hash + '.pdf'
+    for access in ('public', 'authenticated'):
+        direct_file = req.get(storage_origin + '/storage/v1/object/' + access + object_path, max_redirects=0)
+        assert direct_file.status in (400, 401, 403, 404), (access, direct_file.status)
+        assert not direct_file.body().startswith(b'%PDF-'), access
+        record(f'anonymous Supabase {access} PDF download rejected (HTTP {direct_file.status})')
     cat = req.get('/api/customer/catalog').json()
     assert {'sidebudget', 'sidecheck', 'home', 'renovation'} <= {x['id'] for x in cat['products']}
     for path in ['/api/benefits', '/api/editorial']:

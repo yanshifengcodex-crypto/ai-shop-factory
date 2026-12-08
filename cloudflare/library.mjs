@@ -34,7 +34,19 @@ export async function adminLibrary(req,env,json,body){
  const storage=env.MATERIAL_FILES||supabaseFiles(env);
  if(path==='/api/admin/library'&&method==='GET'){
   const rows=(await db.prepare('SELECT * FROM sf_library ORDER BY created DESC,sha256 LIMIT 500').all()).results;
-  return json({items:rows,storage:storage&&(!storage.isPrivate||await storage.isPrivate().catch(()=>false))?'configured':'not-configured'});
+  let storageDetail='ready';
+  if(!storage){
+   if(!env.SHOP_SUPABASE_FILES_BUCKET)storageDetail='missing-bucket-variable';
+   else if(!env.SHOP_AUTH_SERVICE_ROLE_KEY)storageDetail='missing-server-credential';
+   else storageDetail='invalid-supabase-configuration';
+  }else if(storage.isPrivate){
+   try{
+    if(!await storage.isPrivate())storageDetail='private-bucket-check-rejected';
+   }catch{
+    storageDetail='storage-request-failed';
+   }
+  }
+  return json({items:rows,storage:storageDetail==='ready'?'configured':'not-configured',storage_detail:storageDetail});
  }
  if(path==='/api/admin/library/import'&&method==='POST')return importCollection(db,await body(req),json);
  const m=path.match(/^\/api\/admin\/library\/file\/([a-f0-9]{64})$/);

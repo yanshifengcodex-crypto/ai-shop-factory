@@ -19,8 +19,8 @@ export async function initEditorial(db){
 }
 export async function publicEditorial(db,json){
  await initEditorial(db);
- const rows=(await db.prepare("SELECT id,category,title,summary,action,risk,source,source_label,day,published FROM sf_editorial WHERE state='published' ORDER BY published DESC,id LIMIT 60").all()).results;
- return json({items:rows,limit:60});
+ const rows=(await db.prepare("SELECT id,category,title,summary,action,risk,source,source_label,day,published FROM sf_editorial WHERE state='published' ORDER BY published DESC,id LIMIT 200").all()).results;
+ return json({items:rows,limit:200});
 }
 export async function adminEditorial(db,path,method,d,json){
  await initEditorial(db);

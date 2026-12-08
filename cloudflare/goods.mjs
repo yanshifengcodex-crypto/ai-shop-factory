@@ -76,15 +76,26 @@ export async function adminGoods(db,path,method,d,json){
   const goods=(await db.prepare('SELECT g.*, (SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id) claims,(SELECT COUNT(*) FROM sf_version_events c WHERE c.gid=g.id AND c.version=g.version AND c.helpful=1) helpful_yes,(SELECT COUNT(*) FROM sf_version_events c WHERE c.gid=g.id AND c.version=g.version AND c.helpful=0) helpful_no FROM sf_goods g ORDER BY created DESC LIMIT 200').all()).results.map(g=>({...g,kit:JSON.parse(g.payload),payload:undefined}));
   const runs=(await db.prepare('SELECT * FROM sf_factory_runs ORDER BY day DESC LIMIT 14').all()).results;return json({goods,runs});
  }
+ if(path==='/api/admin/goods/draft'&&method==='POST'){
+  if(typeof d?.id!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/).test(d.id))return json({error:'草稿编号无效'},400);
+  const kit=validateKit(d.kit),payload=JSON.stringify(kit);
+  const created=await q(db,"INSERT INTO sf_goods SELECT ?,?,?,?,'manual','draft',1,?,?,?,NULL WHERE (SELECT COUNT(*) FROM sf_goods)<200 ON CONFLICT(id) DO NOTHING",d.id,'manual:'+d.id,kit.title,kit.summary,payload,'运营创建的原创资料草稿',Math.floor(Date.now()/1000)).run();
+  if(created.meta.changes)return json({id:d.id,version:1},201);
+  const previous=await q(db,"SELECT payload,state,version FROM sf_goods WHERE id=? AND mode='manual'",d.id).first();
+  if(previous?.payload===payload&&previous.state==='draft'&&previous.version===1)return json({id:d.id,version:1});
+  return json({error:previous?'草稿已变化，请重新打开后再试':'草稿库存已满或编号冲突'},409);
+ }
  if(method!=='POST'||typeof d?.id!=='string')return json({error:'请求无效'},400);
  const g=await q(db,'SELECT * FROM sf_goods WHERE id=?',d.id).first();if(!g)return json({error:'商品不存在'},404);
  if(path==='/api/admin/goods/publish'){
+  if(d.version!==undefined&&d.version!==g.version)return json({error:'草稿版本已变化，请重新审核'},409);
   if(g.state!=='draft'||!['original','quality','claims','platform'].every(k=>d[k]===true))return json({error:'必须完成四项人工审核'},400);
   validateKit(JSON.parse(g.payload));
   const r=await q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state='draft' AND version=?",Math.floor(Date.now()/1000),g.id,g.version).run();return json({ok:!!r.meta.changes});
  }
  if(path==='/api/admin/goods/revise'){
   if(g.state!=='draft')return json({error:'只能修改未发布草稿'},409);
+  if(d.version!==undefined&&d.version!==g.version)return json({error:'草稿版本已变化，请刷新后再编辑'},409);
   const kit=validateKit(d.kit);
   const r=await q(db,"UPDATE sf_goods SET title=?,summary=?,payload=?,version=version+1 WHERE id=? AND state='draft' AND version=?",kit.title,kit.summary,JSON.stringify(kit),g.id,g.version).run();return r.meta.changes?json({ok:true}):json({error:'版本冲突'},409);
  }

@@ -25,7 +25,7 @@ with sync_playwright() as p:
             h = health.json()
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
-            assert h.get('public_experience_revision') == 2, h
+            assert h.get('public_experience_revision') == 3, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
             break
         except Exception as e:
@@ -175,6 +175,7 @@ with sync_playwright() as p:
                     expect(page.locator('#emailRegister button[type=submit]')).to_be_enabled()
                     expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength', '10')
                 assert page.locator('.sf-clean-nav nav a').evaluate_all("links=>links.map(a=>a.pathname)") == ['/insights','/resources','/tools']
+                expect(page.locator('.sf-clean-nav nav a')).to_have_text(['多鱼手记', '多鱼口袋', '工具'])
                 expect(page.locator('.sf-nav-account')).to_be_visible()
                 expect(page.locator('.sf-wordmark')).to_have_js_property('complete', True)
                 assert page.locator('.sf-wordmark').evaluate('(img)=>img.naturalWidth>0')

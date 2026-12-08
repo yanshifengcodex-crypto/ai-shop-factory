@@ -1,0 +1,36 @@
+name: SideDo research agent
+on:
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ops_agent/**'
+      - '.github/workflows/sidedo-research-agent.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sidedo-research-agent
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect from public APIs and queue sources for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIDEDO_ENABLE_X: ${{ vars.SIDEDO_ENABLE_X }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          SHOP_SYNC_ORIGIN: ${{ vars.SHOP_SYNC_ORIGIN }}
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: python3 -m ops_agent.run --output research-agent-output/candidates.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sidedo-research-candidates
+          path: research-agent-output/candidates.json
+          if-no-files-found: error
+          retention-days: 7

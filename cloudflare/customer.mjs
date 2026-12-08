@@ -115,8 +115,9 @@ export async function providerAuth(config,operation,payload,fetcher=(...args)=>g
  const headers={'apikey':config.key,'Accept':'application/json','Content-Type':'application/json'};
  if(accessToken){if(typeof accessToken!=='string'||accessToken.length>16384||/[\r\n]/.test(accessToken))throw Error('认证响应无效');headers.Authorization='Bearer '+accessToken}
  let result;
- try{result=await fetcher(config.origin+'/auth/v1/'+spec[1],{method:spec[0],headers,body:spec[0]==='GET'?undefined:JSON.stringify(payload||{}),redirect:'error',signal:AbortSignal.timeout(12000)});
- }catch{return {ok:false,status:503,data:{error_code:'provider_unreachable'}}}
+ try{result=await fetcher(config.origin+'/auth/v1/'+spec[1],{method:spec[0],headers,body:spec[0]==='GET'?undefined:JSON.stringify(payload||{}),redirect:'manual',signal:AbortSignal.timeout(12000)});
+ }catch(e){return {ok:false,status:503,data:{error_code:e?.name==='TimeoutError'?'provider_timeout':'provider_unreachable'}}}
+ if(result.status>=300&&result.status<400)return {ok:false,status:503,data:{error_code:'provider_redirect'}};
  let data={};if(result.status!==204){const raw=await result.text();if(raw.length>131072)return {ok:false,status:503,data:{error_code:'provider_invalid_response'}};try{data=JSON.parse(raw)}catch{return {ok:false,status:503,data:{error_code:'provider_invalid_response'}}}}
  return {ok:result.ok,status:result.status,data};
 }
@@ -272,7 +273,7 @@ export async function finishEmailDeletion(db,config,record,fetcher=fetch){
  // Only process a durable, password-confirmed request; retries must not accept an arbitrary subject.
  const pending=await stmt(db,'SELECT subject,uid FROM sf_email_deletions WHERE subject_hash=? AND completed IS NULL',record.subject_hash).first();
  if(!pending||pending.subject!==record.subject||pending.uid!==record.uid)return false;
- const r=await fetcher(config.origin+'/auth/v1/admin/users/'+encodeURIComponent(record.subject),{method:'DELETE',headers:{apikey:config.adminKey,Authorization:'Bearer '+config.adminKey,'Content-Type':'application/json'},body:JSON.stringify({should_soft_delete:false}),redirect:'error',signal:AbortSignal.timeout(12000)});
+ const r=await fetcher(config.origin+'/auth/v1/admin/users/'+encodeURIComponent(record.subject),{method:'DELETE',headers:{apikey:config.adminKey,Authorization:'Bearer '+config.adminKey,'Content-Type':'application/json'},body:JSON.stringify({should_soft_delete:false}),redirect:'manual',signal:AbortSignal.timeout(12000)});
  if(!r.ok){let e;try{e=await r.json()}catch{return false}if(r.status!==404||e?.error_code!=='user_not_found'&&e?.code!=='user_not_found')return false}
  const now=Math.floor(Date.now()/1000);
  await db.batch([

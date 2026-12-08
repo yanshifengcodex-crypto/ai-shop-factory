@@ -109,13 +109,15 @@ function emailProviderConfig(env){
 function authEmail(d){const email=field(d,'email',254).toLowerCase();if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Error('字段无效：email');return email}
 function authPassword(d,newPassword=false){const password=d.password;if(typeof password!=='string'||password.length>128||password.length<(newPassword?12:1))throw Error('字段无效：password');return password}
 function authCode(d){const code=field(d,'code',6,6);if(!/^\d{6}$/.test(code))throw Error('字段无效：code');return code}
-export async function providerAuth(config,operation,payload,fetcher=fetch,accessToken=null){
+export async function providerAuth(config,operation,payload,fetcher=(...args)=>globalThis.fetch(...args),accessToken=null){
  const operations={signup:['POST','signup'],login:['POST','token?grant_type=password'],verify:['POST','verify'],recover:['POST','recover'],resend:['POST','resend'],user:['GET','user'],password:['PUT','user'],logout:['POST','logout?scope=global']};
  const spec=operations[operation];if(!spec||!config||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(config.origin))throw Error('认证服务未配置');
  const headers={'apikey':config.key,'Accept':'application/json','Content-Type':'application/json'};
  if(accessToken){if(typeof accessToken!=='string'||accessToken.length>16384||/[\r\n]/.test(accessToken))throw Error('认证响应无效');headers.Authorization='Bearer '+accessToken}
- const result=await fetcher(config.origin+'/auth/v1/'+spec[1],{method:spec[0],headers,body:spec[0]==='GET'?undefined:JSON.stringify(payload||{}),redirect:'error',signal:AbortSignal.timeout(12000)});
- let data={};if(result.status!==204){const raw=await result.text();if(raw.length>131072)throw Error('认证响应无效');try{data=JSON.parse(raw)}catch{throw Error('认证响应无效')}}
+ let result;
+ try{result=await fetcher(config.origin+'/auth/v1/'+spec[1],{method:spec[0],headers,body:spec[0]==='GET'?undefined:JSON.stringify(payload||{}),redirect:'error',signal:AbortSignal.timeout(12000)});
+ }catch{return {ok:false,status:503,data:{error_code:'provider_unreachable'}}}
+ let data={};if(result.status!==204){const raw=await result.text();if(raw.length>131072)return {ok:false,status:503,data:{error_code:'provider_invalid_response'}};try{data=JSON.parse(raw)}catch{return {ok:false,status:503,data:{error_code:'provider_invalid_response'}}}}
  return {ok:result.ok,status:result.status,data};
 }
 async function verifiedProviderUser(config,session,email,fetcher=fetch){
@@ -305,15 +307,22 @@ async function deleteEmailAccount(req,env,db,user,d,json){
  return response(json,{ok:true,completed,message:completed?'账号已注销':'注销申请已受理，账号已停用；认证服务与个人记录清理尚在处理。'},completed?200:202,cookie(req,'',0));
 }
 
-export async function customer(req,env,{json,body,emailAcceptance=false}){
- const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method;
+export async function customer(req,env,{json,body,emailAcceptanceOperation}){
+ const emailAcceptance=!!emailAcceptanceOperation;
+ const db=env.DB,path=emailAcceptanceOperation||new URL(req.url).pathname.replace('/api/customer/',''),method=req.method;
+ let acceptanceStage='customer_database';
  if(!db)return json({error:'用户数据库未配置'},503);
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
  try{
   await initCustomers(db);
   if(method==='GET'&&path==='offers'){const u=await current(db,req);return publicOfferPage(db,u?.id,new URL(req.url).searchParams.get('offset'),json)}
   if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),order_count:await personalOrderCount(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailAuthConfig(env)&&!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env)})}
-  if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json,emailAcceptance);
+  if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path)){
+   acceptanceStage='request_body';
+   const data=await body(req);
+   acceptanceStage='email_flow';
+   return await emailFlow(req,env,db,path,data,json,emailAcceptance);
+  }
   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'auth:'+ip,20,900))return json({error:'尝试过多，请15分钟后重试'},429);
@@ -456,5 +465,10 @@ export async function customer(req,env,{json,body,emailAcceptance=false}){
    return r.meta.changes?json({ok:true},201):json({error:'工具记录已满200条，请先清理'},409);
   }
   return json({error:'Not found'},404);
- }catch(e){const m=String(e.message||'');return json({error:/^(字段无效|商品不存在|商品尚未开放|需求分类|反馈值|金额无效|状态无效|来源验证|JSON|请求过大)/.test(m)?m:'用户服务暂时不可用，请稍后重试'},400)}
+ }catch(e){
+  const m=String(e.message||'');
+  if(/^(字段无效|商品不存在|商品尚未开放|需求分类|反馈值|金额无效|状态无效|来源验证|JSON|请求过大)/.test(m))return json({error:m},400);
+  if(emailAcceptance)return json({error:'邮箱验收请求暂时无法完成',provider_code:acceptanceStage},acceptanceStage==='request_body'?400:503);
+  return json({error:'用户服务暂时不可用，请稍后重试'},400);
+ }
 }

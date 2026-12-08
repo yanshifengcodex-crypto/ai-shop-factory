@@ -240,7 +240,7 @@ test('editorial write endpoints require existing operator auth and same-origin p
  for(const path of ['/api/admin/editorial','/api/admin/editorial/draft','/api/admin/editorial/import','/api/admin/editorial/publish','/api/admin/editorial/withdraw']){
   const r=await worker.fetch(new Request(url+path),env);assert.equal(r.status,401);
  }
- assert.equal((await worker.fetch(new Request(url+'/api/admin/editorial/publish',{method:'POST',headers:{...headers,Origin:'https://elsewhere.example','Content-Type':'application/json'},body:'{}'}),env)).status,400);
+ assert.equal((await worker.fetch(new Request(url+'/api/admin/editorial/publish',{method:'POST',headers:{...headers,Origin:'https://elsewhere.example','Content-Type':'application/json'},body:'{}'}),env)).status,403);
 });
 
 
@@ -598,7 +598,7 @@ test('benefits SQLite lifecycle: create, read, edit, expire, withdraw, isolate a
  try{
   assert.deepEqual(await list(),[]);
   assert.equal((await post('/api/admin/benefits/save',d,{})).status,401);
-  assert.equal((await post('/api/admin/benefits/save',d,headers,'https://foreign.example')).status,400);
+  assert.equal((await post('/api/admin/benefits/save',d,headers,'https://foreign.example')).status,403);
   assert.equal((await post('/api/admin/benefits/save',{...d,reviewed:false})).status,400);
   const created=await post('/api/admin/benefits/save',d);assert.equal(created.status,201);
   const {id}=await created.json();assert.equal((await list())[0].id,id);

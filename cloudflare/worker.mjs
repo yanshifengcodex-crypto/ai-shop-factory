@@ -116,6 +116,7 @@ export default {async fetch(req,env){
     if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
+  if(path.startsWith('/api/admin/')&&!['GET','HEAD','OPTIONS'].includes(req.method)&&!sameOrigin(req))return json({error:'来源验证失败'},403);
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
   // Administrator-only acceptance path. Public customer auth flags are unchanged.
   if(req.method==='GET'&&path==='/admin/email-check')return asset(req,env,'/email-check.html');
@@ -123,13 +124,12 @@ export default {async fetch(req,env){
   if(path.startsWith('/api/admin/email-check/')){
     const op=path.slice('/api/admin/email-check/'.length);
     if(req.method!=='POST'||!['email-register','email-verify','email-login','email-resend','email-recover','email-reset','delete-account'].includes(op))return json({error:'不支持此操作'},405);
-    if(!sameOrigin(req))return json({error:'来源验证失败'},403);
     if(!env.DB)return json({error:'缺少数据库绑定'},503);
     return customer(req,{...env,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1'},{json,body,emailAcceptanceOperation:op});
   }
   if(req.method==='GET'&&path==='/admin/benefits')return asset(req,env,'/benefits.html');
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,undefined,u.searchParams.get('offset'))}catch{return json({error:'福利操作失败'},400)}}
-  if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);if(req.method==='PUT'&&!sameOrigin(req))return json({error:'来源验证失败'},403);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
+  if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
   if(path==='/api/admin/editorial/feedback'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{await initCustomers(env.DB);return json(await editorialFeedbackSummary(env.DB))}catch{return json({error:'反馈读取失败'},503)}}
   if(path==='/api/admin/editorial'||path.startsWith('/api/admin/editorial/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminEditorial(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'资讯操作失败'},400)}}
   if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):{offers:u.searchParams.get('offers'),orders:u.searchParams.get('orders'),alerts:u.searchParams.get('alerts')},json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}

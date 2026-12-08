@@ -27,7 +27,7 @@ jobs:
           def client():
               return urllib.request.build_opener(NoRedirect(), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
           def call(c, path, expected, data=None):
-              headers = {"Accept": "application/json", "User-Agent": "AI-Shop-Factory-acceptance/1.0"}
+              headers = {"Accept": "application/json", "User-Agent": "SideDo-public-smoke/2.0"}
               if data is not None:
                   headers.update({"Origin": BASE, "Content-Type": "application/json"})
               req = urllib.request.Request(BASE + path, headers=headers, data=None if data is None else json.dumps(data).encode())
@@ -61,6 +61,13 @@ jobs:
               call(public, "/api/admin/evolution", 401)
               call(public, "/api/admin/evolution/run", 401, {})
               print("BLOCKED admin positive acceptance: no authorized production admin credential")
+              if catalog.get("auth_mode") == "email":
+                  require(catalog.get("email_auth_ready") is True and catalog.get("email_delete_ready") is True, "public email and deletion configured")
+                  call(public, "/api/customer/register", 403, {"nickname": "mode check", "agree": True})
+                  call(public, "/api/customer/email-register", 400, {"email": "invalid", "nickname": "mode check", "agree": True})
+                  call(public, "/api/customer/email-login", 400, {"email": "invalid", "password": "invalid"})
+                  print("RESULT public email readiness and validation passed. Signed-in workflows require a real OTP and are not exercised here.")
+                  raise SystemExit(0)
               for suffix in ("A", "B"):
                   c = client()
                   r = call(c, "/api/customer/register", 201, {"nickname": "CI验收临时"+suffix+"-"+uuid.uuid4().hex[:8], "agree": True})

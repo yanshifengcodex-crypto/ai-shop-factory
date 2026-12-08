@@ -16,18 +16,21 @@ export function validateBenefit(d,t=now()){
  return {title,provider,summary,conditions,category:d.category,source,claim,promoted:d.promoted?1:0,expires};
 }
 async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
-export async function publicBenefits(db,json,t=now()){
+const pageOffset=v=>{const n=Number(v??0);if(!Number.isSafeInteger(n)||n<0||n>100000)throw Error('分页参数无效');return n};
+export async function publicBenefits(db,json,t=now(),offset=0){
+ try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
  await init(db);
- const r=await q(db,'SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) ORDER BY reviewed DESC,id LIMIT 200',t).all();
- return json({items:r.results,limit:200});
+ const r=await q(db,'SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?',t,offset).all();
+ return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null});
 }
-export async function adminBenefits(db,path,method,d,json,t=now()){
+export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
  await init(db);
  if(path==='/api/admin/benefits'&&method==='GET'){
+  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
   await initClicks(db);
   const cutoff=new Date((t-29*86400)*1000).toISOString().slice(0,10);
-  const rows=await q(db,'SELECT b.*,COALESCE((SELECT SUM(c.clicks) FROM sf_benefit_click_days c WHERE c.bid=b.id AND c.day>=?),0) clicks_30d FROM sf_benefits b ORDER BY b.reviewed DESC,b.id LIMIT 200',cutoff).all();
-  return json({items:rows.results,metric:'Recorded outbound click events; not unique people, confirmed claims or commissions'});
+  const rows=await q(db,'SELECT b.*,COALESCE((SELECT SUM(c.clicks) FROM sf_benefit_click_days c WHERE c.bid=b.id AND c.day>=?),0) clicks_30d FROM sf_benefits b ORDER BY b.reviewed DESC,b.id LIMIT 201 OFFSET ?',cutoff,offset).all();
+  return json({items:rows.results.slice(0,200),next_offset:rows.results.length>200?offset+200:null,metric:'Recorded outbound click events; not unique people, confirmed claims or commissions'});
  }
  if(method!=='POST')return json({error:'不支持此操作'},405);
  if(path==='/api/admin/benefits/save'){
@@ -36,7 +39,7 @@ export async function adminBenefits(db,path,method,d,json,t=now()){
    if(editing&&(typeof d.id!=='string'||!idPattern.test(d.id)))return json({error:'编号无效'},400);
    const args=[b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,t];
    if(editing){const r=await q(db,'UPDATE sf_benefits SET title=?,provider=?,summary=?,conditions=?,category=?,source=?,claim=?,promoted=?,expires=?,reviewed=? WHERE id=?',...args,d.id).run();return r.meta.changes?json({ok:true,id:d.id}):json({error:'资源不存在'},404)}
-   const id=crypto.randomUUID(),r=await q(db,'INSERT INTO sf_benefits SELECT ?,?,?,?,?,?,?,?,?,?,?,1 WHERE (SELECT COUNT(*) FROM sf_benefits)<200',id,...args).run();
+   const id=crypto.randomUUID(),r=await q(db,'INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)',id,...args).run();
    return r.meta.changes?json({ok:true,id},201):json({error:'资源库已达到容量上限'},409);
  }
  if(path==='/api/admin/benefits/status'){
@@ -61,7 +64,7 @@ async function initPersonal(db){
 export async function personalBenefits(db,uid,path,method,d,json,t=now()){
  await initPersonal(db);
  if(method==='GET'&&path==='benefit-personal'){
-  const [saved,marked,unavailable]=await db.batch([q(db,'SELECT bid FROM sf_benefit_saves WHERE uid=? ORDER BY saved DESC LIMIT 200',uid),q(db,'SELECT bid FROM sf_benefit_claim_notes WHERE uid=? ORDER BY marked DESC LIMIT 200',uid),q(db,'SELECT b.id,b.title,b.provider,b.category,b.expires,b.reviewed,b.active FROM sf_benefits b WHERE (b.active=0 OR (b.expires IS NOT NULL AND b.expires<=?)) AND (EXISTS(SELECT 1 FROM sf_benefit_saves s WHERE s.uid=? AND s.bid=b.id) OR EXISTS(SELECT 1 FROM sf_benefit_claim_notes n WHERE n.uid=? AND n.bid=b.id)) ORDER BY b.reviewed DESC LIMIT 200',t,uid,uid)]);
+  const [saved,marked,unavailable]=await db.batch([q(db,'SELECT bid FROM sf_benefit_saves WHERE uid=? ORDER BY saved DESC,bid LIMIT 300',uid),q(db,'SELECT bid FROM sf_benefit_claim_notes WHERE uid=? ORDER BY marked DESC,bid LIMIT 300',uid),q(db,'SELECT b.id,b.title,b.provider,b.category,b.expires,b.reviewed,b.active FROM sf_benefits b WHERE (b.active=0 OR (b.expires IS NOT NULL AND b.expires<=?)) AND (EXISTS(SELECT 1 FROM sf_benefit_saves s WHERE s.uid=? AND s.bid=b.id) OR EXISTS(SELECT 1 FROM sf_benefit_claim_notes n WHERE n.uid=? AND n.bid=b.id)) ORDER BY b.reviewed DESC,b.id LIMIT 600',t,uid,uid)]);
   return json({saved:saved.results.map(x=>x.bid),marked:marked.results.map(x=>x.bid),unavailable:unavailable.results});
  }
  if(method!=='POST'||!['benefit-save','benefit-mark'].includes(path))return json({error:'操作不存在'},404);
@@ -70,8 +73,8 @@ export async function personalBenefits(db,uid,path,method,d,json,t=now()){
  if(!d.enabled){await q(db,'DELETE FROM '+table+' WHERE uid=? AND bid=?',uid,d.id).run();return json({ok:true,enabled:false})}
  const available=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();
  if(!available)return json({error:'福利已失效或不存在'},404);
- const result=await q(db,'INSERT INTO '+table+'(uid,bid,'+stamp+') SELECT ?,id,? FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(uid,bid) DO NOTHING',uid,t,d.id,t).run();
- if(!result.meta.changes&&!await q(db,'SELECT bid FROM '+table+' WHERE uid=? AND bid=?',uid,d.id).first())return json({error:'福利已失效或不存在'},404);
+ const result=await q(db,'INSERT INTO '+table+'(uid,bid,'+stamp+') SELECT ?,id,? FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) AND (SELECT COUNT(*) FROM '+table+' WHERE uid=?)<300 ON CONFLICT(uid,bid) DO NOTHING',uid,t,d.id,t,uid).run();
+ if(!result.meta.changes&&!await q(db,'SELECT bid FROM '+table+' WHERE uid=? AND bid=?',uid,d.id).first()){const count=await q(db,'SELECT COUNT(*) n FROM '+table+' WHERE uid=?',uid).first();return Number(count.n)>=300?json({error:'记录已达300条，请先清理历史记录'},409):json({error:'福利已失效或不存在'},404)}
  return json({ok:true,enabled:true});
 }
 

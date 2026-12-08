@@ -279,7 +279,7 @@ export async function customer(req,env,{json,body}){
   const uid=user.id;
   if(method==='GET'&&path==='benefit-personal')return personalBenefits(db,uid,path,method,null,json);
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
-  if(method==='GET'&&path==='orders')return customerCommerce(db,env,uid,path,method,null,json);
+  if(method==='GET'&&path==='orders'){const p=new URL(req.url).searchParams;return customerCommerce(db,env,uid,path,method,{offset:p.get('offset'),id:p.get('id')},json)}
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
   if(method==='GET'&&path==='library-history'){
    await initGoods(db);

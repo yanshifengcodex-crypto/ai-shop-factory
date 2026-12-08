@@ -41,6 +41,9 @@ with sync_playwright() as p:
     for path in ['/api/benefits', '/api/editorial']:
         assert isinstance(req.get(path).json()['items'], list), path
     report['provider_flags'] = {k: cat.get(k) for k in ('auth_mode','email_auth_ready','email_delete_ready','registration_open','checkout_configured')}
+    if json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_AUTH_MODE') == 'email':
+        assert cat.get('auth_mode') == 'email'
+        assert all(cat.get(flag) is True for flag in ('email_auth_ready', 'email_delete_ready', 'registration_open'))
     print('Actual provider flags', report['provider_flags'], flush=True)
     record('public catalog and API')
     req.dispose()
@@ -111,6 +114,11 @@ with sync_playwright() as p:
                         expect(page.locator('#exploreResults')).to_have_count(1)
                         expect(page.locator('#exploreResults article')).to_have_count(0)
                         expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配内容')
+                if path == '/account' and cat.get('auth_mode') == 'email':
+                    expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
+                    page.locator('.v2-auth-tabs [data-email-view=register]').click()
+                    expect(page.locator('#emailRegister button[type=submit]')).to_be_enabled()
+                    expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength', '10')
                 assert 'SideDo' in page.title(), (path,page.title())
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
                 assert not errors,(path,errors)

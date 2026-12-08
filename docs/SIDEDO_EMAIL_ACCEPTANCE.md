@@ -16,3 +16,7 @@ Supabase ai-shop-factory-auth 项目 ACTIVE_HEALTHY；只读统计 auth.users �
 管理员验收页新增专用测试账号注销。先用重置后的新密码登录，在同一浏览器会话输入当前邮箱与密码，并输入 `DELETE`。注销依赖 Worker 中的 `SHOP_AUTH_DELETE_READY=1` 和服务端密钥 `SHOP_AUTH_SERVICE_ROLE_KEY`。这两项就绪后，可在开放公众邮箱注册前验收注销及定时重试。注销端点同时验证运营登录、同源请求、当前邮箱账号会话和密码。HTTP 200 表示清理完成，HTTP 202 表示已停用、清理仍在处理。
 
 真实验收应分别确认注册与找回邮件送达、错误密码与验证码被拒绝、重置后旧密码和旧会话失效、新密码可用、注销后账号和会话无法再用。公网 `/health` 的 `email_acceptance_revision` 可确认验收代码部署版本。该字段仅表示版本。
+
+## 公网注册实测结果
+
+2026-12-08 08:36:38 UTC，公网验收版本 5 的管理员注册请求到达 Supabase Auth。生产日志记录 `POST /signup`、`user_confirmation_requested`，SMTP 返回 `535 Authentication failed`，Supabase 返回 HTTP 500 / `unexpected_failure`，SideDo 验收页显示 HTTP 503。首次请求遇到的 Worker 出站兼容问题已在版本 5 修复。SMTP 发件凭据仍需在 Supabase 控制台更新，随后重新发起实测并确认实际收件。未验收邮件投递、验证码、邮件密码登录、找回或邮箱账号注销。

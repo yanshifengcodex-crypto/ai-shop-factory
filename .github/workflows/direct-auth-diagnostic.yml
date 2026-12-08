@@ -1,0 +1,48 @@
+name: Direct auth API diagnostic
+on:
+  push:
+    branches: [fix-email-check-interaction]
+    paths: ['.github/workflows/direct-auth-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Direct HTTPS requests without sending mail
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          from pathlib import Path
+          cfg=json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars']
+          origin=cfg['SHOP_AUTH_URL'].rstrip('/')
+          key=cfg['SHOP_AUTH_PUBLIC_KEY']
+          assert origin=='https://aedntklzkqaltjgbysxz.supabase.co'
+          def request(url,headers=None,data=None):
+              req=urllib.request.Request(url,headers=headers or {},data=data)
+              try:
+                  r=urllib.request.urlopen(req,timeout=15)
+              except urllib.error.HTTPError as e:
+                  r=e
+              with r:
+                  raw=r.read(131072)
+                  try: d=json.loads(raw)
+                  except ValueError: d={}
+                  return r.status,d
+          status,d=request(origin+'/auth/v1/settings',{'apikey':key,'Accept':'application/json'})
+          print('Supabase settings HTTP',status,'email provider enabled:',d.get('external',{}).get('email'),'signup disabled:',d.get('disable_signup'),'mailer autoconfirm:',d.get('mailer_autoconfirm'),flush=True)
+          assert status==200
+          assert d.get('external',{}).get('email') is True
+          assert d.get('disable_signup') is not True
+          assert d.get('mailer_autoconfirm') is not True
+          base='https://ai-shop-factory.yanshifengcodex.workers.dev'
+          status,d=request(base+'/api/customer/catalog')
+          print('Public catalog HTTP',status,'auth mode:',d.get('auth_mode'),'email ready:',d.get('email_auth_ready'),flush=True)
+          assert status==200
+          status,d=request(base+'/api/admin/email-check/email-register',{'Origin':base,'Content-Type':'application/json'},b'{}')
+          print('Unauthenticated admin POST HTTP',status,flush=True)
+          assert status==401
+          print('PASS direct provider settings and production access boundary. No email sent; SMTP delivery not tested.',flush=True)
+          PY

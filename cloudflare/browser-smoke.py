@@ -124,6 +124,9 @@ def main():
                 page.locator('[data-nav="'+section+'"]').click()
                 view=page.locator('[data-view="'+section+'"]')
                 expect(view).to_be_visible()
+                label_text=page.locator('[data-nav="'+section+'"]').inner_text().strip()
+                expect(view.get_by_role('heading',level=1)).to_have_text(label_text)
+                expect(page).to_have_title(label_text+' · 多鱼经营工作台')
                 assert page.locator('[data-view]:visible').count()==1
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),section+' '+label
                 if label=='desktop':

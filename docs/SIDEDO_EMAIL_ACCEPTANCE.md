@@ -20,3 +20,7 @@ Supabase ai-shop-factory-auth 项目 ACTIVE_HEALTHY；只读统计 auth.users �
 ## 公网注册实测结果
 
 2026-12-08 08:36:38 UTC，公网验收版本 5 的管理员注册请求到达 Supabase Auth。生产日志记录 `POST /signup`、`user_confirmation_requested`，SMTP 返回 `535 Authentication failed`，Supabase 返回 HTTP 500 / `unexpected_failure`，SideDo 验收页显示 HTTP 503。首次请求遇到的 Worker 出站兼容问题已在版本 5 修复。SMTP 发件凭据仍需在 Supabase 控制台更新，随后重新发起实测并确认实际收件。未验收邮件投递、验证码、邮件密码登录、找回或邮箱账号注销。
+
+## 真实收件与模板修正
+
+SMTP 认证恢复后，测试用户确认收到注册邮件，邮件仍使用 Supabase 默认英文确认链接，无法在六位验证码表单中完成验收。已在生产 Supabase 控制台将发件人显示名称设为「多鱼」，将 Confirm sign up 和 Reset password 改为中文主题和正文，使用 `{{ .Token }}` 显示六位验证码。已通过公网管理页请求重发。待确认新邮件在 QQ 邮箱的显示效果、六位码验证及找回邮件的实际投递。

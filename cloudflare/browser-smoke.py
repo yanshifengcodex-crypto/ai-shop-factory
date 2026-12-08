@@ -380,7 +380,10 @@ def main():
         first.get_by_role('link',name='查看商品内容预览').click()
         expect(a.locator('h1')).to_be_visible()
         expect(a.locator('.sf-product-section')).to_have_count(2)
-        expect(a.locator('.nav nav a')).to_have_count(5)
+        expect(a.locator('.nav nav a')).to_have_count(6)
+        expect(a.locator('.nav nav a[href="/benefits"]')).to_be_visible()
+        expect(a.locator('.nav a[href="/search"]')).to_be_visible()
+        expect(a.locator('.nav .brand')).to_contain_text('SideDo')
         expect(a.locator('.nav nav [aria-current=page]')).to_have_attribute('href','/resources')
         expect(a.locator('.sf-nav-avatar')).to_be_visible()
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:

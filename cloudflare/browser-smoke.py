@@ -602,6 +602,9 @@ def main():
         a.locator('#benefitSearch').fill('no-matching-fixture')
         expect(a.locator('#benefitList .benefit-card')).to_have_count(0)
         a.locator('#benefitSearch').clear()
+        a.locator('#benefitSearch').fill('浏览器 验收')
+        expect(a.locator('#benefitList .benefit-card').filter(has_text='浏览器福利验收')).to_be_visible()
+        a.locator('#benefitSearch').clear()
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile'),(320,740,'small')]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')

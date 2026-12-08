@@ -1,5 +1,5 @@
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
-import {publicBenefits,adminBenefits,recordBenefitClick} from './benefits.mjs';
+import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
 import {customer,initCustomers} from './customer.mjs';
 import {adminGoods,produce,initGoods,validateKit} from './goods.mjs';
 import {adminAI,runAI} from './ai.mjs';
@@ -76,6 +76,10 @@ export default {async fetch(req,env){
   if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r4',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
+  if(req.method==='GET'&&path.startsWith('/benefits/go/')){
+    const unavailable=(status)=>new Response('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>福利暂不可用 · SideDo</title><link rel="stylesheet" href="/store.css"><main><h1>福利暂不可用</h1><p>资源可能已撤回、过期或暂时无法核实。</p><a href="/benefits">返回多鱼寻宝 →</a></main></html>',{status,headers:{...security,'Content-Type':'text/html; charset=utf-8'}});
+    if(!env.DB)return unavailable(503);try{const dest=await benefitDestination(env.DB,path.slice('/benefits/go/'.length));return dest?new Response(null,{status:302,headers:{...security,Location:dest}}):unavailable(410)}catch{return unavailable(503)}
+  }
   if(path==='/api/benefits/click'){
     if(req.method!=='POST')return json({error:'不支持此操作'},405);
     if(!sameOrigin(req))return json({error:'来源验证失败'},403);

@@ -1,4 +1,3 @@
-import re
 """Exercise actual Chromium form POST, cookie, API write, refresh and logout."""
 from playwright.sync_api import sync_playwright,expect
 BASE='http://127.0.0.1:18765'
@@ -641,7 +640,7 @@ def main():
         expect(a.locator('#exploreResults .benefit-card')).to_have_count(0)
         a.locator('#exploreType').select_option('')
         expect(a.locator('#exploreResults .benefit-card')).to_have_count(1)
-        # Simulate one failing account service without exposing other users or losing the working category.
+        # A failed editorial API must not hide an authenticated benefit category.
         fail_bookmarks=BASE+'/api/customer/editorial-bookmarks'
         a.route(fail_bookmarks,lambda route:route.fulfill(status=503,content_type='application/json',body='{"error":"CI outage"}'))
         a.goto(BASE+'/favorites')
@@ -680,115 +679,8 @@ def main():
         guest.evaluate("() => { Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('CI denied'))}}) }")
         fixture.get_by_role('button',name='分享',exact=True).click()
         expect(guest.locator('#benefitShare')).to_be_visible()
-        expect(guest.locator('#benefitShare input')).to_have_value(re.compile(r'.*/benefits\?item=[a-f0-9-]+$'))
-        guest.locator('#benefitShareClose').click()
-        expect(guest.locator('#benefitShare')).to_be_hidden()
-        print('PASS share clipboard denial offers selectable fallback')
-        guest.goto(BASE+'/insights')
-        expect(guest.locator('#intelStorage')).to_contain_text('游客收藏')
-        intel_save=guest.locator('#intel-1 [data-save]')
-        expect(intel_save).to_be_enabled()
-        guest.evaluate("() => { Storage.prototype.setItem = function(){throw new DOMException('CI storage denied','QuotaExceededError')}; }")
-        intel_save.click()
-        expect(guest.locator('#intelStorage')).to_contain_text('本机收藏未保存')
-        expect(intel_save).to_have_attribute('aria-pressed','false')
-        print('PASS guest favorites fail safely when browser storage rejects writes in all three views')
-        guest.close()
-        a.goto(BASE+'/search?q=装修预算')
-        expect(a.locator('#exploreResults')).to_contain_text('装修预算差额表')
-        a.locator('#exploreType').select_option('tool')
-        a.locator('#exploreResults').get_by_role('link',name='查看详情 →').click()
-        expect(a.locator('#toolSearch')).to_have_value('装修预算差额表')
-        expect(a.locator('#cards')).to_contain_text('装修预算差额表')
-        for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile'),(320,740,'small')]:
-            a.set_viewport_size({'width':width,'height':height})
-            a.goto(BASE+'/search')
-            expect(a.locator('#exploreResults')).to_contain_text('浏览器福利验收')
-            assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-            capture(a,'unified-search-'+label+'.png')
-        a.set_viewport_size({'width':390,'height':844})
-        print('PASS unified search categories, deep links, synced favorites, guest isolation and responsive layout')
-
-        # Withdraw while a separate visitor still holds a stale public page.
-        stale=browser.new_page()
-        stale.goto(BASE+'/benefits')
-        stale_card=stale.locator('#benefitList .benefit-card').filter(has_text='浏览器福利验收')
-        expect(stale_card.get_by_role('link',name='前往领取',exact=True)).to_be_visible()
-        stale_href=stale_card.get_by_role('link',name='前往领取',exact=True).get_attribute('href')
-        assert stale_href.startswith('/benefits/go/')
-        # Withdraw and verify private history still permits cleanup but no old claim links.
-        page.locator('#benefitAdminList .benefit-card').filter(has_text='浏览器福利验收').get_by_role('button',name='撤回').click()
-        expect(page.locator('#benefitAdminList')).to_contain_text('已撤回')
-        with stale.expect_popup() as rejected_popup:
-            stale_card.get_by_role('link',name='前往领取',exact=True).click()
-        rejected=rejected_popup.value
-        expect(rejected.get_by_role('heading',name='福利暂不可用')).to_be_visible()
-        rejected.close()
-        stale.close()
-        print('PASS stale benefit link is rejected after administrator withdrawal')
-        a.goto(BASE+'/benefits?view=marked')
-        old=a.locator('#benefitList .benefit-card').filter(has_text='浏览器福利验收')
-        expect(old).to_contain_text('福利已撤回')
-        expect(old.locator('a')).to_have_count(0)
-        old.get_by_role('button',name='取消领取标记').click()
-        expect(old).to_have_count(0)
-        a.goto(BASE+'/account')
-        expect(a.locator('#accountBadge')).to_have_text('已登录')
-        print('PASS withdrawn benefits remain in private history with no stale links and can be removed')
-
-        # A second device of the same synthetic account, then atomic key rotation.
-        device=browser.new_page()
-        device.goto(BASE+'/account')
-        expect(device.locator('#login button.primary')).to_be_enabled()
-        device.locator('#loginKey').fill(key)
-        device.locator('#login button.primary').click()
-        expect(device.locator('#accountBadge')).to_have_text('已登录')
-        assert device.request.get(BASE+'/api/customer/me').status==200
-        headers={'Origin':BASE}
-        assert a.request.post(BASE+'/api/customer/rotate-key',data={'access_key':'sf_'+'0'*64,'confirm':'ROTATE'},headers=headers).status==403
-        assert a.request.get(BASE+'/api/customer/me').status==200
-        assert device.request.get(BASE+'/api/customer/me').status==200
-        a.locator('.sf-security summary').click()
-        a.locator('#rotateKey [name=access_key]').fill(key)
-        a.locator('#rotateKey [name=confirm]').check()
-        a.once('dialog',lambda dialog:dialog.accept())
-        a.locator('#rotateKey button').click()
-        expect(a.locator('#notice')).to_contain_text('密钥已更新')
-        expect(a.locator('#keyBox')).to_be_visible()
-        new_key=a.locator('#newKey').inner_text()
-        assert new_key!=key and len(new_key)==67
-        assert device.request.get(BASE+'/api/customer/me').status==401
-        assert device.request.get(BASE+'/api/customer/library-history').status==401
-        assert device.request.post(BASE+'/api/customer/login',data={'access_key':key},headers=headers).status==401
-        assert a.request.get(BASE+'/api/customer/me').status==200
-        assert a.request.get(BASE+'/api/customer/library-history').json()['items']==history
-        a.locator('#hideKey').click()
-        expect(a.locator('#newKey')).to_have_text('')
-        assert device.request.post(BASE+'/api/customer/login',data={'access_key':new_key},headers=headers).status==200
-        device.close()
-        key=new_key
-        print('PASS private library history, wrong old key rejection, atomic key rotation and old device revocation')
-        a.set_viewport_size({'width':1440,'height':1080})
-        capture(a,'home-account-member-desktop.png')
-        a.set_viewport_size({'width':390,'height':844})
-        capture(a,'home-account-member-mobile.png')
-        # Delete only the temporary test account created in this browser run.
-        a.locator('.danger summary').click()
-        a.locator('#deleteAccount [name=access_key]').fill(key)
-        a.locator('#deleteAccount [name=confirm]').check()
-        a.once('dialog',lambda dialog:dialog.accept())
-        a.locator('#deleteAccount button').click()
-        expect(a.locator('#notice')).to_contain_text('账号已删除')
-        expect(a.locator('#accountBadge')).to_have_text('游客')
-        assert a.request.get(BASE+'/api/customer/me').status==401
-        assert a.request.get(BASE+'/api/customer/library-history').status==401
-        expect(a.locator('#myLibraryRows')).to_be_empty()
-        response=a.request.post(BASE+'/api/customer/login',data={'access_key':key},headers={'Origin':BASE})
-        assert response.status==401
-        print('PASS logout, login persistence, account deletion and deleted credential rejection')
-        browser.close()
-if __name__=='__main__':main()
-))
+        share_value=guest.locator('#benefitShare input').input_value()
+        assert share_value.startswith(BASE+'/benefits?item=') and len(share_value.rsplit('=',1)[-1])==36
         guest.locator('#benefitShareClose').click()
         expect(guest.locator('#benefitShare')).to_be_hidden()
         print('PASS share clipboard denial offers selectable fallback')

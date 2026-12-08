@@ -37,6 +37,15 @@ with sync_playwright() as p:
     for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
         assert req.get(path).status == 401, path
     record('anonymous private API rejected')
+    for attempt in range(24):
+        agent_gate = req.get('/admin/agent')
+        if agent_gate.ok and '登录经营工作台' in agent_gate.text():
+            break
+        time.sleep(5)
+    else:
+        raise AssertionError('Agent console login gate is not deployed')
+    assert req.get('/api/admin/agent/chats').status == 401
+    record('production Agent console uses the existing operator login gate')
     assert req.get('/orders', max_redirects=0).headers.get('location') == '/account'
     for path in ('login', 'register', 'email-link', 'rotate-key'):
         assert req.post('/api/customer/' + path, data={}, headers={'Origin': BASE}).status == 403, path

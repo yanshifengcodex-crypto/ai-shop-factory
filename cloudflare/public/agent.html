@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>多鱼运营助手 · SideDo</title>
+  <link rel="stylesheet" href="/store.css">
+  <link rel="stylesheet" href="/agent.css">
+  <script defer src="/agent.js"></script>
+</head>
+<body>
+  <header class="agent-top"><a href="/admin/evolution">返回经营工作台</a><h1>多鱼运营助手</h1></header>
+  <main class="agent-layout">
+    <aside class="agent-sidebar" aria-label="聊天列表">
+      <form id="agentNew">
+        <label>新聊天标题<input name="title" maxlength="80" placeholder="例如：免费服务器线索"></label>
+        <button type="submit">新建聊天</button>
+      </form>
+      <nav id="agentChats" aria-label="已有聊天"></nav>
+    </aside>
+    <section class="agent-conversation" aria-labelledby="agentTitle">
+      <h2 id="agentTitle">选一个聊天，或新建聊天</h2>
+      <p id="agentStatus" role="status">正在检查连接…</p>
+      <button type="button" class="secondary" id="agentRetry" hidden>重试连接</button>
+      <div id="agentMessages" class="agent-messages" aria-label="聊天记录"></div>
+      <form id="agentSend">
+        <label>消息<textarea name="text" required maxlength="8000" rows="3" placeholder="例如：帮我找 6 个可用的 GitHub 副业案例"></textarea></label>
+        <button type="submit" disabled>发送</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

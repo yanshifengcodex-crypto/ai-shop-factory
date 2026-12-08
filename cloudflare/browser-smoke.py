@@ -13,7 +13,7 @@ def main():
         browser=p.chromium.launch()
         page=browser.new_page()
         page.goto(BASE+'/admin')
-        expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()
+        expect(page.get_by_role('heading',name='登录经营工作台')).to_be_visible()
         # Operator login screen and wrong-password rejection, no production credentials.
         page.set_viewport_size({'width':1440,'height':1080})
         capture(page,'operator-login-desktop.png')
@@ -211,7 +211,7 @@ def main():
         expect(page.locator('#editorialStatus')).to_contain_text('待审核 1')
         page.goto(BASE+'/admin')
         page.get_by_role('button',name='退出登录').click()
-        expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()
+        expect(page.get_by_role('heading',name='登录经营工作台')).to_be_visible()
         assert page.request.get(BASE+'/api/projects').status==401
         # Real user-facing browser, distinct from the admin session.
         a=browser.new_page(viewport={'width':390,'height':844})
@@ -223,7 +223,8 @@ def main():
         assert 'SideDo' in a.locator('.nav .brand').inner_text()
         assert a.locator('.nav .brand svg').count() == 1
         assert a.locator('.nav .brand svg').get_attribute('viewBox') == '0 0 48 48'
-        assert a.locator('.duoyu-kicker img').first.evaluate('(img) => img.complete && img.naturalWidth > 0')
+        expect(a.locator('.duoyu-kicker img').first).to_be_visible()
+        a.wait_for_function("document.querySelector('.duoyu-kicker img')?.naturalWidth > 0")
         assert '多鱼' in a.locator('.nav nav a[href="/benefits"]').inner_text()
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-avatar').evaluate("n=>n.getBoundingClientRect().height>=44")
@@ -557,7 +558,7 @@ def main():
         assert len(history)==1 and history[0]['delivered']>0
         # Benefits: exercise actual UI and account-scoped storage, with synthetic CI-only data.
         page.goto(BASE+'/admin/benefits')
-        expect(page.get_by_role('heading',name='登录商品工厂')).to_be_visible()
+        expect(page.get_by_role('heading',name='登录经营工作台')).to_be_visible()
         page.locator('input[name=password]').fill('ci-local-test-password-123')
         with page.expect_response(lambda r:r.url==BASE+'/login' and r.request.method=='POST') as benefit_login:
             page.get_by_role('button',name='登录',exact=True).click()

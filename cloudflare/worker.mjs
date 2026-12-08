@@ -126,7 +126,7 @@ export default {async fetch(req,env){
     if(!sameOrigin(req))return json({error:'来源验证失败'},403);
     if(!env.DB)return json({error:'缺少数据库绑定'},503);
     const target=new URL('/api/customer/'+op,req.url);
-    return customer(new Request(target,req),{...env,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1'},{json,body});
+    return customer(new Request(target,req),{...env,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1'},{json,body,emailAcceptance:true});
   }
   if(req.method==='GET'&&path==='/admin/benefits')return asset(req,env,'/benefits.html');
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,undefined,u.searchParams.get('offset'))}catch{return json({error:'福利操作失败'},400)}}

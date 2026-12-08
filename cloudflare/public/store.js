@@ -40,7 +40,7 @@ function cards(){
  if(!products.some(p=>p.claimed))$('claimed').append(el('p','还没有领取工具，去工具集选一个开始使用吧。','muted'));
  $('votes').replaceChildren();$('voteEmpty').hidden=topics.length>0;demandCount();for(const t of topics)$('votes').append(button(t.name+(votes.includes(t.id)?' · 已投票':''),()=>run(async()=>{if(!user){requireLogin('demand','登录后可以投票。');return}await api('vote',{topic:t.id});await refresh();say('需求已记录')}),votes.includes(t.id)?'active':'secondary'))
 }
-function clearHistory(){historyEpoch++;$('myLibraryRows').replaceChildren();$('myOrderRows').replaceChildren();$('personalHistory').hidden=true;$('historyStatus').textContent='点击读取，查看最近 100 条资料记录及 50 条订单。'}
+function clearHistory(){historyEpoch++;$('myLibraryRows').replaceChildren();$('myOrderRows').replaceChildren();$('personalHistory').hidden=true;$('historyStatus').textContent='点击读取近期资料及订单记录；完整订单可前往订单页分页查看。'}
 function dateLabel(n){return Number.isFinite(n)&&n>0?new Date(n*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—'}
 function rowLink(label,href){const link=el('a',label,'secondary');link.href=href;return link}
 function renderHistory(library,orders){

@@ -16,3 +16,11 @@
 - 3d53b91a 旧导航断言失败（Worker 已通过；China/MVP success）；984011f5 同步首页快捷入口断言。b1dd7da1 的 Worker 通过、China/MVP success，浏览器在商品详情旧五链接断言失败；86eeceeb 修复为实际六链接并增强品牌/搜索/福利断言。最新全量测试仍须确认，不能称完整通过。
 - 独立审查分支 audit-r5-20261208 增加公网 discovery DOM 就绪测试，14e9fa1f 首次失败为 runner Ubuntu 26.04 与 Playwright 1.51 不兼容（尚未开始业务测试），637a7b5d 固定 Ubuntu 24.04。检查访客收藏、刷新、搜索和收藏中心，禁止生产 POST。待实际运行结果。
 - REV-06/07/31：游客获得一个真实本地计算价值，但首次完整行动与真实福利/资料库存未全部解决；REV-33 仍待验证。主分支、公网生产版本与配置未更改。
+
+
+## 2026-12-08 公网发布及实际验收
+PR #4 合并 SHA 00a522cb9484c129be9c3bd02dc782e98d0611e2；测试候选 3ae1487c055f6f820ef0d88d279bb7d99fe5662c 的三组 CI 均通过（47988791916、47988791876、47988791958）。基线 86eeceeb 的 Worker 49/49 及完整浏览器测试已确认。r5 公网 discovery 专项 47982563281 通过，REV-33 的实际搜索和访客收藏操作成功，原 networkidle 超时不能视作业务故障。
+- 公网实际部署已确认 r6（47989087537）；真实旧密钥注册、两款副业工具记录、退出重登、记录删除、测试账户清除及旧凭据拒绝成功。首轮失败是空收藏的零高度容器可见性断言，并非收藏页业务错误。4413ea19 更新为验证可见状态与空记录。
+- 真实公网最终复测 47989354730 success（04:49:51 UTC / 北京时间12:49:51）：320/390/1440px × 10 路由全部通过，无横向溢出及观测到的页面 JS 异常；真实访客成本试算 ¥35.50/月、¥426.00/年，下一步工具入口、访客收藏刷新移除与搜索均通过。第二个独立测试账号已删除，未修改其他用户记录、未触发付款。两次测试各创建并清理一个测试账号，注册限额/审计统计可能保留正常测试痕迹。
+- 当前 provider flags 实测：auth_mode=legacy，registration_open=true，email_auth_ready=false，email_delete_ready=false，checkout_configured=false。邮箱、真实支付退款、官方福利实际领取、真实 AI 联调、客服、商标、实际 iOS/Android 实机验收仍未完成；不能称商业全功能交付。未核实 r6 库存具体数量，未填充生产资源。当前完成的是已上线核心体验版及其公网自动化验收，不缩减此前商业交付台账。截图工件 16135538925 已生成，未人工逐张审阅。
+- 最终测试记录：[公网](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/47989354730)、[Cloudflare](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/47989354751)、[中国容器](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/47989354718)、[MVP](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/47989354774)。

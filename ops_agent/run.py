@@ -97,9 +97,9 @@ def x_leads(token):
     return rows
 
 
-def run(output):
+def run(output, source="all"):
     rows, status = [], {}
-    for label, query in GITHUB_SEARCHES:
+    for label, query in GITHUB_SEARCHES if source in ("all", "github") else ():
         try:
             found = github_leads(query, label)
             rows.extend(found)
@@ -108,7 +108,9 @@ def run(output):
             status["github:" + label] = {"state": "unavailable", "http_status": getattr(error, "code", None)}
 
     x_token = os.environ.get("X_BEARER_TOKEN", "")
-    if os.environ.get("SIDEDO_ENABLE_X") == "1" and x_token:
+    if source == "github":
+        pass
+    elif os.environ.get("SIDEDO_ENABLE_X") == "1" and x_token:
         try:
             found = x_leads(x_token)
             rows.extend(found)
@@ -151,11 +153,12 @@ def run(output):
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"sources": status, "candidates": len(candidates), "inbox": report["inbox"]}, ensure_ascii=False))
-    return any(key.startswith("github:") and item["state"] == "completed" for key, item in status.items())
+    return any(item["state"] == "completed" for item in status.values())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--source", choices=("all", "github", "x"), default="all")
     args = parser.parse_args()
-    raise SystemExit(0 if run(args.output) else 1)
+    raise SystemExit(0 if run(args.output, args.source) else 1)

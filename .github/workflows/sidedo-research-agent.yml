@@ -1,13 +1,6 @@
 name: SideDo research agent
 on:
-  schedule:
-    - cron: '20 1 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'ops_agent/**'
-      - '.github/workflows/sidedo-research-agent.yml'
 permissions:
   contents: read
 concurrency:

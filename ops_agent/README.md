@@ -1,8 +1,23 @@
 # 多鱼运营 Agent
 
-GitHub Actions 每天北京时间 09:20 运行，也支持手动执行。GitHub 查询覆盖副业案例、免费基础设施和自托管云盘。X 通过官方最近帖子搜索采集免费域名、服务器和网盘线索，需配置 GitHub Secret `X_BEARER_TOKEN` 及变量 `SIDEDO_ENABLE_X=1`。启动前确认团队的 X API 额度。先看工作流产出的 `candidates.json`；若配置了线上 Worker 对应的 `SHOP_RESEARCH_TOKEN` 和 `SHOP_SYNC_ORIGIN`，公开来源会进入运营后台的材料来源库。
+入口是运营对话。每个对话分别记录 SideDo 对话 ID、消息记录和 Claude 会话 ID，打开旧对话时继续原来的上下文。运营可以在 Claude Code 项目中直接使用 `.claude/skills/` 下的四份 Skill；网页后台可复用同一套 Skill 和 Claude Agent SDK 会话。GitHub 采集工作流保留手动验收入口。
 
-`skills/` 提供四份可供 Hermes 或 Claude Code 加载的操作说明。Github Actions 负责运行确定性任务，Hermes 或 Claude Code 可在已有授权的运行环境执行各 Skill。云盘上传和对外发布需要已有权限和人工确认。
+## 私有聊天服务
+
+Python 3.11 以上环境安装 `ops_agent/requirements.txt`，在服务端安全配置 `ANTHROPIC_API_KEY`、`SIDEDO_CLAUDE_MODEL`、`SIDEDO_CLAUDE_TURN_BUDGET` 和独立的 `SIDEDO_AGENT_TOKEN`。用 `python -m ops_agent.chat_service --data-dir /path/to/private-data` 启动单进程服务，默认只监听 `127.0.0.1:8791`。模型预算由运营设置，每次回复设有时间、轮数和额度限制。
+
+API 统一使用服务间 Bearer 凭据。 `POST /chats` 新建、`GET /chats` 列出、`GET /chats/{id}` 读取历史、`POST /chats/{id}/messages` 继续对话。SQLite 保存侧边栏和聊天记录，Claude 自身保存会话上下文。部署时将数据目录和独立的 `CLAUDE_CONFIG_DIR` 一起挂在持久卷上，两个对话可独立运行，同一对话同一时刻只允许一轮。
+
+公网接线使用运营后台已有登录会话。Worker 校验运营身份后，经服务间鉴权代理到私有 Agent 服务；页面显示对话列表、新建入口、历史和技能执行结果。服务令牌与模型密钥留在后端。首版接口返回完整回复，增量输出和网页工作台待接线后验收。测试需要确认 A、B 对话没有串上下文，重启后能分别恢复，以及运营账号以外无法读取会话。
+
+## 四个项目 Skill
+
+- `/github-collection` 搜索公开副业案例、免费基础设施及自托管文件服务。返回链接、许可证线索与更新时间。
+- `/x-free-offers` 用官方 API 查免费域名、服务器和网盘。服务端需配置 `SIDEDO_ENABLE_X=1` 和 `X_BEARER_TOKEN`。原帖与外链线索分别保留。
+- `/drive-handoff` 核对批准文件、许可记录和 SHA-256，准备私有上传交接。把文件和同名 `.rights.json` 放在数据目录的 `approved/`。
+- `/growth-draft` 读取运营预先核验的 `approved/<记录编号>.offer.json`，其中包含 `offer` 和可选的 `referral`。验证自有邀请链接后生成带披露的拉新草稿。
+
+会话只开放 Skill 和这四个业务工具。入库发布、网盘分享、投放和结算继续走各自的运营审核入口。准备好 X、云盘授权和真实活动之前，聊天中应明确显示各能力的可用状态。
 
 ## 邀请链接和增长
 

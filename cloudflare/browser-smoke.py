@@ -220,6 +220,9 @@ def main():
         expect(a.locator('#insights-home')).to_be_visible()
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
+        assert 'SideDo' in a.locator('.nav .brand').inner_text()
+        assert a.locator('.nav .brand svg').count() == 1
+        assert '多鱼' in a.locator('.nav nav a[href="/benefits"]').inner_text()
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-avatar').evaluate("n=>n.getBoundingClientRect().height>=44")
         a.locator('.sf-skip-link').focus()

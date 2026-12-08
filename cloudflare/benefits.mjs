@@ -22,7 +22,8 @@ export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',c
  await init(db);
  if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,'SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',id,t).first();return json({items:row?[row]:[],limit:200,next_offset:null})}
  if(typeof query!=='string'||query.length>100||category&&!categories.includes(category))return json({error:'筛选参数无效'},400);
- const filter=query.trim().toLowerCase(),r=await q(db,"SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) AND (?='' OR category=?) AND (?='' OR instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0) ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?",t,category,category,filter,filter,offset).all();
+ const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),filters=words.map(()=>" AND instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0").join('');
+ const r=await q(db,"SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) AND (?='' OR category=?)"+filters+" ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?",t,category,category,...words,offset).all();
  return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null});
 }
 export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){

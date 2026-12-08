@@ -17,13 +17,18 @@
    if(!nick.value.trim())return problem('请填写测试昵称。',nick);
    Object.assign(data,{nickname:nick.value.trim(),agree:true});
   }
-  if(['email-register','email-login','email-reset'].includes(op)){
+  if(['email-register','email-login','email-reset','delete-account'].includes(op)){
    if(pw.value.length<12||pw.value.length>128)return problem('请输入12至128位测试密码。不是邮箱授权码。',pw);
    data.password=pw.value;
   }
   if(['email-verify','email-reset'].includes(op)){
    if(!/^[0-9]{6}$/.test(otp.value.trim()))return problem('请输入邮件中的六位数字验证码。',otp);
    data.code=otp.value.trim();
+  }
+  if(op==='delete-account'){
+   const confirmation=field('deleteConfirmation');
+   if(confirmation.value!=='DELETE')return problem('请输入 DELETE 确认永久注销当前邮箱测试账号。',confirmation);
+   data.confirm='DELETE';
   }
   busy=true;buttons.forEach(x=>x.disabled=true);form.setAttribute('aria-busy','true');
   show('正在向认证服务提交请求，请勿重复点击…');
@@ -32,8 +37,9 @@
    const r=await fetch('/api/admin/email-check/'+op,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:controller.signal});
    let result;try{result=await r.json()}catch{show('HTTP '+r.status+' · 服务响应不是预期的 JSON，请刷新后重新登录运营后台。');return}
    if(!r.ok){show('HTTP '+r.status+' · '+(result.error||'请求失败')+(result.provider_code?'（认证服务代码：'+result.provider_code+'）':''));return}
-   const success=op==='email-verify'?'邮箱验证码已验证。':op==='email-login'?'密码登录成功。':op==='email-reset'?'密码已更新，请使用新密码登录。':'操作成功';
+   const success=op==='email-verify'?'邮箱验证码已验证。':op==='email-login'?'密码登录成功。':op==='email-reset'?'密码已更新，请使用新密码登录。':op==='delete-account'?(result.completed?'测试账号已注销。':'测试账号已停用，清理仍在处理。'):'操作成功';
    show('HTTP '+r.status+' · '+(result.accepted?'发送请求已被服务接受，请检查收件箱和垃圾邮件；尚未确认投递。':success));
+   if(op==='delete-account'){field('deleteConfirmation').value='';pw.value=''}
    if(data.code)otp.value='';
    if(op==='email-login'||op==='email-reset')pw.value='';
   }catch(e){show(e.name==='AbortError'?'30秒未收到响应，请先检查邮箱和日志，不要连续重复发送。':'网络请求失败，请检查网络或重新登录后台。')}

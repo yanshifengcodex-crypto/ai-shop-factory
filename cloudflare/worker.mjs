@@ -73,7 +73,7 @@ async function body(req){if(!sameOrigin(req))throw Error('来源验证失败');i
 async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
 export default {async fetch(req,env){
   const u=new URL(req.url),path=u.pathname;
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r6',db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r6',email_acceptance_revision:3,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -122,7 +122,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'&&path==='/admin/email-check.js')return asset(req,env,'/email-check.js');
   if(path.startsWith('/api/admin/email-check/')){
     const op=path.slice('/api/admin/email-check/'.length);
-    if(req.method!=='POST'||!['email-register','email-verify','email-login','email-resend','email-recover','email-reset'].includes(op))return json({error:'不支持此操作'},405);
+    if(req.method!=='POST'||!['email-register','email-verify','email-login','email-resend','email-recover','email-reset','delete-account'].includes(op))return json({error:'不支持此操作'},405);
     if(!sameOrigin(req))return json({error:'来源验证失败'},403);
     if(!env.DB)return json({error:'缺少数据库绑定'},503);
     const target=new URL('/api/customer/'+op,req.url);

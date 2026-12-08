@@ -7,6 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 
 BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
 RELEASE = re.search(r"ui_release:'([^']+)'", Path('cloudflare/worker.mjs').read_text()).group(1)
+EMAIL_ACCEPTANCE_REVISION = int(re.search(r'email_acceptance_revision:(\d+)', Path('cloudflare/worker.mjs').read_text()).group(1))
 DEST = Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
 report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}}
@@ -23,6 +24,7 @@ with sync_playwright() as p:
             assert health.ok
             h = health.json()
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
+            assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
             break
         except Exception as e:
@@ -30,7 +32,7 @@ with sync_playwright() as p:
             if attempt == 23:
                 raise
             time.sleep(8)
-    record('deployed release ' + RELEASE)
+    record(f'deployed release {RELEASE}, email acceptance revision {EMAIL_ACCEPTANCE_REVISION}')
     for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
         assert req.get(path).status == 401, path
     record('anonymous private API rejected')

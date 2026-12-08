@@ -98,8 +98,12 @@ const response=(json,data,status=200,setCookie)=>{const r=json(data,status);if(s
 // The legacy mode remains the default for existing deployments until real SMTP and
 // provider acceptance have passed. No credentials or provider access tokens are stored in D1.
 export function emailAuthConfig(env){
+ if(env.SHOP_AUTH_MODE!=='email'||env.SHOP_AUTH_SMTP_READY!=='1')return null;
+ return emailProviderConfig(env);
+}
+function emailProviderConfig(env){
  const url=env.SHOP_AUTH_URL,key=env.SHOP_AUTH_PUBLIC_KEY;
- if(env.SHOP_AUTH_MODE!=='email'||env.SHOP_AUTH_SMTP_READY!=='1'||typeof url!=='string'||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/?$/.test(url)||typeof key!=='string'||key.length<20||key.length>4096||/[\r\n]/.test(key))return null;
+ if(typeof url!=='string'||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co\/?$/.test(url)||typeof key!=='string'||key.length<20||key.length>4096||/[\r\n]/.test(key))return null;
  return {origin:url.replace(/\/$/,''),key};
 }
 function authEmail(d){const email=field(d,'email',254).toLowerCase();if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Error('字段无效：email');return email}
@@ -254,7 +258,7 @@ async function linkEmailFlow(req,env,db,user,path,d,json){
 
 
 export function emailDeletionConfig(env){
- const config=emailAuthConfig(env),key=env.SHOP_AUTH_SERVICE_ROLE_KEY;
+ const config=emailProviderConfig(env),key=env.SHOP_AUTH_SERVICE_ROLE_KEY;
  if(!config||env.SHOP_AUTH_DELETE_READY!=='1'||typeof key!=='string'||key.length<40||key.length>4096||!/^[-_a-zA-Z0-9.]+$/.test(key))return null;
  // A dedicated server-only service-role JWT is required. The provider verifies its signature and scope.
  try{const role=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role;if(role!=='service_role')return null}catch{return null}
@@ -308,7 +312,7 @@ export async function customer(req,env,{json,body,emailAcceptance=false}){
  try{
   await initCustomers(db);
   if(method==='GET'&&path==='offers'){const u=await current(db,req);return publicOfferPage(db,u?.id,new URL(req.url).searchParams.get('offset'),json)}
-  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),order_count:await personalOrderCount(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env)})}
+  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),order_count:await personalOrderCount(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailAuthConfig(env)&&!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env)})}
   if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json,emailAcceptance);
   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
@@ -397,7 +401,11 @@ export async function customer(req,env,{json,body,emailAcceptance=false}){
    return response(json,{access_key:newKey,user},200,cookie(req,value,SESSION_TTL));
   }
   if(path==='delete-account'){
-   if(user.auth_method==='email')return await deleteEmailAccount(req,env,db,user,d,json);
+   if(emailAcceptance&&user.auth_method!=='email')return json({error:'请先登录邮箱测试账号'},403);
+   if(user.auth_method==='email'){
+    if(!emailAuthConfig(env))return json({error:'邮箱注销服务暂未配置，请联系平台处理'},503);
+    return await deleteEmailAccount(req,env,db,user,d,json);
+   }
    if(d.confirm!=='DELETE')return json({error:'需要明确确认删除'},400);
    const key=field(d,'access_key',67,67),u=await stmt(db,'SELECT id FROM sf_users WHERE id=? AND key_hash=?',uid,await digest(key)).first();
    if(!u)return json({error:'密钥不正确'},403);

@@ -223,6 +223,8 @@ def main():
         assert 'SideDo' in a.locator('.nav .brand').inner_text()
         assert a.locator('.nav .brand svg').count() == 1
         assert a.locator('.nav .brand svg').get_attribute('viewBox') == '0 0 48 48'
+        assert a.locator('.nav .brand svg path').last.get_attribute('stroke') == '#BD3832'
+        assert a.locator('.intel-hero .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(189, 56, 50)'
         expect(a.locator('.duoyu-kicker img').first).to_be_visible()
         a.wait_for_function("document.querySelector('.duoyu-kicker img')?.naturalWidth > 0")
         assert '多鱼' in a.locator('.nav nav a[href="/benefits"]').inner_text()

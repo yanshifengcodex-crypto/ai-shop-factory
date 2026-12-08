@@ -1,0 +1,62 @@
+name: Live discovery journey
+on:
+  push:
+    branches: [audit-r5-20261208]
+    paths: ['.github/workflows/live-discovery-journey.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - name: Read-only guest discovery and local favorites
+        run: |
+          python - <<'PY'
+          import json
+          from playwright.sync_api import sync_playwright, expect
+          base='https://ai-shop-factory.yanshifengcodex.workers.dev'
+          with sync_playwright() as p:
+              browser=p.chromium.launch()
+              c=browser.new_context(viewport={'width':390,'height':844},locale='zh-CN')
+              c.route('**/*',lambda r:r.continue_() if r.request.method in ('GET','HEAD','OPTIONS') else r.abort())
+              page=c.new_page()
+              pending={}
+              errors=[]
+              page.on('request',lambda r:pending.update({r:r.url.split('?')[0]}))
+              page.on('requestfinished',lambda r:pending.pop(r,None))
+              page.on('requestfailed',lambda r:pending.pop(r,None))
+              page.on('pageerror',lambda e:errors.append(str(e)[:200]))
+              try:
+                  page.goto(base+'/insights',wait_until='domcontentloaded',timeout=15000)
+                  expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=15000)
+                  expect(page.locator('#intel-1 [data-save]')).to_be_enabled()
+                  page.locator('#intel-1 [data-save]').click()
+                  expect(page.locator('#intel-1 [data-save]')).to_have_attribute('aria-pressed','true')
+                  page.reload(wait_until='domcontentloaded')
+                  expect(page.locator('#intel-1 [data-save]')).to_have_attribute('aria-pressed','true',timeout=15000)
+                  print('PASS guest editorial save and reload',flush=True)
+                  page.goto(base+'/search',wait_until='domcontentloaded')
+                  expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=15000)
+                  expect(page.locator('#exploreResults article').first).to_be_visible(timeout=15000)
+                  page.locator('#exploreQuery').fill('Agent')
+                  expect(page.locator('#exploreResults')).to_contain_text('Agent',timeout=15000)
+                  print('PASS actual public search',page.locator('#exploreStatus').inner_text(),flush=True)
+                  page.goto(base+'/favorites',wait_until='domcontentloaded')
+                  expect(page.locator('#exploreResults')).to_contain_text('网盘 Skill',timeout=15000)
+                  expect(page.locator('#exploreResults').get_by_role('button',name='取消收藏')).to_be_enabled()
+                  page.locator('#exploreResults').get_by_role('button',name='取消收藏').click()
+                  expect(page.locator('#exploreResults article')).to_have_count(0)
+                  print('PASS actual guest favorites sync and removal',flush=True)
+                  assert not errors,errors
+                  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+              finally:
+                  print('DIAGNOSTIC',json.dumps({'url':page.url,'pending':list(pending.values()),'pageerrors':errors},ensure_ascii=False),flush=True)
+                  c.close()
+                  browser.close()
+          PY

@@ -139,7 +139,7 @@ async function emailIdentity(db,verified,ref){
  await db.batch(tasks);
  return stmt(db,'SELECT u.id,u.nickname,u.key_hash FROM sf_email_identities e JOIN sf_users u ON u.id=e.uid WHERE e.subject=?',verified.subject).first();
 }
-async function emailFlow(req,env,db,path,d,json){
+async function emailFlow(req,env,db,path,d,json,emailAcceptance=false){
  const config=emailAuthConfig(env);if(!config)return json({error:'邮箱账号服务暂未配置'},503);
  const ip=await opaqueIP(req,env.SHOP_PASSWORD);
  if(!await limit(db,'email-auth:'+ip,20,900))return json({error:'尝试过多，请稍后再试'},429);
@@ -160,6 +160,7 @@ async function emailFlow(req,env,db,path,d,json){
    if(r.ok&&r.data?.access_token)return json({error:'邮箱确认配置异常，注册暂不可用'},503);
   }else if(path==='email-recover')r=await providerAuth(config,'recover',{email});
   else r=await providerAuth(config,'resend',{type:'signup',email});
+  if(emailAcceptance&&!r.ok){const raw=r.data?.error_code||r.data?.code;const provider_code=typeof raw==='string'&&/^[a-z0-9_]{1,64}$/.test(raw)?raw:'provider_rejected';return json({error:'邮件请求未被认证服务接受，请核对邮件配置及限频。',provider_code},r.status===429?429:r.status>=500?503:400)}
   if(r.status===429)return json({error:'请求过多，请稍后再试'},429);
   if(!r.ok&&r.status>=500)return json({error:'邮件服务暂时不可用'},503);
   // Uniform response for existing/non-existing emails and provider 4xx errors.
@@ -300,7 +301,7 @@ async function deleteEmailAccount(req,env,db,user,d,json){
  return response(json,{ok:true,completed,message:completed?'账号已注销':'注销申请已受理，账号已停用；认证服务与个人记录清理尚在处理。'},completed?200:202,cookie(req,'',0));
 }
 
-export async function customer(req,env,{json,body}){
+export async function customer(req,env,{json,body,emailAcceptance=false}){
  const db=env.DB,path=new URL(req.url).pathname.replace('/api/customer/',''),method=req.method;
  if(!db)return json({error:'用户数据库未配置'},503);
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
@@ -308,7 +309,7 @@ export async function customer(req,env,{json,body}){
   await initCustomers(db);
   if(method==='GET'&&path==='offers'){const u=await current(db,req);return publicOfferPage(db,u?.id,new URL(req.url).searchParams.get('offset'),json)}
   if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),order_count:await personalOrderCount(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env)})}
-  if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json);
+  if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json,emailAcceptance);
   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'auth:'+ip,20,900))return json({error:'尝试过多，请15分钟后重试'},429);

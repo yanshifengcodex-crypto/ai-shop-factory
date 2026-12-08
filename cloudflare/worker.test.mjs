@@ -801,3 +801,23 @@ test('customer order pagination and deep links remain owner scoped beyond fifty 
   assert.equal((await admin('?orders=-1')).status,400);
  }finally{DB.close()}
 });
+
+test('side-business starter tools save real private budget and validation records',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ try{
+  const reg=await send('register',{nickname:'Starter',agree:true});assert.equal(reg.status,201);const ca=reg.headers.get('Set-Cookie').split(';')[0];
+  const other=await send('register',{nickname:'Other',agree:true});const cb=other.headers.get('Set-Cookie').split(';')[0];
+  const catalog=await (await send('catalog')).json();assert.ok(catalog.products.some(x=>x.id==='sidebudget'&&x.free));assert.ok(catalog.products.some(x=>x.id==='sidecheck'&&x.free));
+  for(const product of ['sidebudget','sidecheck'])assert.equal((await send('claim',{product},ca)).status,200);
+  assert.equal((await send('entry',{product:'sidebudget',label:'模型预算',note:'测试',planned:10000,actual:2500},ca)).status,201);
+  assert.equal((await send('entry',{product:'sidecheck',label:'访谈目标用户',note:'待验证',status:'待验证'},ca)).status,201);
+  const money=await (await send('entries?product=sidebudget',undefined,ca)).json();assert.equal(money[0].actual,2500);assert.equal(money[0].planned,10000);
+  const checks=await (await send('entries?product=sidecheck',undefined,ca)).json();assert.equal(checks[0].status,'待验证');
+  assert.equal((await send('entry',{product:'sidecheck',label:'invalid',note:'',status:'not-a-status'},ca)).status,400);
+  assert.equal((await send('claim',{product:'sidebudget'},cb)).status,200);
+  assert.deepEqual(await (await send('entries?product=sidebudget',undefined,cb)).json(),[]);
+  assert.equal((await send('remove-entry',{product:'sidebudget',id:money[0].id},cb)).status,404);
+  assert.equal((await send('remove-entry',{product:'sidebudget',id:money[0].id},ca)).status,200);
+ }finally{DB.close()}
+});

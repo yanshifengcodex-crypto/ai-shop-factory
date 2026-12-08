@@ -23,3 +23,5 @@
 1. 在原 Worker 所在账户的 [R2 控制台](https://dash.cloudflare.com/?to=/:account/r2/overview) 开通 R2，创建 Standard 存储桶 `sidedo-private-materials`。保持公开访问和自定义域名关闭。免费额度与超额费用见 [R2 定价](https://developers.cloudflare.com/r2/pricing/)。
 2. 确认桶已创建后，在 `cloudflare/wrangler.jsonc` 增加顶层 `"r2_buckets": [{"binding":"MATERIAL_FILES","bucket_name":"sidedo-private-materials"}]`，沿用现有 Worker 的发布流程，发布后检查 D1 和所有原有绑定仍然生效。
 3. 用运营身份读取 `GET /api/admin/library`，确认 `storage` 为 `configured`。使用拥有文件级许可的验收 PDF 导入清单、上传、下载并比较原文件与下载文件的 SHA-256，核对匿名请求被拒绝。此资料库用于运营审核。面向领取用户交付 PDF 仍需实现对应的资料版本关联与读权限。
+
+如果 Cloudflare 要求绑卡，可使用现有 Supabase 项目的免费 Storage。在 Storage 创建名为 `sidedo-private-materials` 的私有桶，将允许的 MIME 类型设为 `application/pdf`，文件上限设为 40 MiB，保持桶无客户端访问策略。在 Worker 配置 `SHOP_SUPABASE_FILES_BUCKET=sidedo-private-materials`，服务端使用既有 Supabase 凭据。R2 绑定存在时优先使用 R2。首次启用后仍需执行上面的真实上传与读回验收。

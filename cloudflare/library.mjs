@@ -1,3 +1,5 @@
+import {supabaseFiles} from './supabase-files.mjs';
+
 // Private file library. Metadata alone never counts as a stored file.
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 export const MAX_PDF=40*1024*1024;
@@ -29,16 +31,17 @@ async function bounded(req,expected){
 export async function adminLibrary(req,env,json,body){
  const db=env.DB,path=new URL(req.url).pathname,method=req.method;
  await initLibrary(db);
+ const storage=env.MATERIAL_FILES||supabaseFiles(env);
  if(path==='/api/admin/library'&&method==='GET'){
   const rows=(await db.prepare('SELECT * FROM sf_library ORDER BY created DESC,sha256 LIMIT 500').all()).results;
-  return json({items:rows,storage:env.MATERIAL_FILES?'configured':'not-configured'});
+  return json({items:rows,storage:storage&&(!storage.isPrivate||await storage.isPrivate().catch(()=>false))?'configured':'not-configured'});
  }
  if(path==='/api/admin/library/import'&&method==='POST')return importCollection(db,await body(req),json);
  const m=path.match(/^\/api\/admin\/library\/file\/([a-f0-9]{64})$/);
  if(m){
   const hash=m[1],row=await q(db,'SELECT * FROM sf_library WHERE sha256=?',hash).first();
   if(!row)return json({error:'先导入收集清单'},404);
-  if(!env.MATERIAL_FILES)return json({error:'私有文件存储未配置'},503);
+  if(!storage||storage.isPrivate&&!await storage.isPrivate().catch(()=>false))return json({error:'私有文件存储未配置'},503);
   const key='review/'+hash+'.pdf';
   if(method==='PUT'){
    if(!/^application\/pdf(?:;|$)/i.test(req.headers.get('Content-Type')||''))return json({error:'仅接受 PDF'},415);
@@ -46,15 +49,15 @@ export async function adminLibrary(req,env,json,body){
    const head=new TextDecoder().decode(data.slice(0,5)),tail=new TextDecoder().decode(data.slice(-2048));
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
    if(head!=='%PDF-'||!tail.includes('%%EOF')||digest!==hash)return json({error:'PDF 或哈希不匹配'},400);
-   await env.MATERIAL_FILES.put(key,data);
-   const verified=await env.MATERIAL_FILES.head(key);
+   await storage.put(key,data);
+   const verified=await storage.head(key);
    if(!verified||verified.size!==row.bytes)return json({error:'存储读回检查失败'},503);
    await q(db,"UPDATE sf_library SET state=CASE WHEN state='awaiting-file' THEN 'stored-review' ELSE state END,stored=COALESCE(stored,?) WHERE sha256=?",Math.floor(Date.now()/1000),hash).run();
    return json({ok:true,sha256:hash,bytes:row.bytes});
   }
   if(method==='GET'){
    if(!row.stored)return json({error:'文件尚未入库'},404);
-   const file=await env.MATERIAL_FILES.get(key);
+   const file=await storage.get(key);
    if(!file||file.size!==row.bytes)return json({error:'文件不可用'},503);
    return new Response(file.body,{headers:{'Content-Type':'application/octet-stream','Content-Disposition':'attachment; filename="'+hash+'.pdf"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}});
   }

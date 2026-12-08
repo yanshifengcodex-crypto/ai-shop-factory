@@ -670,3 +670,16 @@ test('benefit outbound events are aggregate, bounded and unavailable when withdr
   assert.equal((await post('/api/benefits/click',{id})).status,404);
  }finally{DB.close()}
 });
+
+test('discovery pages and static assets remain public with security headers',async()=>{
+ const env={ASSETS:{fetch:r=>new Response(new URL(r.url).pathname)}};
+ for(const p of ['/search','/favorites','/search?q=AI']){
+  const r=await worker.fetch(new Request(url+p),env);
+  assert.equal(r.status,200);assert.equal(await r.text(),'/explore.html');
+  assert.equal(r.headers.get('Cache-Control'),'no-store');
+  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
+ }
+ for(const p of ['/explore.css','/explore.js']){
+  const r=await worker.fetch(new Request(url+p),env);assert.equal(r.status,200);assert.equal(await r.text(),p);
+ }
+});

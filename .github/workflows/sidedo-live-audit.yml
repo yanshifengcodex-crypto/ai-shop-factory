@@ -1,0 +1,103 @@
+name: SideDo live new-user audit
+on:
+  push:
+    branches: [audit-r5-20261208]
+    paths:
+      - '.github/workflows/sidedo-live-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guest-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - name: Public new-user journey (no production mutations)
+        run: |
+          python - <<'PY'
+          import json, time
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          base='https://ai-shop-factory.yanshifengcodex.workers.dev'
+          dest=Path('audit-output');dest.mkdir(exist_ok=True)
+          report={'pages':[],'journey':[],'api':{},'exceptions':[]}
+          def record(k,v):
+              report['journey'].append({'check':k,'result':v});print('JOURNEY',k,json.dumps(v,ensure_ascii=False),flush=True)
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              req=p.request.new_context(base_url=base)
+              for path in ['/health','/api/customer/catalog','/api/benefits','/api/editorial','/api/customer/me','/api/admin/benefits']:
+                  try:
+                      r=req.get(path,timeout=12000)
+                      item={'status':r.status}
+                      if r.ok:
+                          d=r.json()
+                          if path=='/health':item['health']=d
+                          elif path.endswith('catalog'):
+                              item.update({k:len(d.get(k,[])) for k in ['products','goods','offers']})
+                              item.update({k:d.get(k) for k in ['auth_mode','email_auth_ready','email_delete_ready','registration_open','checkout_configured']})
+                              item['tool_names']=[x.get('name') for x in d.get('products',[])][:12]
+                              item['goods_titles']=[x.get('title') for x in d.get('goods',[])][:12]
+                          else:item['count']=len(d.get('items',[]))
+                      report['api'][path]=item;print('API',path,json.dumps(item,ensure_ascii=False),flush=True)
+                  except Exception as e:print('API ERROR',path,str(e)[:180],flush=True)
+              req.dispose()
+              for width,height in [(390,844),(1440,1000),(320,740)]:
+                  context=b.new_context(viewport={'width':width,'height':height},locale='zh-CN')
+                  # Strictly block all non-read requests; guest actions use only local storage.
+                  context.route('**/*',lambda r:r.continue_() if r.request.method in ('GET','HEAD','OPTIONS') else r.abort())
+                  page=context.new_page()
+                  errors=[];failed=[]
+                  page.on('pageerror',lambda e:errors.append(str(e)[:200]))
+                  page.on('response',lambda r:failed.append([r.status,r.url.split('?')[0].replace(base,'')]) if r.url.startswith(base) and r.status>=400 and r.status!=401 else None)
+                  for path in ['/','/benefits','/insights','/resources','/tools','/search','/favorites','/account','/orders','/request','/#help','/#privacy']:
+                      errors.clear();failed.clear()
+                      try:
+                          start=time.monotonic()
+                          r=page.goto(base+path,wait_until='domcontentloaded',timeout=15000)
+                          page.wait_for_load_state('networkidle',timeout=7000)
+                          page.wait_for_timeout(300)
+                          body=page.locator('body').inner_text(timeout=5000)
+                          item={'path':path,'width':width,'status':r.status if r else None,'title':page.title(),'ms_observed':round((time.monotonic()-start)*1000),'overflow':page.evaluate('document.documentElement.scrollWidth > innerWidth'),'headings':page.locator('h1:visible,h2:visible').all_inner_texts()[:6],'first_text':body[:600],'errors':list(errors),'failed':list(failed)}
+                          report['pages'].append(item);print('PAGE',json.dumps(item,ensure_ascii=False),flush=True)
+                          if width in (390,1440):
+                              name=path.strip('/').replace('#','').replace('/','-') or 'home'
+                              page.screenshot(path=str(dest/f'{width}-{name}.png'),full_page=False,timeout=8000)
+                      except Exception as e:
+                          item={'path':path,'width':width,'error':str(e)[:220]};report['exceptions'].append(item);print('PAGE ERROR',json.dumps(item,ensure_ascii=False),flush=True)
+                  if width==390:
+                      try:
+                          page.goto(base+'/')
+                          page.locator('.nav nav a[href="/benefits"]').click()
+                          page.wait_for_load_state('networkidle')
+                          record('home to benefits',{'url':page.url,'status':page.locator('#benefitStatus').inner_text()})
+                          page.goto(base+'/search')
+                          page.wait_for_load_state('networkidle')
+                          page.locator('#exploreQuery').fill('Agent')
+                          page.wait_for_timeout(700)
+                          record('search Agent',{'status':page.locator('#exploreStatus').inner_text(),'results':page.locator('#exploreResults article').count()})
+                          page.goto(base+'/insights');page.wait_for_load_state('networkidle')
+                          save=page.locator('#intel-1 [data-save]')
+                          if save.is_visible() and save.is_enabled():
+                              save.click();record('guest save',{'pressed':save.get_attribute('aria-pressed')})
+                              page.reload();page.wait_for_load_state('networkidle');record('guest reload save',{'pressed':save.get_attribute('aria-pressed')})
+                              page.goto(base+'/favorites');page.wait_for_load_state('networkidle');record('guest favorite center',{'status':page.locator('#exploreStatus').inner_text(),'results':page.locator('#exploreResults article').count()})
+                          page.goto(base+'/account');page.wait_for_load_state('networkidle')
+                          record('new account entry',{'email_hint':page.locator('#emailAuthHint').inner_text(),'legacy_registration_visible':page.locator('#register').is_visible(),'legacy_registration_enabled':page.locator('#register button.primary').is_enabled(),'email_login_enabled':page.locator('#emailLogin button[type=submit]').is_enabled() if page.locator('#emailLogin button[type=submit]').count() else None})
+                      except Exception as e:record('journey interruption',str(e)[:300])
+                  context.close()
+              b.close()
+          (dest/'audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print('AUDIT COMPLETE',len(report['pages']),'page observations',len(report['exceptions']),'navigation exceptions',flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sidedo-live-audit
+          path: audit-output/
+          retention-days: 30

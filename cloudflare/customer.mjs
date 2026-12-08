@@ -84,13 +84,16 @@ async function event(db,uid,pid){
  return stmt(db,'SELECT variant,claimed,helpful FROM sf_events WHERE uid=? AND pid=?',uid,pid).first();
 }
 async function catalog(db,user){
- const rows=(await db.prepare("SELECT pid FROM sf_drafts WHERE state='published'").all()).results;
- const published=new Set(rows.map(r=>r.pid)),out=[];
- for(const p of PRODUCTS.filter(p=>!p.draft||published.has(p.id))){
-  const e=user?await event(db,user.id,p.id):null;
-  out.push({...p,claimed:!!e?.claimed,helpful:e?.helpful??null,cta:p.id==='home'?(e?.variant?.endsWith('B')?'开始整理收房问题':'免费领取整改工具'):'免费使用'});
- }
- return out;
+ const [drafts,existing]=await Promise.all([
+  db.prepare("SELECT pid FROM sf_drafts WHERE state='published'").all(),
+  user?stmt(db,'SELECT pid,variant,claimed,helpful FROM sf_events WHERE uid=?',user.id).all():null
+ ]);
+ const published=new Set(drafts.results.map(r=>r.pid));
+ const knownEvents=new Map((existing?.results||[]).map(row=>[row.pid,row]));
+ return Promise.all(PRODUCTS.filter(p=>!p.draft||published.has(p.id)).map(async p=>{
+  const e=user?knownEvents.get(p.id)||await event(db,user.id,p.id):null;
+  return {...p,claimed:!!e?.claimed,helpful:e?.helpful??null,cta:p.id==='home'?(e?.variant?.endsWith('B')?'开始整理收房问题':'免费领取整改工具'):'免费使用'};
+ }));
 }
 const response=(json,data,status=200,setCookie)=>{const r=json(data,status);if(setCookie)r.headers.set('Set-Cookie',setCookie);return r};
 

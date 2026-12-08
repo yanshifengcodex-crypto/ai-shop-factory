@@ -25,7 +25,7 @@ with sync_playwright() as p:
             h = health.json()
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
-            assert h.get('public_experience_revision') == 1, h
+            assert h.get('public_experience_revision') == 2, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
             break
         except Exception as e:
@@ -54,6 +54,16 @@ with sync_playwright() as p:
         assert direct_file.status in (400, 401, 403, 404), (access, direct_file.status)
         assert not direct_file.body().startswith(b'%PDF-'), access
         record(f'anonymous Supabase {access} PDF download rejected (HTTP {direct_file.status})')
+    timings = {}
+    for path in ('/api/customer/catalog?identity=1', '/api/editorial', '/api/benefits'):
+        samples = []
+        for _ in range(3):
+            start = time.perf_counter()
+            assert req.get(path).ok, path
+            samples.append(round((time.perf_counter() - start) * 1000))
+        timings[path] = sorted(samples)
+    report['public_api_milliseconds'] = timings
+    print('Real public API latency, 3 requests in ms', timings, flush=True)
     cat = req.get('/api/customer/catalog').json()
     assert {'sidebudget', 'sidecheck', 'home', 'renovation'} <= {x['id'] for x in cat['products']}
     for path in ['/api/benefits', '/api/editorial']:
@@ -166,6 +176,8 @@ with sync_playwright() as p:
                     expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength', '10')
                 assert page.locator('.sf-clean-nav nav a').evaluate_all("links=>links.map(a=>a.pathname)") == ['/insights','/resources','/tools']
                 expect(page.locator('.sf-nav-account')).to_be_visible()
+                expect(page.locator('.sf-wordmark')).to_have_js_property('complete', True)
+                assert page.locator('.sf-wordmark').evaluate('(img)=>img.naturalWidth>0')
                 assert 'SideDo' in page.title(), (path,page.title())
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
                 assert not errors,(path,errors)

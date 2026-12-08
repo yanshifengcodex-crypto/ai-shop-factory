@@ -255,9 +255,9 @@ def main():
         expect(a.locator('#insights-home')).to_be_visible()
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
-        assert 'SideDo' in a.locator('.nav .brand').inner_text()
-        expect(a.locator('.nav .brand img')).to_have_attribute('src','/duoyu.svg')
-        expect(a.locator('.sf-wordmark')).to_have_text('SideDo')
+        expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
+        expect(a.locator('.nav .brand img[src="/duoyu.svg"]')).to_be_visible()
+        expect(a.locator('.sf-wordmark')).to_have_attribute('alt','SideDo')
         assert a.locator('.intel-hero .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(0, 100, 210)'
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")

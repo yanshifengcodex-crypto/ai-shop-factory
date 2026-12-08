@@ -113,10 +113,21 @@ export default {async fetch(req,env){
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){
-    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/login')&&req.method==='GET')return loginPage();
+    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
+  // Administrator-only acceptance path. Public customer auth flags are unchanged.
+  if(req.method==='GET'&&path==='/admin/email-check')return asset(req,env,'/email-check.html');
+  if(req.method==='GET'&&path==='/admin/email-check.js')return asset(req,env,'/email-check.js');
+  if(path.startsWith('/api/admin/email-check/')){
+    const op=path.slice('/api/admin/email-check/'.length);
+    if(req.method!=='POST'||!['email-register','email-verify','email-login','email-resend','email-recover','email-reset'].includes(op))return json({error:'不支持此操作'},405);
+    if(!sameOrigin(req))return json({error:'来源验证失败'},403);
+    if(!env.DB)return json({error:'缺少数据库绑定'},503);
+    const target=new URL('/api/customer/'+op,req.url);
+    return customer(new Request(target,req),{...env,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1'},{json,body});
+  }
   if(req.method==='GET'&&path==='/admin/benefits')return asset(req,env,'/benefits.html');
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,undefined,u.searchParams.get('offset'))}catch{return json({error:'福利操作失败'},400)}}
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);if(req.method==='PUT'&&!sameOrigin(req))return json({error:'来源验证失败'},403);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}

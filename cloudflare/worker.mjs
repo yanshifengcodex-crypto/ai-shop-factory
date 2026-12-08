@@ -139,30 +139,11 @@ export default {async fetch(req,env){
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){
-    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/admin/agent'||path==='/login')&&req.method==='GET')return loginPage();
+    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
   if(path.startsWith('/api/admin/')&&!['GET','HEAD','OPTIONS'].includes(req.method)&&!sameOrigin(req))return json({error:'来源验证失败'},403);
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
-  if(req.method==='GET'&&['/admin/agent','/agent.js','/agent.css'].includes(path))return asset(req,env,path==='/admin/agent'?'/agent.html':path);
-  if(path.startsWith('/api/admin/agent/')){
-    const target=path.slice('/api/admin/agent'.length);
-    const allowed=req.method==='GET'?/^\/chats(?:\/[a-f0-9]{32})?$/:req.method==='POST'?/^\/chats(?:\/[a-f0-9]{32}\/messages)?$/:null;
-    if(!allowed?.test(target))return json({error:'不支持此聊天操作'},405);
-    let origin;
-    try{origin=new URL(env.SIDEDO_AGENT_URL)}catch{return json({error:'多鱼助手尚未连接，现有运营功能可继续使用。'},503)}
-    const token=env.SIDEDO_AGENT_TOKEN;
-    if(origin.protocol!=='https:'||origin.username||origin.password||origin.pathname!=='/'||origin.search||origin.hash||!/^[-_a-zA-Z0-9]{32,256}$/.test(token||''))return json({error:'多鱼助手尚未连接，现有运营功能可继续使用。'},503);
-    let payload;
-    if(req.method==='POST'){
-      try{payload=JSON.stringify(await body(req))}catch{return json({error:'消息格式无效'},400)}
-    }
-    try{
-      const response=await fetch(origin.origin+target,{method:req.method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:payload,redirect:'manual',signal:AbortSignal.timeout(115000)});
-      if(response.status>=300&&response.status<400||response.status===401)throw Error('agent upstream configuration');
-      return json(await response.json(),response.status);
-    }catch{return json({error:'多鱼助手暂时无法连接，请稍后重试。'},502)}
-  }
   // Administrator-only acceptance path. Public customer auth flags are unchanged.
   if(req.method==='GET'&&path==='/admin/email-check')return asset(req,env,'/email-check.html');
   if(req.method==='GET'&&path==='/admin/email-check.js')return asset(req,env,'/email-check.js');

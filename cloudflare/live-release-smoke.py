@@ -40,6 +40,7 @@ with sync_playwright() as p:
     assert {'sidebudget', 'sidecheck', 'home', 'renovation'} <= {x['id'] for x in cat['products']}
     for path in ['/api/benefits', '/api/editorial']:
         assert isinstance(req.get(path).json()['items'], list), path
+    published_editorial = req.get('/api/editorial').json()['items'][:1]
     report['provider_flags'] = {k: cat.get(k) for k in ('auth_mode','email_auth_ready','email_delete_ready','registration_open','checkout_configured')}
     if json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_AUTH_MODE') == 'email':
         assert cat.get('auth_mode') == 'email'
@@ -114,6 +115,13 @@ with sync_playwright() as p:
                         expect(page.locator('#exploreResults')).to_have_count(1)
                         expect(page.locator('#exploreResults article')).to_have_count(0)
                         expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配内容')
+                if path in ('/', '/insights') and published_editorial:
+                    article = published_editorial[0]
+                    card = page.locator('#edition-' + article['id'])
+                    expect(card).to_be_visible(timeout=12000)
+                    expect(card).to_contain_text(article['title'])
+                    if path == '/insights':
+                        expect(card.locator('a[href]').first).to_have_attribute('href', article['source'])
                 if path == '/account' and cat.get('auth_mode') == 'email':
                     expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
                     page.locator('.v2-auth-tabs [data-email-view=register]').click()

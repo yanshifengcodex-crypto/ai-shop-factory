@@ -2,72 +2,69 @@ name: Public preview smoke
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
+      - 'cloudflare/**'
       - '.github/workflows/public-preview-smoke.yml'
 permissions:
   contents: read
 concurrency:
   group: public-preview-smoke
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   public-preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
-      - name: Check existing Cloudflare preview (no secrets or customer writes)
+      - uses: actions/checkout@v4
+      - name: Verify current release on existing Cloudflare domain (read-only)
         shell: bash
         run: |
           python - <<'PY'
-          import json
-          import urllib.request
+          import json, re, time
+          import urllib.request, urllib.error
+          from pathlib import Path
           from urllib.parse import urlsplit
           base = "https://ai-shop-factory.yanshifengcodex.workers.dev"
-          def read(path, expected_type):
-              request = urllib.request.Request(base + path, headers={"User-Agent": "AI-Shop-Factory-public-smoke/1.0", "Accept": expected_type})
-              with urllib.request.urlopen(request, timeout=15) as response:
-                  if response.status != 200 or urlsplit(response.url).netloc != urlsplit(base).netloc:
-                      raise RuntimeError("Unexpected status or redirect: " + path)
-                  if response.headers.get_content_type() != expected_type:
-                      raise RuntimeError("Unexpected content type: " + path)
-                  data = response.read(1_000_001)
-                  if len(data) > 1_000_000:
-                      raise RuntimeError("Unexpected response size: " + path)
-                  return data
-          health = json.loads(read("/health", "application/json"))
-          checks = {key: health.get(key) for key in ("ok", "edition", "revision", "configured", "db_bound", "assets_bound")}
-          print("Health:", json.dumps(checks, ensure_ascii=False), flush=True)
-          for key in ("ok", "configured", "db_bound", "assets_bound"):
-              if health.get(key) is not True:
-                  raise RuntimeError("Missing health requirement: " + key)
-          if health.get("revision") != "dual-v8":
-              raise RuntimeError("Expected dual-v8 baseline; exact deployed commit remains unverified")
-          homepage = read("/", "text/html").decode("utf-8")
-          if "store.js" not in homepage:
-              raise RuntimeError("Expected public store homepage")
-          print("Homepage V1 marker:", "design-v1.css" in homepage and "发现 AI 副业机会" in homepage, flush=True)
-          catalog = json.loads(read("/api/customer/catalog", "application/json"))
-          for key in ("products", "goods", "offers"):
-              if not isinstance(catalog.get(key), list):
-                  raise RuntimeError("Invalid public catalog: " + key)
-          if not catalog["products"]:
-              raise RuntimeError("No public starter products")
-          print("Public catalog counts:", {key: len(catalog[key]) for key in ("products", "goods", "offers")})
-          print("Registration open:", catalog.get("registration_open"))
-          checks_v1 = {}
-          checks_v1["home"] = "design-v1.css" in homepage and "发现 AI 副业机会" in homepage
-          for path, typ, marker in [
-              ("/insights", "text/html", "editorialFeedStatus"),
-              ("/design-v1.css", "text/css", "--sf-canvas"),
-              ("/desk-illustration.svg", "image/svg+xml", "<svg"),
-              ("/api/editorial", "application/json", '"items"')
-          ]:
+          release = re.search(r"ui_release:'([^']+)'", Path("cloudflare/worker.mjs").read_text()).group(1)
+          def read(path, typ, status=200):
+              request=urllib.request.Request(base+path,headers={"User-Agent":"SideDo-public-smoke/2.0","Accept":typ,"Cache-Control":"no-cache"})
               try:
-                  checks_v1[path] = marker in read(path, typ).decode("utf-8")
+                  response=urllib.request.urlopen(request,timeout=12)
+              except urllib.error.HTTPError as e:
+                  response=e
+              with response:
+                  assert response.status==status, (path,response.status,status)
+                  assert urlsplit(response.url).netloc==urlsplit(base).netloc, path
+                  assert response.headers.get_content_type()==typ, (path,response.headers.get_content_type())
+                  data=response.read(2_000_001)
+                  assert len(data)<=2_000_000,path
+                  return data.decode("utf-8")
+          # Cloudflare Builds is independent of GitHub CI. Allow its existing main deployment to finish.
+          for attempt in range(18):
+              try:
+                  health=json.loads(read("/health","application/json"))
+                  assert all(health.get(k) is True for k in ("ok","configured","db_bound","assets_bound")),health
+                  assert health.get("revision")=="dual-v9" and health.get("ui_release")==release,health
+                  break
               except Exception as e:
-                  checks_v1[path] = False
-                  print("V1 probe:", path, type(e).__name__, flush=True)
-          print("V1 public deployment markers:", json.dumps(checks_v1), flush=True)
-          if not all(checks_v1.values()):
-              raise RuntimeError("Existing site is reachable but latest public V1 assets/API not verified")
-          print("V1 public markers verified; exact deployed commit and authenticated operations still unverified.")
+                  print("Deployment probe",attempt+1,type(e).__name__,str(e)[:300],flush=True)
+                  if attempt==17: raise
+                  time.sleep(10)
+          print("Verified deployed release:",release,flush=True)
+          for path,marker in [("/","主业之外"),("/account","emailMemberSettings"),("/resources","资料库"),("/tools","实用工具"),("/orders","我的订单"),("/request","需求"),("/insights","editorialFeedStatus"),("/benefits","benefitList"),("/search","exploreQuery"),("/favorites","exploreResults")]:
+              html=read(path,"text/html")
+              assert marker in html and "SideDo" in html,path
+              print("PASS public page",path,flush=True)
+          for path,typ,marker in [("/duoyu.svg","image/svg+xml","BD3832"),("/design-v1.css","text/css","--sf-canvas")]:
+              assert marker.lower() in read(path,typ).lower(),path
+          catalog=json.loads(read("/api/customer/catalog","application/json"))
+          assert all(isinstance(catalog.get(k),list) for k in ("products","goods","offers")) and catalog["products"]
+          assert isinstance(json.loads(read("/api/benefits","application/json")).get("items"),list)
+          assert isinstance(json.loads(read("/api/editorial","application/json")).get("items"),list)
+          read("/api/customer/me","application/json",401)
+          read("/api/admin/benefits","application/json",401)
+          print("Public guest routes, real catalog and unauthorized access rejection passed.")
+          print("Provider flags (not real service acceptance):", {k:catalog.get(k) for k in ("auth_mode","email_auth_ready","email_delete_ready","checkout_configured","registration_open")})
+          print("This verifies public release marker, not exact deployed Git SHA or authenticated/paid operations.")
           PY

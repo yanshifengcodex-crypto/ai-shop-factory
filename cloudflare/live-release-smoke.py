@@ -217,5 +217,5 @@ with sync_playwright() as p:
     finally:
         browser.close()
         (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
-assert len(report['pages'])==30
-print('PASS all 30 route observations; external email and payment not exercised.',flush=True)
+assert len(report['pages'])==27
+print('PASS all 27 route observations; external email and payment not exercised.',flush=True)

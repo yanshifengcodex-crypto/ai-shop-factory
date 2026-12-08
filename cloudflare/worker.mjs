@@ -1,6 +1,6 @@
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
 import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
-import {customer,initCustomers} from './customer.mjs';
+import {customer,initCustomers,retryEmailDeletions} from './customer.mjs';
 import {adminGoods,produce,initGoods,validateKit} from './goods.mjs';
 import {adminAI,runAI} from './ai.mjs';
 import {adminVersions} from './versions.mjs';
@@ -183,4 +183,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

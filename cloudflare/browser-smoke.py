@@ -164,7 +164,8 @@ def main():
         assert visitor.request.get(BASE+'/api/admin/editorial').status==401
         assert visitor.request.get(BASE+'/api/editorial').json()['items']==[]
         assert page.request.post(BASE+'/api/admin/editorial/publish',data={'id':article_id},headers={'Origin':BASE}).status==400
-        assert page.request.post(BASE+'/api/admin/editorial/publish',data={'id':article_id,'source_checked':True,'claims_checked':True,'rights_checked':True,'quality_checked':True},headers={'Origin':'https://example.org'}).status==400
+        cross_site=page.request.post(BASE+'/api/admin/editorial/publish',data={'id':article_id,'source_checked':True,'claims_checked':True,'rights_checked':True,'quality_checked':True},headers={'Origin':'https://example.org'})
+        assert cross_site.status==403 and cross_site.json()['error']=='来源验证失败'
         page.locator('#editorialRefresh').click()
         expect(page.locator('#editorialRows')).to_contain_text(draft['title'])
         page.locator('#editorialRows button',has_text='编辑草稿').click()

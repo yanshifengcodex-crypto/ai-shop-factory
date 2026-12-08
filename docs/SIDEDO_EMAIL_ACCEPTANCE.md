@@ -1,0 +1,12 @@
+# SideDo 真实邮箱接入验收（2026-12-08）
+基线 main 0339a5bfcde96a8702cdcf2ae677a65d3f687749，公网 r6 已通过 30/30 路由及旧密钥账号实际验收。
+## 证据和当前阻塞
+Supabase ai-shop-factory-auth 项目 ACTIVE_HEALTHY；只读统计 auth.users 共0、确认账号0、confirmation_sent_at 非空0、recovery_sent_at 非空0。此前用户报告 163 SMTP 已配置，但无真实收件/验证证据。wrangler 已配置 Supabase URL/公开 key，未开启 SHOP_AUTH_MODE=email 或 SHOP_AUTH_SMTP_READY=1。不得把服务健康、HTTP 202 或合成邮件测试当作真实投递。官方文档要求 custom SMTP、确认邮件与合理 OTP 时效。需核对 Confirm signup 和 Reset password 模板均显示 {{ .Token }} 六位验证码，确认邮件未关闭，SMTP 发件地址与授权正确。默认 SMTP 不是面向公众的生产服务。
+## 本批实施
+管理员保护的 /admin/email-check 及 /api/admin/email-check/{email-register,email-verify,email-login,email-resend,email-recover,email-reset}，复用真实 customer 认证流与速率限制，仅管理员请求使用临时 email gate，不改公开账号模式或认证秘密。页面与脚本由管理员保护；同源 POST，固定操作白名单；不记录密码、OTP、provider token。用户须以独立浏览器/隐私窗口登录后台，并仅使用可控制的专用测试邮箱。实际确认会创建测试账号并设平台会话（不是模拟），现有会话可能被替换；注销门禁未开，账号需后续清理，不用常用账号测试。正常用户仍使用 r6 旧密钥兼容流程。
+## 门禁
+1. 真实接收注册邮件，六位 OTP 验证成功，确认 Supabase 邮箱已确认且平台身份对应。
+2. 错误密码拒绝，正确密码登录，找回邮件实际送达；用恢复 OTP 更新密码，旧密码/旧会话拒绝、新密码成功。
+3. 补真实邮件异常（限频、垃圾箱、超时、错误验证码）和安全注销配置，旧账号迁移后保留记录；不暴露服务角色密钥。
+4. 只有真实邮件验收后才设置 SHOP_AUTH_MODE=email / SHOP_AUTH_SMTP_READY=1 并独立回归公网。管理员验收入口不等于面向全体用户开放。生产数据与SMTP配置未改动。
+代码测试提交 2926d1d95469ff6f64edfac1d4bf2d92d6948d97，待确认完整 CI。

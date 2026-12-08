@@ -10,8 +10,60 @@ permissions:
   contents: read
 concurrency:
   group: public-preview-smoke
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
+  public-http:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check public release, account boundaries and API timings
+        run: |
+          python3 - <<'PYTHON'
+          from concurrent.futures import ThreadPoolExecutor
+          from statistics import median
+          from time import perf_counter, sleep
+          from urllib.error import HTTPError
+          from urllib.request import Request, urlopen
+          import json
+
+          base = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
+
+          def request(path, data=None):
+              headers = {'Origin': base, 'Content-Type': 'application/json'} if data else {}
+              req = Request(base + path, data=data, headers=headers)
+              started = perf_counter()
+              try:
+                  with urlopen(req, timeout=10) as response:
+                      return response.status, response.read(), response.url, round((perf_counter()-started)*1000)
+              except HTTPError as error:
+                  return error.code, error.read(), error.url, round((perf_counter()-started)*1000)
+
+          for attempt in range(24):
+              status, raw, _, _ = request('/health')
+              if status == 200 and json.loads(raw).get('public_experience_revision') == 2:
+                  break
+              sleep(5)
+          else:
+              raise AssertionError('Public experience revision 2 is not deployed')
+
+          assert request('/orders')[2] == base + '/account'
+          for action in ('login', 'register', 'email-link', 'rotate-key'):
+              assert request('/api/customer/'+action, b'{}')[0] == 403, action
+          assert b'<svg' in request('/sidedo-wordmark.svg')[1]
+
+          def measure(path):
+              requests = [request(path) for _ in range(3)]
+              assert all(status == 200 for status, _, _, _ in requests), path
+              times = [item[3] for item in requests]
+              return path, times, median(times)
+
+          with ThreadPoolExecutor(max_workers=3) as pool:
+              measurements = dict((path, {'samples_ms': times, 'median_ms': middle}) for path, times, middle in pool.map(measure, (
+                  '/api/customer/catalog?identity=1', '/api/editorial', '/api/benefits'
+              )))
+          print('Verified public revision 2, email-only entry, order redirect and wordmark')
+          print(json.dumps(measurements, ensure_ascii=False))
+          PYTHON
   public-preview:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

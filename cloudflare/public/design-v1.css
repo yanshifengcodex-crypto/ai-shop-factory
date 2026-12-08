@@ -919,3 +919,16 @@ html:has(.sf-public){scroll-padding-top:100px}
 
 /* SideDo / Duoyu: Apple-inspired neutral UI, mascot-only warm red accents. */
 .sf-public .nav .logo,.sf-v1 .ops-logo{background:#F5F5F7;box-shadow:none}.duoyu-kicker{display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:13px;font-weight:650;color:#62646c;line-height:1.5}.duoyu-kicker img{display:block;width:32px;height:32px;flex:none}.sf-public .sf-hero-emphasis{color:#0064d2}.sf-public .sf-hero-kicker{flex-wrap:wrap}.sf-public .sf-account-intro{background:#F5F5F7}.sf-public .benefit-intro{border-top:3px solid #e1e4ea}.sf-public .nav .brand small{color:#62646c}.sf-public .nav .brand>span:last-child{white-space:nowrap}.sf-public .duoyu-kicker a{color:inherit}
+
+/* Guest calculator: neutral Apple-style surface, independent Duoyu identity. */
+.sf-quick-start{margin:20px 0;padding:24px;border:1px solid #e1e4ea;border-radius:20px;background:#f5f5f7}
+.sf-quick-start h3{margin:8px 0;font-size:clamp(20px,3vw,26px);letter-spacing:-.025em}
+.sf-quick-start p{color:#62646c;line-height:1.6;font-size:14px}
+.sf-quick-fields,.sf-quick-result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.sf-quick-fields label{display:grid;gap:8px;font-size:13px;font-weight:600;min-width:0}
+.sf-quick-fields input{min-width:0;width:100%;box-sizing:border-box;background:#fff;min-height:44px}
+.sf-quick-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sf-quick-result span{display:grid;gap:6px;background:white;padding:14px;border-radius:12px;font-size:13px;color:#62646c}
+.sf-quick-result strong{font-size:clamp(20px,4vw,30px);color:#1d1d1f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sf-quick-start .buttons{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:600px){.sf-quick-start{padding:16px}.sf-quick-fields{grid-template-columns:1fr}}

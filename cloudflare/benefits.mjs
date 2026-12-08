@@ -80,16 +80,22 @@ export async function personalBenefits(db,uid,path,method,d,json,t=now()){
 }
 
 async function initClicks(db){
- await db.prepare('CREATE TABLE IF NOT EXISTS sf_benefit_click_days(bid TEXT NOT NULL REFERENCES sf_benefits(id) ON DELETE CASCADE,day TEXT NOT NULL,clicks INTEGER NOT NULL,PRIMARY KEY(bid,day))').run();
+ await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS sf_benefit_click_days(bid TEXT NOT NULL REFERENCES sf_benefits(id) ON DELETE CASCADE,day TEXT NOT NULL,clicks INTEGER NOT NULL,PRIMARY KEY(bid,day))'),db.prepare('CREATE TABLE IF NOT EXISTS sf_benefit_click_minutes(bid TEXT NOT NULL REFERENCES sf_benefits(id) ON DELETE CASCADE,minute INTEGER NOT NULL,clicks INTEGER NOT NULL,PRIMARY KEY(bid,minute))')]);
 }
 // Store only per-resource daily aggregates. No visitor identifier, IP, or arbitrary destination.
 export async function recordBenefitClick(db,d,json,t=now()){
  if(typeof d.id!=='string'||!idPattern.test(d.id))return json({error:'资源编号无效'},400);
  await init(db);await initClicks(db);
+ const minute=Math.floor(t/60);
+ const minuteResult=await q(db,'INSERT INTO sf_benefit_click_minutes(bid,minute,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,minute) DO UPDATE SET clicks=clicks+1 WHERE clicks<120',minute,d.id,t).run();
+ if(!minuteResult.meta.changes){const row=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();return row?json({error:'资源点击统计暂时达到频率上限，领取链接仍可使用'},429):json({error:'福利已失效或不存在'},404)}
+ // Minute buckets hold no personal data; prune older buckets on first recorded event in a resource/minute.
+ const bucket=await q(db,'SELECT clicks FROM sf_benefit_click_minutes WHERE bid=? AND minute=?',d.id,minute).first();
+ if(Number(bucket?.clicks)===1)await q(db,'DELETE FROM sf_benefit_click_minutes WHERE minute<?',minute-60).run();
  const day=new Date(t*1000).toISOString().slice(0,10);
  // A fixed daily resource cap bounds count inflation; these events remain unverified.
  const cutoff=new Date((t-89*86400)*1000).toISOString().slice(0,10);
- await q(db,'DELETE FROM sf_benefit_click_days WHERE day<?',cutoff).run();
+ if(Number(bucket?.clicks)===1)await q(db,'DELETE FROM sf_benefit_click_days WHERE day<?',cutoff).run();
  const result=await q(db,'INSERT INTO sf_benefit_click_days(bid,day,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,day) DO UPDATE SET clicks=clicks+1 WHERE clicks<10000',day,d.id,t).run();
  if(!result.meta.changes){const row=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();return row?json({error:'当日统计已达上限'},429):json({error:'福利已失效或不存在'},404)}
  return json({ok:true});

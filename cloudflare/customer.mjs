@@ -393,7 +393,7 @@ export async function customer(req,env,{json,body}){
    return response(json,{access_key:newKey,user},200,cookie(req,value,SESSION_TTL));
   }
   if(path==='delete-account'){
-   if(user.auth_method==='email')return deleteEmailAccount(req,env,db,user,d,json);
+   if(user.auth_method==='email')return await deleteEmailAccount(req,env,db,user,d,json);
    if(d.confirm!=='DELETE')return json({error:'需要明确确认删除'},400);
    const key=field(d,'access_key',67,67),u=await stmt(db,'SELECT id FROM sf_users WHERE id=? AND key_hash=?',uid,await digest(key)).first();
    if(!u)return json({error:'密钥不正确'},403);

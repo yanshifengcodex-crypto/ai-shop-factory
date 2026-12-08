@@ -8,7 +8,7 @@ if(query.get('view')==='shop'&&!focus)view='shop';
 const filters=[...document.querySelectorAll('[data-order-filter]')],tabs=[...document.querySelectorAll('[data-commerce-view]')];
 function viewSet(next){view=next;filter='all';focus='';render();if(next==='orders'&&snapshot?.registered)readOrders()}
 for(const b of tabs)b.onclick=()=>viewSet(b.dataset.commerceView);
-for(const b of filters)b.onclick=()=>{filter=b.dataset.orderFilter;focus='';render()};
+for(const b of filters)b.onclick=()=>{const hadFocus=!!focus;filter=b.dataset.orderFilter;focus='';if(hadFocus)readOrders();else render()};
 $('orderClearFocus').onclick=()=>{focus='';filter='all';readOrders()};
 async function api(path,d){const r=await fetch('/api/customer/'+path,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Error(j.error||'请求失败');return j}
 async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message)}finally{busy=false}}

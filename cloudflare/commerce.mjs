@@ -42,7 +42,13 @@ export async function publicOffers(db,uid){
 }
 export async function customerCommerce(db,env,uid,path,method,d,json){
  await initCommerce(db);
- if(path==='orders'&&method==='GET')return json((await q(db,'SELECT r.id,r.offer_id,r.state,r.price,r.created,r.paid,o.title,o.summary,o.terms,o.state offer_state FROM sf_orders r JOIN sf_offers o ON o.id=r.offer_id WHERE r.uid=? ORDER BY r.created DESC,r.id LIMIT 50',uid).all()).results);
+ if(path==='orders'&&method==='GET'){
+  const select='SELECT r.id,r.offer_id,r.state,r.price,r.created,r.paid,o.title,o.summary,o.terms,o.state offer_state FROM sf_orders r JOIN sf_offers o ON o.id=r.offer_id WHERE r.uid=?';
+  if(d?.id){if(!UUID.test(d.id))return json({error:'订单编号无效'},400);const row=await q(db,select+' AND r.id=?',uid,d.id).first();return json(row?[row]:[])}
+  const offset=Number(d?.offset??0);if(!Number.isSafeInteger(offset)||offset<0||offset>100000)return json({error:'分页参数无效'},400);
+  const rows=(await q(db,select+' ORDER BY r.created DESC,r.id LIMIT 51 OFFSET ?',uid,offset).all()).results;
+  const r=json(rows.slice(0,50));if(rows.length>50)r.headers.set('X-Next-Offset',String(offset+50));return r;
+ }
  if(method!=='POST'||!UUID.test(d?.id||''))return json({error:'请求无效'},400);
  if(path==='order-create'){
   const o=await q(db,"SELECT * FROM sf_offers WHERE id=? AND state='active'",d.id).first();
@@ -51,9 +57,9 @@ export async function customerCommerce(db,env,uid,path,method,d,json){
   if(existing&&existing.state!=='pending')return json({error:'此商品已有已付款或退款订单，请勿重复购买'},409);
   await initGrowth(db);
   const now=Math.floor(Date.now()/1000),id=crypto.randomUUID(),attribution=await q(db,'SELECT code FROM sf_attribution WHERE uid=?',uid).first();
-  await q(db,"INSERT INTO sf_orders SELECT ?,?,?,?,?,?,?,'pending',NULL,NULL,?,NULL WHERE (SELECT COUNT(*) FROM sf_orders WHERE uid=?)<50 AND (SELECT COUNT(*) FROM sf_orders)<10000 AND EXISTS(SELECT 1 FROM sf_offers WHERE id=? AND state='active') ON CONFLICT(uid,offer_id) DO NOTHING",id,uid,o.id,o.price,o.checkout,o.link_id,attribution?.code||null,now,uid,o.id).run();
+  await q(db,"INSERT INTO sf_orders SELECT ?,?,?,?,?,?,?,'pending',NULL,NULL,?,NULL WHERE (SELECT COUNT(*) FROM sf_orders WHERE uid=? AND state='pending')<50 AND EXISTS(SELECT 1 FROM sf_offers WHERE id=? AND state='active') ON CONFLICT(uid,offer_id) DO NOTHING",id,uid,o.id,o.price,o.checkout,o.link_id,attribution?.code||null,now,uid,o.id).run();
   const r=await q(db,'SELECT * FROM sf_orders WHERE uid=? AND offer_id=?',uid,o.id).first();
-  if(!r||r.state!=='pending')return json({error:'订单上限或状态变化'},409);
+  if(!r||r.state!=='pending')return json({error:'待付款订单已达50条或商品状态变化，请先核对已有订单'},409);
   const url=new URL(checkoutLink(r.checkout));url.searchParams.set('client_reference_id',r.id);
   return json({id:r.id,checkout:url.toString(),price:r.price,state:r.state});
  }

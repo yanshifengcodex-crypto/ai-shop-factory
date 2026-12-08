@@ -1,7 +1,7 @@
 /* Loop operator workspace — scoped to admin, no external assets. */
-.ops-shell{--ink:#142b27;--muted:#525b6b;--accent:#0064d2;--line:#e0e8e3;--paper:#fff;--surface:#f3f6f3;margin:0;background:var(--surface);color:var(--ink);font:14px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.ops-shell{--ink:#142b27;--muted:#525b6b;--accent:#bd3832;--line:#e0e8e3;--paper:#fff;--surface:#f3f6f3;margin:0;background:var(--surface);color:var(--ink);font:14px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 .ops-shell *{box-sizing:border-box}
-.ops-shell a:focus-visible,.ops-shell button:focus-visible,.ops-shell input:focus-visible,.ops-shell summary:focus-visible{outline:3px solid #8ba8cf;outline-offset:3px}
+.ops-shell a:focus-visible,.ops-shell button:focus-visible,.ops-shell input:focus-visible,.ops-shell summary:focus-visible{outline:3px solid #d59b91;outline-offset:3px}
 .ops-topbar{height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:white;border-bottom:1px solid var(--line);padding:0 32px;position:sticky;top:0;z-index:5}
 .ops-brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:800;letter-spacing:-.06em;line-height:1.05}
 .ops-logo{width:40px;height:40px;display:grid;place-items:center;background:#1d1d1f;color:white;border-radius:13px;font-size:29px;font-weight:500}
@@ -20,7 +20,7 @@
 .ops-sidebar nav a{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:9px;font-size:14px;font-weight:600;color:#525b6b;white-space:nowrap}
 .ops-sidebar nav a span{width:19px;font-size:19px;line-height:1;text-align:center;font-weight:500}
 .ops-sidebar nav a:hover{background:#eef3ef}
-.ops-sidebar nav a[aria-current="page"]{color:#0064d2;background:#eef0f3;font-weight:750}
+.ops-sidebar nav a[aria-current="page"]{color:#bd3832;background:#eef0f3;font-weight:750}
 .ops-side-note{margin:34px 10px 18px;padding-top:22px;border-top:1px solid var(--line)}
 .ops-side-note span{font-size:10px;color:#657184;letter-spacing:.08em;display:block}
 .ops-side-note b{font-size:14px;display:block;margin-top:5px}
@@ -68,17 +68,17 @@
 .ops-dashboard .panel h3{font-size:15px}
 .ops-dashboard .panel>p{font-size:13px;color:#525b6b}
 .ops-dashboard .panel details.panel{padding:12px 16px;background:#f8faf8}
-.ops-shell .primary{background:#0064d2;border-radius:8px}
+.ops-shell .primary{background:#bd3832;border-radius:8px}
 .ops-shell .secondary,.ops-shell button{border-radius:8px}
 .ops-shell .primary:hover{background:#1d1d1f}
 .ops-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ops-evidence-grid article{display:flex;gap:10px;align-items:flex-start;min-width:0;padding:14px;background:#f7f9f7;border:1px solid var(--line);border-radius:10px}
-.ops-file-icon{display:grid;place-items:center;flex:0 0 38px;height:45px;background:#eef0f3;color:#0064d2;border-radius:7px;font-weight:800;font-size:11px}
+.ops-file-icon{display:grid;place-items:center;flex:0 0 38px;height:45px;background:#eef0f3;color:#bd3832;border-radius:7px;font-weight:800;font-size:11px}
 .ops-evidence-grid article div{min-width:0}
 .ops-evidence-grid article h3{margin:0 0 6px;font-size:14px!important;overflow-wrap:anywhere}
 .ops-evidence-grid article p{font-size:11px;margin:5px 0;color:var(--muted)}
 .ops-evidence-grid article a{font-size:12px;color:var(--accent);font-weight:700}
-.ops-state{color:#0064d2!important;font-weight:650}
+.ops-state{color:#bd3832!important;font-weight:650}
 .ops-channel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:15px}
 .ops-channel-grid b,.ops-channel-grid span{display:block}
 .ops-channel-grid span{font-size:13px;color:#925b28;margin:6px 0}

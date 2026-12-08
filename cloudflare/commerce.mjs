@@ -33,7 +33,7 @@ export async function prepareOffers(db,validate,now=Math.floor(Date.now()/1000))
  const rows=(await db.prepare("SELECT g.* FROM sf_goods g JOIN sf_cold_pilots p ON p.gid=g.id WHERE g.state='published' AND NOT EXISTS(SELECT 1 FROM sf_offers o WHERE o.gid=g.id) ORDER BY g.published LIMIT 3").all()).results;
  for(const g of rows){
   const k=premiumDraft(g,validate);
-  await q(db,"INSERT INTO sf_offers SELECT ?,?,?,?,?,'draft',990,NULL,NULL,NULL,? WHERE (SELECT COUNT(*) FROM sf_offers)<50 ON CONFLICT(gid) DO NOTHING",crypto.randomUUID(),g.id,k.title,k.summary,JSON.stringify(k),now).run();
+  await q(db,"INSERT INTO sf_offers SELECT ?,?,?,?,?,'draft',990,NULL,NULL,NULL,? WHERE (SELECT COUNT(*) FROM sf_offers WHERE state='draft')<50 ON CONFLICT(gid) DO NOTHING",crypto.randomUUID(),g.id,k.title,k.summary,JSON.stringify(k),now).run();
  }
 }
 export async function publicOffers(db,uid){
@@ -72,25 +72,27 @@ export async function customerCommerce(db,env,uid,path,method,d,json){
 }
 export async function commerceTotals(db){await initCommerce(db);return db.prepare("SELECT COUNT(CASE WHEN state='paid' THEN 1 END) paid_orders,COUNT(CASE WHEN state='pending' THEN 1 END) pending_orders,COUNT(CASE WHEN state='refunded' THEN 1 END) refunded_orders,COALESCE(SUM(CASE WHEN state='paid' THEN price ELSE 0 END),0) paid_gross FROM sf_orders").first()}
 export function commerceConfigured(env){return typeof env.STRIPE_WEBHOOK_SECRET==='string'&&env.STRIPE_WEBHOOK_SECRET.startsWith('whsec_')&&env.STRIPE_WEBHOOK_SECRET.length>=24}
-export async function commerceStatus(db,env){
+export async function commerceStatus(db,env,offsets={}){
+ const offset=k=>{const n=Number(offsets?.[k]??0);if(!Number.isSafeInteger(n)||n<0||n>100000)throw Error('分页参数无效');return n};
+ const op=offset('offers'),rp=offset('orders'),ap=offset('alerts');
  await initCommerce(db);
  const [offers,orders,alerts,totals]=await Promise.all([
- db.prepare("SELECT o.*, (SELECT COUNT(*) FROM sf_orders r WHERE r.offer_id=o.id AND r.state='pending') pending,(SELECT COUNT(*) FROM sf_orders r WHERE r.offer_id=o.id AND r.state='paid') paid FROM sf_offers o ORDER BY created DESC LIMIT 50").all(),
- db.prepare('SELECT r.id,r.offer_id,r.price,r.state,r.session_id,r.payment_intent,r.code,r.created,r.paid,o.title FROM sf_orders r JOIN sf_offers o ON o.id=r.offer_id ORDER BY r.created DESC LIMIT 100').all(),
- db.prepare('SELECT * FROM sf_pay_alerts ORDER BY created DESC LIMIT 100').all(),
+ q(db,"SELECT o.*, (SELECT COUNT(*) FROM sf_orders r WHERE r.offer_id=o.id AND r.state='pending') pending,(SELECT COUNT(*) FROM sf_orders r WHERE r.offer_id=o.id AND r.state='paid') paid FROM sf_offers o ORDER BY created DESC,id LIMIT 51 OFFSET ?",op).all(),
+ q(db,'SELECT r.id,r.offer_id,r.price,r.state,r.session_id,r.payment_intent,r.code,r.created,r.paid,o.title FROM sf_orders r JOIN sf_offers o ON o.id=r.offer_id ORDER BY r.created DESC,r.id LIMIT 101 OFFSET ?',rp).all(),
+ q(db,'SELECT * FROM sf_pay_alerts ORDER BY created DESC,event_id LIMIT 101 OFFSET ?',ap).all(),
  db.prepare("SELECT COUNT(CASE WHEN state='paid' THEN 1 END) paid_orders,COUNT(CASE WHEN state='pending' THEN 1 END) pending_orders,COUNT(CASE WHEN state='refunded' THEN 1 END) refunded_orders,COALESCE(SUM(CASE WHEN state='paid' THEN price ELSE 0 END),0) paid_gross FROM sf_orders").first()
  ]);
- return {configured:commerceConfigured(env),offers:offers.results.map(({payload,...r})=>({...r,kit:JSON.parse(payload)})),orders:orders.results,alerts:alerts.results,totals};
+ return {configured:commerceConfigured(env),offers:offers.results.slice(0,50).map(({payload,...r})=>({...r,kit:JSON.parse(payload)})),orders:orders.results.slice(0,100),alerts:alerts.results.slice(0,100),next:{offers:offers.results.length>50?op+50:null,orders:orders.results.length>100?rp+100:null,alerts:alerts.results.length>100?ap+100:null},totals};
 }
 export async function adminCommerce(db,env,path,method,d,json,validate){
  await initCommerce(db);
- if(method==='GET'&&path==='/api/admin/commerce')return json(await commerceStatus(db,env));
+ if(method==='GET'&&path==='/api/admin/commerce'){try{return json(await commerceStatus(db,env,d))}catch{return json({error:'订单管理读取失败或分页参数无效'},400)}}
  if(method!=='POST')return json({error:'请求无效'},405);
  if(path==='/api/admin/commerce/prepare'){await prepareOffers(db,validate);return json({ok:true})}
  if(!UUID.test(d?.id||''))return json({error:'商品编号无效'},400);
  const o=await q(db,'SELECT * FROM sf_offers WHERE id=?',d.id).first();if(!o)return json({error:'商品不存在'},404);
  if(path==='/api/admin/commerce/activate'){
-  if(o.state!=='draft'||!['original','quality','price_confirmed','terms_confirmed','merchant_authorized'].every(k=>d[k]===true)||!Number.isSafeInteger(d.price)||d.price<100||d.price>100000||!text(d.terms,800)||typeof d.link_id!=='string'||!/^plink_[A-Za-z0-9_]{4,150}$/.test(d.link_id)||!(await commerceStatus(db,env)).configured)return json({error:'审核、收款配置或价格无效'},400);
+  if(o.state!=='draft'||!['original','quality','price_confirmed','terms_confirmed','merchant_authorized'].every(k=>d[k]===true)||!Number.isSafeInteger(d.price)||d.price<100||d.price>100000||!text(d.terms,800)||typeof d.link_id!=='string'||!/^plink_[A-Za-z0-9_]{4,150}$/.test(d.link_id)||!commerceConfigured(env))return json({error:'审核、收款配置或价格无效'},400);
   let link;try{link=checkoutLink(d.checkout)}catch{return json({error:'支付链接无效'},400)}
   const kit=validate(d.kit);
   const r=await q(db,"UPDATE sf_offers SET title=?,summary=?,payload=?,price=?,checkout=?,link_id=?,terms=?,state='active' WHERE id=? AND state='draft' AND NOT EXISTS(SELECT 1 FROM sf_offers WHERE link_id=? AND id<>?)",kit.title,kit.summary,JSON.stringify(kit),d.price,link,d.link_id,d.terms.trim(),o.id,d.link_id,o.id).run();

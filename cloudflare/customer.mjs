@@ -353,7 +353,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
   if(method==='GET'&&path==='library-history'){
    await initGoods(db);
-   const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state='published' ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
+   const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state IN ('published','withdrawn') ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
    return json({items:rows,limit:100,note:'获取内容记录，不代表设备已保存文件'});
   }
   if(method==='GET'&&path==='account-security'){

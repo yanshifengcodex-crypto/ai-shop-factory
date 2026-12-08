@@ -41,14 +41,18 @@ export async function produce(db,day,requests,now=Math.floor(Date.now()/1000)){
 }
 export async function listGoods(db,uid=null){
  await initGoods(db);
- return (await q(db,"SELECT g.id,g.title,g.summary,g.version,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;
+ return (await q(db,"SELECT g.id,g.title,g.summary,g.version,g.state,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' OR (g.state='withdrawn' AND c.uid IS NOT NULL) ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;
 }
 export async function userGoods(db,uid,path,method,d,json){
  await initGoods(db);
  if(path==='goods'&&method==='GET')return json(await listGoods(db,uid));
  if(typeof d?.id!=='string'||! /^[a-f0-9-]{36}$/.test(d.id))return json({error:'商品编号无效'},400);
- const g=await q(db,"SELECT * FROM sf_goods WHERE id=? AND state='published'",d.id).first();if(!g)return json({error:'商品未开放'},404);
- if(path==='goods-claim'&&method==='POST'){await q(db,'INSERT INTO sf_goods_claims(uid,gid,claimed) VALUES(?,?,?) ON CONFLICT(uid,gid) DO NOTHING',uid,g.id,Math.floor(Date.now()/1000)).run();return json({ok:true})}
+ const g=await q(db,"SELECT * FROM sf_goods WHERE id=? AND (state='published' OR (state='withdrawn' AND EXISTS(SELECT 1 FROM sf_goods_claims WHERE gid=sf_goods.id AND uid=?)))",d.id,uid).first();if(!g)return json({error:'商品未开放'},404);
+ if(path==='goods-claim'&&method==='POST'){
+  const claimed=await q(db,"INSERT INTO sf_goods_claims(uid,gid,claimed) SELECT ?,id,? FROM sf_goods WHERE id=? AND state='published' ON CONFLICT(uid,gid) DO NOTHING",uid,Math.floor(Date.now()/1000),g.id).run();
+  if(!claimed.meta.changes&&!await q(db,'SELECT uid FROM sf_goods_claims WHERE uid=? AND gid=?',uid,g.id).first())return json({error:'资料已停止新领取'},409);
+  return json({ok:true});
+ }
  const c=await q(db,'SELECT * FROM sf_goods_claims WHERE uid=? AND gid=?',uid,g.id).first();
  if(!c)return json({error:'请先领取商品'},403);
  if(path==='goods-versions'&&method==='POST'){const old=(await q(db,'SELECT version,published FROM sf_goods_archive WHERE gid=? ORDER BY version DESC',g.id).all()).results;return json({versions:[{version:g.version,published:g.published},...old]})}
@@ -87,11 +91,16 @@ export async function adminGoods(db,path,method,d,json){
  }
  if(method!=='POST'||typeof d?.id!=='string')return json({error:'请求无效'},400);
  const g=await q(db,'SELECT * FROM sf_goods WHERE id=?',d.id).first();if(!g)return json({error:'商品不存在'},404);
+ if(path==='/api/admin/goods/withdraw'){
+  if(d.confirm!==true)return json({error:'请确认停止新领取'},400);
+  const withdrawn=await q(db,"UPDATE sf_goods SET state='withdrawn' WHERE id=? AND state='published' AND version=?",g.id,d.version).run();
+  return withdrawn.meta.changes?json({ok:true}):json({error:'资料状态或版本已变化'},409);
+ }
  if(path==='/api/admin/goods/publish'){
   if(d.version!==undefined&&d.version!==g.version)return json({error:'草稿版本已变化，请重新审核'},409);
-  if(g.state!=='draft'||!['original','quality','claims','platform'].every(k=>d[k]===true))return json({error:'必须完成四项人工审核'},400);
+  if(!['draft','withdrawn'].includes(g.state)||!['original','quality','claims','platform'].every(k=>d[k]===true))return json({error:'必须完成四项人工审核'},400);
   validateKit(JSON.parse(g.payload));
-  const r=await q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state='draft' AND version=?",Math.floor(Date.now()/1000),g.id,g.version).run();return json({ok:!!r.meta.changes});
+  const r=await q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state=? AND version=?",Math.floor(Date.now()/1000),g.id,g.state,g.version).run();return json({ok:!!r.meta.changes});
  }
  if(path==='/api/admin/goods/revise'){
   if(g.state!=='draft')return json({error:'只能修改未发布草稿'},409);

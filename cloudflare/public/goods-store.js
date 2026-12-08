@@ -27,7 +27,8 @@ function render(d){if(!d)return;snapshot=d;const list=$('goodsCards'),items=d.go
  const top=node('div','','sf-kit-top'),art=node('span','','sf-kit-art');art.setAttribute('aria-hidden','true');
  const info=node('div');info.append(node('span','原创工具包 · 免费','tag'),node('h3',g.title),node('p',g.summary));top.append(art,info);copy.append(top);
  const meta=node('div','','sf-kit-meta');meta.append(node('small','版本 v'+g.version),node('span',g.claimed?'已领取':'免费领取后下载',g.claimed?'sf-kit-state claimed':'sf-kit-state'));copy.append(meta);
- const link=node('a','查看商品内容预览','muted sf-kit-preview');link.href='/p/'+encodeURIComponent(g.id);copy.append(link);
+ if(g.state==='withdrawn')copy.append(node('small','已停止新领取，可继续使用你已领取的资料','muted'));
+ else{const link=node('a','查看商品内容预览','muted sf-kit-preview');link.href='/p/'+encodeURIComponent(g.id);copy.append(link)}
  if(!g.claimed){controls.append(node('p','领取后可下载指南和行动表格。','sf-kit-delivery'),btn('免费领取',async()=>{if(!d.registered){document.dispatchEvent(new CustomEvent('sf-login-required',{detail:{view:'goods',message:'注册或登录后即可领取资料。'}}));return}await api('goods-claim',{id:g.id});await refresh();msg('领取成功')},'primary'))}
  else{
   controls.append(node('p','交付内容：使用指南（Markdown）与行动表格（CSV）','sf-kit-delivery'));if(g.delivered)controls.append(node('small','已获取过当前版本，可再次下载。','muted'));

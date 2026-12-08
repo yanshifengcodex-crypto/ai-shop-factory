@@ -15,7 +15,45 @@
  }):[node('p',query?'没有匹配文件':'暂无文件；可导入真实收集清单。')]))}
  async function load(){try{const d=await api();rows=d.items;$('opsPendingFiles').textContent=rows.filter(x=>x.state==='stored-review').length;$('libraryStatus').textContent='清单 '+rows.length+' · 已入库 '+rows.filter(x=>x.stored).length+' · 已人工核验 '+rows.filter(x=>x.state==='delivery-review-passed').length+' · 存储 '+(d.storage==='configured'?'已配置':'未配置');render()}catch(e){$('opsPendingFiles').textContent='—';$('libraryStatus').textContent='文件库读取失败';msg.textContent=e.message}}
  $('libraryRefresh').onclick=load;$('librarySearch').oninput=render;
- $('libraryImport').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const file=f.elements.file.files[0];if(!file||file.size>30000)throw Error('请选择30KB以内的清单');const result=await api('/import',JSON.parse(await file.text()));await load();f.reset();msg.textContent='新增清单 '+result.imported+' 条，尚未上传文件。'}catch(err){msg.textContent=err.message}finally{b.disabled=false}};
- $('libraryUpload').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const file=f.elements.file.files[0];if(!file||file.size<1024||file.size>40*1024*1024)throw Error('请选择40MiB以内的PDF');const bytes=await file.arrayBuffer(),hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');if(!rows.some(x=>x.sha256===hash&&x.bytes===file.size))throw Error('文件与已登记清单不一致');const r=await fetch('/api/admin/library/file/'+hash,{method:'PUT',headers:{'Content-Type':'application/pdf'},body:bytes});const j=await r.json();if(!r.ok)throw Error(j.error||'上传失败');await load();f.reset();msg.textContent='原始文件已校验并存入私有库，仍需审核。'}catch(err){msg.textContent=err.message}finally{b.disabled=false}};
+ function bindFileForm(id,pending,submitFile){
+  const form=$(id),button=form.querySelector('button');
+  const status=node('p');
+  status.setAttribute('role','status');
+  form.append(status);
+  form.noValidate=true;
+  form.onsubmit=async e=>{
+   e.preventDefault();
+   button.disabled=true;
+   status.textContent=pending;
+   try{
+    const result=await submitFile(form.elements.file.files[0]);
+    form.reset();
+    status.textContent=result;
+    await load();
+   }catch(err){
+    status.textContent=err.message;
+   }finally{
+    button.disabled=false;
+   }
+  };
+ }
+ bindFileForm('libraryImport','正在导入清单…',async file=>{
+  if(!file)throw Error('请先选择验收清单 JSON。');
+  if(file.size>30000)throw Error('请选择 30 KB 以内的清单。');
+  const result=await api('/import',JSON.parse(await file.text()));
+  return '新增清单 '+result.imported+' 条。可继续上传清单对应的 PDF。';
+ });
+ bindFileForm('libraryUpload','正在计算哈希并校验清单…',async file=>{
+  if(!file)throw Error('请先选择原始 PDF。');
+  if(file.size<1024||file.size>40*1024*1024)throw Error('请选择 1 KiB 至 40 MiB 的 PDF。');
+  const bytes=await file.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  if(!rows.some(x=>x.sha256===hash&&x.bytes===file.size))throw Error('找不到匹配的清单。请先导入此 PDF 对应的 JSON，或刷新文件库后重试。');
+  const r=await fetch('/api/admin/library/file/'+hash,{method:'PUT',headers:{'Content-Type':'application/pdf'},body:bytes});
+  const j=await r.json();
+  if(!r.ok)throw Error(j.error||'上传失败');
+  return '原始文件已校验并存入私有库，仍需审核。';
+ });
  load();
 })();

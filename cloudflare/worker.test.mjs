@@ -711,7 +711,9 @@ test('benefits pagination retains old records and can publish beyond historical 
   await DB.prepare('UPDATE sf_benefits SET active=1').run();
   const a=await (await get('/api/benefits')).json();const b=await (await get('/api/benefits?offset='+a.next_offset)).json();
   assert.equal(a.items.length,200);assert.equal(b.items.length,3);assert.equal(new Set([...a.items,...b.items].map(x=>x.id)).size,203);
-  const filtered=await (await get('/api/benefits?q=Archived%200&category=cloud')).json();assert.equal(filtered.items.length,1);assert.equal(filtered.items[0].title,'Archived 0');
+  const filtered=await (await get('/api/benefits?q=Archived%200&category=cloud')).json();const expected=Array.from({length:201},(_,i)=>String(i)).filter(i=>i.includes('0')).map(i=>'Archived '+i).sort();assert.deepEqual(filtered.items.map(x=>x.title).sort(),expected);
+  const separated=await (await get('/api/benefits?q=Archived%20Example%20Test&category=cloud')).json();assert.equal(separated.items.length,200);assert.equal(separated.next_offset,200);
+  const separatedTail=await (await get('/api/benefits?q=Archived%20Example%20Test&category=cloud&offset=200')).json();assert.equal(separatedTail.items.length,1);assert.equal(separatedTail.next_offset,null);
   assert.equal((await get('/api/benefits?category=invalid')).status,400);
   const reg=await post('/api/customer/register',{nickname:'Old resource owner',agree:true},{});assert.equal(reg.status,201);const cookie=reg.headers.get('Set-Cookie').split(';')[0];
   const old=b.items[0].id;assert.equal((await post('/api/customer/benefit-save',{id:old,enabled:true},{Cookie:cookie})).status,200);

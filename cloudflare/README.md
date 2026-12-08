@@ -17,3 +17,9 @@
 用户要求沿用已有 Cloudflare 服务，不切换 Render 或新增付费资源。既有 Worker ai-shop-factory，D1 shop-factory-preview，GitHub main，根目录 cloudflare。公网入口 https://ai-shop-factory.yanshifengcodex.workers.dev/ ，后台 /admin/evolution。登录 shop，使用原有 SHOP_PASSWORD Secret。
 - GitHub Cloudflare preview CI 通过只说明本地运行与测试通过，不代表生产部署。原站使用已有 Cloudflare Git 集成或 Dashboard 中既有 Worker 的 Builds/Deployments 发布 main 最新版本；保持当前 D1 数据库绑定与 Secret，核对 D1 ID 后再部署，不自动创建替代数据库、不覆盖数据。新版文件库 R2 绑定 MATERIAL_FILES 尚未配置，先保留真实未配置状态；不升级付费方案。真实生产发布权限目前未连接 ChatGPT。
 - GitHub Actions Public preview smoke 新增 V1 首页、资讯、CSS、SVG 和动态资讯 API 的原域名检查。仅在实际成功后告知新版可访问；它不验证精确 SHA、管理员登录、支付、网盘或 Cron。Render 未创建服务，domestic/ui-preview.mjs 是未启用的独立只读备用方案，不是部署目标。
+
+## 生产私有 PDF 库
+
+1. 在原 Worker 所在账户的 [R2 控制台](https://dash.cloudflare.com/?to=/:account/r2/overview) 开通 R2，创建 Standard 存储桶 `sidedo-private-materials`。保持公开访问和自定义域名关闭。免费额度与超额费用见 [R2 定价](https://developers.cloudflare.com/r2/pricing/)。
+2. 确认桶已创建后，在 `cloudflare/wrangler.jsonc` 增加顶层 `"r2_buckets": [{"binding":"MATERIAL_FILES","bucket_name":"sidedo-private-materials"}]`，沿用现有 Worker 的发布流程，发布后检查 D1 和所有原有绑定仍然生效。
+3. 用运营身份读取 `GET /api/admin/library`，确认 `storage` 为 `configured`。使用拥有文件级许可的验收 PDF 导入清单、上传、下载并比较原文件与下载文件的 SHA-256，核对匿名请求被拒绝。此资料库用于运营审核。面向领取用户交付 PDF 仍需实现对应的资料版本关联与读权限。

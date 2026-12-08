@@ -47,6 +47,25 @@ with sync_playwright() as p:
         assert all(cat.get(flag) is True for flag in ('email_auth_ready', 'email_delete_ready', 'registration_open'))
     print('Actual provider flags', report['provider_flags'], flush=True)
     record('public catalog and API')
+    published_materials = cat['goods']
+    if published_materials:
+        material = published_materials[0]
+        detail = req.get('/p/' + material['id'])
+        assert detail.ok and material['title'] in detail.text()
+        guest = p.request.new_context(
+            base_url=BASE, timeout=12000, extra_http_headers={'Origin': BASE}
+        )
+        try:
+            for options in ({}, {'format': 'md'}, {'format': 'csv'}):
+                download = guest.post('/api/customer/goods-download', data={
+                    'id': material['id'], 'version': material['version'], **options
+                })
+                assert download.status == 401, (options, download.status)
+        finally:
+            guest.dispose()
+        record('published material detail and guest denial for reading, Markdown and CSV')
+    else:
+        record('published material delivery boundary', 'skipped: catalog has no published material')
     req.dispose()
     # Exactly one disposable account. Do not log credentials, submit public content,
     # click external referral links or initiate payment. Always attempt deletion.

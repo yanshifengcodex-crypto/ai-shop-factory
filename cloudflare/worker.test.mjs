@@ -603,9 +603,15 @@ test('benefits SQLite lifecycle: create, read, edit, expire, withdraw, isolate a
   assert.equal((await post('/api/admin/benefits/save',{...d,id,title:'Edited fixture',promoted:true,promotion_confirmed:true})).status,200);
   assert.equal((await list())[0].title,'Edited fixture');assert.equal((await list())[0].promoted,1);
   assert.equal((await post('/api/admin/benefits/status',{id,active:false})).status,200);assert.deepEqual(await list(),[]);
-  assert.equal((await post('/api/admin/benefits/status',{id,active:true})).status,200);assert.equal((await list()).length,1);
+  assert.equal((await get('/benefits/go/'+id)).status,410);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true})).status,400);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:false})).status,400);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:true})).status,200);assert.equal((await list()).length,1);
+  const jump=await get('/benefits/go/'+id+'?next=https://foreign.example');assert.equal(jump.status,302);assert.equal(jump.headers.get('Location'),'https://example.com/claim');assert.equal(jump.headers.get('Cache-Control'),'no-store');
   await DB.prepare('UPDATE sf_benefits SET expires=0 WHERE id=?').bind(id).run();
   assert.deepEqual(await list(),[]);
+  assert.equal((await get('/benefits/go/'+id)).status,410);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:true})).status,409);
   assert.equal((await (await get('/api/admin/benefits',headers)).json()).items.length,1);
  }finally{DB.close()}
 });
@@ -665,7 +671,7 @@ test('benefit outbound events are aggregate, bounded and unavailable when withdr
   await post('/api/admin/benefits/status',{id,active:false},headers);
   assert.equal((await post('/api/benefits/click',{id})).status,404);
   assert.equal((await summary()).clicks_30d,10000);
-  await post('/api/admin/benefits/status',{id,active:true},headers);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:true},headers)).status,200);
   await DB.prepare('UPDATE sf_benefits SET expires=0 WHERE id=?').bind(id).run();
   assert.equal((await post('/api/benefits/click',{id})).status,404);
  }finally{DB.close()}

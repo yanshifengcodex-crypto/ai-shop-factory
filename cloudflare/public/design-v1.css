@@ -932,3 +932,41 @@ html:has(.sf-public){scroll-padding-top:100px}
 .sf-quick-result strong{font-size:clamp(20px,4vw,30px);color:#1d1d1f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .sf-quick-start .buttons{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:600px){.sf-quick-start{padding:16px}.sf-quick-fields{grid-template-columns:1fr}}
+
+/* Public acceptance refresh */
+.sf-public .sf-clean-nav .brand { gap: 8px; white-space: nowrap; }
+.sf-public .sf-clean-nav .sf-wordmark {
+  font: italic 700 29px/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+}
+.sf-public .sf-clean-nav .sf-nav-actions { gap: 8px; }
+.sf-public .sf-clean-nav .sf-nav-account {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  border: 1px solid #d4d8df; border-radius: 999px; color: #174675;
+  font-weight: 650; font-size: 14px; white-space: nowrap; text-decoration: none;
+}
+.sf-public .sf-clean-nav .sf-nav-account:hover { background: #edf3fb; }
+.sf-public .intel-hero.sf-duoyu-hero {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  background: #f6f8fb; border-color: #e1e7ee; align-items: center;
+  min-height: 0; overflow: hidden;
+}
+.sf-public .sf-duoyu-hero .sf-duoyu-copy { padding: clamp(28px, 5vw, 60px); }
+.sf-public .sf-duoyu-hero p { max-width: 34ch; }
+.sf-cat-stage {
+  display: grid; justify-items: center; align-content: center; gap: 12px;
+  margin: 0; padding: 28px 20px; min-height: 250px; isolation: isolate;
+}
+.sf-public .sf-cat-action { background: none; border: 0; padding: 10px; border-radius: 24px; box-shadow: none; }
+.sf-cat-action img { display: block; width: clamp(105px, 15vw, 172px); height: auto; margin: 0 auto; }
+.sf-cat-caption { color: #54433b; min-height: 2.8em; text-align: center; font-size: 14px; }
+.sf-resource-tabs { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+.sf-resource-tabs a { padding: 8px 0; color: #174675; text-underline-offset: 5px; }
+.sf-resource-tabs a[aria-current="page"] { font-weight: 700; }
+@media (max-width: 720px) {
+  .sf-public .sf-clean-nav .sf-wordmark { font-size: 25px; }
+  .sf-public .sf-clean-nav .sf-nav-account { min-height: 44px; padding-inline: 9px; font-size: 13px; }
+  .sf-public .intel-hero.sf-duoyu-hero { grid-template-columns: 1fr; }
+  .sf-public .sf-duoyu-hero .sf-duoyu-copy { padding: 24px 20px 8px; }
+  .sf-cat-stage { min-height: 0; padding: 8px 20px 12px; }
+}

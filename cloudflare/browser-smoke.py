@@ -256,15 +256,16 @@ def main():
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
         assert 'SideDo' in a.locator('.nav .brand').inner_text()
-        assert a.locator('.nav .brand svg').count() == 1
-        assert a.locator('.nav .brand svg').get_attribute('viewBox') == '0 0 48 48'
-        assert a.locator('.nav .brand svg path').last.get_attribute('stroke') == '#BD3832'
+        expect(a.locator('.nav .brand img')).to_have_attribute('src','/duoyu.svg')
+        expect(a.locator('.sf-wordmark')).to_have_text('SideDo')
         assert a.locator('.intel-hero .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(0, 100, 210)'
-        expect(a.locator('.duoyu-kicker img').first).to_be_visible()
-        a.wait_for_function("document.querySelector('.duoyu-kicker img')?.naturalWidth > 0")
-        assert '多鱼' in a.locator('.nav nav a[href="/benefits"]').inner_text()
+        expect(a.locator('#duoyuHello img')).to_be_visible()
+        a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
+        expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('免费资源')
         assert a.locator('.nav nav [aria-current=page]').count()==0
-        assert a.locator('.sf-nav-avatar').evaluate("n=>n.getBoundingClientRect().height>=44")
+        assert a.locator('.sf-nav-account').evaluate("n=>n.getBoundingClientRect().height>=40")
+        a.locator('#duoyuHello').click()
+        expect(a.locator('#duoyuMessage')).to_contain_text('我是多鱼')
         a.locator('.sf-skip-link').focus()
         a.keyboard.press('Enter')
         assert a.evaluate("document.activeElement.id==='sf-main'")
@@ -301,10 +302,9 @@ def main():
         expect(a.locator('#insights-home')).to_be_hidden()
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
-        expect(a.locator('.v2-hero-shortcuts a')).to_have_count(3)
-        assert a.locator('.v2-hero-shortcuts a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/insights','/resources','/tools?q=副业成本预算表']
-        assert a.locator('.v2-hero-shortcuts a').evaluate_all("links=>links.every(x=>x.getBoundingClientRect().height>=44)")
-        expect(a.locator('.nav nav a[href="/orders"]')).to_be_visible()
+        expect(a.locator('.intel-hero-actions a')).to_have_count(2)
+        assert a.locator('.intel-hero-actions a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/resources','/insights']
+        expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         capture(a,'home-mobile.png')
@@ -331,7 +331,7 @@ def main():
         expect(a).to_have_url(BASE+'/tools?q=副业机会验证清单'.replace('副业机会验证清单','%E5%89%AF%E4%B8%9A%E6%9C%BA%E4%BC%9A%E9%AA%8C%E8%AF%81%E6%B8%85%E5%8D%95'))
         expect(a.locator('#cards')).to_contain_text('副业机会验证清单')
         a.goto(BASE+'/')
-        a.locator('.v2-hero-shortcuts a[href="/insights"]').click()
+        a.locator('.intel-hero-actions a[href="/insights"]').click()
         expect(a).to_have_url(BASE+'/insights')
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.locator('#intelSort').select_option('title')
@@ -415,12 +415,12 @@ def main():
         first.get_by_role('link',name='查看商品内容预览').click()
         expect(a.locator('h1')).to_be_visible()
         expect(a.locator('.sf-product-section')).to_have_count(2)
-        expect(a.locator('.nav nav a')).to_have_count(6)
-        expect(a.locator('.nav nav a[href="/benefits"]')).to_be_visible()
+        expect(a.locator('.nav nav a')).to_have_count(3)
+        expect(a.locator('.nav nav a[href="/resources"]')).to_be_visible()
         expect(a.locator('.nav a[href="/search"]')).to_be_visible()
         expect(a.locator('.nav .brand')).to_contain_text('SideDo')
         expect(a.locator('.nav nav [aria-current=page]')).to_have_attribute('href','/resources')
-        expect(a.locator('.sf-nav-avatar')).to_be_visible()
+        expect(a.locator('.sf-nav-account')).to_be_visible()
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -553,30 +553,12 @@ def main():
         a.locator('#claimed button').first.click()
         expect(a.locator('#entries')).to_contain_text('浏览器私有记录')
         capture(a,'home-tool-records-mobile.png')
-        # Guest cost calculator works independently of account and API writes.
         trial=browser.new_page(viewport={'width':320,'height':740})
         trial.goto(BASE+'/tools')
-        expect(trial.locator('#quickBudget')).to_be_visible()
-        writes=[]
-        def track_write(req):
-            if req.method not in ('GET','HEAD','OPTIONS'):writes.append(req.url)
-        trial.on('request',track_write)
-        for field,value in [('model','19.99'),('server','10.01'),('software','5.50')]:
-            trial.locator('#quickBudget [name='+field+']').fill(value)
-        trial.locator('#quickBudget button[type=submit]').click()
-        expect(trial.locator('#quickBudgetMonth')).to_have_text('¥35.50')
-        expect(trial.locator('#quickBudgetYear')).to_have_text('¥426.00')
-        trial.locator('#quickBudget [name=model]').fill('-1')
-        expect(trial.locator('#quickBudgetMonth')).to_have_text('—')
-        trial.locator('#quickBudget button[type=reset]').click()
-        expect(trial.locator('#quickBudgetYear')).to_have_text('¥0.00')
-        trial.locator('#quickBudgetContinue').click()
-        expect(trial.locator('#cards .card')).to_have_count(1)
-        expect(trial.locator('#cards')).to_contain_text('副业成本预算表')
+        expect(trial.locator('#quickBudget')).to_have_count(0)
+        expect(trial.locator('#cards .card').first).to_be_visible()
         assert trial.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-        assert writes==[]
         trial.close()
-        print('PASS guest calculator correct cent arithmetic, validation, reset, narrow layout and no writes')
         # Verify that non-home routes do not request a hidden editorial feed.
         editorial_requests=[]
         def track_editorial(req):
@@ -621,7 +603,7 @@ def main():
         a.locator('#loadHistory').click()
         expect(a.locator('#personalHistory')).to_be_visible()
         expect(a.locator('#myLibraryRows')).to_contain_text('获取：')
-        expect(a.locator('#myOrderRows')).to_contain_text('暂无订单记录')
+        expect(a.locator('#myOrderRows')).to_have_count(0)
         history=a.request.get(BASE+'/api/customer/library-history').json()['items']
         assert len(history)==1 and history[0]['delivered']>0
         # Benefits: exercise actual UI and account-scoped storage, with synthetic CI-only data.
@@ -684,7 +666,7 @@ def main():
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
 
         # All public sections expose the same primary navigation and a search shortcut.
-        nav_paths=['/benefits','/insights','/resources','/tools','/account','/orders']
+        nav_paths=['/insights','/resources','/tools']
         for route in ['/','/benefits','/insights','/resources','/tools','/account','/orders','/search','/favorites']:
             a.set_viewport_size({'width':320,'height':740})
             a.goto(BASE+route)

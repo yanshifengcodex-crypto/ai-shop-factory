@@ -26,6 +26,7 @@
   },
   "vars": {
     "SHOP_SUPABASE_FILES_BUCKET": "sidedo-private-materials",
+    "SHOP_PUBLIC_REFRESH": "1",
     "SHOP_AUTH_MODE": "email",
     "SHOP_AUTH_SMTP_READY": "1",
     "SHOP_AUTH_DELETE_READY": "1",

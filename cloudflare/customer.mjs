@@ -316,8 +316,23 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
  try{
   await initCustomers(db);
-  if(method==='GET'&&path==='offers'){const u=await current(db,req);return publicOfferPage(db,u?.id,new URL(req.url).searchParams.get('offset'),json)}
-  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),order_count:await personalOrderCount(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailAuthConfig(env)&&!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env)})}
+  const refreshed=env.SHOP_PUBLIC_REFRESH==='1';
+  async function signedInUser(){
+   const user=await current(db,req);
+   return refreshed&&user?.auth_method==='legacy'?null:user;
+  }
+  if(method==='GET'&&path==='offers'){const u=await signedInUser();return publicOfferPage(db,u?.id,new URL(req.url).searchParams.get('offset'),json)}
+  if(method==='GET'&&path==='catalog'){
+   const u=await signedInUser(),includeIdentity=new URL(req.url).searchParams.get('identity')==='1';
+   const hideCommerce=refreshed&&includeIdentity;
+   const [products,goods,offers,order_count,voteRows]=await Promise.all([
+    catalog(db,u),listGoods(db,u?.id),
+    hideCommerce?[]:publicOffers(db,u?.id),hideCommerce?0:personalOrderCount(db,u?.id),
+    includeIdentity&&u?stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',u.id).all():null
+   ]);
+   return json({products,goods,offers,order_count,topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailAuthConfig(env)&&!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env),legacy_customer_disabled:refreshed,...(includeIdentity?{user:u,votes:voteRows?.results.map(x=>x.topic)||[]}:{})});
+  }
+  if(refreshed&&method==='POST'&&['register','login','rotate-key','email-link-start','email-link'].includes(path))return json({error:'请使用邮箱注册或登录'},403);
   if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path)){
    acceptanceStage='request_body';
    const data=await body(req);
@@ -344,7 +359,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
    const signed=await session(db,req,u.id,keyHash);if(!signed)return json({error:'密钥已变更，请重新登录'},409);
    return response(json,{user:u},200,signed);
   }
-  const user=await current(db,req);
+  const user=await signedInUser();
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
   if(method==='GET'&&path==='benefit-personal')return personalBenefits(db,uid,path,method,{include:new URL(req.url).searchParams.get('include')},json);

@@ -25,6 +25,7 @@ with sync_playwright() as p:
             h = health.json()
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
+            assert h.get('public_experience_revision') == 1, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
             break
         except Exception as e:
@@ -36,6 +37,10 @@ with sync_playwright() as p:
     for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
         assert req.get(path).status == 401, path
     record('anonymous private API rejected')
+    assert req.get('/orders', max_redirects=0).headers.get('location') == '/account'
+    for path in ('login', 'register', 'email-link', 'rotate-key'):
+        assert req.post('/api/customer/' + path, data={}, headers={'Origin': BASE}).status == 403, path
+    record('legacy login and orders removed from the live user journeys')
     # This file was uploaded and downloaded through the live operator console.
     pdf_hash = '9bb2838c0aca1f8b5386136bb61235e8705585076468b5fc8dd1561f6d9208a6'
     private_file = req.get('/api/admin/library/file/' + pdf_hash, max_redirects=0)
@@ -129,12 +134,12 @@ with sync_playwright() as p:
             page = ctx.new_page()
             errors = []
             page.on('pageerror',lambda e:errors.append(str(e)[:180]))
-            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#quickBudget'),('/account','#my'),('/orders','#premium'),('/request','#demand'),('/benefits','#benefitStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreStatus')]:
+            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#toolSearch'),('/account','#my'),('/request','#demand'),('/benefits','#benefitStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreStatus')]:
                 errors.clear()
                 r = page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
                 assert r and r.ok, (path,r.status if r else None)
                 expect(page.locator(selector)).to_be_visible(timeout=12000)
-                if path in ('/','/resources','/tools','/account','/orders','/request'):
+                if path in ('/','/resources','/tools','/account','/request'):
                     expect(page.locator('body')).to_have_attribute('data-catalog-state','ready',timeout=12000)
                 elif path=='/benefits':
                     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
@@ -159,6 +164,8 @@ with sync_playwright() as p:
                     page.locator('.v2-auth-tabs [data-email-view=register]').click()
                     expect(page.locator('#emailRegister button[type=submit]')).to_be_enabled()
                     expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength', '10')
+                assert page.locator('.sf-clean-nav nav a').evaluate_all("links=>links.map(a=>a.pathname)") == ['/insights','/resources','/tools']
+                expect(page.locator('.sf-nav-account')).to_be_visible()
                 assert 'SideDo' in page.title(), (path,page.title())
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
                 assert not errors,(path,errors)
@@ -167,15 +174,18 @@ with sync_playwright() as p:
                 if width==390:
                     page.screenshot(path=str(DEST/(path.strip('/') or 'home'))+'.png',timeout=8000)
             if width==390:
+                page.goto(BASE+'/',wait_until='domcontentloaded')
+                page.locator('#duoyuHello').click()
+                expect(page.locator('#duoyuMessage')).to_contain_text('我是多鱼')
+                page.emulate_media(reduced_motion='reduce')
+                page.locator('#duoyuHello').click()
+                expect(page.locator('#duoyuMessage')).to_contain_text('下次接着试')
+                assert page.locator('#duoyuHello img').evaluate('x=>x.getAnimations().length') == 0
+                page.emulate_media(reduced_motion='no-preference')
                 page.goto(BASE+'/tools',wait_until='domcontentloaded')
-                for name,value in [('model','19.99'),('server','10.01'),('software','5.50')]:
-                    page.locator('#quickBudget [name='+name+']').fill(value)
-                expect(page.locator('#quickBudgetMonth')).to_have_text('¥35.50')
-                expect(page.locator('#quickBudgetYear')).to_have_text('¥426.00')
-                page.locator('#quickBudgetContinue').click()
-                expect(page.locator('#cards .card')).to_have_count(1)
-                expect(page.locator('#cards')).to_contain_text('副业成本预算表')
-                record('public guest calculator and next action')
+                expect(page.locator('#quickBudget')).to_have_count(0)
+                expect(page.locator('#cards .card').first).to_be_visible()
+                record('Duoyu greeting, reduced motion and streamlined tool page')
                 page.goto(BASE+'/insights',wait_until='domcontentloaded')
                 save=page.locator('#intel-1 [data-save]')
                 expect(save).to_be_enabled(timeout=12000)

@@ -91,7 +91,7 @@ with sync_playwright() as p:
             page = ctx.new_page()
             errors = []
             page.on('pageerror',lambda e:errors.append(str(e)[:180]))
-            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#quickBudget'),('/account','#my'),('/orders','#premium'),('/request','#demand'),('/benefits','#benefitStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreResults')]:
+            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#quickBudget'),('/account','#my'),('/orders','#premium'),('/request','#demand'),('/benefits','#benefitStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreStatus')]:
                 errors.clear()
                 r = page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
                 assert r and r.ok, (path,r.status if r else None)
@@ -105,6 +105,10 @@ with sync_playwright() as p:
                 else:
                     expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)
                     expect(page.locator('#exploreStatus')).not_to_contain_text('正在连接目录',timeout=12000)
+                    if path=='/favorites':
+                        expect(page.locator('#exploreResults')).to_have_count(1)
+                        expect(page.locator('#exploreResults article')).to_have_count(0)
+                        expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配内容')
                 assert 'SideDo' in page.title(), (path,page.title())
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
                 assert not errors,(path,errors)

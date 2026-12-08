@@ -6,7 +6,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, build_opener
 
 from drive_loop.sync import NoRedirect, destination, post
@@ -57,6 +57,24 @@ def github_leads(query, label):
     return rows
 
 
+def linked_pages(entry):
+    pages = []
+    for link in (entry.get("entities") or {}).get("urls", [])[:8]:
+        target = link.get("unwound_url") or link.get("expanded_url")
+        if not isinstance(target, str) or len(target) > 1000:
+            continue
+        try:
+            parts = urlsplit(target)
+            if parts.scheme != "https" or not parts.hostname or parts.hostname in {"t.co", "x.com", "twitter.com"} or parts.username or parts.password or parts.port not in (None, 443):
+                continue
+            clean = urlunsplit(("https", parts.netloc, parts.path, "", ""))
+        except ValueError:
+            continue
+        if clean not in pages:
+            pages.append(clean)
+    return pages
+
+
 def x_leads(token):
     payload = get_json("https://api.x.com/2/tweets/search/recent", {
         "query": X_QUERY, "max_results": 10, "tweet.fields": "created_at,entities"
@@ -73,6 +91,7 @@ def x_leads(token):
             "channel": "x", "kind": "other", "topic": "免费基础设施",
             "title": ("X 免费资源线索 · " + key)[:120], "url": "https://x.com/i/web/status/" + key,
             "posted_at": entry.get("created_at"),
+            "linked_pages_for_review": linked_pages(entry),
             "matched_terms": [term for term in ("域名", "服务器", "网盘", "domain", "vps", "cloud storage") if term in text.lower()],
         })
     return rows

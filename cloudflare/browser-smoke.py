@@ -222,6 +222,8 @@ def main():
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
         assert 'SideDo' in a.locator('.nav .brand').inner_text()
         assert a.locator('.nav .brand svg').count() == 1
+        assert a.locator('.nav .brand svg').get_attribute('viewBox') == '0 0 48 48'
+        assert a.locator('.duoyu-kicker img').first.evaluate('(img) => img.complete && img.naturalWidth > 0')
         assert '多鱼' in a.locator('.nav nav a[href="/benefits"]').inner_text()
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-avatar').evaluate("n=>n.getBoundingClientRect().height>=44")

@@ -40,6 +40,12 @@ export async function publicOffers(db,uid){
  await initCommerce(db);
  return (await q(db,"SELECT o.id,o.gid,o.title,o.summary,o.price,o.state,o.terms,r.id order_id,r.state order_state FROM sf_offers o LEFT JOIN sf_orders r ON r.offer_id=o.id AND r.uid=? WHERE o.state='active' OR r.id IS NOT NULL ORDER BY o.created DESC LIMIT 50",uid||'').all()).results;
 }
+export async function publicOfferPage(db,uid,offset,json){
+ offset=Number(offset??0);if(!Number.isSafeInteger(offset)||offset<0||offset>100000)return json({error:'分页参数无效'},400);
+ await initCommerce(db);const rows=(await q(db,"SELECT o.id,o.gid,o.title,o.summary,o.price,o.state,o.terms,r.id order_id,r.state order_state FROM sf_offers o LEFT JOIN sf_orders r ON r.offer_id=o.id AND r.uid=? WHERE o.state='active' AND r.id IS NULL ORDER BY o.created DESC,o.id LIMIT 51 OFFSET ?",uid||'',offset).all()).results;
+ return json({items:rows.slice(0,50),next_offset:rows.length>50?offset+50:null});
+}
+export async function personalOrderCount(db,uid){if(!uid)return 0;await initCommerce(db);return Number((await q(db,'SELECT COUNT(*) n FROM sf_orders WHERE uid=?',uid).first()).n)}
 export async function customerCommerce(db,env,uid,path,method,d,json){
  await initCommerce(db);
  if(path==='orders'&&method==='GET'){

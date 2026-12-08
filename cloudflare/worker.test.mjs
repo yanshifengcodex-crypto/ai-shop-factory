@@ -548,7 +548,7 @@ test('V2 password reset invalidates old app sessions and delayed login responses
     return Response.json({access_token:'synthetic-login-token'});
    }
    if(u.pathname==='/auth/v1/verify'){
-    assert.equal(data.type,'recovery');return data.token==='123456'?Response.json({access_token:'synthetic-recovery-token'}):Response.json({}, {status:400});
+    assert.equal(data.type,'recovery');return data.token==='01234567'?Response.json({access_token:'synthetic-recovery-token'}):Response.json({}, {status:400});
    }
    if(u.pathname==='/auth/v1/user'&&init.method==='GET')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
    if(u.pathname==='/auth/v1/user'&&init.method==='PUT'){assert.equal(init.headers.Authorization,'Bearer synthetic-recovery-token');resetArrived();await resetGate;password=data.password;return Response.json({id:subject})}
@@ -560,7 +560,7 @@ test('V2 password reset invalidates old app sessions and delayed login responses
   assert.equal((await send('email-reset',{email,password:newPassword,code:'000000'})).status,401);
   assert.equal((await send('me',undefined,existing)).status,200);
   delay=true;pendingLogin=send('email-login',{email,password:oldPassword});await loginSeen;
-  pendingReset=send('email-reset',{email,password:newPassword,code:'123456'});await resetSeen;
+  pendingReset=send('email-reset',{email,password:newPassword,code:'01234567'});await resetSeen;
   assert.equal((await send('me',undefined,existing)).status,401);
   assert.equal((await send('email-login',{email,password:oldPassword})).status,409);
   releaseReset();const reset=await pendingReset;assert.equal(reset.status,200);assert.match(reset.headers.get('Set-Cookie'),/Max-Age=0/);

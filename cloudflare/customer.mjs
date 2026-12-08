@@ -108,7 +108,7 @@ function emailProviderConfig(env){
 }
 function authEmail(d){const email=field(d,'email',254).toLowerCase();if(!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))throw Error('字段无效：email');return email}
 function authPassword(d,newPassword=false){const password=d.password;if(typeof password!=='string'||password.length>128||password.length<(newPassword?12:1))throw Error('字段无效：password');return password}
-function authCode(d){const code=field(d,'code',6,6);if(!/^\d{6}$/.test(code))throw Error('字段无效：code');return code}
+function authCode(d){const code=field(d,'code',10,6);if(!/^\d{6,10}$/.test(code))throw Error('字段无效：code');return code}
 export async function providerAuth(config,operation,payload,fetcher=(...args)=>globalThis.fetch(...args),accessToken=null){
  const operations={signup:['POST','signup'],login:['POST','token?grant_type=password'],verify:['POST','verify'],recover:['POST','recover'],resend:['POST','resend'],user:['GET','user'],password:['PUT','user'],logout:['POST','logout?scope=global']};
  const spec=operations[operation];if(!spec||!config||!/^https:\/\/[a-z0-9]{10,40}\.supabase\.co$/.test(config.origin))throw Error('认证服务未配置');

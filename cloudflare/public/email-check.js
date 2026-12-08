@@ -22,7 +22,7 @@
    data.password=pw.value;
   }
   if(['email-verify','email-reset'].includes(op)){
-   if(!/^[0-9]{6}$/.test(otp.value.trim()))return problem('请输入邮件中的六位数字验证码。',otp);
+   if(!/^[0-9]{6,10}$/.test(otp.value.trim()))return problem('请输入邮件中的6 至 10 位数字验证码。',otp);
    data.code=otp.value.trim();
   }
   if(op==='delete-account'){

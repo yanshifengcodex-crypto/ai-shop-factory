@@ -821,3 +821,24 @@ test('side-business starter tools save real private budget and validation record
   assert.equal((await send('remove-entry',{product:'sidebudget',id:money[0].id},ca)).status,200);
  }finally{DB.close()}
 });
+
+test('email acceptance is admin-only, same-origin and leaves public registration mode unchanged',async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;let calls=0;
+ const env={DB,SHOP_PASSWORD:secret,SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests',ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}};
+ const send=(path,h={},data)=>worker.fetch(new Request(url+path,{headers:{...h,...(data?{'Content-Type':'application/json'}:{})},...(data?{method:'POST',body:JSON.stringify(data)}:{})}),env);
+ const payload={email:'fixture@example.com',nickname:'Test',password:'fixture-password-123',agree:true};
+ try{
+  globalThis.fetch=async(target,init)=>{calls++;assert.equal(new URL(target).pathname,'/auth/v1/signup');assert.equal(JSON.parse(init.body).email,payload.email);return Response.json({id:'synthetic-unconfirmed'})};
+  assert.equal((await send('/api/admin/email-check/email-register',{Origin:url},payload)).status,401);
+  assert.equal((await send('/api/admin/email-check/email-register',{...headers,Origin:'https://evil.example'},payload)).status,403);
+  assert.equal((await send('/api/admin/email-check/other',{...headers,Origin:url},payload)).status,405);
+  assert.equal((await send('/api/customer/email-register',{Origin:url},payload)).status,503);
+  assert.equal(calls,0);
+  assert.match(await (await send('/admin/email-check')).text(),/登录经营工作台/);
+  assert.equal((await send('/admin/email-check.js')).status,401);
+  assert.equal(await (await send('/admin/email-check',headers)).text(),'/email-check.html');
+  assert.equal(await (await send('/admin/email-check.js',headers)).text(),'/email-check.js');
+  const r=await send('/api/admin/email-check/email-register',{...headers,Origin:url},payload);assert.equal(r.status,202);assert.equal((await r.json()).accepted,true);assert.equal(calls,1);
+  const catalog=await (await send('/api/customer/catalog')).json();assert.equal(catalog.auth_mode,'legacy');assert.equal(catalog.email_auth_ready,false);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});

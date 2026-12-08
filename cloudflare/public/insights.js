@@ -10,12 +10,12 @@
  const cards=()=>[...document.querySelectorAll('.intel-card[data-category]')];
  try{const data=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(data))localSaved=new Set(data.filter(x=>typeof x==='string'&&/^(intel-[1-6]|edition-[a-f0-9-]{36})$/.test(x)).slice(0,300))}catch{storageOK=false}
  const status=document.getElementById('intelStorage'),importButton=document.getElementById('intelImport'),retry=document.getElementById('intelRetry');
- function persist(){try{localStorage.setItem(key,JSON.stringify([...localSaved]))}catch{storageOK=false}}
+ function persist(next){try{localStorage.setItem(key,JSON.stringify([...next]));storageOK=true;return true}catch{storageOK=false;return false}}
  function controls(message){
   const pending=[...localSaved].filter(id=>!saved.has(id)&&cards().some(c=>c.id===id));
   importButton.hidden=mode!=='account'||pending.length===0;importButton.disabled=busy;
   retry.hidden=mode!=='error';retry.disabled=busy;
-  status.textContent=message||(mode==='account'?'收藏同步至当前账号，可跨设备查看。本机游客收藏独立保留。':mode==='guest'?(storageOK?'游客收藏仅保存在当前浏览器。登录后可选择导入。':'浏览器存储不可用；收藏仅保留到本页关闭。'):mode==='error'?'收藏服务连接失败，未切换到本机收藏；请重试。':'正在检查收藏状态…');
+  status.textContent=message||(mode==='account'?'收藏同步至当前账号，可跨设备查看。本机游客收藏独立保留。':mode==='guest'?(storageOK?'游客收藏仅保存在当前浏览器。登录后可选择导入。':'浏览器存储不可用；收藏未保存，请检查设置。'):mode==='error'?'收藏服务连接失败，未切换到本机收藏；请重试。':'正在检查收藏状态…');
  }
  async function api(path,data){
   const r=await fetch('/api/customer/'+path,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -30,7 +30,7 @@
  }
  async function toggle(id){
   if(busy||!['account','guest'].includes(mode))return;
-  if(mode==='guest'){if(localSaved.has(id))localSaved.delete(id);else if(localSaved.size<300)localSaved.add(id);else{controls('本机收藏已达300条。');return}persist();controls();render();return}
+  if(mode==='guest'){const next=new Set(localSaved);if(next.has(id))next.delete(id);else if(next.size<300)next.add(id);else{controls('本机收藏已达300条。');return}if(!persist(next)){controls('本机收藏未保存，请检查浏览器存储权限。');return}localSaved=next;saved=next;controls();render();return}
   busy=true;render();controls('正在同步收藏…');
   try{const j=await api('editorial-bookmarks',{id,saved:!saved.has(id)});saved=new Set(j.items);controls()}
   catch(e){if(e.status===401){mode='error';saved=new Set()}controls(e.message)}

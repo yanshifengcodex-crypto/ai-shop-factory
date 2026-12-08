@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v1-apple-final-r13');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
-test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录商品工厂/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r5');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
 test('form login creates secure signed cookie, rejects tampering and password rotation',async()=>{
@@ -245,7 +245,7 @@ test('editorial write endpoints require existing operator auth and same-origin p
 
 
 
-import {emailAuthConfig,providerAuth,verifiedProviderUser} from './customer.mjs';
+import {emailAuthConfig,providerAuth,verifiedProviderUser,emailDeletionConfig,retryEmailDeletions} from './customer.mjs';
 test('V2 email auth only enables explicitly configured trusted origin',()=>{
  const env={SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests'};
  assert.equal(emailAuthConfig({}),null);
@@ -569,4 +569,235 @@ test('V2 password reset invalidates old app sessions and delayed login responses
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_sessions').first()).n,1);
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_epochs WHERE blocked_until=0').first()).n,1);
  }finally{releaseLogin();releaseReset();await Promise.allSettled([pendingLogin,pendingReset]);globalThis.fetch=originalFetch;DB.close()}
+});
+
+import {validateBenefit,recordBenefitClick,adminBenefits} from './benefits.mjs';
+test('benefits require verified source, HTTPS, valid expiry and promotion disclosure',()=>{
+ const t=1800000000,d={title:'CI fixture',provider:'Example',summary:'Test only',conditions:'Test only',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:false,expires:t+3600};
+ assert.equal(validateBenefit(d,t).expires,t+3600);
+ for(const patch of [{source:'javascript:alert(1)'},{claim:'http://example.com'},{reviewed:false},{category:'invalid'},{expires:t},{promoted:true},{claim:'https://user:pass@example.com'}])assert.throws(()=>validateBenefit({...d,...patch},t));
+ assert.equal(validateBenefit({...d,promoted:true,promotion_confirmed:true},t).promoted,1);
+});
+test('benefits public route and admin isolation',async()=>{
+ const env={SHOP_PASSWORD:secret,ASSETS:{fetch:r=>new Response(new URL(r.url).pathname)}};
+ assert.equal(await (await worker.fetch(new Request(url+'/benefits'),env)).text(),'/benefits.html');
+ assert.equal((await worker.fetch(new Request(url+'/api/benefits'),env)).status,503);
+ assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits'),env)).status,401);
+ assert.equal(await (await worker.fetch(new Request(url+'/admin/benefits',{headers}),env)).text(),'/benefits.html');
+ assert.equal((await worker.fetch(new Request(url+'/api/admin/benefits',{headers}),env)).status,503);
+});
+
+test('benefits SQLite lifecycle: create, read, edit, expire, withdraw, isolate admin',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ const post=(path,data,h=headers,origin=url)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...h,Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const d={title:'Synthetic CI offer',provider:'Example',summary:'Fixture',conditions:'No real offer',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:false,expires:Math.floor(Date.now()/1000)+3600};
+ const list=async()=> (await (await get('/api/benefits')).json()).items;
+ try{
+  assert.deepEqual(await list(),[]);
+  assert.equal((await post('/api/admin/benefits/save',d,{})).status,401);
+  assert.equal((await post('/api/admin/benefits/save',d,headers,'https://foreign.example')).status,400);
+  assert.equal((await post('/api/admin/benefits/save',{...d,reviewed:false})).status,400);
+  const created=await post('/api/admin/benefits/save',d);assert.equal(created.status,201);
+  const {id}=await created.json();assert.equal((await list())[0].id,id);
+  assert.equal((await post('/api/admin/benefits/save',{...d,id,title:'Edited fixture',promoted:true,promotion_confirmed:true})).status,200);
+  assert.equal((await list())[0].title,'Edited fixture');assert.equal((await list())[0].promoted,1);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:false})).status,200);assert.deepEqual(await list(),[]);
+  assert.equal((await get('/benefits/go/'+id)).status,410);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true})).status,400);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:false})).status,400);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:true})).status,200);assert.equal((await list()).length,1);
+  const jump=await get('/benefits/go/'+id+'?next=https://foreign.example');assert.equal(jump.status,302);assert.equal(jump.headers.get('Location'),'https://example.com/claim');assert.equal(jump.headers.get('Cache-Control'),'no-store');
+  await DB.prepare('UPDATE sf_benefits SET expires=0 WHERE id=?').bind(id).run();
+  assert.deepEqual(await list(),[]);
+  assert.equal((await get('/benefits/go/'+id)).status,410);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:true})).status,409);
+  assert.equal((await (await get('/api/admin/benefits',headers)).json()).items.length,1);
+ }finally{DB.close()}
+});
+
+test('personal benefit records use current account, persist across sessions, and cannot mark withdrawn resources',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const post=(path,data,h={})=>worker.fetch(new Request(url+path,{method:'POST',headers:{Origin:url,'Content-Type':'application/json',...h},body:JSON.stringify(data)}),env);
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ const reg=async(nickname)=>{const r=await post('/api/customer/register',{nickname,agree:true});assert.equal(r.status,201);const d=await r.json();return {cookie:r.headers.get('Set-Cookie').split(';')[0],id:d.user.id,key:d.access_key}};
+ const mine=async(c)=>{const r=await get('/api/customer/benefit-personal',{Cookie:c});assert.equal(r.status,200);return r.json()};
+ try{
+  const a=await reg('Benefits Alpha'),b=await reg('Benefits Beta');
+  const d={title:'Synthetic offer',provider:'Example',summary:'Test fixture',conditions:'No actual offer',category:'ai',source:'https://example.com',claim:'https://example.com/claim',reviewed:true,promoted:false};
+  const offer=await post('/api/admin/benefits/save',d,headers);assert.equal(offer.status,201);const {id}=await offer.json();
+  assert.equal((await get('/api/customer/benefit-personal')).status,401);
+  assert.equal((await post('/api/customer/benefit-save',{id,enabled:true,uid:b.id},{Cookie:a.cookie})).status,200);
+  assert.equal((await post('/api/customer/benefit-save',{id,enabled:true},{Cookie:a.cookie})).status,200);
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:a.cookie})).status,200);
+  assert.deepEqual(await mine(a.cookie),{saved:[id],marked:[id],unavailable:[]});
+  assert.deepEqual(await mine(b.cookie),{saved:[],marked:[],unavailable:[]});
+  const login=await post('/api/customer/login',{access_key:a.key});assert.equal(login.status,200);
+  const newCookie=login.headers.get('Set-Cookie').split(';')[0];assert.deepEqual(await mine(newCookie),{saved:[id],marked:[id],unavailable:[]});
+  assert.equal((await post('/api/admin/benefits/status',{id,active:false},headers)).status,200);
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:b.cookie})).status,404);
+  assert.equal((await post('/api/customer/benefit-save',{id,enabled:false},{Cookie:newCookie})).status,200);
+  const history=await mine(a.cookie);
+  assert.deepEqual(history.saved,[]);assert.deepEqual(history.marked,[id]);
+  assert.equal(history.unavailable.length,1);assert.equal(history.unavailable[0].id,id);
+  assert.equal(history.unavailable[0].active,0);assert.equal(history.unavailable[0].claim,undefined);
+  assert.equal(history.unavailable[0].source,undefined);
+  assert.deepEqual(await mine(b.cookie),{saved:[],marked:[],unavailable:[]});
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:true},{Cookie:a.cookie})).status,404);
+  assert.equal((await post('/api/customer/benefit-mark',{id,enabled:false},{Cookie:a.cookie})).status,200);
+  assert.deepEqual(await mine(a.cookie),{saved:[],marked:[],unavailable:[]});
+ }finally{DB.close()}
+});
+
+test('benefit outbound events are aggregate, bounded and unavailable when withdrawn',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const post=(path,data,h={},origin=url)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...h},body:JSON.stringify(data)}),env);
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ try{
+  const d={title:'Synthetic click fixture',provider:'Example',summary:'Test only',conditions:'No real offer',category:'cloud',source:'https://example.com/official',claim:'https://example.com/claim',reviewed:true,promoted:true,promotion_confirmed:true};
+  const created=await post('/api/admin/benefits/save',d,headers);assert.equal(created.status,201);const {id}=await created.json();
+  assert.equal((await get('/api/benefits/click')).status,405);
+  assert.equal((await post('/api/benefits/click',{id},{},'https://foreign.example')).status,403);
+  assert.equal((await post('/api/benefits/click',{id:'invalid'})).status,400);
+  assert.equal((await post('/api/benefits/click',{id:crypto.randomUUID()})).status,404);
+  for(let i=0;i<2;i++)assert.equal((await post('/api/benefits/click',{id,uid:'ignored',destination:'https://foreign.example'})).status,200);
+  const summary=async()=> (await (await get('/api/admin/benefits',headers)).json()).items[0];
+  assert.equal((await summary()).clicks_30d,2);
+  assert.equal((await get('/api/admin/benefits')).status,401);
+  assert.equal((await (await get('/api/benefits')).json()).items[0].clicks_30d,undefined);
+  await DB.prepare('UPDATE sf_benefit_click_days SET clicks=10000 WHERE bid=?').bind(id).run();
+  assert.equal((await post('/api/benefits/click',{id})).status,429);
+  assert.equal((await summary()).clicks_30d,10000);
+  await post('/api/admin/benefits/status',{id,active:false},headers);
+  assert.equal((await post('/api/benefits/click',{id})).status,404);
+  assert.equal((await summary()).clicks_30d,10000);
+  assert.equal((await post('/api/admin/benefits/status',{id,active:true,reviewed:true,promotion_confirmed:true},headers)).status,200);
+  await DB.prepare('UPDATE sf_benefits SET expires=0 WHERE id=?').bind(id).run();
+  assert.equal((await post('/api/benefits/click',{id})).status,404);
+ }finally{DB.close()}
+});
+
+test('discovery pages and static assets remain public with security headers',async()=>{
+ const env={ASSETS:{fetch:r=>new Response(new URL(r.url).pathname)}};
+ for(const p of ['/search','/favorites','/search?q=AI']){
+  const r=await worker.fetch(new Request(url+p),env);
+  assert.equal(r.status,200);assert.equal(await r.text(),'/explore.html');
+  assert.equal(r.headers.get('Cache-Control'),'no-store');
+  assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);
+ }
+ for(const p of ['/explore.css','/explore.js']){
+  const r=await worker.fetch(new Request(url+p),env);assert.equal(r.status,200);assert.equal(await r.text(),p);
+ }
+});
+
+test('benefits pagination retains old records and can publish beyond historical capacity',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const get=(path,h={})=>worker.fetch(new Request(url+path,{headers:h}),env);
+ const post=(path,data,h=headers)=>worker.fetch(new Request(url+path,{method:'POST',headers:{...h,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const d={title:'Pagination fixture',provider:'Example',summary:'Synthetic test',conditions:'No real offer',category:'cloud',source:'https://example.com',claim:'https://example.com/claim',reviewed:true,promoted:false};
+ try{
+  const first=await post('/api/admin/benefits/save',d);assert.equal(first.status,201);const {id}=await first.json();
+  const ts=Math.floor(Date.now()/1000),stmts=[];
+  for(let i=0;i<201;i++)stmts.push(DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(crypto.randomUUID(),'Archived '+i,'Example','Test','Test','cloud','https://example.com','https://example.com/claim',0,null,ts-i,0));
+  for(let i=0;i<stmts.length;i+=50)await DB.batch(stmts.slice(i,i+50));
+  const last=await post('/api/admin/benefits/save',{...d,title:'New resource after archive'});assert.equal(last.status,201);
+  const page1=await (await get('/api/admin/benefits',headers)).json();assert.equal(page1.items.length,200);assert.equal(page1.next_offset,200);
+  const page2=await (await get('/api/admin/benefits?offset=200',headers)).json();assert.equal(page2.items.length,3);assert.equal(page2.next_offset,null);
+  assert.equal(new Set([...page1.items,...page2.items].map(x=>x.id)).size,203);
+  const publicPage=await (await get('/api/benefits')).json();assert.equal(publicPage.items.length,2);assert.equal(publicPage.next_offset,null);
+  const direct=await (await get('/api/benefits?id='+id)).json();assert.equal(direct.items[0].id,id);
+  assert.equal((await get('/api/benefits?offset=-1')).status,400);
+  assert.equal((await get('/api/admin/benefits?offset=1.5',headers)).status,400);
+  await DB.prepare('UPDATE sf_benefits SET active=1').run();
+  const a=await (await get('/api/benefits')).json();const b=await (await get('/api/benefits?offset='+a.next_offset)).json();
+  assert.equal(a.items.length,200);assert.equal(b.items.length,3);assert.equal(new Set([...a.items,...b.items].map(x=>x.id)).size,203);
+  const filtered=await (await get('/api/benefits?q=Archived%200&category=cloud')).json();const expected=Array.from({length:201},(_,i)=>String(i)).filter(i=>i.includes('0')).map(i=>'Archived '+i).sort();assert.deepEqual(filtered.items.map(x=>x.title).sort(),expected);
+  const separated=await (await get('/api/benefits?q=Archived%20Example%20Test&category=cloud')).json();assert.equal(separated.items.length,200);assert.equal(separated.next_offset,200);
+  const separatedTail=await (await get('/api/benefits?q=Archived%20Example%20Test&category=cloud&offset=200')).json();assert.equal(separatedTail.items.length,1);assert.equal(separatedTail.next_offset,null);
+  assert.equal((await get('/api/benefits?category=invalid')).status,400);
+  const reg=await post('/api/customer/register',{nickname:'Old resource owner',agree:true},{});assert.equal(reg.status,201);const cookie=reg.headers.get('Set-Cookie').split(';')[0];
+  const old=b.items[0].id;assert.equal((await post('/api/customer/benefit-save',{id:old,enabled:true},{Cookie:cookie})).status,200);
+  const personal=await (await get('/api/customer/benefit-personal?include=1',{Cookie:cookie})).json();assert.deepEqual(personal.saved,[old]);assert.equal(personal.active[0].id,old);assert.equal((await get('/api/customer/benefit-personal?include=1')).status,401);
+ }finally{DB.close()}
+});
+
+test('benefit click bursts are bounded while current claim navigation stays usable',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB},t=1800000000,json=(data,status=200)=>Response.json(data,{status});
+ const d={title:'Burst fixture',provider:'Example',summary:'Test',conditions:'Test only',category:'cloud',source:'https://example.com',claim:'https://example.com/claim',reviewed:true,promoted:false};
+ try{
+  const created=await adminBenefits(DB,'/api/admin/benefits/save','POST',d,json,t);assert.equal(created.status,201);const {id}=await created.json();
+  assert.equal((await recordBenefitClick(DB,{id},json,t)).status,200);
+  await DB.prepare('UPDATE sf_benefit_click_minutes SET clicks=120 WHERE bid=? AND minute=?').bind(id,Math.floor(t/60)).run();
+  assert.equal((await recordBenefitClick(DB,{id},json,t)).status,429);
+  assert.equal((await worker.fetch(new Request(url+'/benefits/go/'+id),env)).status,302);
+  assert.equal((await recordBenefitClick(DB,{id},json,t+60)).status,200);
+  const rows=await adminBenefits(DB,'/api/admin/benefits','GET',null,json,t+60);assert.equal((await rows.json()).items[0].clicks_30d,2);
+ }finally{DB.close()}
+});
+
+test('email account deletion reauthenticates, revokes sessions and retries safely',async()=>{
+ const DB=openDB(':memory:'),originalFetch=globalThis.fetch;
+ const origin='https://abcdefghijklmnopqrst.supabase.co',subject='87654321-1234-4234-8234-123456789abc',email='delete-fixture@example.com',password='fixture-password-123';
+ const adminKey='eyJhbGciOiJIUzI1NiJ9.'+btoa(JSON.stringify({role:'service_role'})).replace(/=+$/,'')+'.synthetic-signature';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1',SHOP_AUTH_URL:origin,SHOP_AUTH_PUBLIC_KEY:'synthetic-public-key-for-tests',SHOP_AUTH_DELETE_READY:'1',SHOP_AUTH_SERVICE_ROLE_KEY:adminKey};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ let failDelete=true,deleteCalls=0;
+ try{
+  assert.equal(emailDeletionConfig({...env,SHOP_AUTH_DELETE_READY:'0'}),null);
+  assert.equal(emailDeletionConfig({...env,SHOP_AUTH_SERVICE_ROLE_KEY:env.SHOP_AUTH_PUBLIC_KEY}),null);
+  globalThis.fetch=async(target,init)=>{
+   const u=new URL(target);assert.equal(u.origin,origin);
+   const d=init.body?JSON.parse(init.body):{};
+   if(u.pathname==='/auth/v1/token')return d.password===password?Response.json({access_token:'synthetic-token'}):Response.json({}, {status:400});
+   if(u.pathname==='/auth/v1/user')return Response.json({id:subject,email,email_confirmed_at:'2026-12-07T00:00:00Z'});
+   if(u.pathname==='/auth/v1/logout')return new Response(null,{status:204});
+   if(u.pathname==='/auth/v1/admin/users/'+subject){deleteCalls++;assert.equal(init.method,'DELETE');assert.equal(init.headers.Authorization,'Bearer '+adminKey);assert.equal(d.should_soft_delete,false);return failDelete?Response.json({}, {status:503}):Response.json({})}
+   throw Error('Unexpected fixture call');
+  };
+  const first=await send('email-login',{email,password});assert.equal(first.status,200);const ca=first.headers.get('Set-Cookie').split(';')[0],uid=(await first.json()).user.id;
+  const second=await send('email-login',{email,password});assert.equal(second.status,200);const cb=second.headers.get('Set-Cookie').split(';')[0];
+  assert.equal((await send('delete-account',{email,password,confirm:'NO'},ca)).status,400);
+  assert.equal((await send('delete-account',{email,password:'wrong',confirm:'DELETE'},ca)).status,403);
+  assert.equal(deleteCalls,0);assert.equal((await send('me',undefined,cb)).status,200);
+  const accepted=await send('delete-account',{email,password,confirm:'DELETE'},ca);assert.equal(accepted.status,202);assert.equal((await accepted.json()).completed,false);
+  assert.match(accepted.headers.get('Set-Cookie'),/Max-Age=0/);
+  assert.equal((await send('me',undefined,ca)).status,401);assert.equal((await send('me',undefined,cb)).status,401);
+  assert.equal((await send('email-login',{email,password})).status,409);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users WHERE id=?').bind(uid).first()).n,1);
+  failDelete=false;await retryEmailDeletions(DB,env);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users WHERE id=?').bind(uid).first()).n,0);
+  const record=await DB.prepare('SELECT * FROM sf_email_deletions').first();assert.ok(record.completed);assert.equal(record.subject,null);assert.equal(record.uid,null);
+  assert.equal((await send('email-login',{email,password})).status,409);assert.equal(deleteCalls,2);
+  await retryEmailDeletions(DB,env);assert.equal(deleteCalls,2);
+ }finally{globalThis.fetch=originalFetch;DB.close()}
+});
+test('customer order pagination and deep links remain owner scoped beyond fifty orders',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const kit=validateKit(makeKit('旅行行李')),now=1796630400;
+ try{
+  const a=await send('register',{nickname:'Order owner',agree:true}),b=await send('register',{nickname:'Other',agree:true});
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0],uid=(await a.json()).user.id;
+  await initV2Goods(DB);await initV2Commerce(DB);
+  const ids=[];
+  for(let i=0;i<51;i++){const gid=crypto.randomUUID(),oid=crypto.randomUUID(),id=crypto.randomUUID();ids.push(id);
+   await DB.batch([DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(gid,'pagination-order-'+i,kit.title,kit.summary,'template',JSON.stringify(kit),'local fixture',now,now),DB.prepare('INSERT INTO sf_offers VALUES(?,?,?,?,?,?,?,?,?,?,?)').bind(oid,gid,'Order '+i,kit.summary,JSON.stringify(kit),'paused',990,'https://example.invalid/fixture','fixture-'+i,'Synthetic terms',now),DB.prepare('INSERT INTO sf_orders VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').bind(id,uid,oid,990,'https://example.invalid/fixture','fixture-'+i,null,'paid',null,null,now+i,now+i)]);
+  }
+  const first=await send('orders',undefined,ca);assert.equal(first.headers.get('X-Next-Offset'),'50');assert.equal((await first.json()).length,50);
+  const next=await send('orders?offset=50',undefined,ca);assert.equal(next.headers.get('X-Next-Offset'),null);assert.deepEqual((await next.json()).map(x=>x.id),[ids[0]]);
+  assert.deepEqual((await (await send('orders?id='+ids[0],undefined,ca)).json()).map(x=>x.id),[ids[0]]);
+  assert.deepEqual(await (await send('orders?id='+ids[0],undefined,cb)).json(),[]);
+
+  assert.equal((await send('orders?offset=-1',undefined,ca)).status,400);
+  assert.equal((await (await send('catalog',undefined,ca)).json()).order_count,51);
+  await DB.prepare("UPDATE sf_offers SET state='active'").run();
+  const shop1=await (await send('offers')).json();assert.equal(shop1.items.length,50);assert.equal(shop1.next_offset,50);
+  const shop2=await (await send('offers?offset=50')).json();assert.equal(shop2.items.length,1);assert.equal(shop2.next_offset,null);
+  assert.deepEqual((await (await send('offers',undefined,ca)).json()).items,[]);
+  assert.equal((await send('offers?offset=-1')).status,400);
+  const admin=async(query='')=>worker.fetch(new Request(url+'/api/admin/commerce'+query,{headers}),env);
+  const admin1=await (await admin()).json();assert.equal(admin1.offers.length,50);assert.equal(admin1.next.offers,50);
+  const admin2=await (await admin('?offers=50')).json();assert.equal(admin2.offers.length,1);assert.equal(admin2.next.offers,null);
+  assert.equal((await admin('?orders=-1')).status,400);
+ }finally{DB.close()}
 });

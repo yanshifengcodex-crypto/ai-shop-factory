@@ -58,3 +58,6 @@ body{background:#f5f5f7;color:var(--ink)}
 .login-art>div{padding:0 34px}
 .login-art .art-note{margin:22px 34px 0}
 @media(max-width:720px){.login-art{padding:22px 0}.login-art>div{padding:0 20px}.login-art .art-note{margin:12px 20px 0}}
+
+/* The mascot keeps its own palette; the interface remains neutral. */
+.login-brand>span{background:#f5f5f7}

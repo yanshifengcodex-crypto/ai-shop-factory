@@ -41,7 +41,7 @@ export async function produce(db,day,requests,now=Math.floor(Date.now()/1000)){
 }
 export async function listGoods(db,uid=null){
  await initGoods(db);
- return (await q(db,"SELECT g.id,g.title,g.summary,g.version,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' ORDER BY g.published DESC LIMIT 100",uid||'').all()).results;
+ return (await q(db,"SELECT g.id,g.title,g.summary,g.version,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;
 }
 export async function userGoods(db,uid,path,method,d,json){
  await initGoods(db);

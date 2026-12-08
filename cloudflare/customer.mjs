@@ -2,7 +2,8 @@
 import {listGoods,userGoods,initGoods} from './goods.mjs';
 import {attributionStatement} from './growth.mjs';
 import {consentStatement} from './ai.mjs';
-import {publicOffers,customerCommerce,commerceConfigured} from './commerce.mjs';
+import {publicOffers,publicOfferPage,personalOrderCount,customerCommerce,commerceConfigured} from './commerce.mjs';
+import {personalBenefits} from './benefits.mjs';
 import {recordEditorialFeedback,editorialBookmarks} from './editorial.mjs';
 const COOKIE='sf_user',SESSION_TTL=7*86400,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -30,6 +31,7 @@ export async function initCustomers(db){
  'CREATE TABLE IF NOT EXISTS sf_sessions(token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, expires INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS sf_sessions_uid ON sf_sessions(uid)',
  'CREATE TABLE IF NOT EXISTS sf_email_epochs(k TEXT PRIMARY KEY, generation TEXT NOT NULL, blocked_until INTEGER NOT NULL)',
+ 'CREATE TABLE IF NOT EXISTS sf_email_deletions(subject_hash TEXT PRIMARY KEY, subject TEXT, uid TEXT, requested INTEGER NOT NULL, completed INTEGER)',
  'CREATE TABLE IF NOT EXISTS sf_limits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, expires INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_events(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, pid TEXT NOT NULL, variant TEXT NOT NULL, delivered INTEGER NOT NULL, claimed INTEGER, helpful INTEGER, PRIMARY KEY(uid,pid))',
  'CREATE TABLE IF NOT EXISTS sf_votes(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, topic TEXT NOT NULL, PRIMARY KEY(uid,topic))',
@@ -58,12 +60,12 @@ async function emailEpoch(db,k){
 async function session(db,req,uid,keyHash,epoch=null){
  const value=randomHex(),now=Math.floor(Date.now()/1000);
  const args=[await digest(value),uid,now+SESSION_TTL,uid,keyHash];
- const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)'+(epoch?epochGuard:''),...args,...(epoch?[epoch.k,epoch.generation,now]:[]))]);
+ const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE uid=?)'+(epoch?epochGuard:''),...args,uid,...(epoch?[epoch.k,epoch.generation,now]:[]))]);
  return result[1].meta.changes===1?cookie(req,value,SESSION_TTL):null;
 }
 async function current(db,req){
  const t=token(req);if(!t)return null;
- return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>?",await digest(t),Math.floor(Date.now()/1000)).first();
+ return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>? AND NOT EXISTS(SELECT 1 FROM sf_email_deletions d WHERE d.uid=u.id)",await digest(t),Math.floor(Date.now()/1000)).first();
 }
 function product(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)throw Error('商品不存在');return p}
 async function available(db,id){
@@ -120,13 +122,14 @@ async function verifiedProviderUser(config,session,email,fetcher=fetch){
 }
 export {verifiedProviderUser};
 async function emailIdentity(db,verified,ref){
+ const subjectHash=await digest(verified.subject);if(await stmt(db,'SELECT subject_hash FROM sf_email_deletions WHERE subject_hash=?',subjectHash).first())return null;
  const existing=await stmt(db,'SELECT u.id,u.nickname,u.key_hash FROM sf_email_identities e JOIN sf_users u ON u.id=e.uid WHERE e.subject=?',verified.subject).first();
  if(existing)return existing;
- const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000),keyHash=await digest(randomHex()),nickname=verified.nickname||'拾用用户';
+ const id=crypto.randomUUID(),now=Math.floor(Date.now()/1000),keyHash=await digest(randomHex()),nickname=verified.nickname||'SideDo用户';
  // Stable provider UUID only; never merge by unverified email or nickname.
  const attribution=await attributionStatement(db,id,ref,now);
  const tasks=[
-  stmt(db,'INSERT INTO sf_users SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=?)',id,nickname,keyHash,now,verified.subject),
+  stmt(db,'INSERT INTO sf_users SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=?) AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE subject_hash=?)',id,nickname,keyHash,now,verified.subject,subjectHash),
   stmt(db,'INSERT INTO sf_email_identities SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) ON CONFLICT(subject) DO NOTHING',verified.subject,id,id,keyHash)
  ];
  // Attribution only for a newly created UID; keep the FK check inside the batch.
@@ -184,6 +187,7 @@ async function emailFlow(req,env,db,path,d,json){
   const r=path==='email-login'?await providerAuth(config,'login',{email,password:authPassword(d)}):await providerAuth(config,'verify',{email,token:authCode(d),type:'email'});
  if(!r.ok)return r.status>=500?json({error:'认证服务暂不可用'},503):invalid();
  const verified=await verifiedProviderUser(config,r.data,email);if(!verified)return invalid();
+ if(await stmt(db,'SELECT subject_hash FROM sf_email_deletions WHERE subject_hash=?',await digest(verified.subject)).first())return json({error:'此账号已申请注销，无法登录'},409);
  let u=await stmt(db,'SELECT u.id,u.nickname,u.key_hash FROM sf_email_identities e JOIN sf_users u ON u.id=e.uid WHERE e.subject=?',verified.subject).first();
  if(!u&&env.SHOP_CUSTOMER_REGISTRATION==='off')return json({error:'注册暂未开放'},403);
  if(!u){
@@ -202,9 +206,9 @@ async function emailFlow(req,env,db,path,d,json){
 // the old credential and all old sessions, without merging unrelated accounts.
 export async function linkLegacyIdentity(db,req,user,oldKey,verified,epoch=null){
  if(user?.auth_method!=='legacy'||!token(req)||typeof oldKey!=='string'||!/^sf_[a-f0-9]{64}$/.test(oldKey)||!verified||typeof verified.subject!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(verified.subject))return null;
- const uid=user.id,subject=verified.subject,oldHash=await digest(oldKey),newHash=await digest(randomHex()),currentHash=await digest(token(req)),value=randomHex(),nextHash=await digest(value),now=Math.floor(Date.now()/1000);
+ const uid=user.id,subject=verified.subject,subjectHash=await digest(verified.subject),oldHash=await digest(oldKey),newHash=await digest(randomHex()),currentHash=await digest(token(req)),value=randomHex(),nextHash=await digest(value),now=Math.floor(Date.now()/1000);
  const tasks=[
-  stmt(db,'INSERT INTO sf_email_identities(subject,uid) SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?) AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? OR uid=?)'+(epoch?epochGuard:'')+' ON CONFLICT DO NOTHING',subject,uid,uid,oldHash,uid,currentHash,now,subject,uid,...(epoch?[epoch.k,epoch.generation,now]:[])),
+  stmt(db,'INSERT INTO sf_email_identities(subject,uid) SELECT ?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?) AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? OR uid=?) AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE subject_hash=?)'+(epoch?epochGuard:'')+' ON CONFLICT DO NOTHING',subject,uid,uid,oldHash,uid,currentHash,now,subject,uid,subjectHash,...(epoch?[epoch.k,epoch.generation,now]:[])),
   stmt(db,'UPDATE sf_users SET key_hash=? WHERE id=? AND key_hash=? AND EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? AND uid=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?)',newHash,uid,oldHash,subject,uid,uid,currentHash,now),
   stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',uid,uid,newHash),
   stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?)',nextHash,uid,now+SESSION_TTL,uid,newHash)
@@ -241,8 +245,57 @@ async function linkEmailFlow(req,env,db,user,path,d,json){
  const verified=await verifiedProviderUser(config,r.data,email);
  if(!verified)return json({error:'邮箱尚未验证或认证失败'},403);
  const linked=await linkLegacyIdentity(db,req,user,oldKey,verified,epoch);
- if(!linked)return json({error:'无法关联：邮箱可能已有拾用账号，或旧会话已失效。未合并任何账号，请核对后重试。'},409);
+ if(!linked)return json({error:'无法关联：邮箱可能已有SideDo账号，或旧会话已失效。未合并任何账号，请核对后重试。'},409);
  return response(json,{user:linked.user},200,linked.cookie);
+}
+
+
+export function emailDeletionConfig(env){
+ const config=emailAuthConfig(env),key=env.SHOP_AUTH_SERVICE_ROLE_KEY;
+ if(!config||env.SHOP_AUTH_DELETE_READY!=='1'||typeof key!=='string'||key.length<40||key.length>4096||!/^[-_a-zA-Z0-9.]+$/.test(key))return null;
+ // A dedicated server-only service-role JWT is required. The provider verifies its signature and scope.
+ try{const role=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role;if(role!=='service_role')return null}catch{return null}
+ return {...config,adminKey:key};
+}
+const subjectUUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export async function finishEmailDeletion(db,config,record,fetcher=fetch){
+ if(!config||!subjectUUID.test(record.subject||'')||!subjectUUID.test(record.uid||'')||record.subject_hash!==await digest(record.subject))return false;
+ // Only process a durable, password-confirmed request; retries must not accept an arbitrary subject.
+ const pending=await stmt(db,'SELECT subject,uid FROM sf_email_deletions WHERE subject_hash=? AND completed IS NULL',record.subject_hash).first();
+ if(!pending||pending.subject!==record.subject||pending.uid!==record.uid)return false;
+ const r=await fetcher(config.origin+'/auth/v1/admin/users/'+encodeURIComponent(record.subject),{method:'DELETE',headers:{apikey:config.adminKey,Authorization:'Bearer '+config.adminKey,'Content-Type':'application/json'},body:JSON.stringify({should_soft_delete:false}),redirect:'error',signal:AbortSignal.timeout(12000)});
+ if(!r.ok){let e;try{e=await r.json()}catch{return false}if(r.status!==404||e?.error_code!=='user_not_found'&&e?.code!=='user_not_found')return false}
+ const now=Math.floor(Date.now()/1000);
+ await db.batch([
+  stmt(db,'DELETE FROM sf_users WHERE id=? AND EXISTS(SELECT 1 FROM sf_email_identities WHERE uid=? AND subject=?) AND EXISTS(SELECT 1 FROM sf_email_deletions WHERE subject_hash=? AND uid=? AND completed IS NULL)',record.uid,record.uid,record.subject,record.subject_hash,record.uid),
+  stmt(db,'UPDATE sf_email_deletions SET subject=NULL,uid=NULL,completed=? WHERE subject_hash=? AND NOT EXISTS(SELECT 1 FROM sf_users WHERE id=?)',now,record.subject_hash,record.uid)
+ ]);
+ const done=await stmt(db,'SELECT completed FROM sf_email_deletions WHERE subject_hash=?',record.subject_hash).first();return !!done?.completed;
+}
+export async function retryEmailDeletions(db,env,fetcher=fetch){
+ const config=emailDeletionConfig(env);if(!config)return;
+ await initCustomers(db);
+ const rows=(await db.prepare('SELECT subject_hash,subject,uid FROM sf_email_deletions WHERE completed IS NULL ORDER BY requested LIMIT 5').all()).results;
+ for(const record of rows)try{await finishEmailDeletion(db,config,record,fetcher)}catch{/* Keep the durable request for the next retry. No secrets in logs. */}
+}
+async function deleteEmailAccount(req,env,db,user,d,json){
+ const config=emailDeletionConfig(env);if(!config)return json({error:'邮箱注销服务暂未配置，请联系平台处理'},503);
+ if(d.confirm!=='DELETE')return json({error:'请明确确认注销'},400);
+ if(!await limit(db,'email-delete:'+user.id,5,3600))return json({error:'尝试过多，请稍后重试'},429);
+ const email=authEmail(d),password=authPassword(d),r=await providerAuth(config,'login',{email,password});
+ if(!r.ok)return json({error:'邮箱或密码不正确，或认证服务暂不可用'},r.status>=500?503:403);
+ const verified=await verifiedProviderUser(config,r.data,email);
+ if(!verified)return json({error:'邮箱身份验证失败'},403);
+ const uid=user.id,subject=verified.subject,subjectHash=await digest(subject),sessionHash=await digest(token(req)),now=Math.floor(Date.now()/1000);
+ const result=await db.batch([
+  stmt(db,'INSERT INTO sf_email_deletions SELECT ?,?,?,?,NULL WHERE EXISTS(SELECT 1 FROM sf_email_identities WHERE subject=? AND uid=?) AND EXISTS(SELECT 1 FROM sf_sessions WHERE uid=? AND token_hash=? AND expires>?) ON CONFLICT(subject_hash) DO NOTHING',subjectHash,subject,uid,now,subject,uid,uid,sessionHash,now),
+  stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND EXISTS(SELECT 1 FROM sf_email_deletions WHERE subject_hash=? AND uid=? AND completed IS NULL)',uid,subjectHash,uid)
+ ]);
+ if(result[0].meta.changes!==1)return json({error:'身份不匹配或注销已在处理'},403);
+ // Revoke provider refresh sessions before hard deletion; local sessions are already revoked.
+ await providerAuth(config,'logout',{},fetch,verified.token).catch(()=>{});
+ let completed=false;try{completed=await finishEmailDeletion(db,config,{subject_hash:subjectHash,subject,uid})}catch{/* scheduled retry */}
+ return response(json,{ok:true,completed,message:completed?'账号已注销':'注销申请已受理，账号已停用；认证服务与个人记录清理尚在处理。'},completed?200:202,cookie(req,'',0));
 }
 
 export async function customer(req,env,{json,body}){
@@ -251,7 +304,8 @@ export async function customer(req,env,{json,body}){
  if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'用户服务尚未开放'},503);
  try{
   await initCustomers(db);
-  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),checkout_configured:commerceConfigured(env)})}
+  if(method==='GET'&&path==='offers'){const u=await current(db,req);return publicOfferPage(db,u?.id,new URL(req.url).searchParams.get('offset'),json)}
+  if(method==='GET'&&path==='catalog'){const u=await current(db,req);return json({products:await catalog(db,u),goods:await listGoods(db,u?.id),offers:await publicOffers(db,u?.id),order_count:await personalOrderCount(db,u?.id),topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env)})}
   if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path))return await emailFlow(req,env,db,path,await body(req),json);
   if(method==='POST'&&['register','login'].includes(path)){
    const d=await body(req),ip=await opaqueIP(req,env.SHOP_PASSWORD);
@@ -276,8 +330,9 @@ export async function customer(req,env,{json,body}){
   const user=await current(db,req);
   if(!user)return json({error:'请先注册或登录'},401);
   const uid=user.id;
+  if(method==='GET'&&path==='benefit-personal')return personalBenefits(db,uid,path,method,{include:new URL(req.url).searchParams.get('include')},json);
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
-  if(method==='GET'&&path==='orders')return customerCommerce(db,env,uid,path,method,null,json);
+  if(method==='GET'&&path==='orders'){const p=new URL(req.url).searchParams;return customerCommerce(db,env,uid,path,method,{offset:p.get('offset'),id:p.get('id')},json)}
   if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
   if(method==='GET'&&path==='library-history'){
    await initGoods(db);
@@ -339,7 +394,7 @@ export async function customer(req,env,{json,body}){
    return response(json,{access_key:newKey,user},200,cookie(req,value,SESSION_TTL));
   }
   if(path==='delete-account'){
-   if(user.auth_method==='email')return json({error:'邮箱账号注销流程尚未开放'},503);
+   if(user.auth_method==='email')return await deleteEmailAccount(req,env,db,user,d,json);
    if(d.confirm!=='DELETE')return json({error:'需要明确确认删除'},400);
    const key=field(d,'access_key',67,67),u=await stmt(db,'SELECT id FROM sf_users WHERE id=? AND key_hash=?',uid,await digest(key)).first();
    if(!u)return json({error:'密钥不正确'},403);
@@ -347,6 +402,7 @@ export async function customer(req,env,{json,body}){
    return response(json,{ok:true},200,cookie(req,'',0));
   }
   if(!await limit(db,'write:'+uid,100,3600))return json({error:'本小时操作次数达到上限'},429);
+  if(path==='benefit-save'||path==='benefit-mark')return personalBenefits(db,uid,path,method,d,json);
   if(path==='editorial-bookmarks'||path==='editorial-bookmarks-import')return editorialBookmarks(db,uid,path,method,d,json);
   if(path==='editorial-feedback')return recordEditorialFeedback(db,uid,d,json);
   if(path.startsWith('order-'))return customerCommerce(db,env,uid,path,method,d,json);

@@ -3,10 +3,10 @@
 const $=id=>document.getElementById(id),msg=s=>$('commerceMsg').textContent=s,el=(tag,t,cls)=>{const x=document.createElement(tag);x.textContent=t;if(cls)x.className=cls;return x};
 const cash=n=>'¥'+(n/100).toFixed(2),date=n=>Number.isFinite(n)&&n>0?new Date(n*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'—';
 const query=new URLSearchParams(location.search),uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
-let busy=false,epoch=0,snapshot=null,filter='all',view='orders',focus=uuid.test(query.get('order')||'')?query.get('order'):'',orders=null,orderError=false,requestEpoch=0,nextOrderOffset=null;
+let busy=false,epoch=0,snapshot=null,filter='all',view='orders',focus=uuid.test(query.get('order')||'')?query.get('order'):'',orders=null,orderError=false,requestEpoch=0,nextOrderOffset=null,shopOffers=null,nextOfferOffset=null,offerError=false,offerSeq=0;
 if(query.get('view')==='shop'&&!focus)view='shop';
 const filters=[...document.querySelectorAll('[data-order-filter]')],tabs=[...document.querySelectorAll('[data-commerce-view]')];
-function viewSet(next){view=next;filter='all';focus='';render();if(next==='orders'&&snapshot?.registered)readOrders()}
+function viewSet(next){view=next;filter='all';focus='';render();if(next==='orders'&&snapshot?.registered)readOrders();else if(next==='shop')readOffers()}
 for(const b of tabs)b.onclick=()=>viewSet(b.dataset.commerceView);
 for(const b of filters)b.onclick=()=>{const hadFocus=!!focus;filter=b.dataset.orderFilter;focus='';if(hadFocus)readOrders();else render()};
 $('orderClearFocus').onclick=()=>{focus='';filter='all';readOrders()};
@@ -25,22 +25,23 @@ async function readOrders(more=false){
  catch(e){if(n!==epoch||seq!==requestEpoch)return;orderError=true;if(!more)orders=null;else msg('更多订单暂时无法读取，请重试。')}
  render();$('orderMore').disabled=false;
 }
-async function load(){const n=epoch,d=await api('catalog');if(n!==epoch)return;snapshot=d;render();document.dispatchEvent(new CustomEvent('sf-catalog-counts',{detail:d}));if(view==='orders')await readOrders()}
+async function readOffers(more=false){if(more&&nextOfferOffset===null)return;const n=epoch,seq=++offerSeq,offset=more?nextOfferOffset:0;if(!more){shopOffers=null;nextOfferOffset=null}offerError=false;render();try{const d=await api('offers?offset='+offset);if(n!==epoch||seq!==offerSeq)return;if(!Array.isArray(d.items))throw Error('商品响应异常');shopOffers=more?[...new Map([...(shopOffers||[]),...d.items].map(x=>[x.id,x])).values()]:d.items;nextOfferOffset=d.next_offset??null}catch{if(n!==epoch||seq!==offerSeq)return;offerError=true;if(!more)shopOffers=null;msg('商品目录读取失败，请刷新后重试。')}render()}
+async function load(){const n=epoch,d=await api('catalog');if(n!==epoch)return;snapshot=d;render();document.dispatchEvent(new CustomEvent('sf-catalog-counts',{detail:d}));if(view==='orders')await readOrders();else await readOffers()}
 function render(){
  if(!snapshot)return;
- const d=snapshot,list=$('commerceCards'),offers=d.offers||[],isShop=view==='shop';
+ const d=snapshot,list=$('commerceCards'),offers=shopOffers||[],isShop=view==='shop';
  list.replaceChildren();
  for(const b of tabs)b.setAttribute('aria-pressed',String(view===b.dataset.commerceView));
  for(const b of filters)b.setAttribute('aria-pressed',String(filter===b.dataset.orderFilter));
- $('orderMore').hidden=isShop||!d.registered||nextOrderOffset===null||!!focus;$('orderFilters').hidden=isShop;$('orderClearFocus').hidden=!focus||isShop;
+ $('orderMore').hidden=isShop||!d.registered||nextOrderOffset===null||!!focus;$('offerMore').hidden=!isShop||nextOfferOffset===null;$('orderFilters').hidden=isShop;$('orderClearFocus').hidden=!focus||isShop;
  $('commerceEmptyAction').href=isShop?'/resources':d.registered?'/orders?view=shop':'/account';
  $('commerceEmptyAction').textContent=isShop?'探索免费资料':d.registered?'浏览付费资料':'登录个人空间';
  let items=isShop?offers.filter(o=>o.state==='active'&&!o.order_id):(orders||[]);
  const shown=items.filter(o=>isShop||(!focus||o.id===focus)&&(filter==='all'||o.state===filter));
- $('commerceCount').textContent=isShop?'显示 '+shown.length+' 条付费资料':!d.registered?'登录后查看个人订单':orderError?'订单读取失败':orders===null?'正在读取个人订单…':'显示 '+shown.length+' / '+items.length+' 条已加载订单';
- $('commerceEmpty').hidden=shown.length>0||(!isShop&&d.registered&&orders===null&&!orderError);
- $('commerceEmptyTitle').textContent=isShop?'暂无可购买资料':!d.registered?'登录后查看订单':orderError?'订单暂时无法读取':focus?'当前订单不可见':items.length?'暂无符合条件的订单':'还没有订单';
- $('commerceEmptyText').textContent=isShop?'暂未开放更多付费商品，仍可体验免费资料。':!d.registered?'你的购买和交付记录仅本人可见。':orderError?'请点击刷新订单后重试，不代表订单被删除。':focus?'请确认账号及订单编号。':items.length?'切换筛选条件查看其他订单。':'购买完成后可在这里查看订单状态、下载已付款内容。';
+ $('commerceCount').textContent=isShop?(offerError?'商品目录读取失败':shopOffers===null?'正在读取商品目录…':'显示 '+shown.length+' 条已加载付费资料'):!d.registered?'登录后查看个人订单':orderError?'订单读取失败':orders===null?'正在读取个人订单…':'显示 '+shown.length+' / '+items.length+' 条已加载订单';
+ $('commerceEmpty').hidden=shown.length>0||(isShop&&shopOffers===null&&!offerError)||(!isShop&&d.registered&&orders===null&&!orderError);
+ $('commerceEmptyTitle').textContent=isShop?(offerError?'商品目录暂时不可用':'暂无可购买资料'):!d.registered?'登录后查看订单':orderError?'订单暂时无法读取':focus?'当前订单不可见':items.length?'暂无符合条件的订单':'还没有订单';
+ $('commerceEmptyText').textContent=isShop?(offerError?'请刷新后重试。':'暂未开放更多付费商品，仍可体验免费资料。'):!d.registered?'你的购买和交付记录仅本人可见。':orderError?'请点击刷新订单后重试，不代表订单被删除。':focus?'请确认账号及订单编号。':items.length?'切换筛选条件查看其他订单。':'购买完成后可在这里查看订单状态、下载已付款内容。';
  for(const o of shown){
   const box=el('article','','card sf-order-card'),state={pending:'待确认',paid:'已付款',refunded:'已退款'},top=el('div','','sf-order-card-top');
   top.append(el('span',isShop?'原创付费升级':'我的订单','tag'),el('span',isShop?'可选资料':state[o.state]||'状态待核对','sf-order-state '+(isShop?'available':o.state)));
@@ -68,7 +69,7 @@ function render(){
   list.append(box);
  }
 }
-$('commerceRefresh').onclick=()=>run(load);$('orderMore').onclick=()=>run(()=>readOrders(true));
-document.addEventListener('sf-account-change',e=>{epoch++;requestEpoch++;snapshot=e.detail;orders=null;nextOrderOffset=null;orderError=false;render();if(visible()&&view==='orders')readOrders()});
-document.addEventListener('sf-store-view',()=>{if(visible()&&snapshot&&view==='orders')readOrders()});
+$('commerceRefresh').onclick=()=>run(load);$('orderMore').onclick=()=>run(()=>readOrders(true));$('offerMore').onclick=()=>run(()=>readOffers(true));
+document.addEventListener('sf-account-change',e=>{epoch++;requestEpoch++;snapshot=e.detail;orders=null;nextOrderOffset=null;orderError=false;shopOffers=null;nextOfferOffset=null;offerError=false;offerSeq++;render();if(visible()){if(view==='orders')readOrders();else readOffers()}});
+document.addEventListener('sf-store-view',()=>{if(visible()&&snapshot){if(view==='orders')readOrders();else readOffers()}});
 })();

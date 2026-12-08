@@ -1,0 +1,145 @@
+"""Public release verification. Read-only guest plus one isolated, cleaned-up legacy test account."""
+import json
+import re
+import time
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
+RELEASE = re.search(r"ui_release:'([^']+)'", Path('cloudflare/worker.mjs').read_text()).group(1)
+DEST = Path('live-release-evidence')
+DEST.mkdir(exist_ok=True)
+report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}}
+
+def record(name, result='pass'):
+    report['checks'].append({'name': name, 'result': result})
+    print(name, result, flush=True)
+
+with sync_playwright() as p:
+    req = p.request.new_context(base_url=BASE, timeout=12000)
+    for attempt in range(24):
+        try:
+            health = req.get('/health')
+            assert health.ok
+            h = health.json()
+            assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
+            assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
+            break
+        except Exception as e:
+            print('Release probe', attempt+1, str(e)[:200], flush=True)
+            if attempt == 23:
+                raise
+            time.sleep(8)
+    record('deployed release ' + RELEASE)
+    for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
+        assert req.get(path).status == 401, path
+    record('anonymous private API rejected')
+    cat = req.get('/api/customer/catalog').json()
+    assert {'sidebudget', 'sidecheck', 'home', 'renovation'} <= {x['id'] for x in cat['products']}
+    for path in ['/api/benefits', '/api/editorial']:
+        assert isinstance(req.get(path).json()['items'], list), path
+    report['provider_flags'] = {k: cat.get(k) for k in ('auth_mode','email_auth_ready','email_delete_ready','registration_open','checkout_configured')}
+    print('Actual provider flags', report['provider_flags'], flush=True)
+    record('public catalog and API')
+    req.dispose()
+    # Exactly one disposable account. Do not log credentials, submit public content,
+    # click external referral links or initiate payment. Always attempt deletion.
+    if cat.get('auth_mode') == 'legacy' and cat.get('registration_open'):
+        import secrets
+        auth = p.request.new_context(base_url=BASE,timeout=12000,extra_http_headers={'Origin':BASE})
+        key = None
+        try:
+            created=auth.post('/api/customer/register',data={'nickname':'release-check-'+secrets.token_hex(4),'agree':True})
+            assert created.status==201, ('test registration',created.status)
+            payload=created.json()
+            key=payload['access_key']
+            assert re.fullmatch(r'sf_[a-f0-9]{64}',key)
+            uid=payload['user']['id']
+            assert auth.get('/api/customer/me').json()['user']['id']==uid
+            for product in ('sidebudget','sidecheck'):
+                assert auth.post('/api/customer/claim',data={'product':product}).status==200
+            assert auth.post('/api/customer/entry',data={'product':'sidebudget','label':'release-test','note':'disposable','planned':3550,'actual':2500}).status==201
+            assert auth.post('/api/customer/entry',data={'product':'sidecheck','label':'release-test','note':'disposable','status':'待验证'}).status==201
+            assert auth.post('/api/customer/logout',data={}).status==200
+            assert auth.get('/api/customer/me').status==401
+            assert auth.post('/api/customer/login',data={'access_key':key}).status==200
+            money=auth.get('/api/customer/entries?product=sidebudget').json()
+            tasks=auth.get('/api/customer/entries?product=sidecheck').json()
+            assert len(money)==1 and money[0]['actual']==2500 and money[0]['planned']==3550
+            assert len(tasks)==1 and tasks[0]['status']=='待验证'
+            assert auth.post('/api/customer/remove-entry',data={'product':'sidebudget','id':money[0]['id']}).status==200
+            assert auth.get('/api/customer/entries?product=sidebudget').json()==[]
+            record('disposable legacy registration, tool persistence, logout/login and removal')
+        finally:
+            try:
+                if key:
+                    if auth.get('/api/customer/me').status==401:
+                        assert auth.post('/api/customer/login',data={'access_key':key}).status==200, 'test cleanup login'
+                    deleted=auth.post('/api/customer/delete-account',data={'access_key':key,'confirm':'DELETE'})
+                    assert deleted.status==200, ('test account cleanup',deleted.status)
+                    assert auth.post('/api/customer/login',data={'access_key':key}).status==401, 'deleted credential still accepted'
+                    record('disposable test account permanently removed')
+            finally:
+                auth.dispose()
+    else:
+        record('legacy test account','not applicable: actual provider mode or registration closed')
+    browser = p.chromium.launch()
+    try:
+        for width in (320,390,1440):
+            ctx = browser.new_context(viewport={'width':width,'height':844},locale='zh-CN')
+            ctx.route('**/*',lambda r:r.continue_() if r.request.method in ('GET','HEAD','OPTIONS') else r.abort())
+            page = ctx.new_page()
+            errors = []
+            page.on('pageerror',lambda e:errors.append(str(e)[:180]))
+            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#quickBudget'),('/account','#my'),('/orders','#premium'),('/request','#demand'),('/benefits','#benefitStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreResults')]:
+                errors.clear()
+                r = page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
+                assert r and r.ok, (path,r.status if r else None)
+                expect(page.locator(selector)).to_be_visible(timeout=12000)
+                if path in ('/','/resources','/tools','/account','/orders','/request'):
+                    expect(page.locator('body')).to_have_attribute('data-catalog-state','ready',timeout=12000)
+                elif path=='/benefits':
+                    expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
+                elif path=='/insights':
+                    expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
+                else:
+                    expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)
+                    expect(page.locator('#exploreStatus')).not_to_contain_text('正在连接目录',timeout=12000)
+                assert 'SideDo' in page.title(), (path,page.title())
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
+                assert not errors,(path,errors)
+                report['pages'].append({'path':path,'width':width,'status':r.status})
+                print('PASS page',width,path,flush=True)
+                if width==390:
+                    page.screenshot(path=str(DEST/(path.strip('/') or 'home'))+'.png',timeout=8000)
+            if width==390:
+                page.goto(BASE+'/tools',wait_until='domcontentloaded')
+                for name,value in [('model','19.99'),('server','10.01'),('software','5.50')]:
+                    page.locator('#quickBudget [name='+name+']').fill(value)
+                expect(page.locator('#quickBudgetMonth')).to_have_text('¥35.50')
+                expect(page.locator('#quickBudgetYear')).to_have_text('¥426.00')
+                page.locator('#quickBudgetContinue').click()
+                expect(page.locator('#cards .card')).to_have_count(1)
+                expect(page.locator('#cards')).to_contain_text('副业成本预算表')
+                record('public guest calculator and next action')
+                page.goto(BASE+'/insights',wait_until='domcontentloaded')
+                save=page.locator('#intel-1 [data-save]')
+                expect(save).to_be_enabled(timeout=12000)
+                save.click()
+                expect(save).to_have_attribute('aria-pressed','true')
+                page.reload(wait_until='domcontentloaded')
+                expect(save).to_have_attribute('aria-pressed','true',timeout=12000)
+                page.goto(BASE+'/favorites',wait_until='domcontentloaded')
+                expect(page.locator('#exploreResults')).to_contain_text('网盘 Skill',timeout=12000)
+                page.locator('#exploreResults').get_by_role('button',name='取消收藏').click()
+                expect(page.locator('#exploreResults article')).to_have_count(0)
+                page.goto(BASE+'/search',wait_until='domcontentloaded')
+                page.locator('#exploreQuery').fill('副业成本预算表')
+                expect(page.locator('#exploreResults')).to_contain_text('副业成本预算表',timeout=12000)
+                record('public guest save reload remove and search')
+            ctx.close()
+    finally:
+        browser.close()
+        (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+assert len(report['pages'])==30
+print('PASS all 30 route observations; external email and payment not exercised.',flush=True)

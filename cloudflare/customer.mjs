@@ -19,6 +19,8 @@ function token(req){const a=(req.headers.get('Cookie')||'').split(';').map(x=>x.
 function field(d,k,n,min=1){const v=d[k];if(typeof v!=='string'||v.trim().length<min||v.length>n)throw Error('字段无效：'+k);return v.trim()}
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export const PRODUCTS=[
+ {id:'sidebudget',name:'副业成本预算表',category:'sidebudget',tag:'副业成本',description:'记录模型、服务器、软件等预算与实际支出，核对投入差额；不预测收益。',fields:['成本项目','费用说明'],kind:'money',free:true},
+ {id:'sidecheck',name:'副业机会验证清单',category:'sidecheck',tag:'副业验证',description:'记录目标用户、需求证据、验证动作与实际结果，逐步判断机会是否值得继续。',fields:['验证事项','证据或结果'],statuses:['待验证','验证中','已有证据','暂停'],kind:'status',free:true},
  {id:'home',name:'收房整改清单',category:'home',tag:'新房交付',description:'按房间记录问题、整改状态和复验备注，生成可保存的个人清单。',fields:['房间或位置','问题描述','状态'],statuses:['待反馈','整改中','待复验','已关闭'],kind:'status',free:true},
  {id:'renovation',name:'装修预算差额表',category:'renovation',tag:'装修管理',description:'登记装修项目、约定金额与实际金额，计算预算差额，保留变更记录。',fields:['装修项目','备注','约定金额','实际金额'],kind:'money',free:true},
  {id:'career',name:'求职面试复盘表',category:'career',tag:'求职效率',description:'记录岗位、下一步与面试复盘，整理投递进度。',fields:['岗位','下一步或复盘','状态'],statuses:['待投递','已投递','面试中','已结束'],kind:'status',free:true,draft:true}

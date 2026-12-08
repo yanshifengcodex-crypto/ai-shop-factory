@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r5');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r6');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -799,5 +799,25 @@ test('customer order pagination and deep links remain owner scoped beyond fifty 
   const admin1=await (await admin()).json();assert.equal(admin1.offers.length,50);assert.equal(admin1.next.offers,50);
   const admin2=await (await admin('?offers=50')).json();assert.equal(admin2.offers.length,1);assert.equal(admin2.next.offers,null);
   assert.equal((await admin('?orders=-1')).status,400);
+ }finally{DB.close()}
+});
+
+test('side-business starter tools save real private budget and validation records',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,DB};
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ try{
+  const reg=await send('register',{nickname:'Starter',agree:true});assert.equal(reg.status,201);const ca=reg.headers.get('Set-Cookie').split(';')[0];
+  const other=await send('register',{nickname:'Other',agree:true});const cb=other.headers.get('Set-Cookie').split(';')[0];
+  const catalog=await (await send('catalog')).json();assert.ok(catalog.products.some(x=>x.id==='sidebudget'&&x.free));assert.ok(catalog.products.some(x=>x.id==='sidecheck'&&x.free));
+  for(const product of ['sidebudget','sidecheck'])assert.equal((await send('claim',{product},ca)).status,200);
+  assert.equal((await send('entry',{product:'sidebudget',label:'模型预算',note:'测试',planned:10000,actual:2500},ca)).status,201);
+  assert.equal((await send('entry',{product:'sidecheck',label:'访谈目标用户',note:'待验证',status:'待验证'},ca)).status,201);
+  const money=await (await send('entries?product=sidebudget',undefined,ca)).json();assert.equal(money[0].actual,2500);assert.equal(money[0].planned,10000);
+  const checks=await (await send('entries?product=sidecheck',undefined,ca)).json();assert.equal(checks[0].status,'待验证');
+  assert.equal((await send('entry',{product:'sidecheck',label:'invalid',note:'',status:'not-a-status'},ca)).status,400);
+  assert.equal((await send('claim',{product:'sidebudget'},cb)).status,200);
+  assert.deepEqual(await (await send('entries?product=sidebudget',undefined,cb)).json(),[]);
+  assert.equal((await send('remove-entry',{product:'sidebudget',id:money[0].id},cb)).status,404);
+  assert.equal((await send('remove-entry',{product:'sidebudget',id:money[0].id},ca)).status,200);
  }finally{DB.close()}
 });

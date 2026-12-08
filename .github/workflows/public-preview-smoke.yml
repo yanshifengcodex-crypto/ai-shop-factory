@@ -10,61 +10,22 @@ permissions:
   contents: read
 concurrency:
   group: public-preview-smoke
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   public-preview:
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Verify current release on existing Cloudflare domain (read-only)
-        shell: bash
-        run: |
-          python - <<'PY'
-          import json, re, time
-          import urllib.request, urllib.error
-          from pathlib import Path
-          from urllib.parse import urlsplit
-          base = "https://ai-shop-factory.yanshifengcodex.workers.dev"
-          release = re.search(r"ui_release:'([^']+)'", Path("cloudflare/worker.mjs").read_text()).group(1)
-          def read(path, typ, status=200):
-              request=urllib.request.Request(base+path,headers={"User-Agent":"SideDo-public-smoke/2.0","Accept":typ,"Cache-Control":"no-cache"})
-              try:
-                  response=urllib.request.urlopen(request,timeout=12)
-              except urllib.error.HTTPError as e:
-                  response=e
-              with response:
-                  assert response.status==status, (path,response.status,status)
-                  assert urlsplit(response.url).netloc==urlsplit(base).netloc, path
-                  assert response.headers.get_content_type()==typ, (path,response.headers.get_content_type())
-                  data=response.read(2_000_001)
-                  assert len(data)<=2_000_000,path
-                  return data.decode("utf-8")
-          # Cloudflare Builds is independent of GitHub CI. Allow its existing main deployment to finish.
-          for attempt in range(18):
-              try:
-                  health=json.loads(read("/health","application/json"))
-                  assert all(health.get(k) is True for k in ("ok","configured","db_bound","assets_bound")),health
-                  assert health.get("revision")=="dual-v9" and health.get("ui_release")==release,health
-                  break
-              except Exception as e:
-                  print("Deployment probe",attempt+1,type(e).__name__,str(e)[:300],flush=True)
-                  if attempt==17: raise
-                  time.sleep(10)
-          print("Verified deployed release:",release,flush=True)
-          for path,marker in [("/","主业之外"),("/account","emailMemberSettings"),("/resources","资料库"),("/tools","实用工具"),("/orders","我的订单"),("/request","需求"),("/insights","editorialFeedStatus"),("/benefits","benefitList"),("/search","exploreQuery"),("/favorites","exploreResults")]:
-              html=read(path,"text/html")
-              assert marker in html and "SideDo" in html,path
-              print("PASS public page",path,flush=True)
-          for path,typ,marker in [("/duoyu.svg","image/svg+xml","BD3832"),("/design-v1.css","text/css","--sf-canvas")]:
-              assert marker.lower() in read(path,typ).lower(),path
-          catalog=json.loads(read("/api/customer/catalog","application/json"))
-          assert all(isinstance(catalog.get(k),list) for k in ("products","goods","offers")) and catalog["products"]
-          assert isinstance(json.loads(read("/api/benefits","application/json")).get("items"),list)
-          assert isinstance(json.loads(read("/api/editorial","application/json")).get("items"),list)
-          read("/api/customer/me","application/json",401)
-          read("/api/admin/benefits","application/json",401)
-          print("Public guest routes, real catalog and unauthorized access rejection passed.")
-          print("Provider flags (not real service acceptance):", {k:catalog.get(k) for k in ("auth_mode","email_auth_ready","email_delete_ready","checkout_configured","registration_open")})
-          print("This verifies public release marker, not exact deployed Git SHA or authenticated/paid operations.")
-          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - name: Verify deployed release and actual guest journey
+        run: python cloudflare/live-release-smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-release-evidence
+          path: live-release-evidence/
+          retention-days: 14

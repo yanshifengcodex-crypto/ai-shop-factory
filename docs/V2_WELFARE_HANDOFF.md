@@ -23,3 +23,7 @@ ed60d199/d9a24e3d 已新增 Chromium 实际搜索、过滤、跳转、收藏跨�
 d9a24e3de35a574d58c4bd08956bd8e9c84373f8 三项 CI 全部 success（Cloudflare 47949911165、China 47949911056、MVP 47949911041）。实际日志确认 Worker 44/44、Chromium 全站搜索、分类、跳转、收藏同步、游客隔离及响应式布局通过；artifact 16119120292，未人工查看截图。
 f9f2ffc8568c4ab06d9be8ed67ace8e2897f7ada 新增搜索关键词/类型 URL 保留与刷新恢复、游客登录引导、health revision dual-v9 / ui_release v2-discovery-r1 及回归测试；新 CI 待核实。
 用户指出现有邮箱命名为 nowdo，询问平台名是否合适。品牌尚未定案：NowDo 行动导向与长期定位契合，但公开检索发现 NowDo.AI、Nowdo Checklist & Planner 及其他同名效率产品，且有 NOWDO 第35类商标检索结果；不能据此判断商标权属或可注册性。参考 https://apps.apple.com/cn/app/nowdo-ai/id6783358575 和 https://play.google.com/store/apps/details?id=com.nowdo 。建议先保留拾用作为临时用户品牌、小拾作为角色、AI Shop Factory 作为内部项目名，进一步核查正式商标及域名后统一前台、邮件显示名、帮助页与营销物料。既有邮箱可保留为技术发件账号，真实邮件投递及发件显示名未核实；勿擅自变更认证、SMTP、域名、仓库或数据库。PR #3 仍为 draft，main 未改动。
+
+## 2026-12-08 SideDo × 多鱼招财猫升级
+用户确认 SideDo 英文品牌、多鱼 IP 与原创招财猫方向，平台统一围绕 IP，但保持真实能力与交易安全。正式规范见 [SIDEDO_BRAND_V1.md](SIDEDO_BRAND_V1.md)。截至 312febe6ffcf6853c0dcf755df4859bce63efea2，已实现极简猫形 SVG、本地 /duoyu.svg、前后台品牌标记、首页/福利/资讯/搜索收藏/个人空间角色触点、收藏与真实记录保存后的反馈；修复游客收藏存储失败时的错误成功提示。保留 API、持久化键、账号、邮箱及生产数据。health ui_release 为 v2-sidedo-duoyu-r2。
+上一轮 1f34a4325f08b6d40c1b5218b3fcdcc7bb4d5eb7 的 MVP 和中国容器 CI 成功，Cloudflare 失败原因是旧管理员登录标题断言；已同步 Worker 和浏览器断言，并新增猫标记加载检查。r2 最新完整 CI 尚待核实。PR #3 仍为 draft，未公网部署。具体 SVG 是简化首版，尚未对照生成的猫形设定稿完成视觉验收；后续完善表情、场景、移动端与用户交互，查验商标后合并发布。Agent 仍后置，未承诺自动核验或收益。

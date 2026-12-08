@@ -12,12 +12,30 @@ search.oninput=()=>{clearFocus();render(snapshot)};$('goodsClearFocus').onclick=
 async function api(path,d){const r=await fetch('/api/customer/'+path,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),j=await r.json();if(!r.ok)throw Error(r.status===401?'请先注册或登录个人空间':j.error||'操作失败');return j}
 async function run(fn){if(busy)return;busy=true;try{msg('');await fn()}catch(e){msg(e.message)}finally{busy=false}}
 function btn(t,fn,cls='secondary'){const b=node('button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
-function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function cell(x){let s=String(x??'');if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
-async function file(id,format,version){const n=epoch,d=await api('goods-download',{id,version});if(n!==epoch)return;const k=d.kit,base='toolkit-'+id.slice(0,8)+'-v'+d.version;
- if(format==='read'){await refresh();if(n!==epoch||document.body.dataset.storeView!=='goods')return;window.SFKitReader.open(k,base,'原创资料 · 版本 v'+d.version);return}
- if(format==='csv')download(base+'.csv','\ufeff'+[['阶段','行动事项','状态','备注'],...k.rows].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
- else download(base+'.md','# '+k.title+'\n\n'+k.summary+'\n\n'+k.sections.map(s=>'## '+s.heading+'\n\n'+s.body).join('\n\n')+'\n\n## 使用限制\n\n'+k.limitations+'\n','text/plain;charset=utf-8');
+function download(name,blob){
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function file(id,format,version){
+ const n=epoch;
+ if(format==='read'){
+  const d=await api('goods-download',{id,version});
+  if(n!==epoch)return;
+  await refresh();
+  if(n!==epoch||document.body.dataset.storeView!=='goods')return;
+  window.SFKitReader.open(d.kit,'toolkit-'+id.slice(0,8)+'-v'+d.version,'原创资料 · 版本 v'+d.version);
+  return;
+ }
+ const response=await fetch('/api/customer/goods-download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,version,format})});
+ if(n!==epoch)return;
+ if(!response.ok){
+  const detail=await response.json();
+  throw Error(response.status===401?'请先注册或登录个人空间':detail.error||'下载失败');
+ }
+ const attachment=await response.blob();
+ if(n!==epoch)return;
+ download('toolkit-'+id.slice(0,8)+'-v'+version+'.'+format,attachment);
  await refresh();msg('已请求下载 '+(format==='csv'?'行动表格':'使用指南'));
 }
 async function refresh(){const n=epoch,d=await api('catalog');if(n!==epoch)return;render(d);document.dispatchEvent(new CustomEvent('sf-catalog-counts',{detail:d}))}

@@ -134,6 +134,9 @@ assert.equal((await post('/api/admin/versions/publish',approval)).status,200);
 assert.equal((await post('/api/admin/versions/publish',approval)).status,409);
 const oldKit=await (await postCustomer('goods-download',{id:g.id,version:2},ca.cookie)).json();assert.equal(oldKit.version,2);
 const currentKit=await (await postCustomer('goods-download',{id:g.id},ca.cookie)).json();assert.equal(currentKit.version,3);assert.notDeepEqual(currentKit.kit,oldKit.kit);
+const archivedFile=await postCustomer('goods-download',{id:g.id,version:2,format:'md'},ca.cookie);
+assert.equal(archivedFile.status,200);assert.match(archivedFile.headers.get('Content-Disposition'),/-v2\.md/);
+assert.ok((await archivedFile.text()).startsWith('# '+oldKit.kit.title+'\n'));
 assert.equal((await postCustomer('goods-feedback',{id:g.id,version:3,helpful:true},ca.cookie)).status,200);
 const vm2=await (await get('/api/admin/versions')).json();assert.ok(vm2.history.some(x=>x.gid===g.id&&x.version===2&&x.no===3));assert.ok(vm2.history.some(x=>x.gid===g.id&&x.version===3&&x.yes===1&&x.no===0));
 assert.equal((await post('/api/admin/ai/settings',{enabled:false})).status,200);
@@ -185,7 +188,7 @@ assert.equal((await cadmin('/api/admin/commerce/pause',{id:offer.id})).status,20
 assert.equal((await cp(other,'order-create',{id:offer.id})).status,503);
 console.log('Commerce integration passed using signed synthetic provider events, NOT real checkout or money.');
 
-const manualId=crypto.randomUUID(), manualKit={...g.kit,title:'手工创建的原创资料'};
+const manualId=crypto.randomUUID(), manualKit={...g.kit,title:'手工创建的原创资料',rows:g.kit.rows.map((row,i)=>i===0?[...row.slice(0,3),'=2+2']:row)};
 const manualDraft={id:manualId,kit:manualKit};
 assert.equal((await post('/api/admin/goods/draft',manualDraft)).status,201);
 assert.equal((await post('/api/admin/goods/draft',manualDraft)).status,200);
@@ -200,6 +203,15 @@ assert.equal((await postCustomer('goods-claim',{id:manualId},ca.cookie)).status,
 const manualDelivery=await (await postCustomer('goods-download',{id:manualId},ca.cookie)).json();
 assert.equal(manualDelivery.version,2);
 assert.deepEqual(manualDelivery.kit,manualKit);
+assert.equal((await postCustomer('goods-download',{id:manualId,format:'bad'},ca.cookie)).status,400);
+assert.equal((await postCustomer('goods-download',{id:manualId,format:'csv'},cc.cookie)).status,403);
+const csvFile=await postCustomer('goods-download',{id:manualId,format:'csv'},ca.cookie);
+assert.equal(csvFile.status,200);assert.match(csvFile.headers.get('Content-Type'),/^text\/csv/);
+assert.match(csvFile.headers.get('Content-Disposition'),/attachment.*-v2\.csv/);
+assert.equal(csvFile.headers.get('Cache-Control'),'private, no-store');
+const csvBytes=await csvFile.arrayBuffer();
+assert.deepEqual([...new Uint8Array(csvBytes).slice(0,3)],[239,187,191]);
+assert.ok(new TextDecoder().decode(csvBytes).includes(`"'=2+2"`));
 assert.equal((await postCustomer('goods-download',{id:manualId},cc.cookie)).status,403);
 console.log('Manual goods draft, retry, version-bound review, publication, claim and isolated delivery passed.');
 assert.equal((await post('/api/admin/goods/withdraw',{id:manualId,version:2,confirm:true})).status,200);

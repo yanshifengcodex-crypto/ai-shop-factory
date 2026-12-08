@@ -43,6 +43,24 @@ export async function listGoods(db,uid=null){
  await initGoods(db);
  return (await q(db,"SELECT g.id,g.title,g.summary,g.version,g.state,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' OR (g.state='withdrawn' AND c.uid IS NOT NULL) ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;
 }
+function csvCell(value){
+ const text=String(value??'');
+ const safe=/^[\s]*[=+\-@\t\r]/.test(text)?"'"+text:text;
+ return '"'+safe.replace(/"/g,'""')+'"';
+}
+function materialAttachment(id,version,kit,format){
+ const csv=format==='csv';
+ const content=csv
+  ?'\ufeff'+[['阶段','行动事项','状态','备注'],...kit.rows].map(row=>row.map(csvCell).join(',')).join('\r\n')
+  :'# '+kit.title+'\n\n'+kit.summary+'\n\n'+kit.sections.map(section=>'## '+section.heading+'\n\n'+section.body).join('\n\n')+'\n\n## 使用限制\n\n'+kit.limitations+'\n';
+ return new Response(content,{headers:{
+  'Content-Type':csv?'text/csv; charset=utf-8':'text/plain; charset=utf-8',
+  'Content-Disposition':'attachment; filename="toolkit-'+id.slice(0,8)+'-v'+version+'.'+format+'"',
+  'Cache-Control':'private, no-store',
+  'X-Content-Type-Options':'nosniff',
+  'Content-Security-Policy':"default-src 'none'; sandbox"
+ }});
+}
 export async function userGoods(db,uid,path,method,d,json){
  await initGoods(db);
  if(path==='goods'&&method==='GET')return json(await listGoods(db,uid));
@@ -57,12 +75,15 @@ export async function userGoods(db,uid,path,method,d,json){
  if(!c)return json({error:'请先领取商品'},403);
  if(path==='goods-versions'&&method==='POST'){const old=(await q(db,'SELECT version,published FROM sf_goods_archive WHERE gid=? ORDER BY version DESC',g.id).all()).results;return json({versions:[{version:g.version,published:g.published},...old]})}
  if(path==='goods-download'&&method==='POST'){
+  if(d.format!==undefined&&!['md','csv'].includes(d.format))return json({error:'下载格式无效'},400);
   const version=d.version===undefined?g.version:d.version;
   if(!Number.isSafeInteger(version))return json({error:'版本无效'},400);
   const v=version===g.version?g:await q(db,'SELECT payload FROM sf_goods_archive WHERE gid=? AND version=?',g.id,version).first();
   if(!v)return json({error:'版本不存在'},404);
+  const kit=JSON.parse(v.payload);
+  const attachment=d.format?materialAttachment(g.id,version,kit,d.format):null;
   await q(db,'INSERT INTO sf_version_events(uid,gid,version,delivered) VALUES(?,?,?,?) ON CONFLICT(uid,gid,version) DO NOTHING',uid,g.id,version,Math.floor(Date.now()/1000)).run();
-  return json({id:g.id,version,kit:JSON.parse(v.payload)});
+  return attachment||json({id:g.id,version,kit});
  }
  if(path==='goods-feedback'&&method==='POST'&&typeof d.helpful==='boolean'){
   if(!Number.isSafeInteger(d.version))return json({error:'请提供实际领取的版本'},400);

@@ -24,3 +24,9 @@ Supabase ai-shop-factory-auth 项目 ACTIVE_HEALTHY；只读统计 auth.users �
 ## 真实收件与模板修正
 
 SMTP 认证恢复后，测试用户确认收到注册邮件，邮件仍使用 Supabase 默认英文确认链接，无法在六位验证码表单中完成验收。已在生产 Supabase 控制台将发件人显示名称设为「多鱼」，将 Confirm sign up 和 Reset password 改为中文主题和正文，使用 `{{ .Token }}` 显示六位验证码。已通过公网管理页请求重发。待确认新邮件在 QQ 邮箱的显示效果、六位码验证及找回邮件的实际投递。
+
+## 生产回跳与批量验收
+
+生产控制台原有 Site URL 为 `http://localhost:3000`，已改为 `https://ai-shop-factory.yanshifengcodex.workers.dev/account` 并重新打开控制台核对持久化。既有确认链接不作为新版验证码模板的验收结果。Supabase 记录了测试邮箱确认及找回请求时间，仍待实际收件和重置。
+
+独立公网 HTTPS 批量检查通过：10 个用户页面、5 个公开 JSON 接口、11 个带运营身份的 JSON 接口和 18 个匿名拒绝检查。另用两个一次性旧版账号验证资料更新、工具记录持久化、跨账号隔离、撤销其他会话、订单与资料历史等私有读取。两个临时账号均已注销，旧会话和密钥均被拒绝。尚未覆盖真实支付、运营写入全流程和邮箱账号注销。

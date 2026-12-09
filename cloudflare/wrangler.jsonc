@@ -1,6 +1,7 @@
 {
   "name": "ai-shop-factory",
   "main": "worker.mjs",
+  "build": {"command": "node bundle-material-inbox.mjs"},
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "preview_urls": false,
@@ -39,6 +40,7 @@
     "SHOP_SKILL_INBOX": "1",
     "SHOP_SKILL_RELEASE": "2026-12-09-monitoring-v1",
     "SHOP_SKILL_MATERIAL_INBOX": "1",
+    "SHOP_MATERIAL_BUNDLED_RECOVERY": "1",
     "SHOP_PUBLISHER_PDF_REVIEW": "0"
   }
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r9');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r10');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -1411,5 +1411,25 @@ test('material attempt evidence distinguishes Cron, failed transport, recovery a
   const accepted=d.runs[0].checked;
   await pullMaterialInbox(DB,env,now+60000,async()=>{throw Error('should not fetch')},day,'cron-independent');
   d=await status();assert.equal(d.attempts.find(x=>x.trigger==='cron-independent').state,'duplicate');assert.equal(d.runs[0].checked,accepted);assert.equal(d.runs[0].state,'stored-draft');
+ }finally{DB.close()}
+});
+
+test('deployment snapshot is exact repository bytes and imports pending material without external transport',async()=>{
+ const {BUNDLED_MATERIALS}=await import('./material-bundled.mjs');
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8');
+ assert.equal(BUNDLED_MATERIALS['2026-12-09'],raw);
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T13:47:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1',SHOP_MATERIAL_BUNDLED_RECOVERY:'1'};
+ let fetches=0;
+ try{
+  const result=await pullMaterialInbox(DB,env,now,async()=>{fetches++;throw Error('offline')},'2026-12-09','cron-independent');
+  assert.equal(fetches,0);assert.equal(result.runs[0].state,'stored-draft');assert.equal(result.runs[0].sources,5);assert.equal(result.runs[0].materials,2);
+  const status=await (await worker.fetch(new Request(url+'/api/editorial/material-status'),env)).json();
+  assert.equal(status.bundled_recovery,true);assert.equal(status.attempts[0].transport,'deployment-bundle');
+  assert.equal((await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json()).goods.length,0);
+  const retry=await pullMaterialInbox(DB,env,now,async()=>{fetches++;throw Error('offline')},'2026-12-09','manual');
+  assert.equal(retry.runs[0].duplicate,true);assert.equal(fetches,0);
+  // Future dates not included in the deployment still use the original dynamic transport.
+  await pullMaterialInbox(DB,env,Date.parse('2026-12-10T04:00:00Z'),async()=>{fetches++;return new Response(null,{status:404})},'2026-12-10','cron-independent');
+  assert.equal(fetches,1);
  }finally{DB.close()}
 });

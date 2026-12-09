@@ -2,6 +2,7 @@
 import {initSources,validateSource} from './materials.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {initLibrary,validateCollection} from './library.mjs';
+import {BUNDLED_MATERIALS} from './material-bundled.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/';
 // Same public repository/path via GitHub's official Contents API, raw media type.
@@ -129,7 +130,12 @@ export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch,requ
   if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});await finish('duplicate');continue}
   let state='source-unavailable',res;
   try{
-   res=await fetchMaterial(day,fetcher,x=>{transport=x});
+   // Exact checkout bytes are preferred for already deployed pending packages.
+   // No request input or alternate user-supplied URL; days without a bundle use normal GitHub transport.
+   if(env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1'&&Object.hasOwn(BUNDLED_MATERIALS,day)){
+    transport='deployment-bundle';
+    res=new Response(BUNDLED_MATERIALS[day],{headers:{'Content-Type':'application/json'}});
+   }else res=await fetchMaterial(day,fetcher,x=>{transport=x});
    if(res.status===404){state='missing';await res.body?.cancel().catch(()=>{})}
    else if(!res.ok){state=res.status===403?'source-http-403':res.status===429?'source-http-429':'source-http-error';await res.body?.cancel().catch(()=>{})}
    else{
@@ -151,7 +157,7 @@ export async function materialInboxStatus(db,env,json){
  await init(db);
  const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
  const attempts=(await db.prepare('SELECT day,trigger,scheduled,started,finished,state,transport FROM sf_skill_material_attempts ORDER BY started DESC,day DESC LIMIT 28').all()).results;
- return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,attempt_revision:1,attempts,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
+ return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,attempt_revision:1,bundled_recovery:env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1',bundled_days:env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1'?Object.keys(BUNDLED_MATERIALS).filter(day=>materialRecoveryDays().includes(day)):[],attempts,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }
 export async function materialEvidence(db,gid){
  await init(db);

@@ -65,7 +65,7 @@
   $('materialSkillSync').disabled=!d.enabled;
   text('materialSkillStatus',(d.enabled?'资料同步已启用':'资料同步未启用')+' · 每小时北京时间37/47分计划同步；配置不代表实际执行。'+(d.runs.length?'':' 尚无真实回执'));
   const list=$('materialSkillRuns');list.replaceChildren(...d.runs.map(x=>node('li',materialRunLabel(x))));
-  const triggers={'internal':'内部运行','manual':'管理员补偿','cron-independent':'独立定时','cron-shared':'共享定时'},transports={'none':'未取源','github-raw':'GitHub Raw','github-contents':'GitHub Contents'};
+  const triggers={'internal':'内部运行','manual':'管理员补偿','cron-independent':'独立定时','cron-shared':'共享定时'},transports={'none':'未取源','github-raw':'GitHub Raw','github-contents':'GitHub Contents','deployment-bundle':'部署内置清单'};
   const attempts=Array.isArray(d.attempts)?d.attempts:[];
   $('materialSkillAttempts').replaceChildren(...(attempts.length?attempts.map(x=>node('li',x.day+' · '+(triggers[x.trigger]||'未知触发')+' · '+(x.started?materialTime.format(new Date(x.started*1000)):'未知')+' 北京时间 · '+(materialStates[x.state]||({started:'已开始，尚无结束回执',duplicate:'已有成功回执，跳过'}[x.state])||x.state)+' · '+(transports[x.transport]||'未知来源')+(x.finished?' · 已结束':' · 未确认结束'))):[node('li','尚无新版执行尝试记录；不能由旧入库回执推断新任务已运行。')]));
  }

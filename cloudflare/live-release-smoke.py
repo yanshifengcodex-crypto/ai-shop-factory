@@ -139,6 +139,8 @@ with sync_playwright() as p:
         # Never log a response body or assume runner reachability proves Worker reachability.
         v2['diagnostics_revision'] = status.get('diagnostics_revision')
         v2['attempt_revision'] = status.get('attempt_revision')
+        v2['bundled_recovery'] = status.get('bundled_recovery')
+        v2['bundled_days'] = status.get('bundled_days',[])
         v2['attempts'] = status.get('attempts',[])
         v2['independent_schedule_utc'] = status.get('independent_schedule_utc')
         v2['diagnostics_deployed'] = (v2['diagnostics_revision'] == 2 and v2['independent_schedule_utc'] == '47 0-15 * * *')
@@ -150,6 +152,7 @@ with sync_playwright() as p:
             v2['runner_source'] = {'error_type': type(error).__name__, 'manifest_matches': False}
         record('material diagnostics deployed', 'pass' if v2['diagnostics_deployed'] else 'not verified')
         record('material attempt tracking deployed', 'pass' if v2['attempt_revision']==1 else 'not verified')
+        record('material deployment bundle configured', 'pass' if v2['bundled_recovery'] is True and manifest['day'] in v2['bundled_days'] else 'not verified')
         record('runner can read exact public material source', 'pass' if v2['runner_source']['manifest_matches'] else 'not verified')
         # Match approved public IDs AND titles, not merely the number of catalog entries.
         v2['public_verified'] = all(any(g['id']==m['id'] and g['title']==m['kit']['title'] for g in cat['goods']) for m in manifest['materials'])

@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "topic": "AI副业与出海",
+      "priority": 1,
+      "sections": [
+        "常用资源清单",
+        "兼职",
+        "副业",
+        "出海"
+      ],
+      "cadence": "weekly"
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "topic": "独立开发与商业化",
+      "priority": 1,
+      "sections": [
+        "Case Studies",
+        "Tools",
+        "Posts",
+        "Specific Topics"
+      ],
+      "cadence": "weekly"
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "topic": "开源变现",
+      "priority": 1,
+      "sections": [
+        "真实开源变现案例库",
+        "程序员副业变现体系",
+        "变现工具资源清单"
+      ],
+      "cadence": "weekly"
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "topic": "独立开发项目",
+      "priority": 1,
+      "sections": [
+        "SaaS / 工具类",
+        "开源项目变现",
+        "AI / ChatGPT 工具",
+        "浏览器插件",
+        "模板 / 主题"
+      ],
+      "cadence": "weekly"
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "topic": "免费基础设施",
+      "priority": 1,
+      "sections": [
+        "Major Cloud Providers",
+        "Generative AI",
+        "Domain",
+        "DNS",
+        "IaaS",
+        "BaaS",
+        "Storage",
+        "CI and CD",
+        "Web Hosting"
+      ],
+      "cadence": "daily"
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "topic": "副业导航",
+      "priority": 2,
+      "sections": [],
+      "cadence": "weekly"
+    },
+    {
+      "repo": "xukeek/hackernews-side-projects",
+      "topic": "副业案例数据",
+      "priority": 2,
+      "sections": [],
+      "cadence": "weekly"
+    }
+  ]
+}

@@ -92,7 +92,10 @@ def review_queue(snapshots):
                 continue
             source=row.get("source") or row.get("url")
             https(source)
-            if len(source)>1000 or signals(source):
+            parsed=urlsplit(source)
+            canonical_post=parsed.hostname=="x.com" and re.fullmatch(r"/i/web/status/[0-9]{1,22}",parsed.path) and not parsed.query
+            pinned_github=parsed.hostname=="github.com" and re.search(r"/blob/[0-9a-f]{40}/",parsed.path) and not parsed.query
+            if len(source)>1000 or (signals(source) and not (canonical_post or pinned_github)):
                 continue
             current=entries.setdefault(source,{"source":source,"title":str(row.get("title") or "")[:120],"referral_hints":[],"state":"needs-program-review","commission_verified":None})
             current["referral_hints"]=sorted(set(current["referral_hints"]+hints))

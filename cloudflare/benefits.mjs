@@ -18,6 +18,7 @@ export function validateBenefit(d,t=now()){
 async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
 // Agent submissions remain in a separate private queue; no research call can activate a benefit.
 export async function initBenefitDrafts(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_drafts(id TEXT PRIMARY KEY,payload TEXT NOT NULL,created INTEGER NOT NULL)").run()}
+async function initBenefitReviews(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_draft_reviews(id TEXT PRIMARY KEY,decision TEXT NOT NULL,note TEXT NOT NULL,public_id TEXT,reviewed INTEGER NOT NULL)").run()}
 export function normalizeBenefitDraft(d,t=now()){
   if(d.state!=='review-required'||d.published!==false||d.reviewed!==false||d.promoted!==false||typeof d.id!=='string'||!(/^[a-z0-9][a-z0-9-]{0,79}$/).test(d.id))throw Error('draft');
   if(!Array.isArray(d.missing)||d.missing.length>12||d.missing.some(x=>typeof x!=='string'||!x.trim()||x.length>200)||!Array.isArray(d.evidence)||d.evidence.length>12)throw Error('evidence');
@@ -48,14 +49,15 @@ export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
  if(path==='/api/admin/benefits/drafts'&&method==='GET'){
   try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
   await initBenefitDrafts(db);
-  const rows=(await q(db,"SELECT id,payload,created FROM sf_benefit_drafts ORDER BY created DESC,id LIMIT 51 OFFSET ?",offset).all()).results;
-  return json({items:rows.slice(0,50).map(x=>({id:x.id,created:x.created,...JSON.parse(x.payload)})),next_offset:rows.length>50?offset+50:null});
+  await initBenefitReviews(db);
+  const rows=(await q(db,"SELECT d.id,d.payload,d.created,r.decision,r.public_id,r.reviewed AS reviewed_at FROM sf_benefit_drafts d LEFT JOIN sf_benefit_draft_reviews r ON r.id=d.id ORDER BY d.created DESC,d.id LIMIT 51 OFFSET ?",offset).all()).results;
+  return json({items:rows.slice(0,50).map(x=>({id:x.id,created:x.created,...JSON.parse(x.payload),decision:x.decision,public_id:x.public_id,reviewed_at:x.reviewed_at})),next_offset:rows.length>50?offset+50:null});
  }
  await init(db);
  if(path==='/api/admin/benefits/drafts/review'&&method==='POST'){
   if(typeof d?.id!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(d.id)||!['approve','reject'].includes(d.decision)||typeof d.note!=='string'||d.note.trim().length<10||d.note.length>1000)return json({error:'须填写审核决定和依据'},400);
   await initBenefitDrafts(db);
-  await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_draft_reviews(id TEXT PRIMARY KEY,decision TEXT NOT NULL,note TEXT NOT NULL,public_id TEXT,reviewed INTEGER NOT NULL)").run();
+  await initBenefitReviews(db);
   const draft=await q(db,'SELECT payload FROM sf_benefit_drafts WHERE id=?',d.id).first();
   if(!draft)return json({error:'待审候选不存在'},404);
   const prior=await q(db,'SELECT decision,public_id FROM sf_benefit_draft_reviews WHERE id=?',d.id).first();
@@ -66,7 +68,8 @@ export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
   }
   const raw=JSON.parse(draft.payload);
   if(!['source_checked','conditions_checked','rights_checked','quality_checked'].every(k=>d[k]===true)||!Array.isArray(d.resolved)||!raw.missing.every(x=>d.resolved.includes(x)))return json({error:'请核对官方来源、领取条件、许可、质量并解决全部待核验项'},400);
-  let b;try{b=validateBenefit({...raw,reviewed:true,promoted:false},t)}catch(e){return json({error:e.message},400)}
+  // Preserve the original draft and allow the operator to record verified conditions instead of publishing stale uncertainty.
+  let b;try{b=validateBenefit({...raw,...(d.conditions!==undefined?{conditions:d.conditions}:{}),reviewed:true,promoted:false},t)}catch(e){return json({error:e.message},400)}
   const id=crypto.randomUUID();
   const result=await db.batch([
    q(db,"INSERT INTO sf_benefits SELECT ?,?,?,?,?,?,?,?,?,?,?,1 WHERE NOT EXISTS(SELECT 1 FROM sf_benefit_draft_reviews WHERE id=?) AND NOT EXISTS(SELECT 1 FROM sf_benefits WHERE source=? AND title=?)",id,b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,t,d.id,b.source,b.title),

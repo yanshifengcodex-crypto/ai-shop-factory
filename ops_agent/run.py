@@ -16,7 +16,26 @@ GITHUB_SEARCHES = (
     ("免费基础设施", 'free-for-dev in:name archived:false is:public'),
     ("自托管与云盘", 'topic:self-hosted topic:file-sharing archived:false is:public'),
 )
-X_QUERY = '("免费域名" OR "免费服务器" OR "免费网盘" OR "free domain" OR "free VPS" OR "free cloud storage") has:links -is:retweet -is:reply'
+X_FREE_TERMS = ("免费域名", "免费服务器", "免费网盘", "free domain", "free VPS", "free cloud storage")
+X_SIDE_TERMS = ("副业案例", "副业复盘", "独立开发", "独立开发复盘", "side project", "indie hacker", "build in public", "micro saas")
+X_TOPICS = ("all", "side-projects", "free-resources")
+
+
+def x_query(topic):
+    free = "(" + " OR ".join(f'"{term}"' for term in X_FREE_TERMS) + ") has:links"
+    side = "(" + " OR ".join(f'"{term}"' for term in X_SIDE_TERMS) + ")"
+    expression = {"all": f"(({free}) OR {side})", "side-projects": side, "free-resources": free}[topic]
+    return expression + " -is:retweet -is:reply"
+
+
+def x_http_reason(code):
+    return {
+        400: "invalid-search-query",
+        401: "invalid-app-bearer-token",
+        402: "check-api-credits",
+        403: "check-project-search-access",
+        429: "search-rate-or-usage-limit",
+    }.get(code, "provider-request-failed")
 MAX_RESPONSE = 512 * 1024
 
 
@@ -75,9 +94,9 @@ def linked_pages(entry):
     return pages
 
 
-def x_leads(token):
+def x_leads(token, topic="all"):
     payload = get_json("https://api.x.com/2/tweets/search/recent", {
-        "query": X_QUERY, "max_results": 10, "tweet.fields": "created_at,entities"
+        "query": x_query(topic), "max_results": 10, "tweet.fields": "created_at,entities"
     }, token)
     if "errors" in payload and not payload.get("data"):
         raise ValueError("X returned errors")
@@ -86,18 +105,23 @@ def x_leads(token):
         key = entry.get("id", "")
         if not re.fullmatch(r"[0-9]{1,22}", key):
             continue
-        text = " ".join(entry.get("text", "").split())
+        text = " ".join(entry.get("text", "").split()).casefold()
+        free = [term for term in X_FREE_TERMS if term.casefold() in text]
+        side = [term for term in X_SIDE_TERMS if term.casefold() in text]
+        if not free and not side:
+            continue
+        label = "免费基础设施" if free else "副业案例"
         rows.append({
-            "channel": "x", "kind": "other", "topic": "免费基础设施",
-            "title": ("X 免费资源线索 · " + key)[:120], "url": "https://x.com/i/web/status/" + key,
+            "channel": "x", "kind": "other", "topic": label,
+            "title": "X " + label + "线索 · " + key, "url": "https://x.com/i/web/status/" + key,
             "posted_at": entry.get("created_at"),
             "linked_pages_for_review": linked_pages(entry),
-            "matched_terms": [term for term in ("域名", "服务器", "网盘", "domain", "vps", "cloud storage") if term in text.lower()],
+            "matched_terms": free + side,
         })
     return rows
 
 
-def run(output, source="all"):
+def run(output, source="all", x_topic="all", sync=True):
     rows, status = [], {}
     for label, query in GITHUB_SEARCHES if source in ("all", "github") else ():
         try:
@@ -107,18 +131,21 @@ def run(output, source="all"):
         except (HTTPError, OSError, ValueError, KeyError) as error:
             status["github:" + label] = {"state": "unavailable", "http_status": getattr(error, "code", None)}
 
-    x_token = os.environ.get("X_BEARER_TOKEN", "")
-    if source == "github":
-        pass
-    elif os.environ.get("SIDEDO_ENABLE_X") == "1" and x_token:
-        try:
-            found = x_leads(x_token)
-            rows.extend(found)
-            status["x"] = {"state": "completed", "count": len(found)}
-        except (HTTPError, OSError, ValueError, KeyError) as error:
-            status["x"] = {"state": "unavailable", "http_status": getattr(error, "code", None)}
-    else:
-        status["x"] = {"state": "disabled", "reason": "requires official access and explicit enablement"}
+    if source in ("all", "x"):
+        x_token = os.environ.get("X_BEARER_TOKEN", "").strip()
+        if not x_token:
+            status["x"] = {"state": "not-configured", "reason": "missing-app-bearer-token"}
+        elif os.environ.get("SIDEDO_ENABLE_X") != "1":
+            status["x"] = {"state": "disabled", "reason": "enable-only-after-credit-approval"}
+        else:
+            try:
+                found = x_leads(x_token, x_topic)
+                rows.extend(found)
+                status["x"] = {"state": "completed", "topic": x_topic, "count": len(found)}
+            except HTTPError as error:
+                status["x"] = {"state": "unavailable", "http_status": error.code, "reason": x_http_reason(error.code)}
+            except (OSError, ValueError, KeyError):
+                status["x"] = {"state": "unavailable", "reason": "network-or-provider-response-failed"}
 
     # Interleave topic batches in the operator queue so one topic cannot crowd out the others.
     buckets = {}
@@ -139,8 +166,8 @@ def run(output, source="all"):
     }
 
     origin, secret = os.environ.get("SHOP_SYNC_ORIGIN"), os.environ.get("SHOP_RESEARCH_TOKEN")
-    report["inbox"] = {"state": "not-configured"}
-    if origin and secret and candidates:
+    report["inbox"] = {"state": "not-configured" if sync else "skipped"}
+    if sync and origin and secret and candidates:
         try:
             if not 32 <= len(secret) <= 256:
                 raise ValueError("invalid credential")
@@ -160,5 +187,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--source", choices=("all", "github", "x"), default="all")
+    parser.add_argument("--x-topic", choices=X_TOPICS, default="all")
+    parser.add_argument("--no-sync", action="store_true", help="Keep results as a local review artifact")
     args = parser.parse_args()
-    raise SystemExit(0 if run(args.output, args.source) else 1)
+    raise SystemExit(0 if run(args.output, args.source, args.x_topic, not args.no_sync) else 1)

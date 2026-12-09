@@ -1,6 +1,17 @@
 name: SideDo research agent
 on:
   workflow_dispatch:
+    inputs:
+      source:
+        description: "Source to validate"
+        type: choice
+        options: [x, github, all]
+        default: x
+      x_topic:
+        description: "X search topic"
+        type: choice
+        options: [all, side-projects, free-resources]
+        default: all
 permissions:
   contents: read
 concurrency:
@@ -12,14 +23,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Collect from public APIs and queue sources for review
+      - name: Validate public API access and collect review candidates
         env:
           GH_TOKEN: ${{ github.token }}
           SIDEDO_ENABLE_X: ${{ vars.SIDEDO_ENABLE_X }}
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-          SHOP_SYNC_ORIGIN: ${{ vars.SHOP_SYNC_ORIGIN }}
-          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
-        run: python3 -m ops_agent.run --output research-agent-output/candidates.json
+          SOURCE: ${{ inputs.source }}
+          X_TOPIC: ${{ inputs.x_topic }}
+        run: python3 -m ops_agent.run --source "$SOURCE" --x-topic "$X_TOPIC" --no-sync --output research-agent-output/candidates.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

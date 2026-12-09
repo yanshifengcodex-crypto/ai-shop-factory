@@ -75,6 +75,38 @@ with sync_playwright() as p:
         assert all(cat.get(flag) is True for flag in ('email_auth_ready', 'email_delete_ready', 'registration_open'))
     print('Actual provider flags', report['provider_flags'], flush=True)
     record('public catalog and API')
+    # Production Skill acceptance: never count local database tests or GitHub files as live ingestion.
+    inbox = json.loads(Path('docs/ops-agent/inbox/2026-12-09.json').read_text(encoding='utf-8'))
+    target_day = inbox['day']
+    skill = {'day': target_day, 'status_http': None, 'receipt': None, 'expected': {}, 'public_matches': {}}
+    try:
+        status = req.get('/api/editorial/skill-status', max_redirects=0)
+        skill['status_http'] = status.status
+        if status.ok:
+            payload = status.json()
+            skill['enabled'] = payload.get('enabled') is True
+            skill['schedule_utc'] = payload.get('schedule_utc')
+            skill['receipt'] = next((r for r in payload.get('runs', []) if r.get('day') == target_day), None)
+    except Exception as error:
+        skill['status_error'] = type(error).__name__
+    editorial_items = req.get('/api/editorial').json()['items']
+    benefit_items = req.get('/api/benefits').json()['items']
+    goods_items = cat['goods']
+    skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}
+    skill['expected'] = {'editorial':len(inbox['editorial']),'benefits':len(inbox['benefits']),'materials':int(inbox['material'] is not None)}
+    skill['public_matches'] = {
+        'editorial': [x['title'] for x in inbox['editorial'] if any(y['title']==x['title'] and y['source']==x['source'] for y in editorial_items)],
+        'benefits': [x['title'] for x in inbox['benefits'] if any(y['title']==x['title'] and y['source']==x['source'] for y in benefit_items)],
+        'materials': [x['title'] for x in goods_items if inbox['material'] and x['id']==inbox['material']['id'] and x['title']==inbox['material']['kit']['title']],
+    }
+    receipt = skill['receipt'] or {}
+    skill['database_verified'] = (skill['status_http']==200 and skill.get('enabled') is True and receipt.get('state')=='stored-draft' and all(receipt.get(k)==n for k,n in skill['expected'].items()))
+    skill['public_verified'] = all(len(skill['public_matches'][k])==n for k,n in skill['expected'].items())
+    report['skill_production'] = skill
+    (DEST/'skill-production.json').write_text(json.dumps(skill,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('SKILL PRODUCTION ACCEPTANCE',json.dumps(skill,ensure_ascii=False),flush=True)
+    record('Skill production database receipt', 'pass' if skill['database_verified'] else 'not verified')
+    record('Skill production published content', 'pass' if skill['public_verified'] else 'not verified')
     published_materials = cat['goods']
     if published_materials:
         material = published_materials[0]

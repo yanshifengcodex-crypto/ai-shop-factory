@@ -487,8 +487,8 @@ def main():
         a.locator('[data-goods-filter="claimed"]').click()
         expect(a.locator('#goodsCards .card')).to_have_count(1)
         expect(a.locator('#goodsCards .sf-kit-state')).to_have_text('已领取')
-        # V2 adds an online reader alongside the two existing download actions.
-        expect(a.locator('#goodsCards .sf-kit-downloads button')).to_have_count(3)
+        # V1.2 exposes online reader plus MD, CSV and versioned ZIP.
+        expect(a.locator('#goodsCards .sf-kit-downloads button')).to_have_count(4)
         expect(card.get_by_role('button',name='下载使用指南 (.md)',exact=True)).to_be_visible()
         expect(card.get_by_role('button',name='下载行动表格 (.csv)',exact=True)).to_be_visible()
         card.get_by_role('button',name='在线阅读',exact=True).click()
@@ -523,6 +523,19 @@ def main():
         assert csv_download.value.suggested_filename.endswith('.csv')
         assert '行动事项' in csv_download.value.path().read_text(encoding='utf-8-sig')
         expect(a.locator('#goodsMsg')).to_contain_text('已请求下载')
+        # Verify the actual browser download using Python's independent ZIP implementation.
+        import zipfile, json
+        with a.expect_download() as zip_download:
+            card.get_by_role('button',name='下载完整资料包 (.zip)',exact=True).click()
+        assert zip_download.value.suggested_filename.endswith('.zip')
+        with zipfile.ZipFile(zip_download.value.path()) as archive:
+            assert archive.testzip() is None
+            assert set(archive.namelist())=={'guide.md','actions.csv','manifest.json'}
+            assert archive.read('guide.md')==guide_download.value.path().read_bytes()
+            assert archive.read('actions.csv')==csv_download.value.path().read_bytes()
+            assert json.loads(archive.read('manifest.json'))['id']==kit
+        expect(a.locator('#goodsMsg')).to_contain_text('完整资料包')
+        print('PASS original kit actual ZIP download and independent unzip/CRC validation')
         # A separate browser has no access to the first account's resources.
         anonymous=browser.new_page()
         assert anonymous.request.get(BASE+'/api/customer/me').status==401

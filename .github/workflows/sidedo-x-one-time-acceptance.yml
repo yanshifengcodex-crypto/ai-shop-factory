@@ -24,3 +24,5 @@ jobs:
           retention-days: 7
 
 # Fresh run to read the repository's current secret configuration.
+
+# Verify credentials after operator configuration.

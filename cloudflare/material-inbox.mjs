@@ -4,6 +4,19 @@ import {initGoods,validateKit} from './goods.mjs';
 import {initLibrary,validateCollection} from './library.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/';
+// Same public repository/path via GitHub's official Contents API, raw media type.
+const FALLBACK='https://api.github.com/repos/yanshifengcodex-crypto/ai-shop-factory/contents/docs/ops-agent/material-inbox/';
+async function fetchMaterial(day,fetcher){
+ const request=(url,accept)=>fetcher(url,{headers:{Accept:accept,'User-Agent':'SideDo-material-inbox'},redirect:'error',signal:AbortSignal.timeout(6000)});
+ let first;
+ try{first=await request(BASE+day+'.json','application/json')}catch{console.warn('material-inbox',day,'raw-transport-failed')}
+ // Do not switch endpoints on missing/permission/rate-limit responses or invalid content.
+ // Only network/5xx failure warrants one alternate, fixed-origin request.
+ if(first&&first.status<500)return first;
+ if(first)await first.body?.cancel().catch(()=>{});
+ console.warn('material-inbox',day,'official-contents-fallback');
+ return request(FALLBACK+day+'.json?ref=main','application/vnd.github.raw+json');
+}
 export const MATERIAL_INBOX_CRON='47 0-15 * * *';
 const MAX=65536,DAY=86400000;
 // Fixed public diagnostic codes only. Never store raw exceptions, response bodies or URLs.
@@ -102,7 +115,7 @@ export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch){
   if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});continue}
   let state='source-unavailable',res;
   try{
-   res=await fetcher(BASE+day+'.json',{headers:{Accept:'application/json','User-Agent':'SideDo-material-inbox'},redirect:'error',signal:AbortSignal.timeout(12000)});
+   res=await fetchMaterial(day,fetcher);
    if(res.status===404){state='missing';await res.body?.cancel().catch(()=>{})}
    else if(!res.ok){state=res.status===403?'source-http-403':res.status===429?'source-http-429':'source-http-error';await res.body?.cancel().catch(()=>{})}
    else{
@@ -123,7 +136,7 @@ export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch){
 export async function materialInboxStatus(db,env,json){
  await init(db);
  const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
- return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:1,independent_schedule_utc:MATERIAL_INBOX_CRON,runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
+ return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,independent_schedule_utc:MATERIAL_INBOX_CRON,runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }
 export async function materialEvidence(db,gid){
  await init(db);

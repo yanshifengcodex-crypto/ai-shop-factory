@@ -1338,6 +1338,44 @@ test('independent material cron can run without initializing editorial or PDF co
   const rows=(await DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'sf_%'").all()).results;
   assert.equal(rows.length,0);
   const status=await (await worker.fetch(new Request(url+'/api/editorial/material-status'),{DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'})).json();
-  assert.equal(status.diagnostics_revision,1);assert.equal(status.independent_schedule_utc,'47 0-15 * * *');
+  assert.equal(status.diagnostics_revision,2);assert.equal(status.independent_schedule_utc,'47 0-15 * * *');
+ }finally{DB.close()}
+});
+
+test('material transport uses only fixed official alternate on transport/5xx and preserves review gates',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:47:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'};
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8'),seen=[];
+ try{
+  const result=await pullMaterialInbox(DB,env,now,async (endpoint,options)=>{
+   seen.push(endpoint);assert.equal(options.redirect,'error');
+   if(endpoint.includes('2026-12-08'))return new Response(null,{status:404});
+   if(endpoint.startsWith('https://raw.githubusercontent.com/'))throw Error('test transport outage');
+   assert.equal(endpoint,'https://api.github.com/repos/yanshifengcodex-crypto/ai-shop-factory/contents/docs/ops-agent/material-inbox/2026-12-09.json?ref=main');
+   assert.equal(options.headers.Accept,'application/vnd.github.raw+json');
+   return new Response(raw);
+  });
+  assert.equal(result.runs[0].state,'stored-draft');
+  assert.equal(result.runs[0].sources,5);assert.equal(result.runs[0].materials,2);
+  assert.equal(seen.length,3);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json()).goods.length,0);
+  const duplicate=await pullMaterialInbox(DB,env,now,async endpoint=>{assert.ok(endpoint.includes('2026-12-08'));return new Response(null,{status:404})});
+  assert.equal(duplicate.runs[0].duplicate,true);
+ }finally{DB.close()}
+});
+test('published material exposes every approved guide section and action row without login but not private attachments',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},id=crypto.randomUUID();
+ const admin=(path,data)=>worker.fetch(new Request(url+'/api/admin/goods/'+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+ const kit=validateKit(makeKit('旅行行李'));
+ try{
+  assert.equal((await admin('draft',{id,kit})).status,201);
+  assert.equal((await worker.fetch(new Request(url+'/p/'+id),env)).status,404);
+  assert.equal((await admin('publish',{id,version:1,original:true,quality:true,claims:true,platform:true})).status,200);
+  const page=await worker.fetch(new Request(url+'/p/'+id),env);assert.equal(page.status,200);
+  const html=await page.text();assert.match(html,/完整实操指南/);
+  for(const section of kit.sections){assert.ok(html.includes(section.heading));assert.ok(html.includes(section.body))}
+  for(const row of kit.rows)assert.ok(html.includes(row[1]));
+  assert.ok(!html.includes('前两节预览'));
+  const guest=await worker.fetch(new Request(url+'/api/customer/goods-download',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({id,format:'zip'})}),env);
+  assert.equal(guest.status,401);
  }finally{DB.close()}
 });

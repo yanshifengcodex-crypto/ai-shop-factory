@@ -1,6 +1,7 @@
 """Public release verification. Read-only guest plus one isolated, cleaned-up legacy test account."""
 import json
 import re
+import sys
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -131,12 +132,12 @@ with sync_playwright() as p:
         assert status.get('enabled') is True and status.get('schema_version') == 2
         receipt = next((r for r in status['runs'] if r['day'] == manifest['day']), None)
         expected = {'sources':len(manifest['sources']), 'materials':len(manifest['materials']), 'awaiting_files':len(manifest['collections'])}
-        v2 = {'receipt':receipt, 'expected':expected, 'database_verified':bool(receipt and receipt['state']=='stored-draft' and all(receipt.get(k)==v for k,v in expected.items())), 'public_titles':[g['title'] for g in cat['goods'] if g['id'] in {m['id'] for m in manifest['materials']}], 'note':'New V1.2 content remains draft until independent review; missing receipt is not a production import pass.'}
+        v2 = {'receipt':receipt, 'expected':expected, 'database_verified':bool(receipt and receipt['state']=='stored-draft' and receipt.get('skipped')==0 and all(receipt.get(k)==v for k,v in expected.items())), 'public_titles':[g['title'] for g in cat['goods'] if g['id'] in {m['id'] for m in manifest['materials']}], 'note':'New V1.2 content remains draft until independent review; missing receipt is not a production import pass.'}
         # Read-only source probe from the CI runner, distinct from Worker-side transport.
         # Never log a response body or assume runner reachability proves Worker reachability.
         v2['diagnostics_revision'] = status.get('diagnostics_revision')
         v2['independent_schedule_utc'] = status.get('independent_schedule_utc')
-        v2['diagnostics_deployed'] = (v2['diagnostics_revision'] == 1 and v2['independent_schedule_utc'] == '47 0-15 * * *')
+        v2['diagnostics_deployed'] = (v2['diagnostics_revision'] == 2 and v2['independent_schedule_utc'] == '47 0-15 * * *')
         raw_source = 'https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/2026-12-09.json'
         try:
             probe = req.get(raw_source, max_redirects=0, timeout=12000)
@@ -145,6 +146,9 @@ with sync_playwright() as p:
             v2['runner_source'] = {'error_type': type(error).__name__, 'manifest_matches': False}
         record('material diagnostics deployed', 'pass' if v2['diagnostics_deployed'] else 'not verified')
         record('runner can read exact public material source', 'pass' if v2['runner_source']['manifest_matches'] else 'not verified')
+        # Match approved public IDs AND titles, not merely the number of catalog entries.
+        v2['public_verified'] = all(any(g['id']==m['id'] and g['title']==m['kit']['title'] for g in cat['goods']) for m in manifest['materials'])
+        v2['business_state'] = ('not-ingested' if not v2['database_verified'] else 'awaiting-review-or-publication' if not v2['public_verified'] else 'diagnostics-not-verified' if not v2['diagnostics_deployed'] else 'passed')
         report['material_v2'] = v2
         (DEST/'material-production.json').write_text(json.dumps(v2,ensure_ascii=False,indent=2),encoding='utf-8')
         print('MATERIAL V1.2 PRODUCTION',json.dumps(v2,ensure_ascii=False),flush=True)
@@ -152,6 +156,7 @@ with sync_playwright() as p:
         assert req.post('/api/admin/material-inbox/sync',data={'confirm':True},headers={'Origin':BASE}).status == 401
         assert req.get('/api/admin/goods').status == 401
         record('material sync and draft review protected from guests')
+        record('independent content acceptance',v2['business_state'])
     if EXPECT_PDF_REVIEW:
         response = req.get('/api/editorial/pdf-status')
         assert response.ok, ('pdf collection status', response.status)
@@ -319,3 +324,11 @@ with sync_playwright() as p:
         (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 assert len(report['pages'])==27
 print('PASS all 27 route observations; external email and payment not exercised.',flush=True)
+# Availability and business acceptance are independent results. The default release
+# gate fails closed after preserving the route evidence and screenshots.
+if EXPECT_MATERIAL_INBOX:
+    state=report.get('material_v2',{}).get('business_state','not-verified')
+    print('CONTENT BUSINESS GATE',state,flush=True)
+    if state!='passed' and '--availability-only' not in sys.argv:
+        raise SystemExit('Content acceptance not passed: '+state+'; inspect material-production.json')
+

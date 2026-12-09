@@ -1,5 +1,8 @@
 # AI Shop Factory｜项目完整交接
 
+> **2026-12-09 21:21 审计修复首轮**：AUD-001 固定官方 GitHub Contents raw 备用读取（仅请求异常/5xx，403/429/404 不切换；依然待审、校验及幂等），诊断版本2；根因与实际 D1 5/2/0 仍待生产验证。AUD-002 公网 smoke 保存路由和业务证据后默认严格判定资料实际入库及公开匹配，失败不再默认为通过；`--availability-only` 仅基础检查。AUD-003 已审核资料详情改为完整站内指南和行动表，附件自愿领取，下载/网盘授权边界不变。新增本地夹具回归，真实 CI、生产部署、独立审核、10人实测、邮箱正向仍待核验。没有外部经营授权、生产数据库写入或新增收费资源。
+
+
 > **2026-12-09 21:10 10类用户验收（部分完成）**：依据生产公网日志 [48304802908](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48304802908/job/148306277667)，20:45真实回执首批4条已发布，独立资料0/5来源、0/2草稿仍source-unavailable；新版诊断及47分Cron配置已读回，但实际执行未验证。当前网页/容器DNS/浏览器连接阻塞，10独立画像新实测0/10，不能打分。五份审计文档见 [体验报告](audit/USER_EXPERIENCE_REPORT.md)、[问题清单](audit/ISSUE_REGISTER.md)、[内容专项](audit/CONTENT_AUTOMATION_AUDIT.md)、[开发计划](audit/PRODUCT_OPTIMIZATION_PLAN.md)、[画像脚本](audit/USER_PERSONA_PROFILES.md)。本轮仅文档，不改产品；优先修真实入库和业务验收门、邮箱/交付正向及真实浏览器验收，外部授权经营轨独立。历史27/27路由通过并不代表完整业务通过。
 
 

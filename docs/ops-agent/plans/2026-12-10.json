@@ -8,7 +8,8 @@
     "已有首批真实发布1情报、2福利、1资料；不是日常自动同步证据。",
     "真实 n8n 资源包已构建和读回，未运行 n8n、未上传网盘。尚无自有邀新链接或收益凭证。",
     "2026-12-09 21:47 真实独立资料 Cron 使用部署内置清单完成5/5来源、2/2待审资料，仍待合法发布；远程读取仍失败。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316128418/job/148345884645 。",
-    "2026-12-09 21:51–21:52 十独立合成游客画像实际公网40/40功能通过，5个意图零匹配（零成本、学生、n8n、免费API、小红书）；非真实用户需求数量或转化。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595 。"
+    "2026-12-09 21:51–21:52 十独立合成游客画像实际公网40/40功能通过，5个意图零匹配（零成本、学生、n8n、免费API、小红书）；非真实用户需求数量或转化。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595 。",
+    "2026-12-09 22:26 r15 第六轮真实生产画像85/85通过；5个原词直接匹配，零成本仅2条有条件相关方案，4个原词无匹配。官方学生福利及免费API预研已保存，非定时任务结果。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48323413891/job/148371856808 。"
   ],
   "tasks": [
     {
@@ -48,7 +49,9 @@
       "sources": [
         "https://github.com/pushbuild/n8n-automation-templates/tree/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter",
         "https://github.com/yanshifengcodex-crypto/ai-shop-factory/tree/main/docs/ops-agent/drive-bundles/n8n-automation-starter-v1",
-        "https://docs.n8n.io/sustainable-use-license/"
+        "https://docs.n8n.io/sustainable-use-license/",
+        "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
+        "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
       ],
       "deliverable": "已核验实操页面草稿、资源清单、授权网盘交付准备及实际回执（若具备授权）。",
       "acceptance": "站内说明独立有用，保留原始许可，网盘链接只在真实上传下载校验后登记。",
@@ -76,7 +79,11 @@
       "hypothesis": "合成画像检索缺口可能提示目录覆盖或检索词不足，尚无真实付费或用户需求证据。",
       "sources": [
         "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595",
-        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/audit/PERSONA_SEARCH_GAPS_20261209.md"
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/audit/PERSONA_SEARCH_GAPS_20261209.md",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-09-persona-gap-preflight.md",
+        "https://education.github.com/pack",
+        "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+        "https://ai.google.dev/gemini-api/docs/pricing"
       ],
       "deliverable": "区分检索词问题和缺内容；提供真实来源、成本、限制可复核的原创实操或福利候选，或记录无合格内容。",
       "acceptance": "实际官方证据、可执行任务、资格费用授权清楚；发布后用原始意图复查，不靠宽泛同义词凑命中。",

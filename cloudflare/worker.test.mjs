@@ -1416,20 +1416,26 @@ test('material attempt evidence distinguishes Cron, failed transport, recovery a
 
 test('deployment snapshot is exact repository bytes and imports pending material without external transport',async()=>{
  const {BUNDLED_MATERIALS}=await import('./material-bundled.mjs');
- const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8');
- assert.equal(BUNDLED_MATERIALS['2026-12-09'],raw);
- const DB=openDB(':memory:'),now=Date.parse('2026-12-09T13:47:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1',SHOP_MATERIAL_BUNDLED_RECOVERY:'1'};
+ const days=Object.keys(BUNDLED_MATERIALS).sort();
+ assert.ok(days.length>0&&days.length<=7);
+ for(const day of days){
+  assert.equal(BUNDLED_MATERIALS[day],readFileSync(new URL('../docs/ops-agent/material-inbox/'+day+'.json',import.meta.url),'utf8'));
+  validateMaterialInbox(JSON.parse(BUNDLED_MATERIALS[day]),day);
+ }
+ const day=days.at(-1),pack=JSON.parse(BUNDLED_MATERIALS[day]),now=Date.parse(day+'T13:47:00Z');
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1',SHOP_MATERIAL_BUNDLED_RECOVERY:'1'};
  let fetches=0;
  try{
-  const result=await pullMaterialInbox(DB,env,now,async()=>{fetches++;throw Error('offline')},'2026-12-09','cron-independent');
-  assert.equal(fetches,0);assert.equal(result.runs[0].state,'stored-draft');assert.equal(result.runs[0].sources,5);assert.equal(result.runs[0].materials,2);
+  const result=await pullMaterialInbox(DB,env,now,async()=>{fetches++;throw Error('offline')},day,'cron-independent');
+  assert.equal(fetches,0);assert.equal(result.runs[0].state,pack.sources.length+pack.materials.length+pack.collections.length?'stored-draft':'no-qualified-content');
+  assert.equal(result.runs[0].sources,pack.sources.length);assert.equal(result.runs[0].materials,pack.materials.length);assert.equal(result.runs[0].awaiting_files,pack.collections.length);
   const status=await (await worker.fetch(new Request(url+'/api/editorial/material-status'),env)).json();
   assert.equal(status.bundled_recovery,true);assert.equal(status.attempts[0].transport,'deployment-bundle');
   assert.equal((await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json()).goods.length,0);
-  const retry=await pullMaterialInbox(DB,env,now,async()=>{fetches++;throw Error('offline')},'2026-12-09','manual');
+  const retry=await pullMaterialInbox(DB,env,now,async()=>{fetches++;throw Error('offline')},day,'manual');
   assert.equal(retry.runs[0].duplicate,true);assert.equal(fetches,0);
-  // Future dates not included in the deployment still use the original dynamic transport.
-  await pullMaterialInbox(DB,env,Date.parse('2026-12-10T04:00:00Z'),async()=>{fetches++;return new Response(null,{status:404})},'2026-12-10','cron-independent');
+  const future=now+86400000,nextDay=new Date(future).toISOString().slice(0,10);
+  await pullMaterialInbox(DB,env,future,async()=>{fetches++;return new Response(null,{status:404})},nextDay,'cron-independent');
   assert.equal(fetches,1);
  }finally{DB.close()}
 });

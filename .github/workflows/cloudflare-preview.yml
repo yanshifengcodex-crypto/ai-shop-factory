@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'cloudflare/**'
+      - 'docs/ops-agent/material-inbox/**'
       - '.github/workflows/cloudflare-preview.yml'
   pull_request:
     paths:
       - 'cloudflare/**'
+      - 'docs/ops-agent/material-inbox/**'
       - '.github/workflows/cloudflare-preview.yml'
 jobs:
   edge:
@@ -25,6 +27,8 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
+      - name: Build pending material snapshot from current checkout
+        run: node bundle-material-inbox.mjs
       - run: npm test
       - run: node --check public/app.js && node --check public/tracker.js && node --check public/store.js && node --check public/evolution.js && node --check public/operations.js && node --check public/insights.js && node --check public/goods-store.js && node --check public/goods-admin.js && node --check public/growth-admin.js && node --check public/ai-admin.js && node --check public/versions-admin.js && node --check public/cold-admin.js && node --check public/commerce-admin.js && node --check public/commerce-store.js
       - run: |

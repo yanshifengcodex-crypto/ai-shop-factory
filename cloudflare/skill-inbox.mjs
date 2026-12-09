@@ -3,7 +3,8 @@
 import {initEditorial,validateEditorial} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {initBenefitDrafts,normalizeBenefitDraft} from './benefits.mjs';
-export const SKILL_INBOX_CRON='37 1,7,13 * * *';
+// Hourly during the Beijing 08:37–23:37 window; completed receipts skip network reads.
+export const SKILL_INBOX_CRON='37 0-15 * * *';
 const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/inbox/';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const MAX=65536,DAY=86400000;

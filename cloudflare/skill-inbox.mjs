@@ -12,7 +12,7 @@ const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}
 async function hash(s){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('')}
 async function editorialId(x){const h=await hash(x.source+'\n'+x.title);return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-8'+h.slice(17,20)+'-'+h.slice(20,32)}
 function noSecrets(v){return !/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i.test(JSON.stringify(v))}
-function safeLink(v){const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|api.?key|credential|auth|referral|affiliate|invite|promo|^ref$|^aff$/i.test(k)))throw Error('unsafe-link');return u.href}
+function safeLink(v){const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||/\/(?:invite|referral|refer|affiliate|ref|r)(?:\/|$)/i.test(u.pathname)||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|api.?key|credential|auth|referral|affiliate|invite|promo|^ref$|^aff$|^via$|^coupon$/i.test(k)))throw Error('unsafe-link');return u.href}
 export function validateInbox(d,day,now=Date.now()){
  if(!d||d.schema_version!==1||d.day!==day||d.state!=='review-required'||d.published!==false||!noSecrets(d)||!Array.isArray(d.editorial)||d.editorial.length>3||!Array.isArray(d.benefits)||d.benefits.length>3||!(d.material===null||typeof d.material==='object'&&d.material!==null))throw Error('invalid-manifest');
  const editorial=d.editorial.map(x=>{
@@ -73,7 +73,7 @@ export async function importInbox(db,day,raw,now=Date.now()){
   checks.push({kind:'materials',query:q(db,'SELECT id FROM sf_goods WHERE id=? AND payload=?',id,payload)});
  }
  // Inserts and subsequent readbacks share the same D1 batch transaction.
- const results=await db.batch([...tasks,...checks.map(x=>x.query)]);
+ const results=tasks.length?await db.batch([...tasks,...checks.map(x=>x.query)]):[];
  const counts={editorial:0,benefits:0,materials:0};let skipped=0;
  checks.forEach((x,i)=>{if(results[tasks.length+i].results.length)counts[x.kind]++;else skipped++});
  const state=skipped?'partial':checks.length?'stored-draft':'no-qualified-content';
@@ -91,10 +91,10 @@ export async function pullSkillInbox(db,env,now=Date.now(),fetcher=fetch){
    const res=await fetcher(BASE+day+'.json',{headers:{Accept:'application/json','User-Agent':'SideDo-skill-inbox'},redirect:'error',signal:AbortSignal.timeout(12000)});
    const raw=await bounded(res);
    if(raw!==null){runs.push(await importInbox(db,day,raw,now));continue}
-   await q(db,"INSERT INTO sf_skill_inbox_runs VALUES(?,'','missing',?,0,0,0,0) ON CONFLICT(day) DO NOTHING",day,Math.floor(now/1000)).run();
+   await q(db,"INSERT INTO sf_skill_inbox_runs VALUES(?,'','missing',?,0,0,0,0) ON CONFLICT(day) DO UPDATE SET state=excluded.state,checked=excluded.checked WHERE sf_skill_inbox_runs.state IN ('missing','source-unavailable')",day,Math.floor(now/1000)).run();
    runs.push({day,state:'missing'});
   }catch{
-   await q(db,"INSERT INTO sf_skill_inbox_runs VALUES(?,'','source-unavailable',?,0,0,0,0) ON CONFLICT(day) DO NOTHING",day,Math.floor(now/1000)).run();
+   await q(db,"INSERT INTO sf_skill_inbox_runs VALUES(?,'','source-unavailable',?,0,0,0,0) ON CONFLICT(day) DO UPDATE SET state=excluded.state,checked=excluded.checked WHERE sf_skill_inbox_runs.state IN ('missing','source-unavailable')",day,Math.floor(now/1000)).run();
    runs.push({day,state:'source-unavailable'});
   }
  }

@@ -997,3 +997,52 @@ test('model agent editorial import accepts only unpublished pinned-source drafts
   assert.deepEqual((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items,[]);
  }finally{DB.close()}
 });
+
+import {importInbox,pullSkillInbox,validateInbox} from './skill-inbox.mjs';
+test('real Skill manifest imports into three private D1-compatible queues and operator review publishes',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_INBOX:'1'};
+ const now=Date.now()-86400000,day=new Date(now+8*3600000).toISOString().slice(0,10);
+ const pack={"schema_version":1,"day":"2026-12-09","state":"review-required","published":false,"editorial":[{"state":"review-required","published":false,"verified_revenue":null,"category":"guide","title":"别让副业网站和定时任务悄悄停摆","summary":"GitHub 免费资源清单提供监控工具线索；Better Stack 官方将免费可观测性定位于个人项目，Healthchecks.io 的 Hobbyist 计划提供20个任务。适合已发布个人网站或定时脚本的开发者练习，不能把个人免费计划视作收费客户项目的商用许可。","action":"先用自有测试项目列出网页HTTP状态、关键内容与任务成功回执。准备正常、漏跑、失败、无回执四组虚构样例，分别记录实际判断；在获得授权的监控账号内验证通知和恢复。预计准备30–60分钟，观察至少一个任务周期；符合免费资格时新增软件成本可为0。若无法可靠区分失败或没有维护责任人，暂停投入。","risk":"四组本地样例已通过，不代表第三方监控告警已验证。账户、地区、绑卡与商业许可仍待核实；心跳地址不得公开。未验证实际购买意愿和收益。","source":"https://github.com/ripienaar/free-for-dev/blob/5296e2a37363855a9d3842467482a5670bc0c5e0/README.md"}],"benefits":[{"id":"better-stack-personal-monitoring","title":"Better Stack 个人监控练习","provider":"Better Stack","category":"software","summary":"适合自有个人测试网站的可用性监控、任务心跳与状态页练习。","conditions":"官方定价将免费可观测性定位于个人项目；Uptime 产品页列出3分钟检查。不要把个人免费计划视作商业项目许可，账号、绑卡、续费、地区及具体额度尚待核对。","source":"https://betterstack.com/pricing?region=us_east","claim":"https://betterstack.com/uptime","expires":null,"reviewed":false,"promoted":false,"state":"review-required","published":false,"missing":["实际开户、绑卡及续费条件","地区与商业使用限制","实际监控及告警"],"evidence":["https://betterstack.com/uptime","https://betterstack.com/pricing?region=us_east"]},{"id":"healthchecks-hobbyist","title":"Healthchecks.io 定时任务监控","provider":"Healthchecks.io","category":"software","summary":"用于发现定时任务是否漏跑或超时，适合验证小型自动化工作流。","conditions":"Hobbyist 免费计划支持20个任务、每任务100条日志。付费计划与免费条件以官方为准；开户绑卡、地区及具体商业适用性待核实，未测试实际告警。","source":"https://healthchecks.io/pricing/","claim":"https://healthchecks.io/","expires":null,"reviewed":false,"promoted":false,"state":"review-required","published":false,"missing":["开户及绑卡、续费条件","地区与实际商业使用条件","真实告警测试"],"evidence":["https://healthchecks.io/docs/faq/","https://healthchecks.io/about/"]}],"material":{"id":"182d342d-b2e0-4e74-a063-c39863473380","state":"review-required","published":false,"kit":{"title":"轻量网站与任务监控验收表","summary":"面向个人网站和自动化脚本维护者，用虚构样例区分成功、失败、漏跑和无回执，建立可重复验证的监控交付清单。","sections":[{"heading":"先定义监控对象","body":"只选择有权测试的个人网站和一项固定间隔的本地任务。列出预期状态、关键产物、运行间隔、宽限时间与处理责任人。已有设备且符合免费计划时，预计新增软件成本为0，准备30–60分钟，另需观察一个运行周期。"},{"heading":"可复制字段模板","body":"复制 CSV 表头：任务,间隔分钟,宽限分钟,最近回执距今分钟,回执状态,预期判断,实际判断。可另加处理人、恢复时间和证据。心跳链接属于私密凭据，不提交仓库。"},{"heading":"四组虚构样例","body":"正常：30分钟间隔、5分钟宽限、10分钟前成功；漏跑：40分钟前成功；失败：5分钟前明确失败；无回执：未知。判断顺序为无回执→未验证，失败→失败待调查，超出间隔加宽限→超时待调查，其余成功→正常。前一轮实际本地样例4/4通过。"},{"heading":"验证工具与告警","body":"参考 https://betterstack.com/pricing?region=us_east 和 https://healthchecks.io/pricing/ 。只在授权测试账号验证真实通知、时间、恢复与误报。Better Stack 个人免费计划不等于免费商用，实际账号尚未操作。"},{"heading":"验收与停止","body":"正常、失败、超时、无回执四类必须可区分，告警实际到达并可恢复，成功回执对应真实产物。免费条件不适用、无法可靠告警或没有人负责处理时暂停，不对客户保证零故障。"}],"rows":[["正常样例","30/5/10分钟，success，预期正常","本地样例通过","非线上告警"],["漏跑样例","30/5/40分钟，success，预期超时待调查","本地样例通过","非线上告警"],["失败样例","30/5/5分钟，failed，预期失败待调查","本地样例通过","非线上告警"],["无回执样例","30/5/未知，unknown，预期未验证","本地样例通过","非线上告警"],["真实验证","在授权测试账户检查通知及恢复","待完成",""],["经营复盘","记录实际成本、维护责任和需求","待完成",""]],"limitations":"原创监控验收表，仅四组本地合成样例通过。未测试第三方监控账户或真实告警，不承诺商业收益、零故障或免费商用；部署前核对价格、许可、地区、隐私及授权。"}}};
+ pack.day=day;
+ const raw=JSON.stringify(pack);
+ const get=path=>worker.fetch(new Request(url+path),env);
+ const json=(v,status=200)=>Response.json(v,{status});
+ try{
+  const r=await importInbox(DB,day,raw,now);
+  assert.deepEqual(r,{day,state:'stored-draft',editorial:1,benefits:2,materials:1,skipped:0});
+  assert.equal((await importInbox(DB,day,raw,now)).duplicate,true);
+  assert.equal((await importInbox(DB,day,JSON.stringify({...pack,editorial:[]}),now)).state,'changed-after-import');
+  const status=await (await get('/api/editorial/skill-status')).json();assert.equal(status.runs[0].editorial,1);
+  assert.deepEqual((await (await get('/api/editorial')).json()).items,[]);
+  assert.deepEqual((await (await get('/api/benefits')).json()).items,[]);
+  assert.equal((await get('/api/admin/benefits/drafts')).status,401);
+  const candidate=pack.benefits[0];
+  const approve={id:candidate.id,decision:'approve',note:'本地测试夹具，审核字段与状态联调，不代表真实运营审核。',source_checked:true,conditions_checked:true,rights_checked:true,quality_checked:true,resolved:candidate.missing};
+  assert.equal((await adminBenefits(DB,'/api/admin/benefits/drafts/review','POST',{...approve,resolved:[]},json)).status,400);
+  const published=await adminBenefits(DB,'/api/admin/benefits/drafts/review','POST',approve,json);assert.equal(published.status,201);
+  assert.equal((await adminBenefits(DB,'/api/admin/benefits/drafts/review','POST',approve,json)).status,409);
+  assert.equal((await (await get('/api/benefits')).json()).items.length,1);
+  const row=await DB.prepare('SELECT id FROM sf_editorial').first();
+  const {adminEditorial}=await import('./editorial.mjs');
+  assert.equal((await adminEditorial(DB,'/api/admin/editorial/publish','POST',{id:row.id,source_checked:true,claims_checked:true,rights_checked:true,quality_checked:true},json)).status,200);
+  assert.equal((await (await get('/api/editorial')).json()).items.length,1);
+  const {adminGoods}=await import('./goods.mjs');
+  const material=await DB.prepare('SELECT id,version FROM sf_goods').first();
+  assert.equal((await adminGoods(DB,'/api/admin/goods/publish','POST',{...material,original:true,quality:true,claims:true,platform:true},json)).status,200);
+  assert.equal((await DB.prepare('SELECT state FROM sf_goods').first()).state,'published');
+  assert.throws(()=>validateInbox({...pack,published:true},day,now));
+  assert.throws(()=>validateInbox({...pack,benefits:[{...candidate,promoted:true}]},day,now));
+  assert.throws(()=>validateInbox({...pack,benefits:[{...candidate,claim:'https://example.org/?ref=third-party'}]},day,now));
+ }finally{DB.close()}
+});
+test('Skill cron retries a missing repository file and imports only fixed repository paths',async()=>{
+ const DB=openDB(':memory:'),now=Date.now(),env={SHOP_SKILL_INBOX:'1'};
+ try{
+  let seen=[];
+  const empty=async endpoint=>{seen.push(endpoint);return new Response('not found',{status:404})};
+  const first=await pullSkillInbox(DB,env,now,empty);assert.equal(first.runs.length,2);assert.ok(first.runs.every(x=>x.state==='missing'));
+  assert.ok(seen.every(x=>/^https:\/\/raw\.githubusercontent\.com\/yanshifengcodex-crypto\/ai-shop-factory\/main\/docs\/ops-agent\/inbox\/\d{4}-\d{2}-\d{2}\.json$/.test(x)));
+  const next=await pullSkillInbox(DB,env,now,async endpoint=>Response.json({schema_version:1,day:endpoint.slice(-15,-5),state:'review-required',published:false,editorial:[],benefits:[],material:null}));
+  assert.ok(next.runs.every(x=>x.state==='no-qualified-content'));
+ }finally{DB.close()}
+});

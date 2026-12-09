@@ -46,6 +46,10 @@ python3 -m ops_agent.review analyze --input research-agent-output/mixed.json --f
 
 草稿中的多鱼落地页使用现有渠道归因参数。先在运营后台创建渠道编号，再用于例如 X 资源帖、社群教程、GitHub 项目案例等来源。依次观察页面访问、注册、首次领取，有实际供应商凭证后再登记结算。仅统计目前有证据支持的环节。
 
+### 邀请链接自动匹配（不依赖后台前端）
+
+GitHub 深度索引和 X 采集现在保留疑似邀请参数、路径或文字信号；该信号不代表一定有佣金。原始出处独立保留。用 `python3 -m ops_agent.referrals --offer offer.json --registry /private/path/referral-registry.json --site https://ai-shop-factory.yanshifengcodex.workers.dev --output research-agent-output/growth-review.json` 匹配已核验的自有邀请链接。匹配必须同时满足具体服务商与福利 ID、所有权、条款、有效期、推广渠道和用户利益不劣于官方入口；缺一项则回退到人工核实的官方直达入口。未知项目进入申请/核验待办。不把真实链接、私密凭据或账户证据提交仓库。当前输出为待审推广草稿，不能直接通过仅限非推广候选的研究接口发布。完整字段见 growth-draft Skill。
+
 ## 网盘交付
 
 先用 `drive` 子命令为已审核的 PDF 或 ZIP 生成文件摘要。在获得账号授权以后，由 [夸克官方网盘 Skill](https://www.quark.cn/documents/help/quark-drive-skill) 或其他官方网盘客户端执行私有上传和完整性读回。可撤回的分享链接由运营批准后记录。仅供研究的第三方网盘链接和资料保留原始出处，不自动转存。

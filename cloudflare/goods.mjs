@@ -48,13 +48,35 @@ function csvCell(value){
  const safe=/^[\s]*[=+\-@\t\r]/.test(text)?"'"+text:text;
  return '"'+safe.replace(/"/g,'""')+'"';
 }
+// A small, dependency-free ZIP (STORE, UTF-8 names, CRC32) of the approved kit version.
+// No arbitrary archives, remote files, or credentials are included.
+const zipCRC=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=zipCRC[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function zipStore(files){
+ const enc=new TextEncoder(),chunks=[],central=[];let offset=0,centralSize=0;
+ for(const [filename,contents] of files){
+  const name=enc.encode(filename),data=enc.encode(contents),crc=crc32(data);
+  const local=new Uint8Array(30+name.length),l=new DataView(local.buffer);
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,name.length,true);local.set(name,30);
+  const directory=new Uint8Array(46+name.length),d=new DataView(directory.buffer);
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);directory.set(name,46);
+  chunks.push(local,data);central.push(directory);offset+=local.length+data.length;centralSize+=directory.length;
+ }
+ const tail=new Uint8Array(22),e=new DataView(tail.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+ const all=new Uint8Array(offset+centralSize+tail.length);let pos=0;for(const part of [...chunks,...central,tail]){all.set(part,pos);pos+=part.length}
+ return all;
+}
+export function materialArchive(id,version,kit){
+ const checked=validateKit(kit);
+ const guide='# '+checked.title+'\n\n'+checked.summary+'\n\n'+checked.sections.map(s=>'## '+s.heading+'\n\n'+s.body).join('\n\n')+'\n\n## 使用限制\n\n'+checked.limitations+'\n';
+ const csv='\ufeff'+[['阶段','行动事项','状态','备注'],...checked.rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const manifest=JSON.stringify({schema_version:1,id,version,title:checked.title,files:['guide.md','actions.csv'],kind:'original-kit',limitations:checked.limitations},null,2)+'\n';
+ return {guide,csv,zip:()=>zipStore([['guide.md',guide],['actions.csv',csv],['manifest.json',manifest]])};
+}
 function materialAttachment(id,version,kit,format){
- const csv=format==='csv';
- const content=csv
-  ?'\ufeff'+[['阶段','行动事项','状态','备注'],...kit.rows].map(row=>row.map(csvCell).join(',')).join('\r\n')
-  :'# '+kit.title+'\n\n'+kit.summary+'\n\n'+kit.sections.map(section=>'## '+section.heading+'\n\n'+section.body).join('\n\n')+'\n\n## 使用限制\n\n'+kit.limitations+'\n';
- return new Response(content,{headers:{
-  'Content-Type':csv?'text/csv; charset=utf-8':'text/plain; charset=utf-8',
+ const a=materialArchive(id,version,kit),csv=format==='csv',zip=format==='zip';
+ return new Response(zip?a.zip():csv?a.csv:a.guide,{headers:{
+  'Content-Type':zip?'application/zip':csv?'text/csv; charset=utf-8':'text/plain; charset=utf-8',
   'Content-Disposition':'attachment; filename="toolkit-'+id.slice(0,8)+'-v'+version+'.'+format+'"',
   'Cache-Control':'private, no-store',
   'X-Content-Type-Options':'nosniff',
@@ -75,7 +97,7 @@ export async function userGoods(db,uid,path,method,d,json){
  if(!c)return json({error:'请先领取商品'},403);
  if(path==='goods-versions'&&method==='POST'){const old=(await q(db,'SELECT version,published FROM sf_goods_archive WHERE gid=? ORDER BY version DESC',g.id).all()).results;return json({versions:[{version:g.version,published:g.published},...old]})}
  if(path==='goods-download'&&method==='POST'){
-  if(d.format!==undefined&&!['md','csv'].includes(d.format))return json({error:'下载格式无效'},400);
+  if(d.format!==undefined&&!['md','csv','zip'].includes(d.format))return json({error:'下载格式无效'},400);
   const version=d.version===undefined?g.version:d.version;
   if(!Number.isSafeInteger(version))return json({error:'版本无效'},400);
   const v=version===g.version?g:await q(db,'SELECT payload FROM sf_goods_archive WHERE gid=? AND version=?',g.id,version).first();
@@ -99,6 +121,9 @@ export async function adminGoods(db,path,method,d,json){
  await initGoods(db);
  if(method==='GET'&&path==='/api/admin/goods'){
   const goods=(await db.prepare('SELECT g.*, (SELECT COUNT(*) FROM sf_goods_claims c WHERE c.gid=g.id) claims,(SELECT COUNT(*) FROM sf_version_events c WHERE c.gid=g.id AND c.version=g.version AND c.helpful=1) helpful_yes,(SELECT COUNT(*) FROM sf_version_events c WHERE c.gid=g.id AND c.version=g.version AND c.helpful=0) helpful_no FROM sf_goods g ORDER BY created DESC LIMIT 200').all()).results.map(g=>({...g,kit:JSON.parse(g.payload),payload:undefined}));
+  // Attach the exact original research links for operator review, without changing the public kit schema.
+  const table=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='sf_skill_material_evidence'").first();
+  if(table){const evidence=new Map((await db.prepare('SELECT gid,day,source_urls FROM sf_skill_material_evidence LIMIT 200').all()).results.map(x=>[x.gid,{day:x.day,sources:JSON.parse(x.source_urls)}]));for(const g of goods)g.skill_evidence=evidence.get(g.id)||null}
   const runs=(await db.prepare('SELECT * FROM sf_factory_runs ORDER BY day DESC LIMIT 14').all()).results;return json({goods,runs});
  }
  if(path==='/api/admin/goods/draft'&&method==='POST'){

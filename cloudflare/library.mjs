@@ -23,7 +23,7 @@ async function verifiedPdf(storage,row){
  if(!storage||storage.isPrivate&&!await storage.isPrivate().catch(()=>false))return null;
  const f=await storage.get('review/'+row.sha256+'.pdf');
  if(!f||f.size!==row.bytes||!Number.isSafeInteger(row.bytes)||row.bytes<1024||row.bytes>MAX_PDF){if(f?.body?.cancel)await f.body.cancel().catch(()=>{});return null}
- const data=f.body instanceof Uint8Array?f.body:await bounded(new Request('https://local.invalid/file',{method:'PUT',body:f.body,duplex:'half'}),row.bytes);
+ const data=f.body instanceof Uint8Array?f.body:await bounded({headers:new Headers(),body:f.body},row.bytes);
  if(data.length!==row.bytes||new TextDecoder().decode(data.slice(0,5))!=='%PDF-'||!new TextDecoder().decode(data.slice(-2048)).includes('%%EOF')||hex(await crypto.subtle.digest('SHA-256',data))!==row.sha256)return null;
  return data;
 }
@@ -94,8 +94,8 @@ export async function adminLibrary(req,env,json,body){
    const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
    if(head!=='%PDF-'||!tail.includes('%%EOF')||digest!==hash)return json({error:'PDF 或哈希不匹配'},400);
    await storage.put(key,data);
-   const verified=await storage.head(key);
-   if(!verified||verified.size!==row.bytes)return json({error:'存储读回检查失败'},503);
+   const verified=await verifiedPdf(storage,row).catch(()=>null);
+   if(!verified)return json({error:'存储读回哈希核验失败'},503);
    await q(db,"UPDATE sf_library SET state=CASE WHEN state='awaiting-file' THEN 'stored-review' ELSE state END,stored=COALESCE(stored,?) WHERE sha256=?",Math.floor(Date.now()/1000),hash).run();
    return json({ok:true,sha256:hash,bytes:row.bytes});
   }

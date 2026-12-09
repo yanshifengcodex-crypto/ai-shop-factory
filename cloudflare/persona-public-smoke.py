@@ -136,6 +136,66 @@ def benefit_revisit(page):
     page.locator('#benefitClearFilters').click()
     expect(page.locator('#benefitList article').first).to_be_visible(timeout=12000)
 
+def registration_form(page):
+    # Browser-only validation; all POSTs remain blocked by context. No real mailbox, no provider interaction.
+    go(page,'/account')
+    expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled(timeout=12000)
+    page.locator('.v2-auth-tabs [data-email-view=register]').click()
+    form=page.locator('#emailRegister')
+    expect(form).to_be_visible()
+    expect(form.locator('a[href="/#privacy"]')).to_be_visible()
+    form.locator('[name=nickname]').fill('验收占位')
+    form.locator('[name=email]').fill('persona-test@example.invalid')
+    form.locator('[name=password]').fill('synthetic-check-123')
+    form.locator('[name=confirm_password]').fill('synthetic-check-456')
+    expect(form.locator('[name=agree]')).not_to_be_checked()
+    form.locator('[name=agree]').check()
+    form.locator('button[type=submit]').click()
+    expect(page.locator('#emailAuthMessage')).to_contain_text('两次输入的密码不一致')
+    expect(form.locator('[name=confirm_password]')).to_be_focused()
+    form.locator('[data-password-toggle]').click()
+    expect(form.locator('[name=password]')).to_have_attribute('type','text')
+    page.locator('.v2-auth-tabs [data-email-view=login]').click()
+    expect(page.locator('#emailLogin [name=email]')).to_have_value('persona-test@example.invalid')
+    expect(form.locator('[name=password]')).to_have_value('')
+    expect(form.locator('[name=password]')).to_have_attribute('type','password')
+    page.locator('#emailLogin [data-email-view=verify]').click()
+    expect(page.locator('#emailVerify')).to_contain_text('6–10 位')
+    code=page.locator('#emailVerify [name=code]')
+    for value,valid in [('12345',False),('12a456',False),('123456',True),('1234567890',True)]:
+        code.fill(value)
+        assert code.evaluate('(e)=>e.checkValidity()')==valid
+    code.clear()
+    page.locator('#emailVerify [data-email-view=login]').click()
+    page.locator('#emailLogin [data-email-view=recover]').click()
+    expect(page.locator('#emailRecover [name=email]')).to_have_value('persona-test@example.invalid')
+    # Stop before any valid submit. No OTP requested.
+
+def matched_destination(page,result):
+    # A returned result is not automatically a fulfilled goal.
+    q=result['query_observation']
+    if not q['matches']:
+        result['intent_outcome']='no-match'
+        return
+    go(page,'/search');loaded(page)
+    page.locator('#exploreType').select_option('' if q['category']=='all' else q['category'])
+    page.locator('#exploreQuery').fill(q['keyword'])
+    page.wait_for_timeout(900)
+    expect(page.locator('#exploreStatus')).not_to_contain_text('正在补查',timeout=12000)
+    card=page.locator('#exploreResults article').first
+    expect(card).to_be_visible(timeout=12000)
+    title=card.locator('h2').inner_text()
+    link=card.get_by_role('link',name='查看详情 →')
+    href=link.get_attribute('href')
+    assert href.startswith('/') and not href.startswith('//')
+    link.click();page.wait_for_load_state('domcontentloaded')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Check returned title is actually present at the linked destination, not only HTTP 200.
+    expect(page.locator('main').get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
+    result['intent_outcome']='result-detail-reached; relevance not independently proven'
+    result['matched_detail']={'title':title,'href':href,'destination':urlparse(page.url).path}
+    page.screenshot(path=str(DEST/(result['id']+'-matched-detail.png')),timeout=8000)
+
 def run_case(browser,req,item):
     uid,label,width,query,kind=item
     result={'id':uid,'persona':label,'width':width,'checks':[], 'score':None,
@@ -177,6 +237,7 @@ def run_case(browser,req,item):
             expect(page.locator('.intel-hero h1')).to_be_visible()
         check('actual shortcut navigation and browser back',actual_navigation)
         check('independent intent search',lambda:search(page,query,kind,result))
+        check('matched result opens its actual detail (or record no match)',lambda:matched_destination(page,result))
         if uid in ('U02','U07'):check('benefit conditions and official destination (no click)',lambda:benefit(page))
         elif uid in ('U03','U05','U08'):check('complete public guide and action table'+(' plus guest claim handoff' if uid=='U08' else ''),lambda:guide(page,uid=='U08'))
         elif uid in ('U01','U04','U06','U10'):check('editorial evidence and risk'+(' plus local favorite persistence' if uid=='U10' else ''),lambda:editorial(page,uid=='U10'))
@@ -198,6 +259,7 @@ def run_case(browser,req,item):
         check('catalog network failure and retry',lambda:failure_recovery(page))
         check('keyboard focus and accessible search label',lambda:keyboard_search(page))
         if uid in ('U02','U07'):check('benefit save, refresh, share fallback, deep link and filter recovery',lambda:benefit_revisit(page))
+        if uid in ('U01','U08','U09'):check('registration validation, password visibility, verification format and recovery (no email)',lambda:registration_form(page))
         page.screenshot(path=str(DEST/(uid+'-final.png')),timeout=8000)
     finally:
         result['elapsed_seconds']=round(time.monotonic()-start,2);ctx.close()

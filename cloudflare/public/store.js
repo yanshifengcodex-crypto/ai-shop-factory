@@ -120,7 +120,7 @@ for(const b of document.querySelectorAll('[data-password-toggle]'))b.addEventLis
 });
 function emailAction(form,endpoint,done){
  form.onsubmit=e=>{e.preventDefault();if(busy||!emailAuthReady)return;run(async()=>{
-  const payload=Object.fromEntries(new FormData(form));if(payload.confirm_password!==undefined){if(payload.password!==payload.confirm_password){emailMessage('两次输入的密码不一致');return}delete payload.confirm_password}
+  const payload=Object.fromEntries(new FormData(form));if(payload.confirm_password!==undefined){if(payload.password!==payload.confirm_password){emailMessage('两次输入的密码不一致，请重新确认。');form.elements.confirm_password.focus();return}delete payload.confirm_password}
   if(endpoint==='email-register')payload.agree=form.elements.agree.checked;
   if(endpoint==='email-register'||endpoint==='email-login'||endpoint==='email-verify')payload.ref=campaignRef;
   emailMessage('正在处理…');

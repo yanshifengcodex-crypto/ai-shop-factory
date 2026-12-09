@@ -170,8 +170,8 @@ export async function adminGoods(db,path,method,d,json){
   const now=Math.floor(Date.now()/1000);
   if(!['draft','published'].includes(g.state)||d.version!==g.version)return json({error:'仅允许当前待审或已发布版本'},409);
   let link;try{link=driveLink(d,now)}catch{return json({error:'网盘链接、授权、真实下载核验或有效期不符合要求'},400)}
-  const r=await q(db,"INSERT INTO sf_goods_drive SELECT ?,?,?,?,?,?,?,?,?,NULL WHERE EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND version=? AND state IN ('draft','published')) ON CONFLICT(gid,version,provider) DO UPDATE SET url=excluded.url,code=excluded.code,sha256=excluded.sha256,review_note=excluded.review_note,verified=excluded.verified,valid_until=excluded.valid_until,revoked=NULL",g.id,g.version,d.provider,link,d.code,d.sha256,d.note.trim(),now,d.valid_until,g.id,g.version).run();
-  return r.meta.changes?json({ok:true},201):json({error:'商品版本已变化'},409);
+  const r=await q(db,"INSERT INTO sf_goods_drive SELECT ?,?,?,?,?,?,?,?,?,NULL WHERE EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND version=? AND state IN ('draft','published')) AND NOT EXISTS(SELECT 1 FROM sf_goods_drive WHERE gid=? AND version=? AND sha256<>?) ON CONFLICT(gid,version,provider) DO UPDATE SET url=excluded.url,code=excluded.code,review_note=excluded.review_note,verified=excluded.verified,valid_until=excluded.valid_until,revoked=NULL",g.id,g.version,d.provider,link,d.code,d.sha256,d.note.trim(),now,d.valid_until,g.id,g.version,g.id,g.version,d.sha256).run();
+  return r.meta.changes?json({ok:true},201):json({error:'商品版本已变化或同版网盘文件哈希不一致'},409);
  }
  if(path==='/api/admin/goods/drive-revoke'){
   if(d.confirm!==true||!Object.hasOwn(DRIVE_HOSTS,d.provider)||!Number.isSafeInteger(d.version))return json({error:'确认停止发放此版本链接'},400);

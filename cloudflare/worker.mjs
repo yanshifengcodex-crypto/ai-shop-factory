@@ -157,6 +157,11 @@ export default {async fetch(req,env){
     if(!env.DB)return json({error:'缺少数据库绑定'},503);
     return customer(req,{...env,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1'},{json,body,emailAcceptanceOperation:op});
   }
+  if(path==='/api/admin/skill-inbox/sync'){
+   if(req.method!=='POST')return json({error:'仅支持POST'},405);
+   if(!env.DB)return json({error:'缺少数据库绑定'},503);
+   try{const d=await body(req);if(d.confirm!==true)return json({error:'请确认仅同步待审内容'},400);return json(await pullSkillInbox(env.DB,env))}catch{return json({error:'同步失败，请检查运行回执'},503)}
+  }
   if(req.method==='GET'&&path==='/admin/benefits')return asset(req,env,'/benefits.html');
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,undefined,u.searchParams.get('offset'))}catch{return json({error:'福利操作失败'},400)}}
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
@@ -223,4 +228,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===SKILL_INBOX_CRON){await pullSkillInbox(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){await pullSkillInbox(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

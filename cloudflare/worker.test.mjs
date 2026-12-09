@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r8');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r9');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -1395,5 +1395,21 @@ test('bounded material recovery imports an older fixed manifest without publishi
   const send=(data,auth=true)=>worker.fetch(new Request(url+'/api/admin/material-inbox/sync',{method:'POST',headers:{...(auth?headers:{}),Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
   assert.equal((await send({confirm:true,day:'../anything'})).status,400);
   assert.equal((await send({confirm:true,day},false)).status,401);
+ }finally{DB.close()}
+});
+
+test('material attempt evidence distinguishes Cron, failed transport, recovery and duplicate without overwriting receipt',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T13:47:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'},day='2026-12-09';
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8');
+ const status=async()=>await (await worker.fetch(new Request(url+'/api/editorial/material-status'),env)).json();
+ try{
+  await pullMaterialInbox(DB,env,now,async()=>{throw Error('synthetic transport error')},day,'cron-independent');
+  let d=await status();assert.equal(d.attempt_revision,1);assert.equal(d.attempts.length,1);
+  assert.equal(d.attempts[0].trigger,'cron-independent');assert.equal(d.attempts[0].state,'source-unavailable');assert.equal(d.attempts[0].transport,'github-contents');assert.ok(d.attempts[0].finished>=d.attempts[0].started);assert.equal(d.runs[0].state,'source-unavailable');
+  await pullMaterialInbox(DB,env,now,async()=>new Response(raw),day,'manual');
+  d=await status();assert.equal(d.attempts.length,2);assert.equal(d.attempts.find(x=>x.trigger==='manual').state,'stored-draft');assert.equal(d.runs[0].materials,2);
+  const accepted=d.runs[0].checked;
+  await pullMaterialInbox(DB,env,now+60000,async()=>{throw Error('should not fetch')},day,'cron-independent');
+  d=await status();assert.equal(d.attempts.find(x=>x.trigger==='cron-independent').state,'duplicate');assert.equal(d.runs[0].checked,accepted);assert.equal(d.runs[0].state,'stored-draft');
  }finally{DB.close()}
 });

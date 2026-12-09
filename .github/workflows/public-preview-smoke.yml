@@ -1,6 +1,9 @@
 name: Public preview smoke
 on:
   workflow_dispatch:
+  schedule:
+    # Beijing 10:15, after the daily evidence acceptance cutoff.
+    - cron: '15 2 * * *'
   push:
     branches: [main]
     paths:

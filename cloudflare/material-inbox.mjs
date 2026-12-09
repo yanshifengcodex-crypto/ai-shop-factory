@@ -6,15 +6,17 @@ const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/';
 // Same public repository/path via GitHub's official Contents API, raw media type.
 const FALLBACK='https://api.github.com/repos/yanshifengcodex-crypto/ai-shop-factory/contents/docs/ops-agent/material-inbox/';
-async function fetchMaterial(day,fetcher){
+async function fetchMaterial(day,fetcher,onTransport=()=>{}){
  const request=(url,accept)=>fetcher(url,{headers:{Accept:accept,'User-Agent':'SideDo-material-inbox'},redirect:'error',signal:AbortSignal.timeout(6000)});
  let first;
+ onTransport('github-raw');
  try{first=await request(BASE+day+'.json','application/json')}catch{console.warn('material-inbox',day,'raw-transport-failed')}
  // Do not switch endpoints on missing/permission/rate-limit responses or invalid content.
  // Only network/5xx failure warrants one alternate, fixed-origin request.
  if(first&&first.status<500)return first;
  if(first)await first.body?.cancel().catch(()=>{});
  console.warn('material-inbox',day,'official-contents-fallback');
+ onTransport('github-contents');
  return request(FALLBACK+day+'.json?ref=main','application/vnd.github.raw+json');
 }
 export const MATERIAL_INBOX_CRON='47 0-15 * * *';
@@ -59,7 +61,8 @@ export function validateMaterialInbox(d,day){
 }
 async function init(db){await db.batch([
  db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_runs(day TEXT PRIMARY KEY,digest TEXT NOT NULL,state TEXT NOT NULL,checked INTEGER NOT NULL,sources INTEGER NOT NULL,materials INTEGER NOT NULL,awaiting_files INTEGER NOT NULL,skipped INTEGER NOT NULL)"),
- db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_evidence(gid TEXT PRIMARY KEY,day TEXT NOT NULL,source_urls TEXT NOT NULL)")
+ db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_evidence(gid TEXT PRIMARY KEY,day TEXT NOT NULL,source_urls TEXT NOT NULL)"),
+ db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_attempts(day TEXT NOT NULL,trigger TEXT NOT NULL,id TEXT NOT NULL,scheduled INTEGER NOT NULL,started INTEGER NOT NULL,finished INTEGER,state TEXT NOT NULL,transport TEXT NOT NULL,PRIMARY KEY(day,trigger))")
 ])}
 export async function importMaterialInbox(db,day,raw,now=Date.now(),stage=()=>{}){
  if(!materialRecoveryDays(now).includes(day)||typeof raw!=='string'||new TextEncoder().encode(raw).length>MAX)throw Error('day or size');
@@ -109,38 +112,46 @@ async function readBounded(res){
  const data=new Uint8Array(size);let pos=0;for(const chunk of chunks){data.set(chunk,pos);pos+=chunk.length}
  return new TextDecoder('utf-8',{fatal:true}).decode(data);
 }
-export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch,requestedDay=null){
+export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch,requestedDay=null,trigger='internal'){
+ if(!['internal','manual','cron-independent','cron-shared'].includes(trigger))throw Error('invalid trigger');
  if(env.SHOP_SKILL_MATERIAL_INBOX!=='1')return {state:'disabled'};
  if(requestedDay!==null&&!materialRecoveryDays(now).includes(requestedDay))throw Error('invalid recovery day');
  await init(db);const runs=[];
  const days=requestedDay===null?materialRecoveryDays(now).slice(0,2):[requestedDay];
+ // Keep a bounded latest attempt per day/trigger; a retry never erases the accepted receipt.
+ await q(db,'DELETE FROM sf_skill_material_attempts WHERE day<?',materialRecoveryDays(now).at(-1)).run();
  for(const day of days){
+  const id=crypto.randomUUID(),started=Math.floor(Date.now()/1000);
+  let transport='none';
+  await q(db,"INSERT INTO sf_skill_material_attempts VALUES(?,?,?,?,?,NULL,'started','none') ON CONFLICT(day,trigger) DO UPDATE SET id=excluded.id,scheduled=excluded.scheduled,started=excluded.started,finished=NULL,state='started',transport='none'",day,trigger,id,Math.floor(now/1000),started).run();
+  const finish=async state=>{try{await q(db,'UPDATE sf_skill_material_attempts SET finished=?,state=?,transport=? WHERE day=? AND trigger=? AND id=?',Math.floor(Date.now()/1000),state,transport,day,trigger,id).run()}catch{console.warn('material-inbox',day,'attempt-receipt-failed')}};
   const prior=await q(db,'SELECT * FROM sf_skill_material_runs WHERE day=?',day).first();
-  if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});continue}
+  if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});await finish('duplicate');continue}
   let state='source-unavailable',res;
   try{
-   res=await fetchMaterial(day,fetcher);
+   res=await fetchMaterial(day,fetcher,x=>{transport=x});
    if(res.status===404){state='missing';await res.body?.cancel().catch(()=>{})}
    else if(!res.ok){state=res.status===403?'source-http-403':res.status===429?'source-http-429':'source-http-error';await res.body?.cancel().catch(()=>{})}
    else{
     state='source-read-error';
     const raw=await readBounded(res);
     state='db-init-failed';
-    runs.push(await importMaterialInbox(db,day,raw,now,s=>{state=s}));continue;
+    const result=await importMaterialInbox(db,day,raw,now,s=>{state=s});runs.push(result);await finish(result.state);continue;
    }
   }catch{console.warn('material-inbox',day,state)}
   // A failed attempt must not erase a previously accepted digest or partial counts.
   // If D1 itself is exhausted the fixed code is still available in Worker logs.
   try{await q(db,"INSERT INTO sf_skill_material_runs VALUES(?,'',?,?,0,0,0,0) ON CONFLICT(day) DO UPDATE SET state=excluded.state,checked=excluded.checked WHERE sf_skill_material_runs.digest='' AND sf_skill_material_runs.state IN "+RETRY_STATES,day,state,Math.floor(now/1000)).run()}
   catch{console.warn('material-inbox',day,'db-receipt-failed')}
-  runs.push({day,state});
+  runs.push({day,state});await finish(state);
  }
  return {runs};
 }
 export async function materialInboxStatus(db,env,json){
  await init(db);
  const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
- return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
+ const attempts=(await db.prepare('SELECT day,trigger,scheduled,started,finished,state,transport FROM sf_skill_material_attempts ORDER BY started DESC,day DESC LIMIT 28').all()).results;
+ return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,attempt_revision:1,attempts,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }
 export async function materialEvidence(db,gid){
  await init(db);

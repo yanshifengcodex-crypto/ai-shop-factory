@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit, parse_qsl, urlencode
 from urllib.error import HTTPError
 from ops_agent.run import get_json
+from ops_agent.referrals import signals
 
 ROOT = Path(__file__).resolve().parent
 API = "https://api.github.com/repos/"
@@ -94,11 +95,12 @@ def extract(doc, name, path, revision, topic, sections=(), limit=40):
             if not title or not target or target in seen or target.rstrip("/").casefold() == ("https://github.com/"+name).casefold():
                 continue
             seen.add(target)
+            referral_hints = signals(match[2], stripped)
             key = hashlib.sha256((name.casefold()+"\n"+target).encode()).hexdigest()[:32]
             # Avoid republishing upstream descriptions. Keep a short internal evidence context.
             context = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "[link]", stripped)
             context = re.sub(r"https?://\S+", "[url]", context)[:300]
-            out.append({"id":key,"repo":name,"topic":topic,"section":section,"title":title,"url":target,"source":"https://github.com/"+name+"/blob/"+revision+"/"+quote(path,safe="/")+"#L"+str(n),"line":n,"context":context,"state":"review-required","claims_verified":False})
+            out.append({"id":key,"repo":name,"topic":topic,"section":section,"title":title,"url":target,"source":"https://github.com/"+name+"/blob/"+revision+"/"+quote(path,safe="/")+"#L"+str(n),"line":n,"context":context,"state":"review-required","claims_verified":False,"referral_hints":referral_hints,"referral_status":"needs-program-review" if referral_hints else "not-detected"})
             if len(out)>=limit: return out
     return out
 
@@ -146,7 +148,7 @@ def compare(old,new):
             continue
         old_items={x["id"]:x for x in (prior or {}).get("items",[])}
         items={x["id"]:x for x in row["items"]}
-        fields=("title","url","section","context")
+        fields=("title","url","section","context","referral_hints","referral_status")
         result.append({"repo":row["repo"],"state":"unchanged" if prior and prior.get("readme_sha256")==row["readme_sha256"] and old_items.keys()==items.keys() else "review-required","new":[k for k in items if k not in old_items],"changed":[k for k in items if k in old_items and any(items[k].get(f)!=old_items[k].get(f) for f in fields)],"not_seen":[k for k in old_items if k not in items],"note":"not_seen is not deletion or expiry; coverage is bounded"})
     return result
 

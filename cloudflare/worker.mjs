@@ -13,7 +13,7 @@ import {adminLibrary} from './library.mjs';
 import {researchAuth,researchBody,ingestResearch} from './research-ingest.mjs';
 import {DAILY_INTEL_CRON,dailyIntel,dailyIntelStatus} from './daily-intel.mjs';
 import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
-import {MATERIAL_INBOX_CRON,pullMaterialInbox,materialInboxStatus} from './material-inbox.mjs';
+import {MATERIAL_INBOX_CRON,pullMaterialInbox,materialInboxStatus,materialRecoveryDays} from './material-inbox.mjs';
 import {collectPublisherPdf,publisherPdfStatus} from './publisher-pdf-pull.mjs';
 import {RELEASE as REVIEWED_SKILL_RELEASE,applyReviewedRelease,reviewedReleaseStatus} from './reviewed-skill-release.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
@@ -104,7 +104,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'&&['/api/customer/catalog','/api/editorial','/api/benefits'].includes(path)&&env.DB&&env.SHOP_PASSWORD?.length>=16&&env.SHOP_PUBLIC_REFRESH==='1'&&env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE){
    try{await applyReviewedRelease(env.DB,env)}catch{console.error('reviewed Skill release migration failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r7',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r8',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -170,7 +170,7 @@ export default {async fetch(req,env){
   if(path==='/api/admin/material-inbox/sync'){
    if(req.method!=='POST')return json({error:'仅支持POST'},405);
    if(!env.DB)return json({error:'缺少数据库绑定'},503);
-   try{const d=await body(req);if(d.confirm!==true)return json({error:'请确认只导入待审资料'},400);return json(await pullMaterialInbox(env.DB,env))}catch{return json({error:'资料同步失败'},503)}
+   try{const d=await body(req);if(d.confirm!==true)return json({error:'请确认只导入待审资料'},400);const now=Date.now(),day=d.day??null;if(day!==null&&!materialRecoveryDays(now).includes(day))return json({error:'仅允许重试最近七个北京时间自然日'},400);return json(await pullMaterialInbox(env.DB,env,now,fetch,day))}catch{return json({error:'资料同步失败'},503)}
   }
   if(path==='/api/admin/skill-inbox/sync'){
    if(req.method!=='POST')return json({error:'仅支持POST'},405);

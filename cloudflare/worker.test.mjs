@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r7');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r8');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -1111,7 +1111,7 @@ test('reviewed release never publishes an edited or rejected draft',async()=>{
  }finally{DB.close()}
 });
 
-import {importMaterialInbox,pullMaterialInbox,validateMaterialInbox} from './material-inbox.mjs';
+import {importMaterialInbox,pullMaterialInbox,validateMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
 import {materialArchive} from './goods.mjs';
 test('actual V1.2 material mining package records five sources, two private drafts and provenance; existing rights are not overwritten',async()=>{
  const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:30:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'};
@@ -1377,5 +1377,23 @@ test('published material exposes every approved guide section and action row wit
   assert.ok(!html.includes('前两节预览'));
   const guest=await worker.fetch(new Request(url+'/api/customer/goods-download',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:JSON.stringify({id,format:'zip'})}),env);
   assert.equal(guest.status,401);
+ }finally{DB.close()}
+});
+
+test('bounded material recovery imports an older fixed manifest without publishing or replacing prior success',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-13T04:00:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'},day='2026-12-09';
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8'),seen=[];
+ try{
+  assert.equal(materialRecoveryDays(now).length,7);
+  const r=await pullMaterialInbox(DB,env,now,async endpoint=>{seen.push(endpoint);return new Response(raw)},day);
+  assert.equal(seen.length,1);assert.ok(seen[0].endsWith('/2026-12-09.json'));
+  assert.equal(r.runs[0].state,'stored-draft');assert.equal(r.runs[0].sources,5);assert.equal(r.runs[0].materials,2);
+  const catalog=await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json();assert.equal(catalog.goods.length,0);
+  const again=await pullMaterialInbox(DB,env,now,async()=>{throw Error('duplicate should not fetch')},day);
+  assert.equal(again.runs[0].duplicate,true);
+  for(const invalid of ['2026-12-06','2026-12-14','../2026-12-09','https://example.invalid/x'])await assert.rejects(()=>pullMaterialInbox(DB,env,now,async()=>{throw Error('must not fetch')},invalid),/invalid recovery day/);
+  const send=(data,auth=true)=>worker.fetch(new Request(url+'/api/admin/material-inbox/sync',{method:'POST',headers:{...(auth?headers:{}),Origin:url,'Content-Type':'application/json'},body:JSON.stringify(data)}),env);
+  assert.equal((await send({confirm:true,day:'../anything'})).status,400);
+  assert.equal((await send({confirm:true,day},false)).status,401);
  }finally{DB.close()}
 });

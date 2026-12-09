@@ -52,15 +52,24 @@
    text('materialMsg','');
   }catch(e){text('materialMsg',e.message);text('opsSourceCount','—');text('opsRightsCount','—');text('opsMaterialState','材料库读取失败，待核查')}
  }
+ const materialStates={'stored-draft':'已入库待独立审核','no-qualified-content':'已确认无合格内容','partial':'部分入库，需核查','source-unavailable':'来源请求异常','source-http-403':'来源拒绝请求','source-http-429':'来源限流','source-http-error':'来源 HTTP 异常','source-read-error':'来源读取异常','db-init-failed':'数据库初始化异常','db-write-failed':'数据库写入异常','db-receipt-failed':'数据库回执异常','invalid-manifest':'清单校验未通过','missing':'尚未取得投递包','changed-after-import':'已入库包发生变更'};
+ const materialTime=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+ function materialRunLabel(x){return x.day+' · '+(materialStates[x.state]||x.state)+' · 回执 '+(Number.isFinite(x.checked)&&x.checked>0?materialTime.format(new Date(x.checked*1000))+' 北京时间':'未知')+' · 来源 '+(x.sources??'—')+'，草稿 '+(x.materials??'—')+'，文件清单 '+(x.awaiting_files??'—')+'，未匹配 '+(x.skipped??'—')}
  async function materialSkillStatus(){
   const r=await fetch('/api/editorial/material-status',{cache:'no-store'}),d=await r.json();
   if(!r.ok)throw Error(d.error||'回执读取失败');
-  text('materialSkillStatus',(d.enabled?'资料同步已启用':'资料同步未启用')+' · '+(d.runs.length?d.runs.map(x=>x.day+' '+x.state+'：来源 '+x.sources+'，原创草稿 '+x.materials+'，文件清单 '+x.awaiting_files+'，未匹配 '+x.skipped).join('；'):'尚无真实回执'));
+  const select=$('materialSkillDay'),previous=select.value;
+  const days=Array.isArray(d.recovery_days)?d.recovery_days.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)):[];
+  select.replaceChildren(new Option('今天及昨天（默认）',''),...days.map(x=>new Option(x,x)));
+  if(days.includes(previous))select.value=previous;
+  $('materialSkillSync').disabled=!d.enabled;
+  text('materialSkillStatus',(d.enabled?'资料同步已启用':'资料同步未启用')+' · 每小时北京时间37/47分计划同步；配置不代表实际执行。'+(d.runs.length?'':' 尚无真实回执'));
+  const list=$('materialSkillRuns');list.replaceChildren(...d.runs.map(x=>node('li',materialRunLabel(x))));
  }
  $('materialSkillSync').onclick=async()=>{
   const b=$('materialSkillSync');b.disabled=true;text('materialSkillStatus','正在同步待审资料……');
-  try{const r=await fetch('/api/admin/material-inbox/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true})}),d=await r.json();if(!r.ok)throw Error(d.error||'同步失败');await materialSkillStatus();await load();$('libraryRefresh').click();$('factoryRefresh').click()}
-  catch(e){text('materialSkillStatus','同步失败：'+e.message)}finally{b.disabled=false}
+  try{const day=$('materialSkillDay').value;const r=await fetch('/api/admin/material-inbox/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true,...(day?{day}:{})})}),d=await r.json();if(!r.ok)throw Error(d.error||'同步失败');await materialSkillStatus();const results=Array.isArray(d.runs)?d.runs:[];text('materialSkillResult',results.length?results.map(x=>x.day+'：'+(materialStates[x.state]||x.state)+(x.duplicate?'（已有回执，未重复导入）':'')).join('；')+'。入库不是发布。':'未返回实际同步回执。');await load();$('libraryRefresh').click();$('factoryRefresh').click()}
+  catch(e){text('materialSkillResult','同步失败：'+e.message)}finally{b.disabled=false}
  };
  materialSkillStatus().catch(e=>text('materialSkillStatus','回执读取失败：'+e.message));
  $('materialRefresh').onclick=load;

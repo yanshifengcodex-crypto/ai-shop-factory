@@ -23,6 +23,8 @@ const MAX=65536,DAY=86400000;
 const RETRY_STATES="('invalid-manifest','missing','source-unavailable','source-http-403','source-http-429','source-http-error','source-read-error','db-init-failed','db-write-failed','db-receipt-failed')";
 const retryable=s=>['invalid-manifest','missing','source-unavailable','source-http-403','source-http-429','source-http-error','source-read-error','db-init-failed','db-write-failed','db-receipt-failed'].includes(s);
 const dayFor=t=>new Date(t+8*3600000).toISOString().slice(0,10);
+// Recovery is bounded to the same seven-day public receipt window. No arbitrary path/URL.
+export const materialRecoveryDays=(now=Date.now())=>Array.from({length:7},(_,i)=>dayFor(now-i*DAY));
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 const digest=async raw=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');
 function safeURL(raw){
@@ -60,7 +62,7 @@ async function init(db){await db.batch([
  db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_evidence(gid TEXT PRIMARY KEY,day TEXT NOT NULL,source_urls TEXT NOT NULL)")
 ])}
 export async function importMaterialInbox(db,day,raw,now=Date.now(),stage=()=>{}){
- if(day!==dayFor(now)&&day!==dayFor(now-DAY)||typeof raw!=='string'||new TextEncoder().encode(raw).length>MAX)throw Error('day or size');
+ if(!materialRecoveryDays(now).includes(day)||typeof raw!=='string'||new TextEncoder().encode(raw).length>MAX)throw Error('day or size');
  stage('db-init-failed');await init(db);
  const sha=await digest(raw),t=Math.floor(now/1000);
  const prior=await q(db,'SELECT * FROM sf_skill_material_runs WHERE day=?',day).first();
@@ -107,10 +109,12 @@ async function readBounded(res){
  const data=new Uint8Array(size);let pos=0;for(const chunk of chunks){data.set(chunk,pos);pos+=chunk.length}
  return new TextDecoder('utf-8',{fatal:true}).decode(data);
 }
-export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch){
+export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch,requestedDay=null){
  if(env.SHOP_SKILL_MATERIAL_INBOX!=='1')return {state:'disabled'};
+ if(requestedDay!==null&&!materialRecoveryDays(now).includes(requestedDay))throw Error('invalid recovery day');
  await init(db);const runs=[];
- for(const day of [dayFor(now),dayFor(now-DAY)]){
+ const days=requestedDay===null?materialRecoveryDays(now).slice(0,2):[requestedDay];
+ for(const day of days){
   const prior=await q(db,'SELECT * FROM sf_skill_material_runs WHERE day=?',day).first();
   if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});continue}
   let state='source-unavailable',res;
@@ -136,7 +140,7 @@ export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch){
 export async function materialInboxStatus(db,env,json){
  await init(db);
  const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
- return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,independent_schedule_utc:MATERIAL_INBOX_CRON,runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
+ return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }
 export async function materialEvidence(db,gid){
  await init(db);

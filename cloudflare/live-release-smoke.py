@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
 RELEASE = re.search(r"ui_release:'([^']+)'", Path('cloudflare/worker.mjs').read_text()).group(1)
 EMAIL_ACCEPTANCE_REVISION = int(re.search(r'email_acceptance_revision:(\d+)', Path('cloudflare/worker.mjs').read_text()).group(1))
+EXPECTED_SKILL_RELEASE = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_RELEASE')
 DEST = Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
 report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}}
@@ -26,6 +27,8 @@ with sync_playwright() as p:
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
             assert h.get('public_experience_revision') == 3, h
+            if EXPECTED_SKILL_RELEASE:
+                assert h.get('skill_release') == EXPECTED_SKILL_RELEASE, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
             break
         except Exception as e:
@@ -86,6 +89,7 @@ with sync_playwright() as p:
             payload = status.json()
             skill['enabled'] = payload.get('enabled') is True
             skill['schedule_utc'] = payload.get('schedule_utc')
+            skill['reviewed_release'] = payload.get('reviewed_release')
             skill['receipt'] = next((r for r in payload.get('runs', []) if r.get('day') == target_day), None)
     except Exception as error:
         skill['status_error'] = type(error).__name__
@@ -107,6 +111,11 @@ with sync_playwright() as p:
     print('SKILL PRODUCTION ACCEPTANCE',json.dumps(skill,ensure_ascii=False),flush=True)
     record('Skill production database receipt', 'pass' if skill['database_verified'] else 'not verified')
     record('Skill production published content', 'pass' if skill['public_verified'] else 'not verified')
+    if EXPECTED_SKILL_RELEASE:
+        assert (skill.get('reviewed_release') or {}).get('id') == EXPECTED_SKILL_RELEASE, 'approved release not read back from production'
+        assert skill['database_verified'] and skill['public_verified'], 'Skill production acceptance incomplete; inspect skill-production.json'
+        record('approved Skill release and all four real public records verified')
+
     published_materials = cat['goods']
     if published_materials:
         material = published_materials[0]
@@ -194,6 +203,16 @@ with sync_playwright() as p:
                         expect(page.locator('#exploreResults')).to_have_count(1)
                         expect(page.locator('#exploreResults article')).to_have_count(0)
                         expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配内容')
+                if EXPECTED_SKILL_RELEASE:
+                    if path == '/insights':
+                        for title in skill['public_matches']['editorial']:
+                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
+                    if path == '/benefits':
+                        for title in skill['public_matches']['benefits']:
+                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
+                    if path == '/resources':
+                        for title in skill['public_matches']['materials']:
+                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
                 if path in ('/', '/insights') and published_editorial:
                     article = published_editorial[0]
                     card = page.locator('#edition-' + article['id'])

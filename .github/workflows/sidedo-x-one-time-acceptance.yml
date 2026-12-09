@@ -22,3 +22,5 @@ jobs:
           name: x-authorization-acceptance
           path: x-acceptance/candidates.json
           retention-days: 7
+
+# Fresh run to read the repository's current secret configuration.

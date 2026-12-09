@@ -20,3 +20,7 @@
 - 固定 BCcampus 教材仅曾用于私有 PDF 技术验证；不再列为每日副业经营目标，也不据其成功推定高价值副业资料闭环。
 
 验收分开：研究完成、文件实收、版权批准、上传成功、分享读回、商品发布、领取并真实下载、收益凭证。每天优先一个真正有用的资源主题，绝不凑数量。
+
+## 可复用实体资料包构建（V1.4）
+已实现 `python -m ops_agent.bundle build --manifest <bundle.json> --output <new-package.zip>`。bundle.json 明确列出每个文件的相对路径、Git blob SHA、原始出处、许可证与随包许可文件；只收集清单指定内容，不递归打包整个目录，不执行第三方源码。输出附逐文件 SHA-256、版权及使用限制的 manifest.json，ZIP 独立读回。收到实际授权网盘下载文件后，用 `python -m ops_agent.bundle verify --file <downloaded.zip> --sha256 <本地真实摘要>` 核对完整文件。构建成功仍是待审，不能自动批准授权或分享。
+已完成真实范例 `docs/ops-agent/drive-bundles/n8n-automation-starter-v1/`：固定上游版本的两个 n8n 工作流、一个迁移盘点 CSV、完整 MIT 许可、中文导读、合成数据、交付验收表。实际 ZIP 共7份内容及清单，SHA-256 b0b04e8ec95ee792ce8e422f400ec93c935c42e40b6e0971ab8e6fafeba9b92e。仅做静态结构与打包校验，不代表 n8n 运行通过、网盘上传成功或成交。生成其他主题需重新研究与逐文件权利检查，不重复发布本案例。

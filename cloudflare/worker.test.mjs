@@ -981,3 +981,19 @@ test('daily intelligence fails closed for stale, pre-release, forged, or unavail
   assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,0);
  }finally{DB.close()}
 });
+
+test('model agent editorial import accepts only unpublished pinned-source drafts and cannot publish',async()=>{
+ const DB=openDB(':memory:'),token='local-test-agent-research-token-1234567890',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:token};
+ const source='https://github.com/example/project/blob/'+'a'.repeat(40)+'/README.md';
+ const draft={state:'review-required',published:false,verified_revenue:null,source,source_line:3,category:'guide',title:'原创文件整理实践指南',summary:'公开索引中的工具线索，实际需求与许可仍待核对。',action:'用三份虚构文件测试目录、版本和打开方法，记录耗时与错误。',risk:'真实许可与成本尚未核对；不承诺收入。',day:new Date().toISOString().slice(0,10)};
+ const send=(payload,auth=token)=>worker.fetch(new Request(url+'/api/research/editorial-draft',{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json'},body:JSON.stringify(payload)}),env);
+ try{
+  assert.equal((await send(draft,'wrong')).status,401);
+  for(const patch of [{published:true},{verified_revenue:123},{source:'https://example.org/readme'},{source_line:0},{state:'published'}])assert.equal((await send({...draft,...patch})).status,400);
+  const accepted=await send(draft);assert.equal(accepted.status,201);
+  assert.equal((await send(draft)).status,409);
+  const row=await DB.prepare('SELECT * FROM sf_editorial').first();
+  assert.equal(row.state,'draft');assert.match(row.source_label,/第3行/);
+  assert.deepEqual((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items,[]);
+ }finally{DB.close()}
+});

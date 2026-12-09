@@ -1,0 +1,15 @@
+{
+  "state": "archive-readback-passed-review-required",
+  "files": 7,
+  "bytes": 7847,
+  "sha256": "b0b04e8ec95ee792ce8e422f400ec93c935c42e40b6e0971ab8e6fafeba9b92e",
+  "source_archive_artifact": 16282198059,
+  "upstream_commit": "d111aebbdb854a201e04b8dccd368df2639d38e6",
+  "published": false,
+  "drive_uploaded": false,
+  "share_url": null,
+  "rights_approved": false,
+  "workflow_executed": false,
+  "verified_revenue": null,
+  "blocker": "Authorized official drive session and independent share download verification not available in current chat."
+}

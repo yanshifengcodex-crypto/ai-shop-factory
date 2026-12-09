@@ -368,7 +368,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
   if(method==='GET'&&path==='benefit-personal')return personalBenefits(db,uid,path,method,{include:new URL(req.url).searchParams.get('include')},json);
   if(method==='GET'&&path==='editorial-bookmarks')return editorialBookmarks(db,uid,path,method,null,json);
   if(method==='GET'&&path==='orders'){const p=new URL(req.url).searchParams;return customerCommerce(db,env,uid,path,method,{offset:p.get('offset'),id:p.get('id')},json)}
-  if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json);
+  if(method==='GET'&&path==='goods')return userGoods(db,uid,path,method,null,json,env);
   if(method==='GET'&&path==='library-history'){
    await initGoods(db);
    const rows=(await stmt(db,"SELECT g.id,g.title,c.claimed,g.version current_version,e.version,e.delivered FROM sf_goods_claims c JOIN sf_goods g ON g.id=c.gid LEFT JOIN sf_version_events e ON e.gid=c.gid AND e.uid=c.uid WHERE c.uid=? AND g.state IN ('published','withdrawn') ORDER BY COALESCE(e.delivered,c.claimed) DESC LIMIT 100",uid).all()).results;
@@ -445,7 +445,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
   if(path==='editorial-bookmarks'||path==='editorial-bookmarks-import')return editorialBookmarks(db,uid,path,method,d,json);
   if(path==='editorial-feedback')return recordEditorialFeedback(db,uid,d,json);
   if(path.startsWith('order-'))return customerCommerce(db,env,uid,path,method,d,json);
-  if(path.startsWith('goods-'))return userGoods(db,uid,path,method,d,json);
+  if(path.startsWith('goods-'))return userGoods(db,uid,path,method,d,json,env);
   if(path==='request'){
    const topic=field(d,'topic',80,3).normalize('NFKC').replace(/\s+/g,' ').toLowerCase();
    if(d.consent!==true||/[\r\n<>]/.test(topic))throw Error('需求分类无效，请勿填写个人信息');

@@ -9,3 +9,5 @@ description: Analyze GitHub and X resource leads for a SideDo side-project audie
 4. Present a short recommendation with source links and unresolved risks. Route any acquisition proposal through `/growth-draft` for invitation ownership and disclosure.
 
 When the operator wants a user-ready collection, pass the audited shortlist and unresolved assumptions to `/collection-builder`.
+
+Every shortlisted resource also needs a referral-program review, even if no invitation code is visible. Preserve detected referral hints; use the cross-source queue command documented in growth-draft for batches. Keep user value as the primary ranking criterion and never infer actual revenue from referral hints.

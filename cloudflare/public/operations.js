@@ -46,12 +46,23 @@
    const d=await request(),sources=d.sources;
    registeredURLs=new Set(sources.map(x=>x.url));
    text('opsSourceCount',sources.length);text('opsRightsCount',sources.filter(x=>x.rights==='permission-recorded').length);
-   text('opsMaterialState','已登记 '+sources.length+' 条来源；自动采集待开发');
+   text('opsMaterialState','已登记 '+sources.length+' 条来源；来源不等于已存储文件');
    sourceRows=sources;renderSources();
    for(const b of document.querySelectorAll('#materialLeads button[data-source]'))if(registeredURLs.has(b.dataset.source)){b.textContent='已登记';b.disabled=true}
    text('materialMsg','');
   }catch(e){text('materialMsg',e.message);text('opsSourceCount','—');text('opsRightsCount','—');text('opsMaterialState','材料库读取失败，待核查')}
  }
+ async function materialSkillStatus(){
+  const r=await fetch('/api/editorial/material-status',{cache:'no-store'}),d=await r.json();
+  if(!r.ok)throw Error(d.error||'回执读取失败');
+  text('materialSkillStatus',(d.enabled?'资料同步已启用':'资料同步未启用')+' · '+(d.runs.length?d.runs.map(x=>x.day+' '+x.state+'：来源 '+x.sources+'，原创草稿 '+x.materials+'，文件清单 '+x.awaiting_files+'，未匹配 '+x.skipped).join('；'):'尚无真实回执'));
+ }
+ $('materialSkillSync').onclick=async()=>{
+  const b=$('materialSkillSync');b.disabled=true;text('materialSkillStatus','正在同步待审资料……');
+  try{const r=await fetch('/api/admin/material-inbox/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true})}),d=await r.json();if(!r.ok)throw Error(d.error||'同步失败');await materialSkillStatus();await load();$('libraryRefresh').click();$('factoryRefresh').click()}
+  catch(e){text('materialSkillStatus','同步失败：'+e.message)}finally{b.disabled=false}
+ };
+ materialSkillStatus().catch(e=>text('materialSkillStatus','回执读取失败：'+e.message));
  $('materialRefresh').onclick=load;
  $('materialForm').onsubmit=async e=>{
   e.preventDefault();const f=e.currentTarget,button=f.querySelector('button'),data=Object.fromEntries(new FormData(f));data.confirm=f.elements.confirm.checked;button.disabled=true;

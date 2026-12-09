@@ -2,6 +2,8 @@
 import {validateSource,initSources} from './materials.mjs';
 import {adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {importCollection,initLibrary} from './library.mjs';
+import {adminGoods} from './goods.mjs';
+import {saveBenefitDraft} from './benefits.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 export async function researchAuth(req,env){
  const secret=env.SHOP_RESEARCH_TOKEN;
@@ -21,6 +23,11 @@ export async function ingestResearch(db,path,d,json){
  if(path==='/api/research/feedback')return json(await editorialFeedbackSummary(db));
  if(path==='/api/research/editorial')return adminEditorial(db,'/api/admin/editorial/import','POST',d,json);
  if(path==='/api/research/collection')return importCollectionAfterInit(db,d,json);
+ if(path==='/api/research/material-draft'){
+  if(d.state!=='review-required'||d.published!==false)return json({error:'只允许提交待审原创资料'},400);
+  return adminGoods(db,'/api/admin/goods/draft','POST',{id:d.id,kit:d.kit},json);
+ }
+ if(path==='/api/research/benefit-draft')return saveBenefitDraft(db,d,json);
  if(path!=='/api/research/sources')return json({error:'Not found'},404);
  if(!Array.isArray(d.sources)||d.sources.length>20)return json({error:'最多20条公开来源'},400);
  let rows;try{rows=d.sources.map(x=>validateSource({title:x.title,url:x.url,kind:x.kind,rights:'link-only',evidence:'每日公开研究线索；尚未核实再分发授权。'}))}catch{return json({error:'来源清单无效'},400)}

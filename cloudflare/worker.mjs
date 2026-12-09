@@ -12,6 +12,7 @@ import {publicEditorial,adminEditorial,editorialFeedbackSummary} from './editori
 import {adminLibrary} from './library.mjs';
 import {researchAuth,researchBody,ingestResearch} from './research-ingest.mjs';
 import {DAILY_INTEL_CRON,dailyIntel,dailyIntelStatus} from './daily-intel.mjs';
+import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 // no-referrer on a form document can cause browsers to send Origin: null.
 // Send same-origin only referrers. If Origin is unavailable, require browser-provided
@@ -114,6 +115,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'&&['/','/account','/resources','/tools','/orders','/request','/insights','/insights.css','/insights.js','/editorial-public.js','/design-v1.css','/duoyu.svg','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/approved-thumbs.webp','/store.css','/store.js','/duoyu-motion.js','/sidedo-wordmark.svg','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,['/','/account','/resources','/tools','/orders','/request'].includes(path)?'/store.html':path==='/insights'?'/insights.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}
+  if(path==='/api/editorial/skill-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await skillInboxStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial/daily-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await dailyIntelStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial'&&req.method==='GET'){if(!env.DB)return json({error:'资讯暂不可用'},503);try{return await publicEditorial(env.DB,json)}catch{return json({error:'资讯暂不可用'},503)}}
   if(path.startsWith('/api/research/')){
@@ -221,4 +223,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===SKILL_INBOX_CRON){await pullSkillInbox(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

@@ -27,6 +27,9 @@
   if(row.rights_note)card.append(node('p','审核依据：'+row.rights_note));return card;
  }):[node('p',query?'没有匹配文件':'暂无文件；可导入真实收集清单。')]))}
  async function load(){try{const d=await api();rows=d.items;attachments=d.attachments||[];$('opsPendingFiles').textContent=rows.filter(x=>x.state==='stored-review').length;$('libraryStatus').textContent='清单 '+rows.length+' · 已入库 '+rows.filter(x=>x.stored).length+' · 已人工核验 '+rows.filter(x=>x.state==='delivery-review-passed').length+' · 存储 '+(d.storage==='configured'?'已配置':'未配置');render()}catch(e){$('opsPendingFiles').textContent='—';$('libraryStatus').textContent='文件库读取失败';msg.textContent=e.message}}
+ async function pullStatus(){const r=await fetch('/api/editorial/pdf-status',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'状态读取失败');$('libraryPullStatus').textContent=(d.enabled?'收集试点已启用':'收集试点未启用')+' · '+d.title+' · '+d.pages+' 页 · '+(states[d.file_state]||d.file_state)+' · '+(d.runs[0]?.state||'暂无实际执行回执')}
+ $('libraryPullApproved').onclick=async()=>{const b=$('libraryPullApproved');b.disabled=true;$('libraryPullStatus').textContent='正在收集固定原件，未完成前不计入实际库存……';try{const d=await api('/pull-approved',{confirm:true});await load();await pullStatus();msg.textContent='收集回执：'+d.state}catch(e){$('libraryPullStatus').textContent='收集失败：'+e.message}finally{b.disabled=false}};
+ pullStatus().catch(e=>$('libraryPullStatus').textContent=e.message);
  $('libraryRefresh').onclick=load;$('librarySearch').oninput=render;
  function bindFileForm(id,pending,submitFile){
   const form=$(id),button=form.querySelector('button');

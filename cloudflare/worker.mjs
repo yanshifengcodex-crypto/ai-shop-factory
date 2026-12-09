@@ -13,6 +13,7 @@ import {adminLibrary} from './library.mjs';
 import {researchAuth,researchBody,ingestResearch} from './research-ingest.mjs';
 import {DAILY_INTEL_CRON,dailyIntel,dailyIntelStatus} from './daily-intel.mjs';
 import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
+import {pullMaterialInbox,materialInboxStatus} from './material-inbox.mjs';
 import {RELEASE as REVIEWED_SKILL_RELEASE,applyReviewedRelease,reviewedReleaseStatus} from './reviewed-skill-release.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 // no-referrer on a form document can cause browsers to send Origin: null.
@@ -102,7 +103,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'&&['/api/customer/catalog','/api/editorial','/api/benefits'].includes(path)&&env.DB&&env.SHOP_PASSWORD?.length>=16&&env.SHOP_PUBLIC_REFRESH==='1'&&env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE){
    try{await applyReviewedRelease(env.DB,env)}catch{console.error('reviewed Skill release migration failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r6',email_acceptance_revision:7,private_library_revision:1,public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v2-sidedo-duoyu-r6',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -121,6 +122,7 @@ export default {async fetch(req,env){
   if(req.method==='GET'&&['/','/account','/resources','/tools','/orders','/request','/insights','/insights.css','/insights.js','/editorial-public.js','/design-v1.css','/duoyu.svg','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/approved-thumbs.webp','/store.css','/store.js','/duoyu-motion.js','/sidedo-wordmark.svg','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,['/','/account','/resources','/tools','/orders','/request'].includes(path)?'/store.html':path==='/insights'?'/insights.html':path);
   if(req.method==='GET'&&(path==='/robots.txt'||path==='/sitemap.xml'||path.startsWith('/p/'))){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return json({error:'服务暂未配置'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await publicContent(env.DB,req,security)}catch{return json({error:'商品页暂不可用'},503)}}
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}
+  if(path==='/api/editorial/material-status'&&req.method==='GET'){if(!env.DB)return json({error:'资料同步记录暂不可用'},503);try{return await materialInboxStatus(env.DB,env,json)}catch{return json({error:'资料同步记录暂不可用'},503)}}
   if(path==='/api/editorial/skill-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{const response=await skillInboxStatus(env.DB,env,json);const status=await response.json();return json({...status,reviewed_release:await reviewedReleaseStatus(env.DB)})}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial/daily-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await dailyIntelStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial'&&req.method==='GET'){if(!env.DB)return json({error:'资讯暂不可用'},503);try{return await publicEditorial(env.DB,json)}catch{return json({error:'资讯暂不可用'},503)}}
@@ -162,6 +164,11 @@ export default {async fetch(req,env){
     if(req.method!=='POST'||!['email-register','email-verify','email-login','email-resend','email-recover','email-reset','delete-account'].includes(op))return json({error:'不支持此操作'},405);
     if(!env.DB)return json({error:'缺少数据库绑定'},503);
     return customer(req,{...env,SHOP_AUTH_MODE:'email',SHOP_AUTH_SMTP_READY:'1'},{json,body,emailAcceptanceOperation:op});
+  }
+  if(path==='/api/admin/material-inbox/sync'){
+   if(req.method!=='POST')return json({error:'仅支持POST'},405);
+   if(!env.DB)return json({error:'缺少数据库绑定'},503);
+   try{const d=await body(req);if(d.confirm!==true)return json({error:'请确认只导入待审资料'},400);return json(await pullMaterialInbox(env.DB,env))}catch{return json({error:'资料同步失败'},503)}
   }
   if(path==='/api/admin/skill-inbox/sync'){
    if(req.method!=='POST')return json({error:'仅支持POST'},405);
@@ -234,4 +241,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);await pullMaterialInbox(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

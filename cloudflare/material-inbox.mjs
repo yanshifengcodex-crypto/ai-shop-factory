@@ -4,6 +4,7 @@ import {initGoods,validateKit} from './goods.mjs';
 import {initLibrary,validateCollection} from './library.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/';
+export const MATERIAL_INBOX_CRON='47 0-15 * * *';
 const MAX=65536,DAY=86400000;
 // Fixed public diagnostic codes only. Never store raw exceptions, response bodies or URLs.
 const RETRY_STATES="('invalid-manifest','missing','source-unavailable','source-http-403','source-http-429','source-http-error','source-read-error','db-init-failed','db-write-failed','db-receipt-failed')";
@@ -122,7 +123,7 @@ export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch){
 export async function materialInboxStatus(db,env,json){
  await init(db);
  const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
- return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
+ return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:1,independent_schedule_utc:MATERIAL_INBOX_CRON,runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }
 export async function materialEvidence(db,gid){
  await init(db);

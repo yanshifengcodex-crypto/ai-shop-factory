@@ -1329,3 +1329,15 @@ test('material transport reports fixed HTTP/read/database stages, retries withou
   assert.equal(duplicate.runs[0].duplicate,true);
  }finally{DB.close()}
 });
+
+test('independent material cron can run without initializing editorial or PDF collection',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:47:00Z');
+ // Disabled transport: isolated Cron must return without touching unrelated tables or network.
+ try{
+  await worker.scheduled({cron:'47 0-15 * * *',scheduledTime:now},{DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'0',SHOP_SKILL_INBOX:'1'});
+  const rows=(await DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'sf_%'").all()).results;
+  assert.equal(rows.length,0);
+  const status=await (await worker.fetch(new Request(url+'/api/editorial/material-status'),{DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'})).json();
+  assert.equal(status.diagnostics_revision,1);assert.equal(status.independent_schedule_utc,'47 0-15 * * *');
+ }finally{DB.close()}
+});

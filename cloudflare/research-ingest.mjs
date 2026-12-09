@@ -22,6 +22,11 @@ export async function researchBody(req){
 export async function ingestResearch(db,path,d,json){
  if(path==='/api/research/feedback')return json(await editorialFeedbackSummary(db));
  if(path==='/api/research/editorial')return adminEditorial(db,'/api/admin/editorial/import','POST',d,json);
+ if(path==='/api/research/editorial-draft'){
+  if(d.state!=='review-required'||d.published!==false||d.verified_revenue!==null||typeof d.source!=='string'||!/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/blob\/[a-f0-9]{40}\/[A-Za-z0-9_./%-]+$/.test(d.source)||!Number.isSafeInteger(d.source_line)||d.source_line<1||d.source_line>1000000)return json({error:'仅接收有固定版本证据的待审情报'},400);
+  if(d.source.split('/').some(x=>x==='..'||x==='.')||!['guide','opportunity','resource'].includes(d.category))return json({error:'来源或分类不合法'},400);
+  return adminEditorial(db,'/api/admin/editorial/draft','POST',{category:d.category,title:d.title,summary:d.summary,action:d.action,risk:d.risk,source:d.source,source_label:'GitHub 版本证据 · 第'+d.source_line+'行 · 待核验',day:d.day},json);
+ }
  if(path==='/api/research/collection')return importCollectionAfterInit(db,d,json);
  if(path==='/api/research/material-draft'){
   if(d.state!=='review-required'||d.published!==false)return json({error:'只允许提交待审原创资料'},400);

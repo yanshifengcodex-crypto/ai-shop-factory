@@ -9,7 +9,8 @@
     "真实 n8n 资源包已构建和读回，未运行 n8n、未上传网盘。尚无自有邀新链接或收益凭证。",
     "2026-12-09 21:47 真实独立资料 Cron 使用部署内置清单完成5/5来源、2/2待审资料，仍待合法发布；远程读取仍失败。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316128418/job/148345884645 。",
     "2026-12-09 21:51–21:52 十独立合成游客画像实际公网40/40功能通过，5个意图零匹配（零成本、学生、n8n、免费API、小红书）；非真实用户需求数量或转化。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595 。",
-    "2026-12-09 22:26 r15 第六轮真实生产画像85/85通过；5个原词直接匹配，零成本仅2条有条件相关方案，4个原词无匹配。官方学生福利及免费API预研已保存，非定时任务结果。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48323413891/job/148371856808 。"
+    "2026-12-09 22:26 r15 第六轮真实生产画像85/85通过；5个原词直接匹配，零成本仅2条有条件相关方案，4个原词无匹配。官方学生福利及免费API预研已保存，非定时任务结果。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48323413891/job/148371856808 。",
+    "2026-12-09 23:57 用户要求知识解析必须深入到怎么做，而非仓库简介；四来源预研与V1.6实战编辑合同已保存。12月9日r17生产严格门通过，两份资料公开读回，证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48340946355 。"
   ],
   "tasks": [
     {
@@ -46,31 +47,36 @@
       "id": "n8n-page-hybrid",
       "track": "material",
       "delivery": "hybrid",
-      "goal": "检查 n8n 自动化接单试做包的实际内容，优先形成可直接站内阅读的中文实操与样例；完整原件作为可选文件交付。",
+      "goal": "把n8n资料深读至一个具体自动化任务，核对现有资源包与官方节点操作；优先制作能逐步跟做的咨询分类或同等高价值工作流，含输入、配置、输出、异常处理。",
       "hypothesis": "有明确实操价值的页面能提高自主领取意愿；真实转化仍待验证。",
       "sources": [
         "https://github.com/pushbuild/n8n-automation-templates/tree/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter",
         "https://github.com/yanshifengcodex-crypto/ai-shop-factory/tree/main/docs/ops-agent/drive-bundles/n8n-automation-starter-v1",
         "https://docs.n8n.io/sustainable-use-license/",
         "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
-        "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md"
+        "https://github.com/n8n-io/n8n-docs/blob/main/docs/n8n-community-license/README.md",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-09-four-source-action-playbooks.md",
+        "https://docs.n8n.io/code/cookbook/code-node/"
       ],
       "deliverable": "已核验实操页面草稿、资源清单、授权网盘交付准备及实际回执（若具备授权）。",
-      "acceptance": "站内说明独立有用，保留原始许可，网盘链接只在真实上传下载校验后登记。",
+      "acceptance": "读者可按明确入口和节点配置、可复制样例完成一次练习；区分文档核验、实际运行、真实客户；合法附件只在上传下载校验后登记。",
       "stop": "网盘未授权则保持待交付，不能伪称已分享；不启动外部工作流。"
     },
     {
       "id": "new-knowledge",
       "track": "material",
       "delivery": "page",
-      "goal": "依据前7日内容与实际公开需求，探索一个不同于自动化模板的高价值副业主题，先生产可直接阅读的知识内容。",
+      "goal": "从AI赚钱手册具体章节、远程工作目录或Awesome的具体子项目中选择一个非重复主题，深读实际原文及工具官方操作页面，产出可跟做的完整任务而非仓库摘要。",
       "hypothesis": "优质可阅读内容可形成独立站内价值，是否带来增长需真实反馈验证。",
       "sources": [
         "https://github.com/XiaomingX/ai-money-maker-handbook",
-        "https://github.com/mezod/awesome-indie"
+        "https://github.com/mezod/awesome-indie",
+        "https://github.com/lukasz-madon/awesome-remote-job",
+        "https://github.com/sindresorhus/awesome",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-09-four-source-action-playbooks.md"
       ],
       "deliverable": "至少一项深读证据与页面知识草稿，或明确无合格候选。",
-      "acceptance": "来源可复核、行动具体、版权明确、非重复，不为网盘而隐藏文本。",
+      "acceptance": "真实入口、操作/配置、样例输入输出、失败处理、实际交付与验收均明确；商业机会写需求验证、报价范围及停止条件，不声称未验证收益。",
       "stop": "价值或证据不足时记录 no-qualified-content，禁止凑数。"
     },
     {

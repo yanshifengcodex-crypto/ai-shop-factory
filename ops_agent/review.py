@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 EVIDENCE_FIELDS = (
     "title", "url", "topic", "description", "license_hint", "updated_at",
-    "posted_at", "linked_pages_for_review", "operator_notes", "source_verification",
+    "posted_at", "linked_pages_for_review", "operator_notes", "source_verification", "referral_hints",
 )
 
 
@@ -80,10 +80,15 @@ def analyze(snapshot, focus_terms, limit):
             verification = ["追到供应商官方条款", "核对期限、地区、绑卡及续费条件", "核对自有邀请资格和披露"]
         else:
             verification = ["查阅原帖并标注主题", "核实帖子提到的项目、服务或活动"]
+        hints = row.get("referral_hints") or []
+        if hints:
+            verification.append("核对官方推广计划、用户权益及多鱼自有邀请链接；不得复用第三方邀请码")
         hits.append({
             "title": row["title"], "source": row["url"], "channel": row["channel"],
             "matched_terms": matched, "source_verification": row.get("source_verification", "review-required"),
             "next_checks": verification,
+            "referral_hints": hints,
+            "referral_status": "needs-program-review" if hints else "not-detected",
         })
 
     hits.sort(key=lambda row: (-len(row["matched_terms"]), row["title"].casefold(), row["source"]))

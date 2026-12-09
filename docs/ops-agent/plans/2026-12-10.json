@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "state": "planned",
+  "published": false,
+  "prior_observations": [
+    "2026-12-09 20:23:51 生产资料回执 source-unavailable，5条来源/2份草稿未确认入库，见 Actions 48300999707。",
+    "已有首批真实发布1情报、2福利、1资料；不是日常自动同步证据。",
+    "真实 n8n 资源包已构建和读回，未运行 n8n、未上传网盘。尚无自有邀新链接或收益凭证。"
+  ],
+  "tasks": [
+    {
+      "id": "sync-repair",
+      "track": "review",
+      "delivery": "none",
+      "goal": "检查生产 material-status 与固定 GitHub 源，定位同步失败阶段并保留实际回执。",
+      "hypothesis": "回执已出现，具体失败可能在取源或处理阶段，尚未定位。",
+      "sources": [
+        "https://ai-shop-factory.yanshifengcodex.workers.dev/api/editorial/material-status",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48300999707"
+      ],
+      "deliverable": "新的脱敏生产诊断与真实入库状态记录，交给开发代理修复。",
+      "acceptance": "区分网络与数据库处理异常，实际读回来源/资料数量；未解决明确阻塞。",
+      "stop": "无法访问生产管理或证据不足时保持待办，不绕过权限。"
+    },
+    {
+      "id": "benefit-owned-link",
+      "track": "benefit",
+      "delivery": "none",
+      "goal": "核对既有 Better Stack 福利的官方联盟条款及取得多鱼自有链接所需条件，另找1–3个更适合副业用户的官方邀新候选。",
+      "hypothesis": "有实际用户价值且用户权益不劣的免费活动可能有合法拉新收益，但免费注册不一定奖励。",
+      "sources": [
+        "https://betterstack.com/affiliates",
+        "https://betterstack.com/pricing"
+      ],
+      "deliverable": "官方福利与联盟证据、适用条件、自有链接取得/核验待办，或官方入口。",
+      "acceptance": "清楚区分注册、付费、归因、奖励及结算触发；只有真实自有授权才替换。",
+      "stop": "未授权、条件不明或用户权益变差时，不更换链接或虚构收益。"
+    },
+    {
+      "id": "n8n-page-hybrid",
+      "track": "material",
+      "delivery": "hybrid",
+      "goal": "检查 n8n 自动化接单试做包的实际内容，优先形成可直接站内阅读的中文实操与样例；完整原件作为可选文件交付。",
+      "hypothesis": "有明确实操价值的页面能提高自主领取意愿；真实转化仍待验证。",
+      "sources": [
+        "https://github.com/pushbuild/n8n-automation-templates/tree/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/tree/main/docs/ops-agent/drive-bundles/n8n-automation-starter-v1",
+        "https://docs.n8n.io/sustainable-use-license/"
+      ],
+      "deliverable": "已核验实操页面草稿、资源清单、授权网盘交付准备及实际回执（若具备授权）。",
+      "acceptance": "站内说明独立有用，保留原始许可，网盘链接只在真实上传下载校验后登记。",
+      "stop": "网盘未授权则保持待交付，不能伪称已分享；不启动外部工作流。"
+    },
+    {
+      "id": "new-knowledge",
+      "track": "material",
+      "delivery": "page",
+      "goal": "依据前7日内容与实际公开需求，探索一个不同于自动化模板的高价值副业主题，先生产可直接阅读的知识内容。",
+      "hypothesis": "优质可阅读内容可形成独立站内价值，是否带来增长需真实反馈验证。",
+      "sources": [
+        "https://github.com/XiaomingX/ai-money-maker-handbook",
+        "https://github.com/mezod/awesome-indie"
+      ],
+      "deliverable": "至少一项深读证据与页面知识草稿，或明确无合格候选。",
+      "acceptance": "来源可复核、行动具体、版权明确、非重复，不为网盘而隐藏文本。",
+      "stop": "价值或证据不足时记录 no-qualified-content，禁止凑数。"
+    }
+  ]
+}

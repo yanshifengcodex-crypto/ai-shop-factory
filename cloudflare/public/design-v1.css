@@ -1022,3 +1022,6 @@ html:has(.sf-public){scroll-padding-top:100px}
  .sf-public.intel-page .intel-card h2{font-size:17px;line-height:1.45}
  .sf-public.intel-page .intel-card details ol{padding-left:1.5em;line-height:1.7}
 }
+
+/* Full public guides: contain long evidence URLs and preserve the reading viewport. */
+.sf-product-section>div{min-width:0;overflow-wrap:anywhere}.sf-product-table{max-width:100%;overflow-x:auto;margin-top:12px}.sf-product-table table{width:100%;min-width:440px;border-collapse:collapse;font-size:14px}.sf-product-table th,.sf-product-table td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #d8dde3;overflow-wrap:anywhere}.sf-product-table:focus-visible{outline:2px solid currentColor;outline-offset:3px}

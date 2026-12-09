@@ -3,6 +3,8 @@ import json
 import re
 import sys
 import time
+from datetime import datetime, timedelta, timezone
+from content_acceptance import evaluate_day, due_days
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -157,6 +159,26 @@ with sync_playwright() as p:
         assert req.get('/api/admin/goods').status == 401
         record('material sync and draft review protected from guests')
         record('independent content acceptance',v2['business_state'])
+        # Re-evaluate both independent inboxes on each due Beijing date, not just
+        # the initial release. Missing input/receipt is never a successful zero.
+        now = datetime.now(timezone(timedelta(hours=8)))
+        skill_status = req.get('/api/editorial/skill-status').json()
+        daily = []
+        for day in due_days(now):
+            packages = {}
+            for key, folder in [('editorial','inbox'),('material','material-inbox')]:
+                path = Path('docs/ops-agent')/folder/(day+'.json')
+                packages[key] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+            evidence = evaluate_day(day,packages,skill_status,status,editorial_items,benefit_items,cat['goods'],int(now.timestamp()))
+            evidence['plan_saved'] = (Path('docs/ops-agent/plans')/(day+'.json')).exists()
+            evidence['daily_record_saved'] = (Path('docs/ops-agent/daily')/(day+'.md')).exists()
+            if day!='2026-12-09' and not (evidence['plan_saved'] and evidence['daily_record_saved']):
+                evidence['passed'] = False
+                evidence['record_state'] = 'plan-or-daily-record-missing'
+            daily.append(evidence)
+        report['daily_content_acceptance'] = daily
+        (DEST/'daily-content-acceptance.json').write_text(json.dumps(daily,ensure_ascii=False,indent=2),encoding='utf-8')
+        print('DAILY CONTENT ACCEPTANCE',json.dumps(daily,ensure_ascii=False),flush=True)
     if EXPECT_PDF_REVIEW:
         response = req.get('/api/editorial/pdf-status')
         assert response.ok, ('pdf collection status', response.status)
@@ -174,6 +196,7 @@ with sync_playwright() as p:
         material = published_materials[0]
         detail = req.get('/p/' + material['id'])
         assert detail.ok and material['title'] in detail.text()
+        assert '完整实操指南' in detail.text() and '可直接使用的行动表' in detail.text(), 'public guide not deployed'
         guest = p.request.new_context(
             base_url=BASE, timeout=12000, extra_http_headers={'Origin': BASE}
         )
@@ -329,6 +352,7 @@ print('PASS all 27 route observations; external email and payment not exercised.
 if EXPECT_MATERIAL_INBOX:
     state=report.get('material_v2',{}).get('business_state','not-verified')
     print('CONTENT BUSINESS GATE',state,flush=True)
-    if state!='passed' and '--availability-only' not in sys.argv:
-        raise SystemExit('Content acceptance not passed: '+state+'; inspect material-production.json')
+    daily_ok = bool(report.get('daily_content_acceptance')) and all(x['passed'] for x in report['daily_content_acceptance'])
+    if (not daily_ok or not report.get('material_v2',{}).get('diagnostics_deployed')) and '--availability-only' not in sys.argv:
+        raise SystemExit('Content acceptance not passed; inspect daily-content-acceptance.json and material-production.json')
 

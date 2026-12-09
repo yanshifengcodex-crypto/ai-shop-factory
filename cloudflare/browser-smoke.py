@@ -410,9 +410,12 @@ def main():
         a.locator('[data-goods-filter="all"]').click()
         first=a.locator('#goodsCards .card').first
         kit=first.get_attribute('data-kit')
-        first.get_by_role('link',name='查看商品内容预览').click()
+        first.get_by_role('link',name='免费阅读完整指南').click()
         expect(a.locator('h1')).to_be_visible()
-        expect(a.locator('.sf-product-section')).to_have_count(2)
+        expect(a.get_by_role('heading',name='完整实操指南')).to_be_visible()
+        assert a.locator('.sf-product-section').count() >= 4
+        assert a.locator('.sf-product-limits tbody tr').count() >= 4
+        expect(a.get_by_role('heading',name='可直接使用的行动表')).to_be_visible()
         expect(a.locator('.nav nav a')).to_have_count(3)
         expect(a.locator('.nav nav a[href="/resources"]')).to_be_visible()
         expect(a.locator('.nav a[href="/search"]')).to_be_visible()
@@ -423,7 +426,7 @@ def main():
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             capture(a,'home-product-'+label+'.png')
-        a.get_by_role('link',name='进入商城领取').click()
+        a.get_by_role('link',name='领取可保存的资料包').click()
         expect(a.locator('#goodsClearFocus')).to_be_visible()
         expect(a.locator('#goodsCards .card')).to_have_count(1)
         assert a.locator('#goodsCards .card').first.get_attribute('data-kit')==kit

@@ -5,8 +5,10 @@
  const home=document.querySelector('.intel-home-grid'),grid=document.querySelector('.intel-grid');
  const status=document.getElementById('editorialFeedStatus');
  const templates={};let started=false;
+ const retry=make('button','重新读取最新资讯','secondary');retry.type='button';retry.hidden=true;retry.onclick=()=>load();
  function prepareTemplates(){for(const c of document.querySelectorAll('.intel-card[data-category],.intel-home-item[data-category]'))if(!templates[c.dataset.category])templates[c.dataset.category]=c.querySelector('.sf-illustration')?.cloneNode(true)}
  if(!status||(!home&&!grid))return;
+ status.after(retry);
  function sourceLink(row){
   let u;try{u=new URL(row.source);if(u.protocol!=='https:'||u.username||u.password)return null}catch{return null}
   const a=make('a','查看原始来源 ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;
@@ -32,16 +34,19 @@
   return a;
  }
  async function load(){
-  if(started)return;started=true;prepareTemplates();
+  if(started)return;started=true;retry.hidden=true;status.textContent='正在读取最新审核资讯。';prepareTemplates();
   try{
    const r=await fetch('/api/editorial');if(!r.ok)throw Error('feed');
    const data=await r.json();if(!Array.isArray(data.items))throw Error('schema');
-   const rows=data.items.filter(x=>x&&labels[x.category]&&typeof x.id==='string'&&/^[a-f0-9-]{36}$/.test(x.id)&&sourceLink(x));
+   const rows=[...new Map(data.items.filter(x=>x&&labels[x.category]&&typeof x.id==='string'&&/^[a-f0-9-]{36}$/.test(x.id)&&sourceLink(x)).map(x=>[x.id,x])).values()].sort((a,b)=>(Number(b.published)||0)-(Number(a.published)||0));
    if(home){home.prepend(...rows.slice(0,6).map(x=>article(x,true)));for(const n of [...home.children].slice(6))n.remove();document.dispatchEvent(new Event('sf-editorial-loaded'))}
    if(grid){grid.prepend(...rows.map(x=>article(x,false)));document.dispatchEvent(new Event('sf-editorial-loaded'))}
-   status.textContent=rows.length?'已加载 '+rows.length+' 条审核发布内容；保留首期参考资料。':'暂无新增已审核资讯，当前展示首期精选。';
+   const valid=rows.map(x=>Number(x.published)).filter(x=>Number.isFinite(x)&&x>0&&x*1000<=Date.now()+300000);
+   const formatter=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+   const today=formatter.format(new Date()),newToday=valid.filter(x=>formatter.format(new Date(x*1000))===today).length;
+   status.textContent=rows.length?'今日已审核上新 '+newToday+' 条 · '+(valid.length?'最近发布 '+formatter.format(new Date(Math.max(...valid)*1000))+'（北京时间）':'发布时间暂不可核验')+' · 共 '+rows.length+' 条已审核资讯。':'暂无新增已审核资讯，当前展示首期精选。';
    if(location.hash.startsWith('#edition-'))document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});
-  }catch{status.textContent='实时资讯读取失败，仍可阅读首期精选。'}
+  }catch{started=false;retry.hidden=false;status.textContent='实时资讯读取失败，仍可阅读首期精选。'}
  }
  if(grid||document.body.dataset.storeView==='home')load();
  else document.addEventListener('sf-store-view',e=>{if(e.detail?.view==='home')load()});

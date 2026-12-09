@@ -1,0 +1,33 @@
+import importlib.util
+import unittest
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('content_acceptance',Path(__file__).resolve().parents[1]/'cloudflare/content_acceptance.py')
+mod=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+class ContentAcceptanceTest(unittest.TestCase):
+    def setUp(self):
+        self.day='2026-12-10'
+        self.now=int(datetime.fromisoformat(self.day+'T12:00:00+08:00').timestamp())
+        self.pack={'editorial':{'day':self.day,'state':'review-required','published':False,'editorial':[],'benefits':[],'material':None},'material':{'day':self.day,'state':'review-required','published':False,'sources':[{}],'materials':[{'id':'a','kit':{'title':'A'}}],'collections':[]}}
+        self.skill={'enabled':True,'runs':[{'day':self.day,'state':'no-qualified-content','checked':self.now,'editorial':0,'benefits':0,'materials':0,'skipped':0}]}
+        self.material={'enabled':True,'runs':[{'day':self.day,'state':'stored-draft','checked':self.now,'sources':1,'materials':1,'awaiting_files':0,'skipped':0}]}
+    def check(self,goods):
+        return mod.evaluate_day(self.day,self.pack,self.skill,self.material,[],[],goods,self.now)
+    def test_real_receipt_and_public_match_required(self):
+        self.assertFalse(self.check([])['passed'])
+        self.assertFalse(self.check([{'id':'a','title':'wrong'}])['passed'])
+        self.assertTrue(self.check([{'id':'a','title':'A'}])['passed'])
+        self.material['runs'][0]['skipped']=1
+        self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
+    def test_missing_manifest_or_stale_receipt(self):
+        self.material['runs'][0]['checked']=self.now-86400
+        self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
+        del self.pack['editorial']
+        self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
+    def test_due_dates(self):
+        z=timezone(timedelta(hours=8))
+        self.assertEqual(mod.due_days(datetime(2026,12,10,9,tzinfo=z)),['2026-12-09'])
+        self.assertEqual(mod.due_days(datetime(2026,12,10,10,tzinfo=z)),['2026-12-09','2026-12-10'])
+        self.assertEqual(len(mod.due_days(datetime(2026,12,20,12,tzinfo=z))),7)

@@ -1,5 +1,8 @@
 # SIDEDO 多鱼｜用户体验报告（部分验收）
 
+> **2026-12-09 21:48 真实入库恢复**：生产 run 48316128418 / job 148345884645 确认 r10 独立 Cron 使用 deployment-bundle，checked=1796824045，stored-draft，5/5 来源、2/2 草稿、0文件清单、0遗漏，DB验证true；P0资料入库已恢复。12月8日远程 GitHub Contents 仍 source-unavailable；未来日期日更部署过滤仍需验证。生产27/27路由通过，首批情报通过，独立资料未公开，业务门正确 awaiting-review-or-publication。国内容器与MVP CI已成功。已独立重读两份草稿和五官方来源，第二份存在一处“字节数”表述需修订；记录 docs/audit/MATERIAL_REVIEW_20261209.md。尚未执行生产管理员修订/发布，无合法会话；不绕过权限。新增独立10画像真实公网只读游客脚本及专用CI，结果待实测，不代表10人真实主观体验、完整认证/下载/支付或评分。
+
+
 2026-12-09 北京时间；基线 1f72d3fcec9d61c826886642cb1b4291b46a6bac。本轮为部分验收，不是10名真实用户实测。E1=https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48304802908/job/148306277667（北京时间20:45:25–49的生产 Chromium/API 日志）；E2=https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48304802908/artifacts/16285900372（产物存在，未逐张读取截图）；E3=https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/1f72d3fcec9d61c826886642cb1b4291b46a6bac（锁定源码及文档）；E4=当前直接网页首页、health、skill-status、material-status 均不可访问，容器 curl /health 返回 Could not resolve host，连接浏览器返回 Browser access requires the originating browser context。没有新浏览器操作、截图、账号、邮件、下载、第三方转化或写生产数据库。历史证据不能冒充本轮操作；未验证不等于失败。
 
 ## 结论

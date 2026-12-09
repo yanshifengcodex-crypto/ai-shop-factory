@@ -1,5 +1,8 @@
 # AI Shop Factory｜项目完整交接
 
+> **2026-12-09 21:48 真实入库恢复**：生产 run 48316128418 / job 148345884645 确认 r10 独立 Cron 使用 deployment-bundle，checked=1796824045，stored-draft，5/5 来源、2/2 草稿、0文件清单、0遗漏，DB验证true；P0资料入库已恢复。12月8日远程 GitHub Contents 仍 source-unavailable；未来日期日更部署过滤仍需验证。生产27/27路由通过，首批情报通过，独立资料未公开，业务门正确 awaiting-review-or-publication。国内容器与MVP CI已成功。已独立重读两份草稿和五官方来源，第二份存在一处“字节数”表述需修订；记录 docs/audit/MATERIAL_REVIEW_20261209.md。尚未执行生产管理员修订/发布，无合法会话；不绕过权限。新增独立10画像真实公网只读游客脚本及专用CI，结果待实测，不代表10人真实主观体验、完整认证/下载/支付或评分。
+
+
 > **2026-12-09 21:45 第六轮修复**：r10 中国容器 CI 48315592258 实际失败，Docker 镜像遗漏新增依赖 material-bundled.mjs，启动报 ERR_MODULE_NOT_FOUND；修复 Docker COPY，未启用国内版未配置的自动同步。Cloudflare CI 新增每次构建真实待审快照；资料清单变更触发本地集成和公网只读验收，测试动态核对最近最多七份真实字节而非永久绑定12月9日。此提交不改变 r10 的线上业务版本，避免混淆生产版本；Cloudflare 实际 Git 集成路径过滤仍需生产确认。r10 MVP 已通过，其他CI/实际入库尚待回执；不重复部署或直接写生产，不把 CI 模拟当真实运营。
 
 

@@ -1,0 +1,31 @@
+name: Public persona audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'cloudflare/persona-public-smoke.py'
+      - '.github/workflows/public-persona-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-persona-audit
+  cancel-in-progress: false
+jobs:
+  guest-personas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - name: Execute ten independent guest scenarios against production
+        run: python cloudflare/persona-public-smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-persona-evidence
+          path: persona-public-evidence/
+          retention-days: 14

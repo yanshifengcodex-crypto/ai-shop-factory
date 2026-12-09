@@ -26,3 +26,11 @@ python3 -m ops_agent.referrals --offer offer.json --registry /private/path/refer
 The router selects an exact, current, operator-verified first-party link or the official fallback. It never substitutes referral parameters, applies for programs, registers accounts, claims bonuses, or publishes automatically. If a program has not been enrolled, create an operator action to obtain the official link. Do not fabricate approval or earnings. The generated draft requires separate operator approval through the existing promotion-aware benefit save flow; the research-only draft API deliberately rejects promoted=true.
 
 Track impressions (if measured), outgoing click events, externally verified qualifying conversions, pending rewards, reversals, settled rewards and acquisition costs separately. Actual reward terms and provider receipts determine revenue. Preserve attribution to the original article or repository even if a separately obtained SideDo link is used.
+
+Before selecting a single offer, create the cross-source referral review queue from available snapshots. No token or network request is needed:
+
+```sh
+python3 -m ops_agent.referrals --snapshot research-agent-output/github-index.json --snapshot research-agent-output/x-candidates.json --output research-agent-output/referral-review.json
+```
+
+Use one or more available snapshots, up to ten. This report retains source evidence and referral hints but has no outbound claim URLs and no verified commission. Review each item against the provider's actual program before creating an offer record. Missing hints are not proof that no referral program exists; check official programs for valuable resources even when there is no detected signal.

@@ -1,0 +1,47 @@
+name: SideDo autonomous skill agent
+on:
+  schedule:
+    - cron: '7 0 * * *'
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ops_agent/agent_runtime.py'
+      - 'tests/test_agent_runtime.py'
+      - '.github/workflows/sidedo-autonomous-agent.yml'
+permissions:
+  contents: read
+concurrency:
+  group: sidedo-autonomous-agent
+  cancel-in-progress: false
+jobs:
+  daily-agent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test bounded model-directed skill execution
+        run: python -m unittest discover -s tests -p test_agent_runtime.py -v
+      - name: Daily agent (only scheduled or manual; explicit model opt-in)
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIDEDO_AGENT_ENABLED: ${{ vars.SIDEDO_AGENT_ENABLED }}
+          SIDEDO_AGENT_PROVIDER: ${{ vars.SIDEDO_AGENT_PROVIDER }}
+          SIDEDO_AGENT_ACCOUNT_ID: ${{ vars.SIDEDO_AGENT_ACCOUNT_ID }}
+          SIDEDO_AGENT_MODEL: ${{ vars.SIDEDO_AGENT_MODEL }}
+          SIDEDO_AGENT_API_KEY: ${{ secrets.SIDEDO_AGENT_API_KEY }}
+          SIDEDO_ENABLE_X: ${{ vars.SIDEDO_ENABLE_X }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          SHOP_SYNC_ORIGIN: ${{ vars.SHOP_SYNC_ORIGIN }}
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: python -m ops_agent.agent_runtime --output agent-output --sync
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name != 'push'
+        with:
+          name: sidedo-agent-run-${{ github.run_id }}
+          path: agent-output/
+          retention-days: 30
+          if-no-files-found: warn

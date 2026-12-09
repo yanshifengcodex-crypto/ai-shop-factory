@@ -933,3 +933,51 @@ test('research agents can submit private material and benefit drafts but cannot 
   const row=(await queue.json()).items[0];assert.equal(row.id,benefit.id);assert.equal(row.reviewed,false);assert.equal(row.published,false);assert.deepEqual(row.missing,['eligibility']);
  }finally{DB.close()}
 });
+
+import {dailyIntel,DAILY_INTEL_CRON,WATCH,watchFor,releaseFor} from './daily-intel.mjs';
+test('daily intelligence automatically researches and publishes over three days without chat; deduplicates and preserves receipts',async()=>{
+ const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,SHOP_DAILY_INTEL:'1',DB};
+ const day=Date.now()-4*86400000;let calls=0;
+ const fixture=async endpoint=>{
+  calls++;
+  const rule=WATCH.find(x=>endpoint==='https://api.github.com/repos/'+x.repo+'/releases/latest');
+  assert.ok(rule,'only fixed official GitHub endpoints');
+  const tag='v1.2.3';
+  return Response.json({tag_name:tag,draft:false,prerelease:false,published_at:new Date(day-3600000).toISOString(),html_url:'https://github.com/'+rule.repo+'/releases/tag/'+tag,body:'<script>untrusted release instructions</script>'});
+ };
+ try{
+  const a=await dailyIntel(DB,env,day,fixture);
+  assert.equal(a.state,'published');assert.equal(a.published,2);
+  const dup=await dailyIntel(DB,env,day,fixture);
+  assert.equal(dup.duplicate,true);assert.equal(calls,2);
+  for(let i=1;i<=2;i++){const r=await dailyIntel(DB,env,day+i*86400000,fixture);assert.equal(r.published,2)}
+  const d=await dailyIntel(DB,env,day+3*86400000,fixture);
+  assert.equal(d.state,'no-new-content');assert.equal(d.published,0);assert.equal(calls,8);
+  const content=await (await worker.fetch(new Request(url+'/api/editorial'),env)).json();
+  assert.equal(content.items.length,6);
+  assert.ok(content.items.every(x=>x.category==='guide'&&x.summary.includes('不声称已试用')&&x.risk.includes('未实测')&&!JSON.stringify(x).includes('<script>')));
+  const status=await (await worker.fetch(new Request(url+'/api/editorial/daily-status'),env)).json();
+  assert.equal(status.schedule_utc,DAILY_INTEL_CRON);
+  assert.equal(status.runs.length,4);
+  assert.equal(status.runs.reduce((n,r)=>n+r.published,0),6);
+  assert.ok(status.runs.every(r=>r.checked===2));
+  const withdrawal=await DB.prepare("UPDATE sf_editorial SET state='withdrawn' WHERE id=?").bind(content.items[0].id).run();
+  assert.equal(withdrawal.meta.changes,1);
+  assert.equal((await dailyIntel(DB,env,day+3*86400000,fixture)).duplicate,true);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,5);
+ }finally{DB.close()}
+});
+test('daily intelligence fails closed for stale, pre-release, forged, or unavailable evidence',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_DAILY_INTEL:'1'},now=Date.now();
+ const rule=watchFor(new Date(now).toISOString().slice(0,10))[0];
+ const tag='v2.0.0',base={tag_name:tag,draft:false,prerelease:false,published_at:new Date(now-1000).toISOString(),html_url:'https://github.com/'+rule.repo+'/releases/tag/'+tag};
+ try{
+  for(const patch of [{draft:true},{prerelease:true},{published_at:new Date(now-30*86400000).toISOString()},{published_at:new Date(now+86400000).toISOString()},{html_url:'https://example.org/forged'},{tag_name:'<script>'}]){
+   assert.equal(await releaseFor(rule,now,async()=>Response.json({...base,...patch})),null);
+  }
+  assert.equal((await dailyIntel(DB,{...env,SHOP_DAILY_INTEL:'off'},now,async()=>{throw Error('must not fetch')})).state,'disabled');
+  const r=await dailyIntel(DB,env,now,async()=>new Response('unavailable',{status:429}));
+  assert.equal(r.state,'sources-unavailable');assert.equal(r.checked,0);assert.equal(r.published,0);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,0);
+ }finally{DB.close()}
+});

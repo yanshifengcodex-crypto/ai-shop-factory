@@ -8,10 +8,13 @@
 | `/x-free-offers` | X 上的副业案例、独立开发复盘及免费域名、服务器、存储线索，分开记录原帖和外链 |
 | `/resource-update` | 对比两次快照，列出新增、变更、本轮未采到的记录 |
 | `/opportunity-analysis` | 按需求关键词筛选来源，整理官方核验事项及可试的小动作 |
+| `/collection-builder` | 深读原始证据，整理成原创副业集合、行动表和可复用的学习记录 |
 | `/drive-handoff` | 已审批文件的许可依据、SHA-256 和私有云盘交接清单 |
 | `/growth-draft` | 活动来源、官方入口或核验过的自有邀请链接，以及公开披露草稿 |
 
 GitHub 可以用公开搜索 API，有只读 `GH_TOKEN` 时可使用该令牌。X 搜索需要 `SIDEDO_ENABLE_X=1` 和 `X_BEARER_TOKEN`。输出保存在运营指定的本地文件中。配置现有的 `SHOP_RESEARCH_TOKEN` 和 `SHOP_SYNC_ORIGIN` 后，采集工具可以把公开来源送入运营材料库待审。
+
+每次做集合先运行 `/collection-builder`。方法与复盘模板随 Skill 版本管理，脱敏实战记录放在 [集合学习记录](../docs/collection-learning/)。
 
 ## 零 X API 成本工作流
 

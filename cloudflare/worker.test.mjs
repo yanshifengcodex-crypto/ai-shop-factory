@@ -1278,6 +1278,8 @@ test('reviewed cloud-drive links stay private until claim, are version-bound, ex
   assert.equal((await admin('draft',{id,kit:validateKit(makeKit('旅行行李'))})).status,201);
   for(const patch of [{url:'https://pan.quark.cn.example.invalid/s/test'},{url:share.url+'?token=secret'},{readback_checked:false},{valid_until:1},{version:2},{provider:'other'}])assert.ok([400,409].includes((await admin('drive-link',{...share,...patch})).status));
   assert.equal((await admin('drive-link',share)).status,201);
+  assert.equal((await admin('drive-link',{...share,sha256:'b'.repeat(64)})).status,409);
+  assert.equal((await admin('drive-link',{...share,provider:'baidu',url:'https://pan.baidu.com/s/synthetic-fixture',sha256:'b'.repeat(64)})).status,409);
   assert.equal((await admin('drive-link',{...share,provider:'baidu',url:'https://pan.baidu.com/s/synthetic-fixture'})).status,201);
   assert.equal((await admin('drive-link',{...share,provider:'uc',url:'https://drive.uc.cn/s/synthetic-fixture'})).status,201);
   const catalog=await send('catalog');assert.equal((await catalog.json()).goods.length,0);

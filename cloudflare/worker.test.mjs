@@ -1303,3 +1303,29 @@ test('reviewed cloud-drive links stay private until claim, are version-bound, ex
   assert.equal((await send('goods-download',{id,format:'zip'},ca)).status,200);
  }finally{DB.close()}
 });
+
+test('material transport reports fixed HTTP/read/database stages, retries without publishing',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:30:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'};
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8');
+ try{
+  const check=async (fetcher,state)=>{
+   const r=await pullMaterialInbox(DB,env,now,fetcher);
+   assert.equal(r.runs[0].state,state);
+   const status=await (await worker.fetch(new Request(url+'/api/editorial/material-status'),env)).json();
+   assert.equal(status.runs[0].state,state);
+  };
+  await check(async()=>{throw Error('private diagnostic detail')},'source-unavailable');
+  await check(async()=>new Response('untrusted response',{status:403}),'source-http-403');
+  await check(async()=>new Response('rate limit',{status:429}),'source-http-429');
+  await check(async()=>new Response('x',{headers:{'Content-Length':'65537'}}),'source-read-error');
+  const bad={batch:DB.batch.bind(DB),prepare:sql=>{if(sql.startsWith('INSERT INTO sf_material_sources'))throw Error('private DB detail');return DB.prepare(sql)}};
+  const failure=await pullMaterialInbox(bad,env,now,async endpoint=>endpoint.endsWith('2026-12-09.json')?new Response(raw):new Response(null,{status:404}));
+  assert.equal(failure.runs[0].state,'db-write-failed');
+  assert.equal((await DB.prepare('SELECT state FROM sf_skill_material_runs WHERE day=?').bind('2026-12-09').first()).state,'db-write-failed');
+  const good=await pullMaterialInbox(DB,env,now,async endpoint=>endpoint.endsWith('2026-12-09.json')?new Response(raw):new Response(null,{status:404}));
+  assert.equal(good.runs[0].state,'stored-draft');assert.equal(good.runs[0].sources,5);assert.equal(good.runs[0].materials,2);
+  const catalog=await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json();assert.equal(catalog.goods.length,0);
+  const duplicate=await pullMaterialInbox(DB,env,now,async()=>new Response(null,{status:404}));
+  assert.equal(duplicate.runs[0].duplicate,true);
+ }finally{DB.close()}
+});

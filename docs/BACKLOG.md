@@ -1,5 +1,8 @@
 # 剩余开发与验收任务（以此清单为准）
 
+> **2026-12-10 04:51 四来源选题池**：读取AI Money Maker Handbook、n8n、Awesome Remote Job、Awesome根目录及n8n具体模板线索，整理48个可拆解实战选题（16/12/8/12），首批12项优先；详见 docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md。不是48篇完成内容，实际净新增需对照目录/草稿去重、逐项深读、核验和测试。关联未执行当日计划与Skill，不改已投递清单、未上架、不触发外部动作。
+
+
 > **2026-12-09 23:57 用户最新内容深度要求**：不再以GitHub简介/资源索引作最终内容；必须从实际章节、案例、子项目深入到「做什么、在哪做、怎么做、产物、验收」，商业类增加合法需求验证及成本报价边界。新增实战内容合同 .claude/skills/sidedo-daily-operator/references/actionable-content-contract.md 和四来源预研 docs/ops-agent/research/2026-12-09-four-source-action-playbooks.md；已关联未执行12月10日计划，不覆盖已入库清单、不假装已运行或发布。r17生产 48340946355 严格门通过，两份原创资料实际公开读回，27/27路由，首日历史计划结果例外仍保留。后续按新标准逐步修订旧内容，真实账号/客户/网盘/收益仍未验证。
 
 

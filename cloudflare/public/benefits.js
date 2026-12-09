@@ -24,5 +24,48 @@ async function change(x){if(!x.active){edit(x);reenable=true;$('benefitAdminStat
 $('benefitPublic').hidden=admin;$('benefitAdmin').hidden=!admin;
 let searchTimer;$('benefitSearch').oninput=()=>{render();clearTimeout(searchTimer);searchTimer=setTimeout(()=>load(),250)};$('benefitCategory').onchange=()=>load();$('benefitSaved').onchange=render;$('benefitMarked').onchange=render;$('benefitShowAll').hidden=!selected&&!(params.get('view'));$('benefitSaved').checked=params.get('view')==='saved';$('benefitMarked').checked=params.get('view')==='marked';$('benefitClearFilters').onclick=()=>{location.href='/benefits'};$('benefitRetry').onclick=()=>load();$('benefitMore').onclick=()=>load(true);$('benefitAdminMore').onclick=()=>load(true);$('benefitShareClose').onclick=()=>{$('benefitShare').hidden=true};$('benefitReset').onclick=()=>{form.reset();form.elements.id.value='';reenable=false};
 form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;try{const d=Object.fromEntries(new FormData(form));for(const k of ['promoted','promotion_confirmed','reviewed'])d[k]=form.elements[k].checked;d.expires=d.expires?Math.floor(new Date(d.expires).getTime()/1000):null;await api('/api/admin/benefits/save',d);if(reenable)await api('/api/admin/benefits/status',{id:d.id,active:true,reviewed:d.reviewed,promotion_confirmed:d.promotion_confirmed});reenable=false;form.reset();form.elements.id.value='';await load()}catch(e){$('benefitAdminStatus').textContent=e.message}finally{b.disabled=false}};
+
+let skillDraftOffset=null,skillBusy=false;
+async function loadSkillStatus(){
+ const status=$('skillSyncStatus');
+ try{const d=await api('/api/editorial/skill-status');const rows=d.runs||[];status.textContent=(d.enabled?'自动同步已启用':'自动同步未启用')+' · '+(rows.length?rows.map(x=>x.day+' '+x.state+'：情报 '+x.editorial+'，福利 '+x.benefits+'，资料 '+x.materials+'，未匹配 '+x.skipped).join('；'):'尚无真实同步回执')}
+ catch(e){status.textContent='同步回执读取失败：'+e.message}
+}
+function skillReviewCard(x){
+ const card=element('article',null,'benefit-card');card.append(element('small',x.provider+' · '+(labels[x.category]||'其他')),element('h2',x.title),element('p',x.summary),element('p',x.conditions),link('官方来源',x.source),link('官方入口',x.claim));
+ for(const evidence of x.evidence||[])card.append(link('核验依据',evidence));
+ if(x.decision){card.append(element('p',x.decision==='approve'?'已批准并创建公开资源':'已拒绝，不会发布'));return card}
+ const form=element('form',null,'benefit-form');const conditions=element('textarea');conditions.name='conditions';conditions.maxLength=1000;conditions.required=true;conditions.value=x.conditions;const cl=element('label','核验后的领取条件（如需更正请修改）');cl.append(conditions);form.append(cl);
+ for(const [key,title] of [['source_checked','已核对官方来源与链接'],['conditions_checked','已核实免费范围、资格、有效期与费用'],['rights_checked','已核实许可与适用范围'],['quality_checked','已确认内容准确、有使用价值']]){
+  const label=element('label',null,'benefit-check'),check=document.createElement('input');check.type='checkbox';check.name=key;check.required=true;label.append(check,document.createTextNode(title));form.append(label)
+ }
+ const resolved=[];for(const item of x.missing||[]){const label=element('label',null,'benefit-check'),check=document.createElement('input');check.type='checkbox';check.required=true;label.append(check,document.createTextNode('已解决：'+item));form.append(label);resolved.push({check,item})}
+ const note=element('textarea');note.required=true;note.minLength=10;note.maxLength=1000;const nl=element('label','审核依据（至少10字，记录实际核验事实）');nl.append(note);form.append(nl);
+ const accept=element('button','审核通过并发布','primary');accept.type='submit';const reject=btn('拒绝候选',()=>review('reject'));const msg=element('p');msg.setAttribute('role','status');form.append(accept,reject,msg);
+ async function review(decision){
+  if(skillBusy)return;if(note.value.trim().length<10){msg.textContent='请填写至少10字的真实审核依据。';note.focus();return}
+  if(decision==='approve'&&!form.reportValidity())return;
+  skillBusy=true;accept.disabled=true;reject.disabled=true;
+  try{
+   const payload={id:x.id,decision,note:note.value.trim()};
+   if(decision==='approve'){for(const k of ['source_checked','conditions_checked','rights_checked','quality_checked'])payload[k]=form.elements[k].checked;payload.resolved=resolved.filter(v=>v.check.checked).map(v=>v.item);payload.conditions=conditions.value}
+   await api('/api/admin/benefits/drafts/review',payload);await loadSkillDrafts();await load();$('skillBenefitStatus').textContent=decision==='approve'?'审核通过，已刷新公开福利目录。':'已拒绝该候选。'
+  }catch(e){msg.textContent='审核失败：'+e.message}
+  finally{skillBusy=false;accept.disabled=false;reject.disabled=false}
+ }
+ form.onsubmit=e=>{e.preventDefault();review('approve')};card.append(form);return card
+}
+async function loadSkillDrafts(more=false){
+ const target=$('skillBenefitDrafts'),status=$('skillBenefitStatus'),button=$('skillBenefitMore');
+ if(more&&skillDraftOffset===null)return;button.disabled=true;status.textContent='正在读取待审候选……';
+ try{const d=await api('/api/admin/benefits/drafts?offset='+(more?skillDraftOffset:0));if(!more)target.replaceChildren();for(const x of d.items)target.append(skillReviewCard(x));skillDraftOffset=d.next_offset??null;button.hidden=skillDraftOffset===null;status.textContent=target.children.length?'已加载 '+target.children.length+' 项候选（含审核记录）':'暂无福利待审候选。'}
+ catch(e){status.textContent='读取失败：'+e.message}finally{button.disabled=false}
+}
+if(admin){
+ $('skillBenefitMore').onclick=()=>loadSkillDrafts(true);
+ $('skillSyncNow').onclick=async()=>{const b=$('skillSyncNow');if(skillBusy)return;skillBusy=true;b.disabled=true;$('skillSyncStatus').textContent='正在同步待审内容……';try{const d=await api('/api/admin/skill-inbox/sync',{confirm:true});await loadSkillStatus();await loadSkillDrafts();if(d.state==='disabled')$('skillSyncStatus').textContent='同步未启用。'}catch(e){$('skillSyncStatus').textContent='同步失败：'+e.message}finally{skillBusy=false;b.disabled=false}};
+ loadSkillStatus();loadSkillDrafts()
+}
+
 load();
 window.addEventListener('pageshow',e=>{if(e.persisted&&!admin){accountSaved.clear();marked.clear();unavailable=[];identity='loading';render();load()}});

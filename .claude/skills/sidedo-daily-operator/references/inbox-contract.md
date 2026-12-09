@@ -6,7 +6,7 @@
 
 - 每日唯一文件：docs/ops-agent/inbox/YYYY-MM-DD.json，以北京时间日期为准。
 - 文件小于64KiB，合法 UTF-8 JSON，不加 Markdown 围栏、不包含注释。每项必须明确待审核，未发布。没有合格内容时使用空数组及 material:null。
-- 创建后读回验证；同日已有文件不得覆盖。Worker 拉取今日及昨日，09:37、15:37、21:37 尝试，重复包幂等，冲突和容量不足不会覆盖已有记录。
+- 创建后读回验证；同日已有文件不得覆盖。Worker 拉取今日及昨日，北京时间08:37–23:37每小时 尝试，重复包幂等，冲突和容量不足不会覆盖已有记录。
 - 通过公开只读回执 https://ai-shop-factory.yanshifengcodex.workers.dev/api/editorial/skill-status 查看真实状态。stored-draft 表示数据库读回匹配；partial 表示部分未匹配；missing/source-unavailable/invalid-manifest 表示未成功；no-qualified-content 表示当日无合格内容。不是正式发布。
 
 ## JSON 格式（示例仅用于展示结构，不可直接投递）

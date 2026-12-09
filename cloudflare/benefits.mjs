@@ -17,16 +17,16 @@ export function validateBenefit(d,t=now()){
 }
 async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
 // Agent submissions remain in a separate private queue; no research call can activate a benefit.
-async function initBenefitDrafts(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_drafts(id TEXT PRIMARY KEY,payload TEXT NOT NULL,created INTEGER NOT NULL)").run()}
-export async function saveBenefitDraft(db,d,json,t=now()){
- let payload;
- try{
+export async function initBenefitDrafts(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_drafts(id TEXT PRIMARY KEY,payload TEXT NOT NULL,created INTEGER NOT NULL)").run()}
+export function normalizeBenefitDraft(d,t=now()){
   if(d.state!=='review-required'||d.published!==false||d.reviewed!==false||d.promoted!==false||typeof d.id!=='string'||!(/^[a-z0-9][a-z0-9-]{0,79}$/).test(d.id))throw Error('draft');
   if(!Array.isArray(d.missing)||d.missing.length>12||d.missing.some(x=>typeof x!=='string'||!x.trim()||x.length>200)||!Array.isArray(d.evidence)||d.evidence.length>12)throw Error('evidence');
   const {title,provider,summary,conditions,category,source,claim,expires}=validateBenefit({...d,reviewed:true,promoted:false},t);
   const evidence=d.evidence.map(https);
-  payload=JSON.stringify({title,provider,summary,conditions,category,source,claim,expires,promoted:false,reviewed:false,missing:d.missing,evidence,state:'review-required',published:false});
- }catch{return json({error:'福利候选或核验字段无效'},400)}
+  return JSON.stringify({title,provider,summary,conditions,category,source,claim,expires,promoted:false,reviewed:false,missing:d.missing,evidence,state:'review-required',published:false});
+}
+export async function saveBenefitDraft(db,d,json,t=now()){
+ let payload;try{payload=normalizeBenefitDraft(d,t)}catch{return json({error:'福利候选或核验字段无效'},400)}
  await initBenefitDrafts(db);
  const r=await q(db,"INSERT INTO sf_benefit_drafts SELECT ?,?,? WHERE (SELECT COUNT(*) FROM sf_benefit_drafts)<300 ON CONFLICT(id) DO NOTHING",d.id,payload,t).run();
  if(r.meta.changes)return json({id:d.id,state:'review-required',published:false},201);

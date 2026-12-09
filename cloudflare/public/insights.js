@@ -12,6 +12,7 @@
  const status=document.getElementById('intelStorage'),importButton=document.getElementById('intelImport'),retry=document.getElementById('intelRetry');
  function persist(next){try{localStorage.setItem(key,JSON.stringify([...next]));storageOK=true;return true}catch{storageOK=false;return false}}
  function controls(message){
+  const nav=document.getElementById('accountNav');if(nav)nav.textContent=mode==='account'?'个人空间':'登录 / 注册';
   const pending=[...localSaved].filter(id=>!saved.has(id)&&cards().some(c=>c.id===id));
   importButton.hidden=mode!=='account'||pending.length===0;importButton.disabled=busy;
   retry.hidden=mode!=='error';retry.disabled=busy;

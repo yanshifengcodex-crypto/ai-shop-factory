@@ -1267,3 +1267,37 @@ test('publisher collection pilot fails closed on missing storage and external re
   const row=await DB.prepare('SELECT state,stored FROM sf_library').first();assert.equal(row.state,'awaiting-file');assert.equal(row.stored,null);
  }finally{DB.close()}
 });
+
+test('reviewed cloud-drive links stay private until claim, are version-bound, expire and can stop delivery',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},id=crypto.randomUUID();
+ const admin=(path,d)=>worker.fetch(new Request(url+'/api/admin/goods/'+path,{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify(d)}),env);
+ const send=(path,d,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(d===undefined?{}:{method:'POST',body:JSON.stringify(d)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ // Test-only strings: these are not actual provider links or evidence of an upload.
+ const share={id,version:1,provider:'quark',url:'https://pan.quark.cn/s/synthetic-fixture',code:'TEST',sha256:'a'.repeat(64),note:'Synthetic fixture only, not a real upload or authorization',valid_until:Math.floor(Date.now()/1000)+3600,rights_checked:true,readback_checked:true,share_checked:true};
+ try{
+  assert.equal((await admin('draft',{id,kit:validateKit(makeKit('旅行行李'))})).status,201);
+  for(const patch of [{url:'https://pan.quark.cn.example.invalid/s/test'},{url:share.url+'?token=secret'},{readback_checked:false},{valid_until:1},{version:2},{provider:'other'}])assert.ok([400,409].includes((await admin('drive-link',{...share,...patch})).status));
+  assert.equal((await admin('drive-link',share)).status,201);
+  assert.equal((await admin('drive-link',{...share,provider:'baidu',url:'https://pan.baidu.com/s/synthetic-fixture'})).status,201);
+  assert.equal((await admin('drive-link',{...share,provider:'uc',url:'https://drive.uc.cn/s/synthetic-fixture'})).status,201);
+  const catalog=await send('catalog');assert.equal((await catalog.json()).goods.length,0);
+  assert.equal((await admin('publish',{id,version:1,original:true,quality:true,claims:true,platform:true})).status,200);
+  const publicBody=await (await send('catalog')).text();
+  assert.ok(!publicBody.includes(share.url)&&!publicBody.includes('synthetic-fixture')&&!publicBody.includes('"code":"TEST"'));
+  assert.equal(JSON.parse(publicBody).goods[0].drive_providers.length,3);
+  const a=await send('register',{nickname:'Synthetic drive owner',agree:true}),b=await send('register',{nickname:'Synthetic drive guest',agree:true});
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0],request={id,version:1};
+  assert.equal((await send('goods-drive',request)).status,401);
+  assert.equal((await send('goods-drive',request,ca)).status,403);
+  assert.equal((await send('goods-claim',{id},ca)).status,200);
+  assert.equal((await send('goods-drive',request,cb)).status,403);
+  const delivered=await send('goods-drive',request,ca);assert.equal(delivered.status,200);assert.equal(delivered.headers.get('Cache-Control'),'private, no-store');assert.equal((await delivered.json()).items.length,3);
+  assert.equal((await send('goods-drive',{id,version:2},ca)).status,409);
+  assert.equal((await admin('drive-revoke',{id,version:1,provider:'quark',confirm:true})).status,200);
+  await DB.prepare("UPDATE sf_goods_drive SET valid_until=1 WHERE provider='baidu'").run();
+  assert.equal((await (await send('goods-drive',request,ca)).json()).items[0].provider,'uc');
+  assert.equal((await admin('drive-revoke',{id,version:1,provider:'uc',confirm:true})).status,200);
+  assert.equal((await send('goods-drive',request,ca)).status,404);
+  assert.equal((await send('goods-download',{id,format:'zip'},ca)).status,200);
+ }finally{DB.close()}
+});

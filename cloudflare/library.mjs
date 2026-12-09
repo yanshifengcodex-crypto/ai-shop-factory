@@ -10,14 +10,11 @@ export function validateCollection(row){
  if(!row||row.state!=='downloaded-review-required'||row.commercial_clearance!==false||!hashRE.test(row.sha256||'')||!Number.isSafeInteger(row.bytes)||row.bytes<1024||row.bytes>MAX_PDF||!Number.isSafeInteger(row.pages)||row.pages<1||row.pages>20000)throw Error('invalid collection');
  return {sha256:row.sha256,title:str(row.title,180),authors:str(row.authors,300),source:https(row.source),license:str(row.license,180),license_url:https(row.license_url),category:str(row.category,80),bytes:row.bytes,pages:row.pages};
 }
-export async function initLibrary(db){
- await db.prepare("CREATE TABLE IF NOT EXISTS sf_library(sha256 TEXT PRIMARY KEY,title TEXT NOT NULL,authors TEXT NOT NULL,source TEXT NOT NULL,license TEXT NOT NULL,license_url TEXT NOT NULL,category TEXT NOT NULL,bytes INTEGER NOT NULL,pages INTEGER NOT NULL,state TEXT NOT NULL,rights_note TEXT NOT NULL,created INTEGER NOT NULL,stored INTEGER)").run();
-}
+const LIBRARY_SQL="CREATE TABLE IF NOT EXISTS sf_library(sha256 TEXT PRIMARY KEY,title TEXT NOT NULL,authors TEXT NOT NULL,source TEXT NOT NULL,license TEXT NOT NULL,license_url TEXT NOT NULL,category TEXT NOT NULL,bytes INTEGER NOT NULL,pages INTEGER NOT NULL,state TEXT NOT NULL,rights_note TEXT NOT NULL,created INTEGER NOT NULL,stored INTEGER)";
+export async function initLibrary(db){await db.prepare(LIBRARY_SQL).run()}
 // Version-specific attachment approval. Never expose the private bucket URL.
-export async function initPdfDelivery(db){
- await initLibrary(db);
- await db.prepare("CREATE TABLE IF NOT EXISTS sf_goods_pdf(gid TEXT NOT NULL,version INTEGER NOT NULL,sha256 TEXT NOT NULL,attribution TEXT NOT NULL,review_note TEXT NOT NULL,approved INTEGER NOT NULL,PRIMARY KEY(gid,version))").run();
-}
+const PDF_DELIVERY_SQL="CREATE TABLE IF NOT EXISTS sf_goods_pdf(gid TEXT NOT NULL,version INTEGER NOT NULL,sha256 TEXT NOT NULL,attribution TEXT NOT NULL,review_note TEXT NOT NULL,approved INTEGER NOT NULL,PRIMARY KEY(gid,version))";
+export async function initPdfDelivery(db){await db.batch([LIBRARY_SQL,PDF_DELIVERY_SQL].map(sql=>db.prepare(sql)))}
 function hex(bytes){return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')}
 async function verifiedPdf(storage,row){
  if(!storage||storage.isPrivate&&!await storage.isPrivate().catch(()=>false))return null;

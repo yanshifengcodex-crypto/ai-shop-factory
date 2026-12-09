@@ -1070,3 +1070,43 @@ test('Skill review UI is admin-gated and source code has no automatic approval',
  assert.match(src,/payload\.resolved=resolved\.filter/);
  assert.match(src,/check\.required=true/);
 });
+
+import {RELEASE as REVIEWED_SKILL_RELEASE,applyReviewedRelease,reviewedReleaseStatus} from './reviewed-skill-release.mjs';
+test('explicitly reviewed Skill release installs exactly one original article, two documented benefits and one material',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_INBOX:'1',SHOP_SKILL_RELEASE:REVIEWED_SKILL_RELEASE},now=Date.parse('2026-12-09T09:40:00Z');
+ try{
+  assert.equal((await applyReviewedRelease(DB,{...env,SHOP_SKILL_RELEASE:undefined},now)).state,'disabled');
+  assert.equal((await applyReviewedRelease(DB,env,Date.parse('2026-12-11T09:40:00Z'))).state,'outside-review-window');
+  assert.equal((await applyReviewedRelease(DB,env,now)).state,'applied');
+  const receipt=await reviewedReleaseStatus(DB);assert.equal(receipt.id,REVIEWED_SKILL_RELEASE);
+  const status=await (await worker.fetch(new Request(url+'/api/editorial/skill-status'),env)).json();
+  assert.equal(status.runs[0].state,'stored-draft');
+  assert.equal(status.runs[0].editorial,1);assert.equal(status.runs[0].benefits,2);assert.equal(status.runs[0].materials,1);
+  assert.equal(status.reviewed_release.id,REVIEWED_SKILL_RELEASE);
+  const article=(await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items[0];
+  assert.equal(article.title,'别让副业网站和定时任务悄悄停摆');
+  assert.equal(article.source_label,'多鱼 Skill · 文档核验');
+  const benefits=(await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items;
+  assert.equal(benefits.length,2);assert.ok(benefits.every(x=>!x.promoted&&x.conditions.includes('未测试')));
+  const material=await DB.prepare("SELECT * FROM sf_goods WHERE id=?").bind('182d342d-b2e0-4e74-a063-c39863473380').first();assert.equal(material.state,'published');assert.equal(material.title,'轻量网站与任务监控验收表');
+  const reviews=(await DB.prepare('SELECT * FROM sf_benefit_draft_reviews').all()).results;assert.equal(reviews.length,2);assert.ok(reviews.every(x=>x.note.includes('未实测')));
+  await DB.prepare("UPDATE sf_editorial SET state='withdrawn' WHERE id=?").bind(article.id).run();
+  await DB.prepare("UPDATE sf_benefits SET active=0 WHERE id=?").bind(benefits[0].id).run();
+  await DB.prepare("UPDATE sf_goods SET state='withdrawn' WHERE id=?").bind(material.id).run();
+  assert.equal((await applyReviewedRelease(DB,env,now)).state,'already-applied');
+  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,0);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items.length,1);
+  assert.equal((await DB.prepare("SELECT state FROM sf_goods WHERE id=?").bind(material.id).first()).state,'withdrawn');
+ }finally{DB.close()}
+});
+test('reviewed release never publishes an edited or rejected draft',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_SKILL_INBOX:'1',SHOP_SKILL_RELEASE:REVIEWED_SKILL_RELEASE},now=Date.parse('2026-12-09T09:40:00Z');
+ try{
+  const raw=readFileSync(new URL('../docs/ops-agent/inbox/2026-12-09.json',import.meta.url),'utf8');
+  assert.equal((await importInbox(DB,'2026-12-09',raw,now)).state,'stored-draft');
+  await DB.prepare("UPDATE sf_editorial SET summary='运营已经修改原始草稿'").run();
+  assert.equal((await applyReviewedRelease(DB,env,now)).state,'blocked-edited-or-reviewed');
+  assert.equal((await reviewedReleaseStatus(DB)),null);
+  assert.equal((await DB.prepare("SELECT COUNT(*) AS n FROM sf_editorial WHERE state='published'").first()).n,0);
+ }finally{DB.close()}
+});

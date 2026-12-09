@@ -1,5 +1,8 @@
 # 2026-12-09 21:48 独立资料入库与文档内容审核
 
+> **2026-12-09 22:45 按40/30/20/10优先级推进**：r15实测85/85游客、27/27公开路由、77/77Worker；MVP/国内/Cloudflare成功；两份独立资料入库但未发布，严格门仍待审核。r16 优化现有授权后台：待审优先排序与状态筛选、当前200条范围计数、草稿展开来源与完整内容/结构化行动表，独立四项审核不变；不新增公共写入口、不自动勾选、不代替实际授权发布。日更严格验收增加真实计划结果文件存在性、全任务覆盖及结构校验，区分blocked等任务状态与真实性（不宣称收益验证）；首日历史例外保留。调整未执行12月10日同步任务为实际回执+审核+复盘优先。无可用合法生产管理员会话，未修改原始已入库清单、未发布、未发邮件。r16 CI及公网待验证。
+
+
 生产证据：[run 48316128418 / job 148345884645](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316128418/job/148345884645)。
 真实回执 day=2026-12-09, checked=1796824045, state=stored-draft, sources=5, materials=2, awaiting_files=0, skipped=0。独立 Cron 实际使用 deployment-bundle。12月8日远程通道仍 source-unavailable。公网目录未包含这两份资料；业务门 awaiting-review-or-publication，未宣布发布成功。
 

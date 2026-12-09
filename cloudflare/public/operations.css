@@ -97,3 +97,5 @@
 @media(max-width:420px){.ops-top-actions>a{display:none}.ops-brand{font-size:20px}.ops-logo{width:34px;height:34px;font-size:25px}.ops-live{font-size:10px}.ops-page-heading{display:block}.ops-date{display:block;margin-top:7px}.ops-hero{padding:18px}.ops-metrics>div{padding:12px}.ops-loop{padding:17px}.ops-dashboard .pair{grid-template-columns:1fr}.ops-filter-label{width:100%}.ops-dashboard .actions{gap:7px}.ops-dashboard .actions a,.ops-dashboard .actions button{font-size:12px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.ops-shell{scroll-behavior:auto}}
 
+
+.sf-review-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.sf-review-table{overflow-x:auto;max-width:100%;margin:8px 0}.sf-review-table table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}.sf-review-table th,.sf-review-table td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #dce1e7;overflow-wrap:anywhere}.sf-review-table th{font-weight:650}.sf-review-table:focus-visible{outline:2px solid #1670c9;outline-offset:2px}

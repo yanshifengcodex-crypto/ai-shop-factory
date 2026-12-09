@@ -31,3 +31,23 @@ class ContentAcceptanceTest(unittest.TestCase):
         self.assertEqual(mod.due_days(datetime(2026,12,10,9,tzinfo=z)),['2026-12-09'])
         self.assertEqual(mod.due_days(datetime(2026,12,10,10,tzinfo=z)),['2026-12-09','2026-12-10'])
         self.assertEqual(len(mod.due_days(datetime(2026,12,20,12,tzinfo=z))),7)
+
+    def test_operating_records_require_result_and_full_coverage(self):
+        import json
+        import tempfile
+        from ops_agent.knowledge_plan import read
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            for folder in ('plans','plan-results','daily'):(root/folder).mkdir()
+            plan=read(Path(__file__).resolve().parents[1]/'docs/ops-agent/plans/2026-12-10.json')
+            (root/'plans'/ (self.day+'.json')).write_text(json.dumps(plan),encoding='utf-8')
+            (root/'daily'/ (self.day+'.md')).write_text('Synthetic evidence fixture; not an actual run.',encoding='utf-8')
+            self.assertFalse(mod.evaluate_operating_records(self.day,root)['passed'])
+            result={'schema_version':1,'day':self.day,'state':'review-required','published':False,'results':[{'id':t['id'],'state':'blocked','evidence':[],'observed':'Synthetic test only','next_action':'Check actual permissions'} for t in plan['tasks']],'metrics':{'benefit_confirmed_new_users':None,'drive_confirmed_new_users':None,'settled_revenue_fen':None},'verified_receipt_refs':[],'next_plan_inputs':['Synthetic blocked fixture only']}
+            out=root/'plan-results'/(self.day+'.json')
+            out.write_text(json.dumps(result),encoding='utf-8')
+            checked=mod.evaluate_operating_records(self.day,root)
+            self.assertTrue(checked['passed']);self.assertFalse(checked['truth_verified'])
+            self.assertEqual(checked['task_states']['blocked'],len(plan['tasks']))
+            result['results'].pop();out.write_text(json.dumps(result),encoding='utf-8')
+            self.assertFalse(mod.evaluate_operating_records(self.day,root)['passed'])

@@ -4,8 +4,9 @@ import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
-from content_acceptance import evaluate_day, due_days
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from content_acceptance import evaluate_day, due_days, evaluate_operating_records
 from playwright.sync_api import sync_playwright, expect
 
 BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
@@ -176,11 +177,14 @@ with sync_playwright() as p:
                 path = Path('docs/ops-agent')/folder/(day+'.json')
                 packages[key] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
             evidence = evaluate_day(day,packages,skill_status,status,editorial_items,benefit_items,cat['goods'],int(now.timestamp()))
-            evidence['plan_saved'] = (Path('docs/ops-agent/plans')/(day+'.json')).exists()
-            evidence['daily_record_saved'] = (Path('docs/ops-agent/daily')/(day+'.md')).exists()
-            if day!='2026-12-09' and not (evidence['plan_saved'] and evidence['daily_record_saved']):
-                evidence['passed'] = False
-                evidence['record_state'] = 'plan-or-daily-record-missing'
+            records=evaluate_operating_records(day,Path('docs/ops-agent'))
+            evidence['operating_records']=records
+            evidence['plan_saved']=records['plan_saved']
+            evidence['daily_record_saved']=records['daily_record_saved']
+            # The historical first package predates the structured result contract.
+            if day!='2026-12-09' and not records['passed']:
+                evidence['passed']=False
+                evidence['record_state']=records['state']
             daily.append(evidence)
         report['daily_content_acceptance'] = daily
         (DEST/'daily-content-acceptance.json').write_text(json.dumps(daily,ensure_ascii=False,indent=2),encoding='utf-8')

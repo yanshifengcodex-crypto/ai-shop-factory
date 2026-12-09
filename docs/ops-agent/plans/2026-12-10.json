@@ -16,14 +16,16 @@
       "id": "sync-repair",
       "track": "review",
       "delivery": "none",
-      "goal": "检查生产 material-status 与固定 GitHub 源，定位同步失败阶段并保留实际回执。",
-      "hypothesis": "回执已出现，具体失败可能在取源或处理阶段，尚未定位。",
+      "goal": "复查12月9日已恢复的5来源2待审草稿，检查当天两路真实入库、独立审核及公开读回；无授权时保留待审并记录阻塞。",
+      "hypothesis": "部署内置通道已实证恢复旧日取源；新日期、真实审核发布和完整日更仍未验证。",
       "sources": [
         "https://ai-shop-factory.yanshifengcodex.workers.dev/api/editorial/material-status",
-        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48300999707"
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48300999707",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48323413801/job/148371856268",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/audit/MATERIAL_REVIEW_20261209.md"
       ],
-      "deliverable": "新的脱敏生产诊断与真实入库状态记录，交给开发代理修复。",
-      "acceptance": "区分网络与数据库处理异常，实际读回来源/资料数量；未解决明确阻塞。",
+      "deliverable": "当天真实两路回执、待审或公开读回记录、完整计划执行结果与次日输入。",
+      "acceptance": "按当日实际清单核对计数与公开ID，区分未入库、待审、已发布和文件交付；真实计划结果覆盖全部任务，阻塞不得伪装完成。",
       "stop": "无法访问生产管理或证据不足时保持待办，不绕过权限。"
     },
     {

@@ -887,7 +887,12 @@ def main():
         create.locator('[name=limitations]').fill('仅在隔离的验收环境使用。')
         create.locator('[name=steps]').fill('目标｜写出本次要完成的步骤和验收标准。\n成本｜登记计划用时、费用和可以接受的上限。\n执行｜记录实际完成的步骤及遇到的问题。\n复盘｜核对实际结果与目标并记录下一步。')
         create.get_by_role('button',name='保存待审草稿').click()
+        page.locator('#factoryReviewFilter').select_option('draft')
         card=page.locator('#factoryGoods article').filter(has_text='浏览器验收资料')
+        expect(card).to_have_attribute('data-goods-state','draft')
+        expect(card.locator('.sf-review-table table tbody tr').first).to_be_visible()
+        expect(page.locator('#factoryReviewCount')).to_contain_text('待审核')
+        page.locator('#factoryReviewFilter').select_option('')
         expect(card).to_contain_text('待审核')
         for checkbox in card.get_by_role('checkbox').all():
             checkbox.check()

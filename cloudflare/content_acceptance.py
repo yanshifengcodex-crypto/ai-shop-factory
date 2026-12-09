@@ -45,3 +45,26 @@ def evaluate_day(day, packages, skill_status, material_status, editorial, benefi
         result['tracks'][key]={'state':state,'passed':state in ('passed','no-qualified-content'),'expected':expected,'receipt_state':receipt.get('state'),'checked':checked,'public_verified':matches and ingested}
     result['passed']=all(result['tracks'][key]['passed'] for key in ('editorial','material'))
     return result
+
+
+def evaluate_operating_records(day, root):
+    """Check durable plan/result coverage, not the truth of reported research or income."""
+    from ops_agent.knowledge_plan import read, validate_plan, validate_result
+    plan_path=root/'plans'/(day+'.json')
+    result_path=root/'plan-results'/(day+'.json')
+    daily_path=root/'daily'/(day+'.md')
+    evidence={'plan_saved':plan_path.is_file(),'result_saved':result_path.is_file(),'daily_record_saved':daily_path.is_file(),'passed':False,'truth_verified':False}
+    if not all(evidence[k] for k in ('plan_saved','result_saved','daily_record_saved')):
+        evidence['state']='plan-result-or-daily-record-missing'
+        return evidence
+    try:
+        plan=read(plan_path);result=read(result_path)
+        validate_plan(plan);validate_result(result,plan)
+        if plan['day']!=day or not daily_path.read_text(encoding='utf-8').strip():raise ValueError('record day or daily text invalid')
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        evidence['state']='record-structure-invalid'
+        return evidence
+    evidence['state']='record-structure-valid-not-truth-verified'
+    evidence['passed']=True
+    evidence['task_states']={state:sum(r['state']==state for r in result['results']) for state in ('completed','blocked','partial','no-qualified-content')}
+    return evidence

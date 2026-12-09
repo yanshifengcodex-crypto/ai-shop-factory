@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .review import read, snapshot_index
+from .referrals import signals
 
 X_HOSTS = {"x.com", "www.x.com", "mobile.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
 POST_PATH = re.compile(r"/(?:[A-Za-z0-9_]{1,15}|i/web)/status/([0-9]{1,22})(?:/(?:photo|video)/[0-9]+)?/?$")
@@ -44,6 +45,7 @@ def manual_snapshot(rows):
             raise ValueError("Unknown research topic")
         title = optional_text(row, "title", 120)
         notes = optional_text(row, "notes", 320)
+        hints = signals("https://x.com", title + " " + notes)
         item = {
             "channel": "x", "kind": "other", "topic": topic,
             "title": title or f"X 待核验线索 · {key}",
@@ -51,9 +53,11 @@ def manual_snapshot(rows):
             "description": notes,
             "intake": "manual",
             "source_verification": "pending",
+            "referral_hints": hints,
         }
         previous = unique.get(key)
         if previous:
+            previous["referral_hints"] = sorted(set(previous.get("referral_hints", []) + hints))
             for field, supplied in (("title", title), ("description", notes)):
                 if supplied:
                     previous[field] = supplied
@@ -89,7 +93,7 @@ def merge_snapshots(snapshots):
                 if old_manual != new_manual:
                     manual, api = (previous, candidate) if old_manual else (candidate, previous)
                     notes = manual.get("description") or api.get("operator_notes", "")
-                    rows[key] = {**api, "operator_notes": notes}
+                    rows[key] = {**api, "operator_notes": notes, "referral_hints": sorted(set(api.get("referral_hints", []) + manual.get("referral_hints", [])))}
                     continue
                 if new_manual:
                     candidate = {**candidate, "description": candidate.get("description") or previous.get("description", "")}
@@ -97,6 +101,7 @@ def merge_snapshots(snapshots):
                         candidate = {**candidate, "topic": previous["topic"], "title": previous["title"]}
                 elif previous.get("operator_notes") and not candidate.get("operator_notes"):
                     candidate = {**candidate, "operator_notes": previous["operator_notes"]}
+                candidate = {**candidate, "referral_hints": sorted(set(previous.get("referral_hints", []) + candidate.get("referral_hints", [])))}
             rows[key] = candidate
     if len(rows) > 100:
         raise ValueError("Merged snapshot exceeds 100 candidates")

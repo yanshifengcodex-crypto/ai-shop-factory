@@ -132,6 +132,19 @@ with sync_playwright() as p:
         receipt = next((r for r in status['runs'] if r['day'] == manifest['day']), None)
         expected = {'sources':len(manifest['sources']), 'materials':len(manifest['materials']), 'awaiting_files':len(manifest['collections'])}
         v2 = {'receipt':receipt, 'expected':expected, 'database_verified':bool(receipt and receipt['state']=='stored-draft' and all(receipt.get(k)==v for k,v in expected.items())), 'public_titles':[g['title'] for g in cat['goods'] if g['id'] in {m['id'] for m in manifest['materials']}], 'note':'New V1.2 content remains draft until independent review; missing receipt is not a production import pass.'}
+        # Read-only source probe from the CI runner, distinct from Worker-side transport.
+        # Never log a response body or assume runner reachability proves Worker reachability.
+        v2['diagnostics_revision'] = status.get('diagnostics_revision')
+        v2['independent_schedule_utc'] = status.get('independent_schedule_utc')
+        v2['diagnostics_deployed'] = (v2['diagnostics_revision'] == 1 and v2['independent_schedule_utc'] == '47 0-15 * * *')
+        raw_source = 'https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/2026-12-09.json'
+        try:
+            probe = req.get(raw_source, max_redirects=0, timeout=12000)
+            v2['runner_source'] = {'http': probe.status, 'manifest_matches': probe.ok and probe.json() == manifest}
+        except Exception as error:
+            v2['runner_source'] = {'error_type': type(error).__name__, 'manifest_matches': False}
+        record('material diagnostics deployed', 'pass' if v2['diagnostics_deployed'] else 'not verified')
+        record('runner can read exact public material source', 'pass' if v2['runner_source']['manifest_matches'] else 'not verified')
         report['material_v2'] = v2
         (DEST/'material-production.json').write_text(json.dumps(v2,ensure_ascii=False,indent=2),encoding='utf-8')
         print('MATERIAL V1.2 PRODUCTION',json.dumps(v2,ensure_ascii=False),flush=True)

@@ -13,6 +13,21 @@
 
 GitHub 可以用公开搜索 API，有只读 `GH_TOKEN` 时可使用该令牌。X 搜索需要 `SIDEDO_ENABLE_X=1` 和 `X_BEARER_TOKEN`。输出保存在运营指定的本地文件中。配置现有的 `SHOP_RESEARCH_TOKEN` 和 `SHOP_SYNC_ORIGIN` 后，采集工具可以把公开来源送入运营材料库待审。
 
+## 零 X API 成本工作流
+
+在 Claude Code 里调用 `/github-collection` 后，把自己找到的公开 X 帖子链接交给 `/x-free-offers`。手动录入统一帖子 ID，去掉 URL 跟踪参数，可附简短原创备注；只有链接的线索会保留待核验状态。合并两个快照后，再用 `/resource-update` 和 `/opportunity-analysis`。整个手动录入、合并和分析过程不请求 X。
+
+运行示例：
+
+```sh
+python3 -m ops_agent.run --source github --no-sync --output research-agent-output/github.json
+python3 -m ops_agent.intake x --post 'https://x.com/i/web/status/POST_ID' --output research-agent-output/x.json
+python3 -m ops_agent.intake merge --input research-agent-output/github.json --input research-agent-output/x.json --output research-agent-output/mixed.json
+python3 -m ops_agent.review analyze --input research-agent-output/mixed.json --focus 副业 --focus 免费基础设施 --output research-agent-output/analysis.json
+```
+
+把示例中的 `POST_ID` 换成实际帖子的数字编号。合并命令按时间从旧到新传入快照，重复帖子使用统一 ID。直接录入的备注与来自 API 的帖子字段分开保存。
+
 ## X 首次授权验收
 
 1. 在 [X Developer Console](https://developer.x.com/en/portal/dashboard) 打开或创建应用，在 **Keys and tokens** 获取 **App-Only Bearer Token**。

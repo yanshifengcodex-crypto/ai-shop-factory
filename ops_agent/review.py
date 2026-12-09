@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 EVIDENCE_FIELDS = (
     "title", "url", "topic", "description", "license_hint", "updated_at",
-    "posted_at", "linked_pages_for_review",
+    "posted_at", "linked_pages_for_review", "operator_notes", "source_verification",
 )
 
 
@@ -68,17 +68,22 @@ def analyze(snapshot, focus_terms, limit):
 
     hits = []
     for row in rows.values():
-        evidence = " ".join(str(row.get(k) or "") for k in ("title", "topic", "description", "matched_terms")).casefold()
+        evidence = " ".join(str(row.get(k) or "") for k in ("title", "topic", "description", "matched_terms", "operator_notes")).casefold()
         matched = [term for term in terms if term in evidence]
         if not matched:
             continue
         if row["channel"] == "github":
             verification = ["核对维护状态和文件级许可", "用一次小任务试用并记录实际结果"]
-        else:
+        elif row["topic"] == "副业案例":
+            verification = ["查阅原帖及项目官方资料", "区分作者自述与可独立验证的证据", "定义一次成本可控的验证"]
+        elif row["topic"] in ("免费基础设施", "自托管与云盘"):
             verification = ["追到供应商官方条款", "核对期限、地区、绑卡及续费条件", "核对自有邀请资格和披露"]
+        else:
+            verification = ["查阅原帖并标注主题", "核实帖子提到的项目、服务或活动"]
         hits.append({
             "title": row["title"], "source": row["url"], "channel": row["channel"],
-            "matched_terms": matched, "next_checks": verification,
+            "matched_terms": matched, "source_verification": row.get("source_verification", "review-required"),
+            "next_checks": verification,
         })
 
     hits.sort(key=lambda row: (-len(row["matched_terms"]), row["title"].casefold(), row["source"]))

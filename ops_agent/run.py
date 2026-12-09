@@ -10,6 +10,7 @@ from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, build_opener
 
 from drive_loop.sync import NoRedirect, destination, post
+from ops_agent.referrals import signals
 
 GITHUB_SEARCHES = (
     ("副业案例", '"side projects" OR "indie hacker" in:name,description archived:false is:public'),
@@ -94,6 +95,17 @@ def linked_pages(entry):
     return pages
 
 
+def x_referral_hints(entry):
+    hints = set()
+    for link in (entry.get('entities') or {}).get('urls', [])[:8]:
+        raw = link.get('unwound_url') or link.get('expanded_url')
+        if isinstance(raw, str) and len(raw) <= 1000:
+            hints.update(signals(raw, entry.get('text', '')))
+    if not hints and isinstance(entry.get('text'), str):
+        hints.update(signals('https://x.com', entry['text']))
+    return sorted(hints)
+
+
 def x_leads(token, topic="all"):
     payload = get_json("https://api.x.com/2/tweets/search/recent", {
         "query": x_query(topic), "max_results": 10, "tweet.fields": "created_at,entities"
@@ -117,6 +129,7 @@ def x_leads(token, topic="all"):
             "posted_at": entry.get("created_at"),
             "linked_pages_for_review": linked_pages(entry),
             "matched_terms": free + side,
+            "referral_hints": x_referral_hints(entry),
         })
     return rows
 

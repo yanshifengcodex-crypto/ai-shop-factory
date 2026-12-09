@@ -37,6 +37,7 @@ def search(page,query,kind,result):
     count=page.locator('#exploreResults article').count()
     result['query_observation']={'keyword':query,'category':kind or 'all','matches':count,'status':status,'coverage':'matches-present' if count else 'no-matches-or-unavailable'}
     result['query_observation']['titles']=page.locator('#exploreResults article h2').all_text_contents()[:10]
+    result['query_observation']['related_titles']=page.locator('#exploreRelatedList a').all_text_contents() if page.locator('#exploreRelated').is_visible() else []
     result['copy']['search_status']=status
     page.screenshot(path=str(DEST/(result['id']+'-search.png')),timeout=8000)
 
@@ -176,6 +177,13 @@ def matched_destination(page,result):
     q=result['query_observation']
     if not q['matches']:
         result['intent_outcome']='no-match'
+        if result['id']=='U01':
+            expect(page.locator('#exploreRelated')).to_be_visible()
+            expect(page.locator('#exploreRelatedList a')).to_have_count(2)
+            expect(page.locator('#exploreRelated')).to_contain_text('不计入上方匹配数量')
+            page.locator('#exploreRelatedList a').first.click()
+            expect(page.locator('#intel-1')).to_be_visible()
+            result['intent_outcome']='no-match; conditional related reading reached'
         return
     go(page,'/search');loaded(page)
     page.locator('#exploreType').select_option('' if q['category']=='all' else q['category'])
@@ -274,6 +282,7 @@ def empty_search(page):
     page.locator('#exploreQuery').fill(keyword)
     expect(page.locator('#exploreResults article')).to_have_count(0)
     expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配')
+    expect(page.locator('#exploreRelated')).not_to_be_visible()
     expect(page.locator('#exploreDemandLink')).to_be_visible()
     expect(page.locator('#exploreDemandLink')).to_contain_text('告诉多鱼你想找什么')
     page.locator('#exploreDemandLink').click()

@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-12-09",
+  "state": "review-required",
+  "published": false,
+  "notes": "官方文档已核对，领取条件中尚未实际验证的项保留明确标注。禁止把 reviewed 自动设为 true；现有福利保存接口会直接上线，必须先完成运营核验及去重。",
+  "benefits": [
+    {
+      "id": "cloudflare-workers-free",
+      "title": "Cloudflare Workers 免费计划",
+      "provider": "Cloudflare",
+      "category": "cloud",
+      "summary": "适合小型 HTTP API、验证型网页服务及静态资源托管的试做；不是可登录的免费 VPS。",
+      "conditions": "Free 计划动态请求每日 100,000 次，单次 CPU 时间上限 10ms；其他绑定有独立额度。达到免费限额后不能假定请求会正常运行；升级付费或开通其他产品前检查价格。账户绑卡、实际注册资格、中国大陆网络可达性尚未实测。",
+      "source": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "claim": "https://developers.cloudflare.com/workers/get-started/guide/",
+      "promoted": false,
+      "reviewed": false,
+      "expires": null,
+      "missing": [
+        "开户及绑卡实际流程",
+        "中国大陆访问",
+        "账户个别限制"
+      ],
+      "evidence": [
+        "https://developers.cloudflare.com/workers/platform/limits/"
+      ]
+    },
+    {
+      "id": "github-pages-public-learning",
+      "title": "GitHub Pages 公开项目学习网站",
+      "provider": "GitHub",
+      "category": "cloud",
+      "summary": "适合公开学习项目、技术文档或非商业静态演示，不应当作为副业商城或商业 SaaS 免费主机。",
+      "conditions": "GitHub Free 支持公开仓库 Pages；已发布站点最大 1GB，月带宽软限制 100GB。禁止用作经营在线业务、电子商务或主要提供商业 SaaS 的免费托管；不得收集敏感交易数据。开户、绑卡及地区访问未实测。",
+      "source": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+      "claim": "https://docs.github.com/en/pages/getting-started-with-github-pages",
+      "promoted": false,
+      "reviewed": false,
+      "expires": null,
+      "missing": [
+        "开户及绑卡实际流程",
+        "地区访问",
+        "具体项目用途合规性"
+      ],
+      "evidence": [
+        "https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages"
+      ]
+    },
+    {
+      "id": "github-actions-public-standard",
+      "title": "GitHub Actions 公开仓库标准 Runner",
+      "provider": "GitHub",
+      "category": "software",
+      "summary": "适合公开项目的测试、构建和合规自动化，不能当作无限制的通用云服务器。",
+      "conditions": "公开仓库使用 GitHub 托管标准 Runner 的运行分钟免费；大型 Runner、私有仓库、存储等规则不同。遵守 Actions 使用条款，设置运行时长与并发限制；不将密钥提交仓库。绑卡、开户及地区可用性未实测。",
+      "source": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+      "claim": "https://docs.github.com/en/actions",
+      "promoted": false,
+      "reviewed": false,
+      "expires": null,
+      "missing": [
+        "开户及绑卡实际流程",
+        "地区访问",
+        "具体存储额度和使用场景"
+      ],
+      "evidence": [
+        "https://docs.github.com/en/actions/concepts/billing-and-usage",
+        "https://docs.github.com/en/billing/reference/actions-runner-pricing"
+      ]
+    }
+  ],
+  "material_draft": {
+    "id": "b6531d83-3295-4d6f-a602-e197460348bd",
+    "kit": {
+      "title": "第一次副业试做：客户文件交付包",
+      "summary": "适合有基本电脑操作能力的上班族和自由职业者，用虚构项目制作一份客户文件交付样例，检查交付质量并验证真实需求。",
+      "sections": [
+        {
+          "heading": "先确定对象与边界",
+          "body": "选择摄影工作室、独立设计师或小商家中的一种。先只验证文件整理与交付，不承诺自动化、收益或客户愿意付费。用自制或明确授权的样例，不使用任何真实客户隐私。预计试做1–3小时，已有设备和本地存储的新增成本可为0。"
+        },
+        {
+          "heading": "准备一个完整样例",
+          "body": "在本地创建一个虚构项目目录。建立01_成品、02_预览、03_版本记录三个子目录，放入至少3个自己制作的可打开文件。文件名使用项目名、版本、日期，旧版本与成品分开。"
+        },
+        {
+          "heading": "写交付说明",
+          "body": "建立交付说明.txt，写明交付对象、当前版本、文件清单、打开方法、使用许可、联系方式占位符与反馈方式。逐条检查文件是否真的存在。源文件是否交付取决于合同约定，不能默认包含第三方素材或客户未授权信息。"
+        },
+        {
+          "heading": "验收并记录成本",
+          "body": "请另一位愿意协助的人在不听额外解释的情况下找到最终成品并打开。记录整理耗时、沟通耗时、文件错误和缺失项。使用行动表标记每项通过或未通过，失败时修订目录和说明。"
+        },
+        {
+          "heading": "验证需求而非承诺收益",
+          "body": "征得同意后向1–3位潜在用户展示非敏感样例，询问他们现有交付困难、样例是否节省时间、愿否进一步试用。不发送未经请求的广告，不收集无关个人信息。至少得到一个明确的需求或试用意愿，再评估进一步投入。没有反馈先改对象或样例。"
+        },
+        {
+          "heading": "下一步与来源",
+          "body": "本地样例通过后再考虑公开分享或第三方存储，先核对官方权限、收费、地区、容量和再分发许可。参考多鱼手记的文件整理机会分析及其原始来源：https://www.quark.cn/documents/quark-updates/brand-news/quark-drive-skill 。该公告只说明经授权后的文件管理能力，不证明个人副业需求或收益。"
+        }
+      ],
+      "rows": [
+        [
+          "选择对象",
+          "确定一种客户类型及一项重复交付问题",
+          "待完成",
+          ""
+        ],
+        [
+          "准备样例",
+          "至少3个自制或明确授权、能打开的文件",
+          "待完成",
+          ""
+        ],
+        [
+          "整理目录",
+          "按成品、预览、版本记录分类",
+          "待完成",
+          ""
+        ],
+        [
+          "填写说明",
+          "列明版本、清单、用途、许可及打开方法",
+          "待完成",
+          ""
+        ],
+        [
+          "独立验收",
+          "协作者无需解释即可找到当前成品",
+          "待完成",
+          ""
+        ],
+        [
+          "计时记录",
+          "记录实际整理与沟通耗时及新增成本",
+          "待完成",
+          ""
+        ],
+        [
+          "需求验证",
+          "在同意前提下收集1–3位目标用户的反馈",
+          "待完成",
+          ""
+        ],
+        [
+          "继续或暂停",
+          "有明确需求再投入，无反馈先修改方案",
+          "待完成",
+          ""
+        ]
+      ],
+      "limitations": "本资料是原创试做方案，不是经真实客户验证的成功案例。预计时间和成本为条件估算，不能保证收入。不得使用未授权资料或真实客户敏感文件；第三方平台费用、条款及可用性需重新核对。"
+    }
+  }
+}

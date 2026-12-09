@@ -1,6 +1,7 @@
 """Ten independent, read-only production browser scenarios. Synthetic personas, not real people.
 No production POST, no external navigation, no account, email, purchase or claim. Guest local storage only."""
 import json
+import re
 import time
 from pathlib import Path
 from urllib.parse import urlparse
@@ -35,6 +36,8 @@ def search(page,query,kind,result):
     status=page.locator('#exploreStatus').inner_text()
     count=page.locator('#exploreResults article').count()
     result['query_observation']={'keyword':query,'category':kind or 'all','matches':count,'status':status,'coverage':'matches-present' if count else 'no-matches-or-unavailable'}
+    result['query_observation']['titles']=page.locator('#exploreResults article h2').all_text_contents()[:10]
+    result['copy']['search_status']=status
     page.screenshot(path=str(DEST/(result['id']+'-search.png')),timeout=8000)
 
 def benefit(page):
@@ -97,11 +100,12 @@ def editorial(page,save=False):
 def run_case(browser,req,item):
     uid,label,width,query,kind=item
     result={'id':uid,'persona':label,'width':width,'checks':[], 'score':None,
-            'account_status':'blocked: controlled email/OTP not provided','real_person':False}
+            'account_status':'blocked: controlled email/OTP not provided','real_person':False,'copy':{},'navigation':[],'errors':[]}
     start=time.monotonic()
     ctx=browser.new_context(viewport={'width':width,'height':844},locale='zh-CN')
     ctx.route('**/*',lambda r:r.continue_() if r.request.method in ('GET','HEAD','OPTIONS') and urlparse(r.request.url).netloc==urlparse(BASE).netloc else r.abort())
     page=ctx.new_page();page.set_default_timeout(9000)
+    page.on('pageerror',lambda e:result['errors'].append(str(e)[:180]))
     def check(name,action):
         try:
             action();result['checks'].append({'name':name,'state':'passed'})
@@ -112,8 +116,25 @@ def run_case(browser,req,item):
         expect(page.locator('.intel-hero h1')).to_be_visible()
         expect(page.locator('#task-start')).to_be_visible()
         expect(page.locator('.sf-home-quicklinks a')).to_have_count(4)
+        result['copy']['home_heading']=page.locator('.intel-hero h1').inner_text()
+        result['copy']['hero']=page.locator('.intel-hero').inner_text()[:600]
+        result['copy']['quicklinks']=page.locator('.sf-home-quicklinks a').all_text_contents()
+        result['copy']['navigation']=page.locator('.sf-clean-nav nav a').all_text_contents()
+        page.screenshot(path=str(DEST/(uid+'-home.png')),timeout=8000)
     try:
         check('first visit and task navigation',home)
+        def actual_navigation():
+            go(page,'/')
+            # Follow an actual visible task shortcut, then browser back, rather than only navigating by URL.
+            index={'U01':0,'U02':1,'U03':2,'U04':0,'U05':2,'U06':3,'U07':1,'U08':2,'U09':3,'U10':0}[uid]
+            link=page.locator('.sf-home-quicklinks a').nth(index)
+            label=link.inner_text();target=link.get_attribute('href')
+            link.click();page.wait_for_load_state('domcontentloaded')
+            result['navigation'].append({'label':label,'href':target,'landed':urlparse(page.url).path,'title':page.title()})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.go_back(wait_until='domcontentloaded')
+            expect(page.locator('.intel-hero h1')).to_be_visible()
+        check('actual shortcut navigation and browser back',actual_navigation)
         check('independent intent search',lambda:search(page,query,kind,result))
         if uid in ('U02','U07'):check('benefit conditions and official destination (no click)',lambda:benefit(page))
         elif uid in ('U03','U05','U08'):check('complete public guide and action table'+(' plus guest claim handoff' if uid=='U08' else ''),lambda:guide(page,uid=='U08'))
@@ -125,39 +146,80 @@ def run_case(browser,req,item):
                 for path in ('/api/customer/me','/api/admin/goods','/api/customer/entries?product=sidebudget'):
                     assert req.get(path).status==401,path
             check('account form and unauthenticated private boundary',privacy)
-        check('empty search feedback',lambda:empty_search(page))
+        result['copy']['primary_task_screen']=page.locator('main').inner_text()[:1800]
+        page.screenshot(path=str(DEST/(uid+'-task.png')),timeout=8000)
+        check('empty search feedback and explicit demand handoff',lambda:empty_search(page))
+        check('catalog network failure and retry',lambda:failure_recovery(page))
+        check('keyboard focus and accessible search label',lambda:keyboard_search(page))
         page.screenshot(path=str(DEST/(uid+'-final.png')),timeout=8000)
     finally:
         result['elapsed_seconds']=round(time.monotonic()-start,2);ctx.close()
-    result['guest_checks_passed']=all(c['state']=='passed' for c in result['checks'])
+    result['guest_checks_passed']=all(c['state']=='passed' for c in result['checks']) and not result['errors']
     print('PERSONA',json.dumps(result,ensure_ascii=False),flush=True)
     return result
 
 def empty_search(page):
     go(page,'/search');loaded(page)
     page.locator('#exploreType').select_option('tool')
-    page.locator('#exploreQuery').fill('SIDEDO_NO_MATCH_8B31')
+    keyword='SIDEDO_NO_MATCH_8B31'
+    page.locator('#exploreQuery').fill(keyword)
     expect(page.locator('#exploreResults article')).to_have_count(0)
     expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配')
     expect(page.locator('#exploreDemandLink')).to_be_visible()
     page.locator('#exploreDemandLink').click()
     expect(page.locator('#request [name=topic]')).to_have_value('SIDEDO_NO_MATCH_8B31')
-    expect(page.locator('#requestCount')).to_contain_text('19 / 80')
+    expect(page.locator('#requestCount')).to_contain_text(f'{len(keyword)} / 80')
+    expect(page.locator('#request [name=consent]')).not_to_be_checked()
+    expect(page.locator('#request [name=ai_consent]')).not_to_be_checked()
     assert page.evaluate("sessionStorage.getItem('sf-demand-prefill')===null")
     # Stop before submit; no production request or account is created.
     go(page,'/favorites');loaded(page)
     expect(page.locator('#exploreDemandLink')).not_to_be_visible()
 
+def failure_recovery(page):
+    # Real browser fault injection, no external or production mutation.
+    pattern='**/api/customer/catalog'
+    page.route(pattern,lambda r:r.abort())
+    try:
+        go(page,'/search')
+        expect(page.locator('#exploreRetry')).to_be_visible(timeout=12000)
+        expect(page.locator('#exploreStatus')).to_contain_text('资料与工具',timeout=12000)
+    finally:
+        page.unroute(pattern)
+    page.locator('#exploreRetry').click()
+    expect(page.locator('#exploreRetry')).not_to_be_visible(timeout=12000)
+    expect(page.locator('#exploreResults article').first).to_be_visible(timeout=12000)
+
+def keyboard_search(page):
+    go(page,'/search');loaded(page)
+    field=page.get_by_role('searchbox',name='关键词')
+    field.focus()
+    expect(field).to_be_focused()
+    field.press('ControlOrMeta+A')
+    field.press_sequentially('cost')
+    expect(field).to_have_value('cost')
+    field.press('Tab')
+    expect(page.locator('#exploreForm button')).to_be_focused()
+
 with sync_playwright() as p:
     req=p.request.new_context(base_url=BASE,timeout=12000)
-    h=req.get('/health');assert h.ok
-    health=h.json()
+    # Never start a new version-specific scenario against the previous deployment.
+    expected=re.search(r"ui_release:\s*['\"]([^'\"]+)",Path(__file__).with_name('worker.mjs').read_text()).group(1)
+    health={}
+    for _ in range(30):
+        h=req.get('/health')
+        if h.ok:
+            health=h.json()
+            asset=req.get('/search',headers={'Cache-Control':'no-cache'})
+            if health.get('ui_release')==expected and asset.ok and 'id="exploreDemandLink"' in asset.text():break
+        time.sleep(8)
+    else:raise SystemExit('Expected production release/assets not ready; no persona result claimed')
     browser=p.chromium.launch()
     try:
         results=[run_case(browser,req,item) for item in PERSONAS]
     finally:
         browser.close();req.dispose()
-    evidence={'release':health.get('ui_release'),'scope':'synthetic independent public guest journeys only; scores and authenticated tasks unverified','results':results}
+    evidence={'release':health.get('ui_release'),'scope':'synthetic independent guest journeys; captured actual copy and paths, fault injection, keyboard; no subjective scores or authenticated tasks','results':results}
     (DEST/'personas.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2),encoding='utf-8')
     passed=sum(x['guest_checks_passed'] for x in results)
     print('GUEST PERSONA COVERAGE',len(results), 'guest suites passed',passed,'full authenticated personas verified',0,flush=True)

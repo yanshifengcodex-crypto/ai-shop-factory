@@ -8,7 +8,9 @@ PLAN=Path(__file__).resolve().parents[1]/"docs/ops-agent/plans/2026-12-10.json"
 class KnowledgePlanTests(unittest.TestCase):
     def test_actual_proposed_plan_covers_both_tracks_and_review(self):
         p=read(PLAN)
-        self.assertEqual(validate_plan(p)["tasks"],4)
+        self.assertEqual(validate_plan(p)["tasks"],len(p["tasks"]))
+        self.assertTrue(3<=len(p["tasks"])<=8)
+        self.assertIn("persona-coverage",{t["id"] for t in p["tasks"]})
         self.assertEqual(set(validate_plan(p)["tracks"]),{"benefit","material","review"})
         for patch in ({"delivery":"none"},{"track":"benefit"},{"sources":["https://example.org/?token=secret"]}):
             q=copy.deepcopy(p);q["tasks"][2].update(patch)

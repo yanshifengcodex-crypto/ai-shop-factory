@@ -33,6 +33,7 @@ with sync_playwright() as p:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
                 assert h.get('pdf_delivery_revision') == 1, h
+                assert h.get('publisher_pdf_review_enabled') is True, h
             if EXPECTED_SKILL_RELEASE:
                 assert h.get('skill_release') == EXPECTED_SKILL_RELEASE, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
@@ -142,7 +143,7 @@ with sync_playwright() as p:
         response = req.get('/api/editorial/pdf-status')
         assert response.ok, ('pdf collection status', response.status)
         pdf_status = response.json()
-        assert pdf_status.get('enabled') is True
+        assert pdf_status.get('enabled') is True, pdf_status
         assert pdf_status.get('pages') == 920 and pdf_status.get('bytes') == 27556393
         (DEST/'pdf-production.json').write_text(json.dumps(pdf_status,ensure_ascii=False,indent=2),encoding='utf-8')
         print('PUBLISHER PDF PRODUCTION',json.dumps(pdf_status,ensure_ascii=False),flush=True)

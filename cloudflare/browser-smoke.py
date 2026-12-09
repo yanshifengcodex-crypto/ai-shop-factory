@@ -261,7 +261,7 @@ def main():
         assert a.locator('.intel-hero .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(0, 100, 210)'
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
-        expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('多鱼口袋')
+        expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('资料口袋')
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-account').evaluate("n=>n.getBoundingClientRect().height>=40")
         a.locator('#duoyuHello').click()

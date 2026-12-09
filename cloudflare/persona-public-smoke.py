@@ -45,6 +45,7 @@ def benefit(page):
     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
     card=page.locator('#benefitList article').first
     expect(card).to_be_visible(timeout=12000)
+    expect(page.locator('h1')).to_contain_text('多鱼寻宝 · 免费福利')
     expect(card).to_contain_text('领取条件：')
     expect(card).to_contain_text('最近核实：')
     expect(card).to_contain_text('有效期：')
@@ -116,6 +117,8 @@ def run_case(browser,req,item):
         expect(page.locator('.intel-hero h1')).to_be_visible()
         expect(page.locator('#task-start')).to_be_visible()
         expect(page.locator('.sf-home-quicklinks a')).to_have_count(4)
+        expect(page.locator('.intel-hero h1')).to_have_text('今天，开始你的副业尝试')
+        expect(page.locator('.sf-clean-nav nav a')).to_have_text(['副业手记','资料口袋','工具'])
         result['copy']['home_heading']=page.locator('.intel-hero h1').inner_text()
         result['copy']['hero']=page.locator('.intel-hero').inner_text()[:600]
         result['copy']['quicklinks']=page.locator('.sf-home-quicklinks a').all_text_contents()
@@ -141,6 +144,11 @@ def run_case(browser,req,item):
         elif uid in ('U01','U04','U06','U10'):check('editorial evidence and risk'+(' plus local favorite persistence' if uid=='U10' else ''),lambda:editorial(page,uid=='U10'))
         else:
             def privacy():
+                go(page,'/search');loaded(page)
+                page.locator('#exploreQuery').fill('隐私')
+                expect(page.locator('#explorePolicyHelp')).to_be_visible()
+                page.locator('#explorePolicyHelp').get_by_role('link',name='数据与使用说明 →').click()
+                expect(page.locator('#privacy')).to_be_visible()
                 go(page,'/account')
                 expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
                 for path in ('/api/customer/me','/api/admin/goods','/api/customer/entries?product=sidebudget'):
@@ -166,6 +174,7 @@ def empty_search(page):
     expect(page.locator('#exploreResults article')).to_have_count(0)
     expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配')
     expect(page.locator('#exploreDemandLink')).to_be_visible()
+    expect(page.locator('#exploreDemandLink')).to_contain_text('告诉多鱼你想找什么')
     page.locator('#exploreDemandLink').click()
     expect(page.locator('#request [name=topic]')).to_have_value('SIDEDO_NO_MATCH_8B31')
     expect(page.locator('#requestCount')).to_contain_text(f'{len(keyword)} / 80')

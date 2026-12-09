@@ -61,8 +61,9 @@ export async function importMaterialInbox(db,day,raw,now=Date.now()){
  }
  for(const x of pack.materials){
   const payload=JSON.stringify(x.kit),evidence=JSON.stringify(x.sources);
-  writes.push(q(db,"INSERT INTO sf_goods SELECT ?,?,?,?,'manual','draft',1,?,?,?,NULL WHERE (SELECT COUNT(*) FROM sf_goods)<200 AND NOT EXISTS(SELECT 1 FROM sf_goods WHERE title=?) ON CONFLICT(id) DO NOTHING",x.id,'manual:'+x.id,x.kit.title,x.kit.summary,payload,'SideDo Skill 资料挖掘 · 原创待审',t,x.kit.title));
-  writes.push(q(db,"INSERT INTO sf_skill_material_evidence SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND payload=? AND state='draft') ON CONFLICT(gid) DO NOTHING",x.id,day,evidence,x.id,payload));
+  const allSources="(SELECT COUNT(*) FROM sf_material_sources WHERE url IN ("+x.sources.map(()=>'?').join(',')+"))=?";
+  writes.push(q(db,"INSERT INTO sf_goods SELECT ?,?,?,?,'manual','draft',1,?,?,?,NULL WHERE (SELECT COUNT(*) FROM sf_goods)<200 AND NOT EXISTS(SELECT 1 FROM sf_goods WHERE title=?) AND "+allSources+" ON CONFLICT(id) DO NOTHING",x.id,'manual:'+x.id,x.kit.title,x.kit.summary,payload,'SideDo Skill 资料挖掘 · 原创待审',t,x.kit.title,...x.sources,x.sources.length));
+  writes.push(q(db,"INSERT INTO sf_skill_material_evidence SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND payload=? AND state='draft' AND basis='SideDo Skill 资料挖掘 · 原创待审') AND "+allSources+" ON CONFLICT(gid) DO NOTHING",x.id,day,evidence,x.id,payload,...x.sources,x.sources.length));
   checks.push({kind:'materials',stmt:q(db,'SELECT g.id FROM sf_goods g JOIN sf_skill_material_evidence e ON e.gid=g.id WHERE g.id=? AND g.payload=? AND e.source_urls=?',x.id,payload,evidence)});
  }
  for(const x of pack.collections){

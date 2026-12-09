@@ -9,6 +9,7 @@
 | `/resource-update` | 对比两次快照，列出新增、变更、本轮未采到的记录 |
 | `/opportunity-analysis` | 按需求关键词筛选来源，整理官方核验事项及可试的小动作 |
 | `/collection-builder` | 深读原始证据，整理成原创副业集合、行动表和可复用的学习记录 |
+| `/content-submit` | 使用独立于 Agent 的命令行提交原创资料和福利待审草稿 |
 | `/drive-handoff` | 已审批文件的许可依据、SHA-256 和私有云盘交接清单 |
 | `/growth-draft` | 活动来源、官方入口或核验过的自有邀请链接，以及公开披露草稿 |
 
@@ -48,3 +49,17 @@ python3 -m ops_agent.review analyze --input research-agent-output/mixed.json --f
 ## 网盘交付
 
 先用 `drive` 子命令为已审核的 PDF 或 ZIP 生成文件摘要。在获得账号授权以后，由 [夸克官方网盘 Skill](https://www.quark.cn/documents/help/quark-drive-skill) 或其他官方网盘客户端执行私有上传和完整性读回。可撤回的分享链接由运营批准后记录。仅供研究的第三方网盘链接和资料保留原始出处，不自动转存。
+
+## 内容提交（不依赖 Agent 管理前端）
+
+Claude Code、Codex 或 Hermes 可以在仓库根目录读取同一个 content-submit Skill 并调用标准库 CLI。Hermes 的原生技能安装与真实联调仍需验收；不要求建设其操作页面。
+
+```sh
+python3 -m ops_agent.submit_drafts --input docs/collection-learning/2026-12-09-public-experience-content-drafts.json
+# Only after authorization and configuration of SHOP_SYNC_ORIGIN and SHOP_RESEARCH_TOKEN:
+python3 -m ops_agent.submit_drafts --input docs/collection-learning/2026-12-09-public-experience-content-drafts.json --sync
+```
+
+不加 --sync 时仅预览；不会请求网络。CLI 预检不等于服务器校验，返回 201 表示新增待审草稿，200 表示不变重试，409 表示冲突。多条提交不是原子事务，按每条回执核对，未修改的草稿可以安全重试。
+
+原创资料进入现有运营草稿库。福利候选单独保存，可由已认证的运营身份读取 GET /api/admin/benefits/drafts?offset=0；研究令牌不可读此队列，也不可发布。运营需补齐 missing 中的条件、检查证据和已有公开目录，再通过现有福利录入流程发布核验后的数据。队列尚无自动结案或转发布功能。不要把待审入库、运营确认、公开发布和用户实际领取混为一谈。

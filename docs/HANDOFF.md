@@ -1,5 +1,8 @@
 # AI Shop Factory｜项目完整交接
 
+> **2026-12-10 来源质量检查**：六个其他来源README与提交元数据核对，两个最新提交差异已读；十来源根目录检查非所有条目核验。新增三源注册与V1.7质量时效合同，现有CLI默认7源、相对章节索引及自动巡检尚待改进。详见 docs/ops-agent/research/2026-12-10-github-source-quality-audit.md。未上架新内容。
+
+
 > **2026-12-10 04:51 四来源选题池**：读取AI Money Maker Handbook、n8n、Awesome Remote Job、Awesome根目录及n8n具体模板线索，整理48个可拆解实战选题（16/12/8/12），首批12项优先；详见 docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md。不是48篇完成内容，实际净新增需对照目录/草稿去重、逐项深读、核验和测试。关联未执行当日计划与Skill，不改已投递清单、未上架、不触发外部动作。
 
 

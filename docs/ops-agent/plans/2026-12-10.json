@@ -11,7 +11,8 @@
     "2026-12-09 21:51–21:52 十独立合成游客画像实际公网40/40功能通过，5个意图零匹配（零成本、学生、n8n、免费API、小红书）；非真实用户需求数量或转化。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595 。",
     "2026-12-09 22:26 r15 第六轮真实生产画像85/85通过；5个原词直接匹配，零成本仅2条有条件相关方案，4个原词无匹配。官方学生福利及免费API预研已保存，非定时任务结果。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48323413891/job/148371856808 。",
     "2026-12-09 23:57 用户要求知识解析必须深入到怎么做，而非仓库简介；四来源预研与V1.6实战编辑合同已保存。12月9日r17生产严格门通过，两份资料公开读回，证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48340946355 。",
-    "2026-12-10 04:51 读取四个来源根目录并核对部分n8n具体模板线索，形成48项候选选题（16/12/8/12），首批12项优先，非完成文章或已上架；正式发布前重新深读、测试及去重。https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md"
+    "2026-12-10 04:51 读取四个来源根目录并核对部分n8n具体模板线索，形成48项候选选题（16/12/8/12），首批12项优先，非完成文章或已上架；正式发布前重新深读、测试及去重。https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md",
+    "2026-12-10 04:59 六个原配置来源固定版本README和提交元数据已核对，free-for-dev新增Revecto但官网未能访问，暂不发布；中国独立开发者最新提交仅删除退休项目引用。十来源仅根目录检查，依照V1.7质量合同深读。"
   ],
   "tasks": [
     {
@@ -76,10 +77,11 @@
         "https://github.com/lukasz-madon/awesome-remote-job",
         "https://github.com/sindresorhus/awesome",
         "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-09-four-source-action-playbooks.md",
-        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md"
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/research/2026-12-10-github-source-quality-audit.md"
       ],
       "deliverable": "至少一项深读证据与页面知识草稿，或明确无合格候选。",
-      "acceptance": "真实入口、操作/配置、样例输入输出、失败处理、实际交付与验收均明确；商业机会写需求验证、报价范围及停止条件，不声称未验证收益。",
+      "acceptance": "真实入口、操作/配置、样例输入输出、失败处理、实际交付与验收均明确；商业机会写需求验证、报价范围及停止条件，不声称未验证收益。；区分事件日和核验日，当前官方条件未核实不发布。",
       "stop": "价值或证据不足时记录 no-qualified-content，禁止凑数。"
     },
     {

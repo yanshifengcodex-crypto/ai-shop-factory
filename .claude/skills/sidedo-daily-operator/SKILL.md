@@ -30,6 +30,9 @@ description: 多鱼 SideDo 的每日自主运营 Skill。用于定时发现 AI �
 ## 选题池参考
 按需读取 `docs/ops-agent/research/2026-12-10-four-source-topic-inventory.md`（48项待深读候选，非发布配额）；先核对已有目录并按用户价值、可跟做性、官方证据、成本与许可选择，不复制标题或用列表充当成品。首批12项仅为建议，可按真实反馈调整。
 
+## V1.7 来源质量与时效
+每次读取 [来源质量与时效合同](references/source-quality-contract.md)，实际比对条目变化，打开原始证据，记录内容事件日和核验日。按需读取 `docs/ops-agent/research/2026-12-10-github-source-quality-audit.md`。不得只凭仓库最近提交、星标或二手目录通过审核。长期注册来源10个，按实际价值轮换深读；现有索引默认7源，不宣称全量自动巡检。
+
 ## 动态研究循环
 
 根据近期缺口和用户反馈选择方向，可在步骤间往返，不必机械调用所有能力。读取 `docs/audit/PERSONA_SEARCH_GAPS_20261209.md` 及后续同类实测证据，并按需读取 `docs/ops-agent/research/2026-12-09-persona-gap-preflight.md` 作为已读官方来源与候选草稿的输入，重新核验后自主决定是否采用，不把预研当作当日运行、已入库或发布；把合成画像缺口作为选题假设，不当作真人需求、点击或转化；先区分检索问题和内容缺失，不用不相关同义词或虚构内容填补。

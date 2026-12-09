@@ -79,6 +79,43 @@
       "priority": 2,
       "sections": [],
       "cadence": "weekly"
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "topic": "自动化工作流与业务实操",
+      "priority": 1,
+      "sections": [
+        "Key Capabilities",
+        "Quick Start",
+        "Resources"
+      ],
+      "cadence": "daily"
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "topic": "远程求职与交付",
+      "priority": 2,
+      "sections": [
+        "Job boards",
+        "Interviewing",
+        "Companies with",
+        "Law & Finance"
+      ],
+      "cadence": "weekly"
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "topic": "跨领域工具与知识子目录",
+      "priority": 2,
+      "sections": [
+        "Media",
+        "Business",
+        "Work",
+        "Testing",
+        "Miscellaneous",
+        "Front-End Development"
+      ],
+      "cadence": "weekly"
     }
   ]
 }

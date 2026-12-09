@@ -1,4 +1,6 @@
-# V1.4 资料经营合同
+# V1.5 资料经营合同
+
+最新要求：站内展示优先，只有具有保存、编辑、运行价值的文件才选择网盘。按 knowledge-plan-contract.md 记录每日选题和 page/hybrid/drive 决策。不得要求所有资料走网盘。
 
 优先遵循 [副业资料与网盘交付合同](drive-first-contract.md)，本文件仅定义数据库兼容协议。格式不限定 PDF；collections 目前只是私有 PDF 专用技术接口，不是全部资料的收集合同。
 

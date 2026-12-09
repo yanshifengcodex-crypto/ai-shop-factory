@@ -139,6 +139,14 @@ def empty_search(page):
     page.locator('#exploreQuery').fill('SIDEDO_NO_MATCH_8B31')
     expect(page.locator('#exploreResults article')).to_have_count(0)
     expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配')
+    expect(page.locator('#exploreDemandLink')).to_be_visible()
+    page.locator('#exploreDemandLink').click()
+    expect(page.locator('#request [name=topic]')).to_have_value('SIDEDO_NO_MATCH_8B31')
+    expect(page.locator('#requestCount')).to_contain_text('19 / 80')
+    assert page.evaluate("sessionStorage.getItem('sf-demand-prefill')===null")
+    # Stop before submit; no production request or account is created.
+    go(page,'/favorites');loaded(page)
+    expect(page.locator('#exploreDemandLink')).not_to_be_visible()
 
 with sync_playwright() as p:
     req=p.request.new_context(base_url=BASE,timeout=12000)

@@ -6,7 +6,9 @@
   "prior_observations": [
     "2026-12-09 20:23:51 生产资料回执 source-unavailable，5条来源/2份草稿未确认入库，见 Actions 48300999707。",
     "已有首批真实发布1情报、2福利、1资料；不是日常自动同步证据。",
-    "真实 n8n 资源包已构建和读回，未运行 n8n、未上传网盘。尚无自有邀新链接或收益凭证。"
+    "真实 n8n 资源包已构建和读回，未运行 n8n、未上传网盘。尚无自有邀新链接或收益凭证。",
+    "2026-12-09 21:47 真实独立资料 Cron 使用部署内置清单完成5/5来源、2/2待审资料，仍待合法发布；远程读取仍失败。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316128418/job/148345884645 。",
+    "2026-12-09 21:51–21:52 十独立合成游客画像实际公网40/40功能通过，5个意图零匹配（零成本、学生、n8n、免费API、小红书）；非真实用户需求数量或转化。证据 https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595 。"
   ],
   "tasks": [
     {
@@ -65,6 +67,20 @@
       "deliverable": "至少一项深读证据与页面知识草稿，或明确无合格候选。",
       "acceptance": "来源可复核、行动具体、版权明确、非重复，不为网盘而隐藏文本。",
       "stop": "价值或证据不足时记录 no-qualified-content，禁止凑数。"
+    },
+    {
+      "id": "persona-coverage",
+      "track": "material",
+      "delivery": "page",
+      "goal": "调查新手零成本入门、学生免费资源、AI免费API、自媒体实操等零匹配意图，按证据选择1–2项；n8n由已有任务覆盖。",
+      "hypothesis": "合成画像检索缺口可能提示目录覆盖或检索词不足，尚无真实付费或用户需求证据。",
+      "sources": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48316908136/job/148348651595",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/audit/PERSONA_SEARCH_GAPS_20261209.md"
+      ],
+      "deliverable": "区分检索词问题和缺内容；提供真实来源、成本、限制可复核的原创实操或福利候选，或记录无合格内容。",
+      "acceptance": "实际官方证据、可执行任务、资格费用授权清楚；发布后用原始意图复查，不靠宽泛同义词凑命中。",
+      "stop": "无法确认免费条件、授权或价值时保持待审或无合格，不自动报名、不捏造收益。"
     }
   ]
 }

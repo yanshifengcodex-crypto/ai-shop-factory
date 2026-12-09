@@ -1,0 +1,44 @@
+# V1.2 资料经营合同
+
+## 独立资料任务（每天执行，不用情报凑数）
+
+先检查用户反馈、现有资料标题、历史入库包和运营记录。选择一个有真实使用场景的专题，搜集候选 20–50 项是建议目标，实际发现数以读回为准；深读 5–10 项、登记 3–5 项优质来源、生产 1–2 份原创资料是建议而非强制数量。没有合格内容时提交空数组并说明原因，不制造来源、需求、下载量或收益。
+
+优先寻找官方文档、明确开放许可的教材、可复现教程、实用数据资源及用户需要的专业资料。打开原始材料，检查作者、版本、文件级权利、更新日期、使用价值、商业用途、地区和隐私。公开可访问不是授权；资料来源默认 link-only。对于授权不明、付费课程、泄露文件或未经授权网盘资源，仅保留合法公开入口或放弃。不得将第三方原文改写冒充原创。
+
+## 投递协议
+
+在目标 GitHub main 创建 docs/ops-agent/material-inbox/YYYY-MM-DD.json（北京时间）。它独立于情报福利 inbox，已成功投递的同日包不得覆盖；每日记录仍写 docs/ops-agent/daily/。先核对 cloudflare/material-inbox.mjs、cloudflare/goods.mjs、cloudflare/library.mjs 的实际合同。只允许公开内容。最大64KiB，JSON 无围栏；schema_version=2；所有内容均待审。
+
+结构示例（不可原样提交）：
+
+```json
+{
+  "schema_version": 2,
+  "day": "YYYY-MM-DD",
+  "state": "review-required",
+  "published": false,
+  "sources": [
+    {
+      "title": "真实公开材料名称",
+      "url": "https://example.org/original",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "已读原文的事实、时间与许可限制，12至300字"
+    }
+  ],
+  "materials": [],
+  "collections": []
+}
+```
+
+sources 0–10 项；title≤120，url≤500，kind 为 ai/tutorial/template/tool/business/other；evidence 12–300，描述核验事实及限制。不得把 rights 改成 permission-recorded，已有运营授权不覆盖。
+
+materials 0–3 项；每项 {id: UUIDv4,kind:"original-kit",state:"review-required",published:false,sources:[本包 sources 中已登记的原始 URL],kit:{title,summary,sections:[{heading,body}],rows:[[阶段,行动,状态,备注]],limitations}}。长度与 V1.1 kit 一致（4–10节，4–30行）。每份有明确使用场景、可复制步骤或模板、可测验收及限制；建议至少一份独立案例，不写虚构已测试。原创内容经审核后可下载在线指南、MD、CSV、ZIP（guide.md、actions.csv、manifest.json）；ZIP 由服务器从已审核版本生成，不上传任意 ZIP。旧 inbox 的 material 设为 null，避免同一资料重复提交。
+
+collections 0–3 项，仅实际合法下载并检查 PDF 后提交元数据：{published:false,state:"downloaded-review-required",commercial_clearance:false,sha256:真实64位小写哈希,title,authors,source:本包 sources 的 URL,license,license_url,category,bytes:真实整数,pages:真实整数}。1KiB–40MiB，页数1–20000。未知哈希、页数或未下载，不能提交该项，只登记来源。绝不把 PDF 二进制、私密文件、凭据或有权利限制的内容提交公开 GitHub。此清单只登记 awaiting-file，不代表已存储。若有已授权私有文件上传能力，使用既有 scoped research API（PUT /api/research/file/<sha256>，application/pdf）或已登录后台文件上传；核对真实存储回执后才能称已入库文件，文件级许可、质量、署名审核仍必需。网盘必须使用有权客户端，实际上传并下载核验 SHA-256 与分享范围、撤回，不存在授权就记录 blocked。
+
+## 验收与复盘
+
+从 https://ai-shop-factory.yanshifengcodex.workers.dev/api/editorial/material-status 读取真实回执。sources 是来源登记匹配数；materials 是原创待审草稿匹配数；awaiting_files 是接受的文件元数据数，不是实际存储数。后台 /admin/evolution#view-materials 查看材料来源、文件库及同步记录；#production 独立审核原创商品。GitHub 投递与 D1 入库、审核上架、真实下载和网盘分享分开汇报。没有权限时等待审核，不虚构发布。重复来源保留历史，冲突不覆盖，复用稳定 ID 避免重复商品。

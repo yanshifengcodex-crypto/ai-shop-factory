@@ -969,3 +969,38 @@ html:has(.sf-public){scroll-padding-top:100px}
   .sf-public .sf-duoyu-hero .sf-duoyu-copy { padding: 24px 20px 8px; }
   .sf-cat-stage { min-height: 0; padding: 8px 20px 12px; }
 }
+
+/* User-facing mobile polish: retain Duoyu identity without sacrificing content. */
+.sf-public .sf-account-intro .duoyu-kicker{display:flex;align-items:center;gap:8px;width:auto;max-width:100%;white-space:normal}
+.sf-public .sf-account-intro .duoyu-kicker img{width:32px;height:32px;max-width:32px;max-height:32px;min-height:0;margin:0;flex:0 0 32px;object-fit:contain;filter:none;opacity:1;mask-image:none;mix-blend-mode:normal;border-radius:0}
+.sf-public .sf-home-search{display:flex;align-items:stretch;gap:8px;margin-top:16px;max-width:520px}
+.sf-public .sf-home-search input{flex:1;width:0;min-width:0;min-height:44px;margin:0;font-size:16px}
+.sf-public .sf-home-search button{flex:none;min-height:44px;margin:0}
+.sf-public .sf-home-quicklinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.sf-public .sf-home-quicklinks a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 4px;border:1px solid #dfe3e8;border-radius:12px;background:white;text-align:center;color:#174675;text-decoration:none;font-weight:650;font-size:14px}
+.sf-public .sf-home-quicklinks a:hover{background:#edf3fb}
+.sf-public .sf-home-quicklinks[hidden],.sf-public [data-public-legacy][hidden]{display:none!important}
+@media(max-width:720px){
+ .sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr) 78px;align-items:start;gap:0;margin:8px 0 12px;border-radius:16px}
+ .sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:16px 0 16px 14px;min-width:0}
+ .sf-public .sf-duoyu-hero h1{font-size:clamp(21px,6vw,27px);line-height:1.25;white-space:normal;margin:0 0 8px;letter-spacing:-.035em}
+ .sf-public .sf-duoyu-hero p{font-size:13px;line-height:1.55;margin:0;max-width:none}
+ .sf-public .sf-duoyu-hero .intel-hero-actions{gap:6px;margin:10px 0 0;flex-wrap:wrap}
+ .sf-public .sf-duoyu-hero .intel-hero-actions a{min-height:40px;padding:6px 10px;font-size:12px}
+ .sf-public .sf-cat-stage{padding:16px 4px 6px;min-height:0;gap:3px;align-content:start}
+ .sf-public .sf-cat-action{padding:4px;min-height:44px;min-width:44px;border-radius:12px}
+ .sf-public .sf-cat-action img{width:60px;max-width:100%;height:auto}
+ .sf-public .sf-cat-caption{font-size:10px;line-height:1.35;min-height:0;overflow-wrap:anywhere}
+ .sf-public .sf-home-search{margin-top:10px}
+ .sf-public .sf-home-quicklinks{gap:6px;margin:8px 0 16px}
+ .sf-public .sf-home-quicklinks a{font-size:13px}
+ .sf-public .sf-account-intro>div{padding:8px 0 12px}
+ .sf-public .sf-account-intro h3{font-size:23px;letter-spacing:-.025em}
+ .sf-public .sf-account-intro p{line-height:1.5}
+ .sf-public .sf-account-page .sf-account-explainer{margin:8px 0;font-size:13px}
+ .sf-public #goods .sf-page-intro,.sf-public #catalog .sf-page-intro{padding:12px;margin:8px 0;gap:8px}
+ .sf-public #goods .sf-page-intro .sf-page-symbol,.sf-public #catalog .sf-page-intro .sf-page-symbol{display:none}
+ .sf-public #goods .sf-page-intro h3,.sf-public #catalog .sf-page-intro h3{font-size:16px;margin:0 0 4px}
+ .sf-public #goods .sf-page-intro p,.sf-public #catalog .sf-page-intro p{font-size:12px;line-height:1.5;margin:0}
+ .sf-public #goods .sf-library-toolbar,.sf-public #catalog .sf-library-toolbar{margin:8px 0;gap:8px}
+}

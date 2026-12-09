@@ -5,7 +5,7 @@ const node=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=te
 let busy=false,epoch=0,snapshot=null,filter='all';
 const query=new URLSearchParams(location.search);if(query.get('view')==='claimed')filter='claimed';let focus=query.get('kit')||'';if(!/^[a-f0-9-]{36}$/.test(focus))focus='';
 const search=$('goodsSearch'),filters=[...document.querySelectorAll('[data-goods-filter]')];
-function clearFocus(){focus='';$('goodsClearFocus').hidden=true}
+function clearFocus(){focus='';$('goodsClearFocus').hidden=true;try{const target=new URL(location.href);if(target.searchParams.has('kit')){target.searchParams.delete('kit');history.replaceState(null,'',target)}}catch{}}
 function setLibraryFilter(next){filter=next;clearFocus();render(snapshot)}
 for(const b of filters)b.onclick=()=>setLibraryFilter(b.dataset.goodsFilter);
 search.oninput=()=>{clearFocus();render(snapshot)};$('goodsClearFocus').onclick=()=>{clearFocus();filter='all';search.value='';render(snapshot)};
@@ -47,7 +47,7 @@ function render(d){if(!d)return;snapshot=d;const list=$('goodsCards'),items=d.go
  const meta=node('div','','sf-kit-meta');meta.append(node('small','版本 v'+g.version),node('span',g.claimed?'已领取':'免费领取后下载',g.claimed?'sf-kit-state claimed':'sf-kit-state'));copy.append(meta);
  if(g.state==='withdrawn')copy.append(node('small','已停止新领取，可继续使用你已领取的资料','muted'));
  else{const link=node('a','查看商品内容预览','muted sf-kit-preview');link.href='/p/'+encodeURIComponent(g.id);copy.append(link)}
- if(!g.claimed){controls.append(node('p','领取后可下载指南和行动表格。','sf-kit-delivery'),btn('免费领取',async()=>{if(!d.registered){document.dispatchEvent(new CustomEvent('sf-login-required',{detail:{view:'goods',message:'注册或登录后即可领取资料。'}}));return}await api('goods-claim',{id:g.id});await refresh();document.dispatchEvent(new CustomEvent('sf-duoyu-success',{detail:{target:document.querySelector('[data-kit="'+g.id+'"]')}}));msg('领取成功')},'primary'))}
+ if(!g.claimed){controls.append(node('p','领取后可下载指南和行动表格。','sf-kit-delivery'),btn('免费领取',async()=>{if(!d.registered){focus=g.id;filter='all';search.value='';try{const target=new URL('/resources',location.origin);target.searchParams.set('kit',g.id);history.replaceState(null,'',target)}catch{}document.dispatchEvent(new CustomEvent('sf-login-required',{detail:{view:'goods',message:'登录后点击继续领取资料，即可回到这份资料。'}}));return}await api('goods-claim',{id:g.id});await refresh();document.dispatchEvent(new CustomEvent('sf-duoyu-success',{detail:{target:document.querySelector('[data-kit="'+g.id+'"]')}}));msg('领取成功')},'primary'))}
  else{
   controls.append(node('p','交付内容：使用指南（Markdown）与行动表格（CSV）','sf-kit-delivery'));if(g.delivered)controls.append(node('small','已获取过当前版本，可再次下载。','muted'));
   const downloads=node('div','','sf-kit-downloads');downloads.append(btn('在线阅读',()=>file(g.id,'read',g.version),'primary'),btn('下载使用指南 (.md)',()=>file(g.id,'md',g.version)),btn('下载行动表格 (.csv)',()=>file(g.id,'csv',g.version)));controls.append(downloads);

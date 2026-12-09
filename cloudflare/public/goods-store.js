@@ -43,14 +43,29 @@ function render(d){if(!d)return;snapshot=d;const list=$('goodsCards'),items=d.go
  const card=node('article','','card sf-kit-card');card.dataset.kit=g.id;
  const copy=node('div','','sf-kit-copy'),controls=node('div','','sf-kit-controls');
  const top=node('div','','sf-kit-top'),art=node('span','','sf-kit-art');art.setAttribute('aria-hidden','true');
- const info=node('div');info.append(node('span',g.pdf?'授权资料 + 原创导读 · 免费':'原创资料 · 免费','tag'),node('h3',g.title),node('p',g.summary));top.append(art,info);copy.append(top);
+ const info=node('div');info.append(node('span',g.drive_providers?.length?'网盘交付资料 · 免费':g.pdf?'授权资料 + 原创导读 · 免费':'原创资料 · 免费','tag'),node('h3',g.title),node('p',g.summary));top.append(art,info);copy.append(top);
  if(g.pdf){const detail=node('details','','sf-kit-versions');detail.append(node('summary','原件来源与许可'),node('p',g.pdf.title+' · '+g.pdf.pages+' 页'),node('p',g.pdf.authors+' · '+g.pdf.license),node('p',g.pdf.attribution));for(const [raw,label] of [[g.pdf.source,'原始来源'],[g.pdf.license_url,'许可条款']]){try{const u=new URL(raw);if(u.protocol!=='https:'||u.username||u.password)continue;const a=node('a',label,'muted');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';detail.append(a)}catch{}}copy.append(detail)}
  const meta=node('div','','sf-kit-meta');meta.append(node('small','版本 v'+g.version),node('span',g.claimed?'已领取':'免费领取后下载',g.claimed?'sf-kit-state claimed':'sf-kit-state'));copy.append(meta);
  if(g.state==='withdrawn')copy.append(node('small','已停止新领取，可继续使用你已领取的资料','muted'));
  else{const link=node('a','查看商品内容预览','muted sf-kit-preview');link.href='/p/'+encodeURIComponent(g.id);copy.append(link)}
- if(!g.claimed){controls.append(node('p',g.pdf?'包含：经审核的 PDF 原件、原创导读、CSV 行动表及原创 ZIP。登录后免费领取。':'包含：在线指南、Markdown 使用指南、CSV 行动表格及 ZIP 完整资料包。登录后免费领取。','sf-kit-delivery'),btn('免费领取',async()=>{if(!d.registered){focus=g.id;filter='all';search.value='';try{const target=new URL('/resources',location.origin);target.searchParams.set('kit',g.id);history.replaceState(null,'',target)}catch{}document.dispatchEvent(new CustomEvent('sf-login-required',{detail:{view:'goods',message:'登录后点击继续领取资料，即可回到这份资料。'}}));return}await api('goods-claim',{id:g.id});await refresh();document.dispatchEvent(new CustomEvent('sf-duoyu-success',{detail:{target:document.querySelector('[data-kit="'+g.id+'"]')}}));msg('领取成功')},'primary'))}
+ if(!g.claimed){controls.append(node('p',g.drive_providers?.length?'登录领取后获取已核验的网盘链接，站内导读作为辅助。':g.pdf?'包含：经审核的 PDF 原件、原创导读、CSV 行动表及原创 ZIP。登录后免费领取。':'包含：在线指南、Markdown 使用指南、CSV 行动表格及 ZIP 完整资料包。登录后免费领取。','sf-kit-delivery'),btn('免费领取',async()=>{if(!d.registered){focus=g.id;filter='all';search.value='';try{const target=new URL('/resources',location.origin);target.searchParams.set('kit',g.id);history.replaceState(null,'',target)}catch{}document.dispatchEvent(new CustomEvent('sf-login-required',{detail:{view:'goods',message:'登录后点击继续领取资料，即可回到这份资料。'}}));return}await api('goods-claim',{id:g.id});await refresh();document.dispatchEvent(new CustomEvent('sf-duoyu-success',{detail:{target:document.querySelector('[data-kit="'+g.id+'"]')}}));msg('领取成功')},'primary'))}
  else{
   controls.append(node('p','交付内容：使用指南（Markdown）、行动表格（CSV）与完整资料包（ZIP）','sf-kit-delivery'));if(g.delivered)controls.append(node('small','已获取过当前版本，可再次下载。','muted'));
+  if(g.drive_providers?.length){
+   const names={quark:'夸克网盘',baidu:'百度网盘',uc:'UC 网盘'},hosts={quark:['pan.quark.cn'],baidu:['pan.baidu.com'],uc:['drive.uc.cn','pan.uc.cn']};
+   const panel=node('div','','sf-kit-versions');
+   panel.append(btn('获取网盘链接',async()=>{
+    const n=epoch,d=await api('goods-drive',{id:g.id,version:g.version});if(n!==epoch||!panel.isConnected)return;
+    panel.replaceChildren();
+    for(const x of d.items){
+     const u=new URL(x.url);if(!hosts[x.provider]?.includes(u.hostname)||u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||! /^\/s\/[A-Za-z0-9_-]{4,128}$/.test(u.pathname))continue;
+     const p=node('p',(names[x.provider]||'网盘')+' · 有效至 '+new Date(x.valid_until*1000).toLocaleString('zh-CN'));
+     const a=node('a','打开 '+names[x.provider]);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';panel.append(p,a);
+     if(x.code)panel.append(node('p','提取码：'+x.code));
+    }
+    msg('已获取当前有效网盘链接。实际下载请在原网盘完成。');
+   },'primary'));controls.append(panel)
+  }
   const downloads=node('div','','sf-kit-downloads');downloads.append(btn('在线阅读',()=>file(g.id,'read',g.version),'primary'),btn('下载使用指南 (.md)',()=>file(g.id,'md',g.version)),btn('下载行动表格 (.csv)',()=>file(g.id,'csv',g.version)),btn('下载完整资料包 (.zip)',()=>file(g.id,'zip',g.version)));if(g.pdf)downloads.append(btn('下载已审原件 (.pdf)',()=>file(g.id,'pdf',g.version)));controls.append(downloads);
   const feedback=node('div','','sf-kit-feedback');feedback.append(node('small','使用反馈','muted'));
   const yes=btn(g.helpful===1?'有帮助 ✓':'有帮助',async()=>{await api('goods-feedback',{id:g.id,version:g.version,helpful:true});await refresh()}),no=btn(g.helpful===0?'需要改进 ✓':'需要改进',async()=>{await api('goods-feedback',{id:g.id,version:g.version,helpful:false});await refresh()});

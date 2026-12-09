@@ -52,6 +52,28 @@ export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
   return json({items:rows.slice(0,50).map(x=>({id:x.id,created:x.created,...JSON.parse(x.payload)})),next_offset:rows.length>50?offset+50:null});
  }
  await init(db);
+ if(path==='/api/admin/benefits/drafts/review'&&method==='POST'){
+  if(typeof d?.id!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(d.id)||!['approve','reject'].includes(d.decision)||typeof d.note!=='string'||d.note.trim().length<10||d.note.length>1000)return json({error:'须填写审核决定和依据'},400);
+  await initBenefitDrafts(db);
+  await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_draft_reviews(id TEXT PRIMARY KEY,decision TEXT NOT NULL,note TEXT NOT NULL,public_id TEXT,reviewed INTEGER NOT NULL)").run();
+  const draft=await q(db,'SELECT payload FROM sf_benefit_drafts WHERE id=?',d.id).first();
+  if(!draft)return json({error:'待审候选不存在'},404);
+  const prior=await q(db,'SELECT decision,public_id FROM sf_benefit_draft_reviews WHERE id=?',d.id).first();
+  if(prior)return json({error:'已审核，不重复发布',...prior},409);
+  if(d.decision==='reject'){
+   await q(db,"INSERT INTO sf_benefit_draft_reviews VALUES(?,'reject',?,NULL,?) ON CONFLICT(id) DO NOTHING",d.id,d.note.trim(),t).run();
+   return json({id:d.id,state:'rejected'});
+  }
+  const raw=JSON.parse(draft.payload);
+  if(!['source_checked','conditions_checked','rights_checked','quality_checked'].every(k=>d[k]===true)||!Array.isArray(d.resolved)||!raw.missing.every(x=>d.resolved.includes(x)))return json({error:'请核对官方来源、领取条件、许可、质量并解决全部待核验项'},400);
+  let b;try{b=validateBenefit({...raw,reviewed:true,promoted:false},t)}catch(e){return json({error:e.message},400)}
+  const id=crypto.randomUUID();
+  const result=await db.batch([
+   q(db,"INSERT INTO sf_benefits SELECT ?,?,?,?,?,?,?,?,?,?,?,1 WHERE NOT EXISTS(SELECT 1 FROM sf_benefit_draft_reviews WHERE id=?) AND NOT EXISTS(SELECT 1 FROM sf_benefits WHERE source=? AND title=?)",id,b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,t,d.id,b.source,b.title),
+   q(db,"INSERT INTO sf_benefit_draft_reviews SELECT ?,'approve',?,?,? WHERE EXISTS(SELECT 1 FROM sf_benefits WHERE id=?) ON CONFLICT(id) DO NOTHING",d.id,d.note.trim(),id,t,id)
+  ]);
+  return result[1].meta.changes?json({id:d.id,public_id:id,state:'published'},201):json({error:'已审核或公开目录已有相同资源'},409);
+ }
  if(path==='/api/admin/benefits'&&method==='GET'){
   try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
   await initClicks(db);

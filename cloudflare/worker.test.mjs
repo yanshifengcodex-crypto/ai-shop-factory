@@ -1110,3 +1110,88 @@ test('reviewed release never publishes an edited or rejected draft',async()=>{
   assert.equal((await DB.prepare("SELECT COUNT(*) AS n FROM sf_editorial WHERE state='published'").first()).n,0);
  }finally{DB.close()}
 });
+
+import {importMaterialInbox,pullMaterialInbox,validateMaterialInbox} from './material-inbox.mjs';
+import {materialArchive} from './goods.mjs';
+test('actual V1.2 material mining package records five sources, two private drafts and provenance; existing rights are not overwritten',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:30:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'};
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8'),pack=JSON.parse(raw);
+ try{
+  const j=(v,status=200)=>Response.json(v,{status});
+  await adminSources(DB,'/api/admin/evolution/materials','POST',{...pack.sources[0],rights:'permission-recorded',confirm:true,evidence:'本地测试专用授权记录，不代表真实第三方许可'},j);
+  const r=await importMaterialInbox(DB,pack.day,raw,now);
+  assert.deepEqual(r,{day:pack.day,state:'stored-draft',sources:5,materials:2,awaiting_files:0,skipped:0});
+  assert.equal((await importMaterialInbox(DB,pack.day,raw,now)).duplicate,true);
+  assert.equal((await importMaterialInbox(DB,pack.day,JSON.stringify({...pack,materials:[]}),now)).state,'changed-after-import');
+  const source=await DB.prepare('SELECT rights,evidence FROM sf_material_sources WHERE url=?').bind(pack.sources[0].url).first();
+  assert.equal(source.rights,'permission-recorded');assert.match(source.evidence,/本地测试/);
+  const status=await (await worker.fetch(new Request(url+'/api/editorial/material-status'),env)).json();
+  assert.equal(status.schema_version,2);assert.equal(status.runs[0].sources,5);assert.equal(status.runs[0].materials,2);
+  const get=path=>worker.fetch(new Request(url+path,{headers}),env);
+  const goods=await (await get('/api/admin/goods')).json();assert.equal(goods.goods.length,2);assert.ok(goods.goods.every(g=>g.state==='draft'&&g.skill_evidence.sources.length>0));
+  const cat=await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json();
+  assert.equal(cat.goods.length,0);
+  assert.equal((await worker.fetch(new Request(url+'/api/admin/goods'),env)).status,401);
+  assert.throws(()=>validateMaterialInbox({...pack,sources:[{...pack.sources[0],rights:'permission-recorded'}]},pack.day));
+  assert.throws(()=>validateMaterialInbox({...pack,materials:[{...pack.materials[0],sources:['https://example.invalid/unregistered']}]},pack.day));
+  assert.throws(()=>validateMaterialInbox({...pack,published:true},pack.day));
+  assert.throws(()=>validateMaterialInbox({...pack,materials:[pack.materials[0],pack.materials[0]]},pack.day));
+ }finally{DB.close()}
+});
+test('material file metadata remains awaiting-file and cannot pass file review without actual upload',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:30:00Z'),day='2026-12-09',env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'};
+ // Synthetic metadata fixture: it deliberately does not claim any actual stored file.
+ const source='https://example.invalid/fixture.pdf',sha256='a'.repeat(64);
+ const pack={schema_version:2,day,state:'review-required',published:false,sources:[{title:'本地测试文件来源',url:source,kind:'tutorial',rights:'link-only',state:'review-required',evidence:'本地测试夹具，不代表真实资源或授权'}],materials:[],collections:[{published:false,state:'downloaded-review-required',commercial_clearance:false,sha256,title:'本地测试文件',authors:'Fixture',source,license:'Fixture only',license_url:'https://example.invalid/terms',category:'fixture',bytes:2048,pages:1}]};
+ try{
+  const r=await importMaterialInbox(DB,day,JSON.stringify(pack),now);
+  assert.equal(r.awaiting_files,1);
+  const file=await DB.prepare('SELECT state,stored FROM sf_library WHERE sha256=?').bind(sha256).first();
+  assert.equal(file.state,'awaiting-file');assert.equal(file.stored,null);
+  const review=await worker.fetch(new Request(url+'/api/admin/library/review',{method:'POST',headers:{...headers,Origin:url,'Content-Type':'application/json'},body:JSON.stringify({sha256,rights_checked:true,quality_checked:true,attribution_checked:true,note:'本地测试夹具，不允许未上传文件进入交付审核'})}),env);
+  assert.equal(review.status,409);
+  assert.throws(()=>validateMaterialInbox({...pack,collections:[{...pack.collections[0],commercial_clearance:true}]},day));
+ }finally{DB.close()}
+});
+test('material cron checks only its fixed repository path and admin sync rejects anonymous writes',async()=>{
+ const DB=openDB(':memory:'),now=Date.now(),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_MATERIAL_INBOX:'1'};
+ try{
+  const seen=[];
+  const r=await pullMaterialInbox(DB,env,now,async endpoint=>{seen.push(endpoint);return new Response('',{status:404})});
+  assert.ok(r.runs.every(x=>x.state==='missing'));
+  assert.ok(seen.every(x=>/^https:\/\/raw\.githubusercontent\.com\/yanshifengcodex-crypto\/ai-shop-factory\/main\/docs\/ops-agent\/material-inbox\/\d{4}-\d{2}-\d{2}\.json$/.test(x)));
+  const anonymous=await worker.fetch(new Request(url+'/api/admin/material-inbox/sync',{method:'POST',headers:{Origin:url,'Content-Type':'application/json'},body:'{"confirm":true}'}),env);
+  assert.equal(anonymous.status,401);
+ }finally{DB.close()}
+});
+test('real approved kit ZIP downloads include guide, CSV, version manifest, valid ZIP headers and account access control',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},now=Date.parse('2026-12-09T10:30:00Z');
+ const pack=JSON.parse(readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8')),material=pack.materials[0];
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ try{
+  await importMaterialInbox(DB,pack.day,JSON.stringify(pack),now);
+  const a=await send('register',{nickname:'Synthetic ZIP owner',agree:true}),b=await send('register',{nickname:'Synthetic ZIP visitor',agree:true});
+  assert.equal(a.status,201);assert.equal(b.status,201);const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0];
+  const {adminGoods}=await import('./goods.mjs');const j=(v,status=200)=>Response.json(v,{status});
+  assert.equal((await adminGoods(DB,'/api/admin/goods/publish','POST',{id:material.id,version:1,original:true,quality:true,claims:true,platform:true},j)).status,200);
+  const payload={id:material.id,version:1,format:'zip'};
+  assert.equal((await send('goods-download',payload)).status,401);
+  assert.equal((await send('goods-download',payload,ca)).status,403);
+  assert.equal((await send('goods-claim',{id:material.id},ca)).status,200);
+  assert.equal((await send('goods-download',payload,cb)).status,403);
+  const response=await send('goods-download',payload,ca);assert.equal(response.status,200);assert.equal(response.headers.get('Content-Type'),'application/zip');
+  const bytes=new Uint8Array(await response.arrayBuffer()),view=new DataView(bytes.buffer),decoder=new TextDecoder(),names=[],contents={};let pos=0;
+  const {crc32}=await import('node:zlib');
+  while(view.getUint32(pos,true)===0x04034b50){
+   const len=view.getUint16(pos+26,true),extra=view.getUint16(pos+28,true),size=view.getUint32(pos+18,true),name=decoder.decode(bytes.slice(pos+30,pos+30+len)),start=pos+30+len+extra,data=bytes.slice(start,start+size);
+   assert.equal(view.getUint32(pos+14,true),crc32(data));names.push(name);contents[name]=decoder.decode(data);pos=start+size;
+  }
+  assert.deepEqual(names,['guide.md','actions.csv','manifest.json']);
+  assert.equal(view.getUint32(pos,true),0x02014b50);assert.equal(view.getUint32(bytes.length-22,true),0x06054b50);assert.equal(view.getUint16(bytes.length-12,true),3);
+  assert.ok(contents['guide.md'].includes(material.kit.title));
+  assert.ok(contents['actions.csv'].includes('假设A'));
+  assert.deepEqual(JSON.parse(contents['manifest.json']).files,['guide.md','actions.csv']);
+  assert.equal(JSON.parse(contents['manifest.json']).version,1);
+  assert.deepEqual(bytes,materialArchive(material.id,1,material.kit).zip());
+ }finally{DB.close()}
+});

@@ -9,6 +9,7 @@ BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
 RELEASE = re.search(r"ui_release:'([^']+)'", Path('cloudflare/worker.mjs').read_text()).group(1)
 EMAIL_ACCEPTANCE_REVISION = int(re.search(r'email_acceptance_revision:(\d+)', Path('cloudflare/worker.mjs').read_text()).group(1))
 EXPECTED_SKILL_RELEASE = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_RELEASE')
+EXPECT_MATERIAL_INBOX = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_MATERIAL_INBOX') == '1'
 DEST = Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
 report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}}
@@ -27,6 +28,8 @@ with sync_playwright() as p:
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
             assert h.get('public_experience_revision') == 3, h
+            if EXPECT_MATERIAL_INBOX:
+                assert h.get('material_inbox_revision') == 2, h
             if EXPECTED_SKILL_RELEASE:
                 assert h.get('skill_release') == EXPECTED_SKILL_RELEASE, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
@@ -116,6 +119,22 @@ with sync_playwright() as p:
         assert skill['database_verified'] and skill['public_verified'], 'Skill production acceptance incomplete; inspect skill-production.json'
         record('approved Skill release and all four real public records verified')
 
+    if EXPECT_MATERIAL_INBOX:
+        manifest = json.loads(Path('docs/ops-agent/material-inbox/2026-12-09.json').read_text(encoding='utf-8'))
+        response = req.get('/api/editorial/material-status')
+        assert response.ok, ('material status', response.status)
+        status = response.json()
+        assert status.get('enabled') is True and status.get('schema_version') == 2
+        receipt = next((r for r in status['runs'] if r['day'] == manifest['day']), None)
+        expected = {'sources':len(manifest['sources']), 'materials':len(manifest['materials']), 'awaiting_files':len(manifest['collections'])}
+        v2 = {'receipt':receipt, 'expected':expected, 'database_verified':bool(receipt and receipt['state']=='stored-draft' and all(receipt.get(k)==v for k,v in expected.items())), 'public_titles':[g['title'] for g in cat['goods'] if g['id'] in {m['id'] for m in manifest['materials']}], 'note':'New V1.2 content remains draft until independent review; missing receipt is not a production import pass.'}
+        report['material_v2'] = v2
+        (DEST/'material-production.json').write_text(json.dumps(v2,ensure_ascii=False,indent=2),encoding='utf-8')
+        print('MATERIAL V1.2 PRODUCTION',json.dumps(v2,ensure_ascii=False),flush=True)
+        record('material V1.2 sync receipt','pass' if v2['database_verified'] else 'not verified')
+        assert req.post('/api/admin/material-inbox/sync',data={'confirm':True},headers={'Origin':BASE}).status == 401
+        assert req.get('/api/admin/goods').status == 401
+        record('material sync and draft review protected from guests')
     published_materials = cat['goods']
     if published_materials:
         material = published_materials[0]
@@ -125,7 +144,7 @@ with sync_playwright() as p:
             base_url=BASE, timeout=12000, extra_http_headers={'Origin': BASE}
         )
         try:
-            for options in ({}, {'format': 'md'}, {'format': 'csv'}):
+            for options in ({}, {'format': 'md'}, {'format': 'csv'}, {'format': 'zip'}):
                 download = guest.post('/api/customer/goods-download', data={
                     'id': material['id'], 'version': material['version'], **options
                 })

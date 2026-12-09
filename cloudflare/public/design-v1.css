@@ -1025,3 +1025,6 @@ html:has(.sf-public){scroll-padding-top:100px}
 
 /* Full public guides: contain long evidence URLs and preserve the reading viewport. */
 .sf-product-section>div{min-width:0;overflow-wrap:anywhere}.sf-product-table{max-width:100%;overflow-x:auto;margin-top:12px}.sf-product-table table{width:100%;min-width:440px;border-collapse:collapse;font-size:14px}.sf-product-table th,.sf-product-table td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #d8dde3;overflow-wrap:anywhere}.sf-product-table:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Keep the guest resume message readable without changing the frozen page design. */
+.sf-public #guestResume{flex-wrap:wrap;align-items:center;gap:8px}.sf-public #guestResume p{margin:5px 0;line-height:1.5}.sf-public #guestResume a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;white-space:normal}

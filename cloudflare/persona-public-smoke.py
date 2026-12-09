@@ -48,6 +48,7 @@ def benefit(page):
     expect(page.locator('h1')).to_contain_text('多鱼寻宝 · 免费福利')
     expect(card).to_contain_text('领取条件：')
     expect(card).to_contain_text('最近核实：')
+    assert '（北京时间）' in card.locator('small').filter(has_text='最近核实：').inner_text()
     expect(card).to_contain_text('有效期：')
     expect(card.get_by_role('link',name='官方说明')).to_be_visible()
     assert (card.get_by_role('link',name='官方说明').get_attribute('href') or '').startswith('https://')
@@ -75,6 +76,13 @@ def guide(page,claim=False):
         assert page.evaluate("new URL(location.href).searchParams.get('kit')")==gid
         page.reload(wait_until='domcontentloaded')
         expect(page.locator('#accountBadge')).to_have_text('游客')
+        expect(page.locator('#guestResume')).to_be_visible()
+        expect(page.locator('#guestResumeLink')).to_have_attribute('href','/resources?kit='+gid)
+        page.locator('#guestResumeLink').click()
+        expect(page.locator('#goodsCards .card')).to_have_count(1,timeout=12000)
+        assert page.locator('#goodsCards .card').first.get_attribute('data-kit')==gid
+        page.locator('#goodsCards .card').first.get_by_role('link',name='免费阅读完整指南').click()
+        expect(page.get_by_role('heading',name='完整实操指南')).to_be_visible()
 
 def editorial(page,save=False):
     go(page,'/insights')
@@ -97,13 +105,43 @@ def editorial(page,save=False):
         expect(page.locator('#exploreResults article')).to_have_count(1)
         page.locator('#exploreResults').get_by_role('button',name='取消收藏').click()
         expect(page.locator('#exploreResults article')).to_have_count(0)
+        expect(page.locator('#exploreStatus')).to_have_text('还没有收藏。')
+        page.locator('#exploreQuery').fill('NO_SAVED_MATCH')
+        expect(page.locator('#exploreStatus')).to_contain_text('收藏中暂无符合筛选条件')
+
+def benefit_revisit(page):
+    go(page,'/benefits')
+    expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
+    card=page.locator('#benefitList article').first
+    expect(card).to_be_visible(timeout=12000)
+    title=card.locator('h2').inner_text()
+    card.get_by_role('button',name='收藏',exact=True).click()
+    expect(card.get_by_role('button',name='取消收藏')).to_be_visible()
+    page.reload(wait_until='domcontentloaded')
+    expect(card.get_by_role('button',name='取消收藏')).to_be_visible(timeout=12000)
+    # Force clipboard rejection without sending data anywhere; verify local share fallback.
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('blocked test'))}})")
+    card.get_by_role('button',name='分享').click()
+    expect(page.locator('#benefitShare')).to_be_visible()
+    href=page.locator('#benefitShare input').input_value()
+    parsed=urlparse(href)
+    assert parsed.netloc==urlparse(BASE).netloc and parsed.path=='/benefits' and parsed.query.startswith('item=')
+    go(page,parsed.path+'?'+parsed.query)
+    expect(page.locator('#benefitList article')).to_have_count(1,timeout=12000)
+    expect(page.locator('#benefitList article h2')).to_have_text(title)
+    page.locator('#benefitList article').get_by_role('button',name='取消收藏').click()
+    go(page,'/benefits')
+    page.locator('#benefitSearch').fill('SIDEDO_BENEFIT_NO_MATCH')
+    expect(page.locator('#benefitClearFilters')).to_be_visible(timeout=12000)
+    page.locator('#benefitClearFilters').click()
+    expect(page.locator('#benefitList article').first).to_be_visible(timeout=12000)
 
 def run_case(browser,req,item):
     uid,label,width,query,kind=item
     result={'id':uid,'persona':label,'width':width,'checks':[], 'score':None,
             'account_status':'blocked: controlled email/OTP not provided','real_person':False,'copy':{},'navigation':[],'errors':[]}
     start=time.monotonic()
-    ctx=browser.new_context(viewport={'width':width,'height':844},locale='zh-CN')
+    ctx=browser.new_context(viewport={'width':width,'height':844},locale='zh-CN',timezone_id='America/Los_Angeles' if uid=='U07' else 'Asia/Shanghai')
     ctx.route('**/*',lambda r:r.continue_() if r.request.method in ('GET','HEAD','OPTIONS') and urlparse(r.request.url).netloc==urlparse(BASE).netloc else r.abort())
     page=ctx.new_page();page.set_default_timeout(9000)
     page.on('pageerror',lambda e:result['errors'].append(str(e)[:180]))
@@ -159,6 +197,7 @@ def run_case(browser,req,item):
         check('empty search feedback and explicit demand handoff',lambda:empty_search(page))
         check('catalog network failure and retry',lambda:failure_recovery(page))
         check('keyboard focus and accessible search label',lambda:keyboard_search(page))
+        if uid in ('U02','U07'):check('benefit save, refresh, share fallback, deep link and filter recovery',lambda:benefit_revisit(page))
         page.screenshot(path=str(DEST/(uid+'-final.png')),timeout=8000)
     finally:
         result['elapsed_seconds']=round(time.monotonic()-start,2);ctx.close()

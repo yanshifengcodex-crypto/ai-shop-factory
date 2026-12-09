@@ -284,7 +284,7 @@ with sync_playwright() as p:
                     if path=='/favorites':
                         expect(page.locator('#exploreResults')).to_have_count(1)
                         expect(page.locator('#exploreResults article')).to_have_count(0)
-                        expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配内容')
+                        expect(page.locator('#exploreStatus')).to_contain_text('还没有收藏')
                 if EXPECTED_SKILL_RELEASE:
                     if path == '/insights':
                         for title in skill['public_matches']['editorial']:

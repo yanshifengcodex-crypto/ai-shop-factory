@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "n8n-automation-starter-v1",
+  "title": "n8n 自动化接单试做包",
+  "state": "review-required",
+  "published": false,
+  "files": [
+    {
+      "path": "upstream/workflow.json",
+      "git_blob": "2fc72667af50bc7d680fc62cb090bd29447c2a24",
+      "origin": "https://github.com/pushbuild/n8n-automation-templates/blob/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter/workflow.json",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/error-alert.json",
+      "git_blob": "8157f7ece126eb308d2fff6ed3e5d83fd0aa212f",
+      "origin": "https://github.com/pushbuild/n8n-automation-templates/blob/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter/error-alert.json",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/zap-inventory.csv",
+      "git_blob": "488a116a693d5d60ea16aa8313f88816d3700b90",
+      "origin": "https://github.com/pushbuild/n8n-automation-templates/blob/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter/zap-inventory.csv",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/LICENSE",
+      "git_blob": "1bb8ac13060a5c928ce84e28a0c75d4e91a826b3",
+      "origin": "https://github.com/pushbuild/n8n-automation-templates/blob/d111aebbdb854a201e04b8dccd368df2639d38e6/LICENSE",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "00-中文实操指南.md",
+      "git_blob": "bf0ec050380394d9bcaf4b086f7d7cd09501d880",
+      "origin": "SideDo original",
+      "license": "SideDo original; distribution subject to operator review"
+    },
+    {
+      "path": "01-试做数据.json",
+      "git_blob": "224cbd8f48c01ca8d8d95b52d123372c808ababd",
+      "origin": "SideDo original",
+      "license": "SideDo original; distribution subject to operator review"
+    },
+    {
+      "path": "02-验收清单.csv",
+      "git_blob": "29f044a94b86828b614a3d31cc9102e077c0023b",
+      "origin": "SideDo original",
+      "license": "SideDo original; distribution subject to operator review"
+    }
+  ],
+  "limitations": "原始文件按 MIT 许可收集，附完整许可；原始工作流 inactive，仍需检查外部节点、凭据、输入验证与 n8n 许可。未实际运行、上传、分享、成交。"
+}

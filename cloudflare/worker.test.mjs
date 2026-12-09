@@ -904,3 +904,32 @@ test('SideDo guest resource intent is an exact public ID and not an automatic cl
  }
  new Script(goods);new Script(store);
 });
+
+test('research agents can submit private material and benefit drafts but cannot publish or inspect the queue',async()=>{
+ const DB=openDB(':memory:'),token='local-test-research-secret-1234567890',env={SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:token,DB};
+ const send=(path,data,auth=token)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+auth,'Content-Type':'application/json',Origin:url},body:JSON.stringify(data)}),env);
+ const get=path=>worker.fetch(new Request(url+path),env);
+ const id=crypto.randomUUID(),kit=validateKit(makeKit('旅行行李')),draft={id,kit,state:'review-required',published:false};
+ const benefit={id:'local-test-benefit',title:'Synthetic benefit',provider:'Fixture',summary:'Local test only',conditions:'Eligibility remains unverified',category:'cloud',source:'https://example.org/terms',claim:'https://example.org/start',expires:null,promoted:false,reviewed:false,state:'review-required',published:false,missing:['eligibility'],evidence:['https://example.org/terms']};
+ try{
+  assert.equal((await send('/api/research/material-draft',draft,'invalid')).status,401);
+  assert.equal((await send('/api/research/material-draft',{...draft,published:true})).status,400);
+  assert.equal((await send('/api/research/material-draft',draft)).status,201);
+  assert.equal((await send('/api/research/material-draft',draft)).status,200);
+  assert.equal((await send('/api/research/material-draft',{...draft,kit:{...kit,title:'Changed draft'}})).status,409);
+  assert.equal((await DB.prepare('SELECT state FROM sf_goods WHERE id=?').bind(id).first()).state,'draft');
+  for(const patch of [{reviewed:true},{promoted:true},{published:true},{source:'http://example.org'},{evidence:['javascript:alert(1)']}])assert.equal((await send('/api/research/benefit-draft',{...benefit,...patch})).status,400);
+  assert.equal((await send('/api/research/benefit-draft',benefit)).status,201);
+  assert.equal((await send('/api/research/benefit-draft',benefit)).status,200);
+  assert.equal((await send('/api/research/benefit-draft',{...benefit,title:'Changed draft'})).status,409);
+  assert.equal((await get('/api/admin/benefits/drafts')).status,401);
+  assert.equal((await send('/api/research/benefits/drafts',{})).status,404);
+  assert.equal((await send('/api/research/material-publish',{id})).status,404);
+  assert.equal((await send('/api/admin/goods/publish',{id,original:true,quality:true,claims:true,platform:true})).status,401);
+  assert.deepEqual((await (await get('/api/benefits')).json()).items,[]);
+  const catalog=await (await get('/api/customer/catalog')).json();
+  assert.ok(Array.isArray(catalog.goods));assert.ok(!catalog.goods.some(g=>g.id===id));
+  const queue=await adminBenefits(DB,'/api/admin/benefits/drafts','GET',null,(d,status=200)=>Response.json(d,{status}));
+  const row=(await queue.json()).items[0];assert.equal(row.id,benefit.id);assert.equal(row.reviewed,false);assert.equal(row.published,false);assert.deepEqual(row.missing,['eligibility']);
+ }finally{DB.close()}
+});

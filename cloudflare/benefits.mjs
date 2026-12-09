@@ -16,6 +16,24 @@ export function validateBenefit(d,t=now()){
  return {title,provider,summary,conditions,category:d.category,source,claim,promoted:d.promoted?1:0,expires};
 }
 async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
+// Agent submissions remain in a separate private queue; no research call can activate a benefit.
+async function initBenefitDrafts(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_drafts(id TEXT PRIMARY KEY,payload TEXT NOT NULL,created INTEGER NOT NULL)").run()}
+export async function saveBenefitDraft(db,d,json,t=now()){
+ let payload;
+ try{
+  if(d.state!=='review-required'||d.published!==false||d.reviewed!==false||d.promoted!==false||typeof d.id!=='string'||!(/^[a-z0-9][a-z0-9-]{0,79}$/).test(d.id))throw Error('draft');
+  if(!Array.isArray(d.missing)||d.missing.length>12||d.missing.some(x=>typeof x!=='string'||!x.trim()||x.length>200)||!Array.isArray(d.evidence)||d.evidence.length>12)throw Error('evidence');
+  const {title,provider,summary,conditions,category,source,claim,expires}=validateBenefit({...d,reviewed:true,promoted:false},t);
+  const evidence=d.evidence.map(https);
+  payload=JSON.stringify({title,provider,summary,conditions,category,source,claim,expires,promoted:false,reviewed:false,missing:d.missing,evidence,state:'review-required',published:false});
+ }catch{return json({error:'福利候选或核验字段无效'},400)}
+ await initBenefitDrafts(db);
+ const r=await q(db,"INSERT INTO sf_benefit_drafts SELECT ?,?,? WHERE (SELECT COUNT(*) FROM sf_benefit_drafts)<300 ON CONFLICT(id) DO NOTHING",d.id,payload,t).run();
+ if(r.meta.changes)return json({id:d.id,state:'review-required',published:false},201);
+ const existing=await q(db,"SELECT payload FROM sf_benefit_drafts WHERE id=?",d.id).first();
+ if(existing?.payload===payload)return json({id:d.id,state:'review-required',published:false});
+ return json({error:'候选已变化或待审库已满；请使用新版本编号'},409);
+}
 const pageOffset=v=>{const n=Number(v??0);if(!Number.isSafeInteger(n)||n<0||n>100000)throw Error('分页参数无效');return n};
 export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',category=''){
  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
@@ -27,6 +45,12 @@ export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',c
  return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null});
 }
 export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
+ if(path==='/api/admin/benefits/drafts'&&method==='GET'){
+  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
+  await initBenefitDrafts(db);
+  const rows=(await q(db,"SELECT id,payload,created FROM sf_benefit_drafts ORDER BY created DESC,id LIMIT 51 OFFSET ?",offset).all()).results;
+  return json({items:rows.slice(0,50).map(x=>({id:x.id,created:x.created,...JSON.parse(x.payload)})),next_offset:rows.length>50?offset+50:null});
+ }
  await init(db);
  if(path==='/api/admin/benefits'&&method==='GET'){
   try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}

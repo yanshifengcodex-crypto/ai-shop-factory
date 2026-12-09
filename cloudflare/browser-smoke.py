@@ -428,7 +428,19 @@ def main():
         assert a.locator('#goodsCards .card').first.get_attribute('data-kit')==kit
         a.locator('#goodsCards .card').first.get_by_role('button',name='免费领取').click()
         expect(a.locator('#my')).to_be_visible()
-        expect(a.locator('#notice')).to_contain_text('登录后即可领取资料')
+        expect(a.locator('#notice')).to_contain_text('继续领取资料')
+        assert a.evaluate("new URL(location.href).searchParams.get('kit')") == kit
+        a.reload(wait_until='domcontentloaded')
+        expect(a.locator('#my')).to_be_visible()
+        expect(a.locator('#accountBadge')).to_have_text('游客')
+        for width in (320,390):
+            a.set_viewport_size({'width':width,'height':844})
+            emblem=a.locator('.sf-account-intro .duoyu-kicker img')
+            expect(emblem).to_be_visible()
+            assert emblem.evaluate("(img)=>Math.abs(img.getBoundingClientRect().width-32)<1")
+            assert a.locator('.sf-account-intro .duoyu-kicker').evaluate("(el)=>el.getBoundingClientRect().height<80")
+            assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        a.set_viewport_size({'width':390,'height':844})
         # Format-correct but wrong synthetic key must be rejected; no key is recorded in logs.
         a.locator('#login [name=access_key]').fill('sf_'+'0'*64)
         a.locator('#toggleLoginKey').click()
@@ -463,7 +475,9 @@ def main():
         assert not a.evaluate("(key)=>JSON.stringify(localStorage).includes(key)||JSON.stringify(sessionStorage).includes(key)",key)
         a.locator('#accountResumeButton').click()
         expect(a.locator('#goods')).to_be_visible()
+        expect(a.locator('#goodsCards .card')).to_have_count(1)
         card=a.locator('#goodsCards .card').first
+        expect(card).to_have_attribute('data-kit',kit)
         expect(card.get_by_role('button',name='免费领取')).to_be_visible()
         card.get_by_role('button',name='免费领取').click()
         expect(a.locator('#goodsMsg')).to_contain_text('领取成功')

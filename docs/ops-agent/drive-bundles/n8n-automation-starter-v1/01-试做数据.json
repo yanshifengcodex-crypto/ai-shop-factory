@@ -1,0 +1,65 @@
+[
+  {
+    "case": "正常",
+    "input": {
+      "email": "  DEMO@EXAMPLE.INVALID ",
+      "name": "demo user",
+      "amount": "12.50",
+      "date": "2026-12-09",
+      "order_id": "DEMO-001"
+    },
+    "expected": {
+      "email": "demo@example.invalid",
+      "amount": 12.5,
+      "date": "2026-12-09"
+    }
+  },
+  {
+    "case": "空邮箱",
+    "input": {
+      "email": "",
+      "amount": "8.00",
+      "date": "2026-12-09",
+      "order_id": "DEMO-002"
+    },
+    "expected": {
+      "action": "reject"
+    }
+  },
+  {
+    "case": "非法日期",
+    "input": {
+      "email": "demo@example.invalid",
+      "amount": "1",
+      "date": "not-a-date",
+      "order_id": "DEMO-003"
+    },
+    "expected": {
+      "action": "reject-after-added-validation"
+    }
+  },
+  {
+    "case": "非数字金额",
+    "input": {
+      "email": "demo@example.invalid",
+      "amount": "unknown",
+      "date": "2026-12-09",
+      "order_id": "DEMO-004"
+    },
+    "expected": {
+      "action": "reject-after-added-validation"
+    }
+  },
+  {
+    "case": "重复订单",
+    "input": {
+      "email": "demo@example.invalid",
+      "amount": "12.50",
+      "date": "2026-12-09",
+      "order_id": "DEMO-001"
+    },
+    "expected": {
+      "action": "deduplicate-after-added-idempotency"
+    }
+  }
+]

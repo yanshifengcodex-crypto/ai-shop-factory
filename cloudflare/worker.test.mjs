@@ -853,3 +853,54 @@ test('email acceptance is admin-only, same-origin and leaves public registration
   const catalog=await (await send('/api/customer/catalog')).json();assert.equal(catalog.auth_mode,'legacy');assert.equal(catalog.email_auth_ready,false);
  }finally{globalThis.fetch=originalFetch;DB.close()}
 });
+
+
+test('SideDo task search ranks exact results before aliases and excludes unrelated entries',()=>{
+ const src=readFileSync(new URL('./public/explore.js',import.meta.url),'utf8');
+ const start=src.indexOf('// Task-oriented search:'),end=src.indexOf('// End task-oriented search.');
+ assert.ok(start>=0&&end>start);
+ const score=new Script(src.slice(start,end)+'\nsearchScore').runInNewContext({});
+ const item=(title,summary='',extra='')=>({title,summary,extra});
+ assert.ok(score(item('复盘'),'复盘')>score(item('实践总结'),'复盘'));
+ assert.ok(score(item('客户文件交付'),'网盘')>0);
+ assert.ok(score(item('成本预算'),'副业成本预算表')>0);
+ assert.ok(score(item('FREE HOSTING'),'免费服务器')>0);
+ assert.ok(score(item('部署教程','支持域名'),'部署 域名')>0);
+ assert.equal(score(item('部署教程'),'部署 域名'),-1);
+ assert.equal(score(item('AI 学习课程'),'报价'),-1);
+ assert.equal(score(item('任意内容'),' '),0);
+ assert.match(src,/已连接的目录暂无匹配；部分目录未完成读取/);
+ new Script(src);
+});
+test('SideDo home goal links resolve to public content and first practice states cost and stop criteria',()=>{
+ const home=readFileSync(new URL('./public/store.html',import.meta.url),'utf8');
+ const notes=readFileSync(new URL('./public/insights.html',import.meta.url),'utf8');
+ const section=home.match(/<section[^>]*id="task-start"[^>]*>[\s\S]*?<\/section>/)?.[0];
+ assert.ok(section);
+ assert.match(section,/href="\/insights\?article=intel-1#intel-1"/);
+ assert.match(section,/href="\/benefits"/);
+ assert.match(section,/href="\/search\?q=%E5%A4%8D%E7%9B%98"/);
+ assert.match(home,/href="\/resources">查看全部资料/);
+ const article=notes.match(/<article[^>]*id="intel-1"[^>]*>[\s\S]*?<\/article>/)?.[0];
+ assert.ok(article);
+ for(const label of ['适合谁','第一份交付物','预算边界','完成标准','继续或暂停','尚无收入验证'])assert.ok(article.includes(label),label);
+});
+test('SideDo guest resource intent is an exact public ID and not an automatic claim',()=>{
+ const goods=readFileSync(new URL('./public/goods-store.js',import.meta.url),'utf8');
+ const store=readFileSync(new URL('./public/store.js',import.meta.url),'utf8');
+ const branch=goods.match(/if\(!d\.registered\)\{focus=g\.id;[\s\S]*?;return\}/)?.[0];
+ assert.ok(branch);
+ const id='12345678-1234-1234-1234-123456789abc';
+ const context={d:{registered:false},g:{id},focus:'',filter:'new',search:{value:'old'},URL,location:{origin:'https://shop.example'},history:{replaceState(_a,_b,u){context.target=u.href}},document:{dispatchEvent(e){context.event=e}},CustomEvent:class{constructor(type,init){this.type=type;this.detail=init.detail}}};
+ new Script('(function(){'+branch+';throw Error("unexpected fallthrough")})()').runInNewContext(context);
+ assert.equal(context.focus,id);assert.equal(context.filter,'all');assert.equal(context.search.value,'');
+ assert.equal(context.target,'https://shop.example/resources?kit='+id);
+ assert.equal(context.event.type,'sf-login-required');assert.equal(context.event.detail.view,'goods');
+ const restore=store.split('\n').find(l=>l.startsWith("if(location.pathname==='/resources'&&location.hash==='#my'"));
+ assert.ok(restore);
+ for(const [pathname,hash,search,expected] of [['/resources','#my','?kit='+id,'goods'],['/resources','#my','?kit=bad',null],['/account','#my','?kit='+id,null],['/resources','#goods','?kit='+id,null]]){
+  const c={location:{pathname,hash,search},URLSearchParams,resumeView:null};
+  new Script(restore).runInNewContext(c);assert.equal(c.resumeView,expected);
+ }
+ new Script(goods);new Script(store);
+});

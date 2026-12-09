@@ -1004,3 +1004,21 @@ html:has(.sf-public){scroll-padding-top:100px}
  .sf-public #goods .sf-page-intro p,.sf-public #catalog .sf-page-intro p{font-size:12px;line-height:1.5;margin:0}
  .sf-public #goods .sf-library-toolbar,.sf-public #catalog .sf-library-toolbar{margin:8px 0;gap:8px}
 }
+
+/* Compact editorial reading controls; keep evidence visible but secondary. */
+@media(max-width:720px){
+ .sf-public.intel-page .intel-hero.sf-inner-hero{min-height:0;margin:8px 0 10px;gap:0;border-radius:14px}
+ .sf-public.intel-page .intel-hero.sf-inner-hero>div{padding:14px 16px}
+ .sf-public.intel-page .sf-inner-hero h1{font-size:27px;margin:4px 0;line-height:1.25}
+ .sf-public.intel-page .sf-inner-hero p{margin:4px 0;font-size:13px;line-height:1.5}
+ .sf-public.intel-page .sf-edition-line{margin:6px 0 0;gap:6px;font-size:11px}
+ .sf-public.intel-page .intel-list-section{margin-top:10px}
+ .sf-public.intel-page .sf-toolbar{padding:8px;gap:6px;margin:0 0 8px}
+ .sf-public.intel-page .intel-filters{gap:5px;margin:0;flex-wrap:wrap}
+ .sf-public.intel-page .intel-filters button{font-size:12px;padding:5px 9px;min-height:36px}
+ .sf-public.intel-page .sf-bookmark-state{margin:4px 0;gap:6px}
+ .sf-public.intel-page #intelStorage,.sf-public.intel-page #editorialFeedStatus{font-size:11px;line-height:1.4;margin:4px 0}
+ .sf-public.intel-page .intel-card{padding:13px;gap:8px}
+ .sf-public.intel-page .intel-card h2{font-size:17px;line-height:1.45}
+ .sf-public.intel-page .intel-card details ol{padding-left:1.5em;line-height:1.7}
+}

@@ -10,6 +10,7 @@ RELEASE = re.search(r"ui_release:'([^']+)'", Path('cloudflare/worker.mjs').read_
 EMAIL_ACCEPTANCE_REVISION = int(re.search(r'email_acceptance_revision:(\d+)', Path('cloudflare/worker.mjs').read_text()).group(1))
 EXPECTED_SKILL_RELEASE = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_RELEASE')
 EXPECT_MATERIAL_INBOX = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_MATERIAL_INBOX') == '1'
+EXPECT_PDF_REVIEW = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_PUBLISHER_PDF_REVIEW') == '1'
 DEST = Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
 report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}}
@@ -30,6 +31,8 @@ with sync_playwright() as p:
             assert h.get('public_experience_revision') == 3, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
+            if EXPECT_PDF_REVIEW:
+                assert h.get('pdf_delivery_revision') == 1, h
             if EXPECTED_SKILL_RELEASE:
                 assert h.get('skill_release') == EXPECTED_SKILL_RELEASE, h
             assert all(h.get(k) is True for k in ('ok', 'configured', 'db_bound', 'assets_bound'))
@@ -135,6 +138,18 @@ with sync_playwright() as p:
         assert req.post('/api/admin/material-inbox/sync',data={'confirm':True},headers={'Origin':BASE}).status == 401
         assert req.get('/api/admin/goods').status == 401
         record('material sync and draft review protected from guests')
+    if EXPECT_PDF_REVIEW:
+        response = req.get('/api/editorial/pdf-status')
+        assert response.ok, ('pdf collection status', response.status)
+        pdf_status = response.json()
+        assert pdf_status.get('enabled') is True
+        assert pdf_status.get('pages') == 920 and pdf_status.get('bytes') == 27556393
+        (DEST/'pdf-production.json').write_text(json.dumps(pdf_status,ensure_ascii=False,indent=2),encoding='utf-8')
+        print('PUBLISHER PDF PRODUCTION',json.dumps(pdf_status,ensure_ascii=False),flush=True)
+        record('publisher PDF actual private storage receipt','pass' if pdf_status.get('stored') is True and pdf_status.get('file_state') in ('stored-review','delivery-review-passed','delivery-revoked') else 'not verified')
+        for path in ('library/pull-approved','library/attach','library/revoke'):
+            assert req.post('/api/admin/'+path,data={'confirm':True},headers={'Origin':BASE}).status == 401
+        record('publisher PDF collection, binding and revocation protected from guests')
     published_materials = cat['goods']
     if published_materials:
         material = published_materials[0]
@@ -144,7 +159,7 @@ with sync_playwright() as p:
             base_url=BASE, timeout=12000, extra_http_headers={'Origin': BASE}
         )
         try:
-            for options in ({}, {'format': 'md'}, {'format': 'csv'}, {'format': 'zip'}):
+            for options in ({}, {'format': 'md'}, {'format': 'csv'}, {'format': 'zip'}, {'format': 'pdf'}):
                 download = guest.post('/api/customer/goods-download', data={
                     'id': material['id'], 'version': material['version'], **options
                 })

@@ -33,3 +33,20 @@ class ReferralTests(unittest.TestCase):
     def test_no_third_party_fallback(self):
         self.offer["official_claim_url"]="https://example.org/start?ref=someone"
         with self.assertRaises(ValueError): self.route([])
+
+    def test_referral_queue_and_manual_merge(self):
+        from ops_agent.intake import manual_snapshot, merge_snapshots
+        from ops_agent.review import analyze
+        from ops_agent.referrals import review_queue
+        manual=manual_snapshot([{"url":"https://x.com/a/status/123","topic":"免费基础设施","notes":"邀请好友获得福利"}])
+        api={"published":False,"sources":{},"candidates":[{"channel":"x","kind":"other","topic":"免费基础设施","url":"https://x.com/i/web/status/123","title":"免费资源","referral_hints":["query:ref"]}]}
+        combined=merge_snapshots([manual,api])
+        self.assertEqual(combined["candidates"][0]["referral_hints"],["query:ref","referral-like-text"])
+        self.assertEqual(analyze(combined,["免费"],10)["shortlist"][0]["referral_status"],"needs-program-review")
+        rows=extract("# 福利\n- [资源](https://example.org/start?ref=someone)","a/b","README.md","a"*40,"福利")
+        index={"published":False,"sources":[{"state":"completed","items":rows}]}
+        report=review_queue([combined,index,combined])
+        self.assertEqual(report["count"],2)
+        self.assertFalse(report["published"])
+        self.assertTrue(all(x["commission_verified"] is None and "claim" not in x for x in report["items"]))
+        self.assertNotIn("someone",str(report))

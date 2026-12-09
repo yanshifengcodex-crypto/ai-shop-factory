@@ -35,6 +35,8 @@ export async function collectPublisherPdf(db,env,now=Date.now(),fetcher=fetch){
  const day=dayFor(now),t=Math.floor(now/1000);
  const previous=await q(db,'SELECT state FROM sf_library WHERE sha256=? AND stored IS NOT NULL',ITEM.sha256).first();
  if(previous)return {day,state:'already-collected',file_state:previous.state};
+ const attempts=await db.prepare('SELECT COUNT(*) AS n FROM sf_publisher_pdf_runs').first();
+ if(attempts.n>=3)return {day,state:'pilot-attempt-limit'};
  const lock=await q(db,"INSERT INTO sf_publisher_pdf_runs VALUES(?,'running',?) ON CONFLICT(day) DO NOTHING",day,t).run();
  if(!lock.meta.changes)return {day,state:'already-attempted'};
  const finish=async state=>{await q(db,'UPDATE sf_publisher_pdf_runs SET state=?,checked=? WHERE day=?',state,t,day).run();return {day,state}};

@@ -1,0 +1,113 @@
+// Independent daily material inbox. GitHub is a draft transport, never a publish capability.
+import {initSources,validateSource} from './materials.mjs';
+import {initGoods,validateKit} from './goods.mjs';
+import {initLibrary,validateCollection} from './library.mjs';
+const q=(db,s,...a)=>db.prepare(s).bind(...a);
+const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/material-inbox/';
+const MAX=65536,DAY=86400000;
+const dayFor=t=>new Date(t+8*3600000).toISOString().slice(0,10);
+const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
+const digest=async raw=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');
+function safeURL(raw){
+ const u=new URL(raw);
+ if(u.protocol!=='https:'||u.username||u.password||u.port||u.hash||!u.hostname.includes('.')||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|auth|credential|key|referral|affiliate|invite|^ref$|^aff$/i.test(k)))throw Error('unsafe public source');
+ return u.href;
+}
+export function validateMaterialInbox(d,day){
+ if(!d||d.schema_version!==2||d.day!==day||d.state!=='review-required'||d.published!==false||!Array.isArray(d.sources)||d.sources.length>10||!Array.isArray(d.materials)||d.materials.length>3||!Array.isArray(d.collections)||d.collections.length>3)throw Error('invalid material package');
+ if(/-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=/i.test(JSON.stringify(d)))throw Error('potential credential');
+ const sources=d.sources.map(x=>{
+  if(x.rights!=='link-only'||x.state!=='review-required'||typeof x.evidence!=='string'||x.evidence.trim().length<12)throw Error('source requires evidence; permission is operator-only');
+  return validateSource({...x,url:safeURL(x.url),rights:'link-only'});
+ });
+ const urls=new Set(sources.map(x=>x.url));
+ if(urls.size!==sources.length)throw Error('duplicate source');
+ const materials=d.materials.map(x=>{
+  if(!uuid.test(x.id)||x.state!=='review-required'||x.published!==false||!Array.isArray(x.sources)||!x.sources.length||x.sources.length>10||x.kind!=='original-kit')throw Error('invalid kit');
+  const references=x.sources.map(safeURL);
+  if(new Set(references).size!==references.length||references.some(u=>!urls.has(u)))throw Error('unregistered material evidence');
+  return {id:x.id,kit:validateKit(x.kit),sources:references};
+ });
+ const collections=d.collections.map(x=>{
+  // Metadata is accepted only for a file the caller says it has downloaded and inspected.
+  // This does not store any bytes; private upload and file-level review are independent.
+  if(x.published!==false||!urls.has(safeURL(x.source)))throw Error('unregistered collection evidence');
+  safeURL(x.license_url);
+  return validateCollection(x);
+ });
+ if(new Set(materials.map(x=>x.id)).size!==materials.length||new Set(materials.map(x=>x.kit.title)).size!==materials.length||new Set(collections.map(x=>x.sha256)).size!==collections.length)throw Error('duplicate material');
+ return {sources,materials,collections};
+}
+async function init(db){await db.batch([
+ db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_runs(day TEXT PRIMARY KEY,digest TEXT NOT NULL,state TEXT NOT NULL,checked INTEGER NOT NULL,sources INTEGER NOT NULL,materials INTEGER NOT NULL,awaiting_files INTEGER NOT NULL,skipped INTEGER NOT NULL)"),
+ db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_evidence(gid TEXT PRIMARY KEY,day TEXT NOT NULL,source_urls TEXT NOT NULL)")
+])}
+export async function importMaterialInbox(db,day,raw,now=Date.now()){
+ if(day!==dayFor(now)&&day!==dayFor(now-DAY)||typeof raw!=='string'||new TextEncoder().encode(raw).length>MAX)throw Error('day or size');
+ await init(db);
+ const sha=await digest(raw),t=Math.floor(now/1000);
+ const prior=await q(db,'SELECT * FROM sf_skill_material_runs WHERE day=?',day).first();
+ if(prior?.digest&&prior.digest!==sha&&!['invalid-manifest','missing','source-unavailable'].includes(prior.state))return {day,state:'changed-after-import'};
+ if(prior?.digest===sha&&['stored-draft','no-qualified-content'].includes(prior.state))return {...prior,duplicate:true};
+ const save=(state,counts)=>q(db,"INSERT INTO sf_skill_material_runs VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(day) DO UPDATE SET digest=excluded.digest,state=excluded.state,checked=excluded.checked,sources=excluded.sources,materials=excluded.materials,awaiting_files=excluded.awaiting_files,skipped=excluded.skipped WHERE sf_skill_material_runs.digest=excluded.digest OR sf_skill_material_runs.state IN ('invalid-manifest','missing','source-unavailable')",day,sha,state,t,counts.sources,counts.materials,counts.awaiting_files,counts.skipped);
+ let pack;
+ try{pack=validateMaterialInbox(JSON.parse(raw),day)}catch{await save('invalid-manifest',{sources:0,materials:0,awaiting_files:0,skipped:0}).run();return {day,state:'invalid-manifest'}}
+ await initSources(db);await initGoods(db);await initLibrary(db);
+ const writes=[],checks=[];
+ for(const x of pack.sources){
+  writes.push(q(db,"INSERT INTO sf_material_sources SELECT ?,?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM sf_material_sources)<300 ON CONFLICT(url) DO NOTHING",crypto.randomUUID(),x.title,x.url,x.kind,'link-only',x.evidence,t,t));
+  // Existing source is enough: never replace operator-recorded rights, title or evidence.
+  checks.push({kind:'sources',stmt:q(db,'SELECT id FROM sf_material_sources WHERE url=?',x.url)});
+ }
+ for(const x of pack.materials){
+  const payload=JSON.stringify(x.kit),evidence=JSON.stringify(x.sources);
+  writes.push(q(db,"INSERT INTO sf_goods SELECT ?,?,?,?,'manual','draft',1,?,?,?,NULL WHERE (SELECT COUNT(*) FROM sf_goods)<200 AND NOT EXISTS(SELECT 1 FROM sf_goods WHERE title=?) ON CONFLICT(id) DO NOTHING",x.id,'manual:'+x.id,x.kit.title,x.kit.summary,payload,'SideDo Skill 资料挖掘 · 原创待审',t,x.kit.title));
+  writes.push(q(db,"INSERT INTO sf_skill_material_evidence SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND payload=? AND state='draft') ON CONFLICT(gid) DO NOTHING",x.id,day,evidence,x.id,payload));
+  checks.push({kind:'materials',stmt:q(db,'SELECT g.id FROM sf_goods g JOIN sf_skill_material_evidence e ON e.gid=g.id WHERE g.id=? AND g.payload=? AND e.source_urls=?',x.id,payload,evidence)});
+ }
+ for(const x of pack.collections){
+  writes.push(q(db,"INSERT INTO sf_library SELECT ?,?,?,?,?,?,?,?,?,'awaiting-file','',?,NULL WHERE (SELECT COUNT(*) FROM sf_library)<500 ON CONFLICT(sha256) DO NOTHING",x.sha256,x.title,x.authors,x.source,x.license,x.license_url,x.category,x.bytes,x.pages,t));
+  // Count accepted metadata, not actual file storage. Never claim bytes were uploaded.
+  checks.push({kind:'awaiting_files',stmt:q(db,'SELECT sha256 FROM sf_library WHERE sha256=? AND bytes=? AND pages=? AND source=? AND license=? AND license_url=?',x.sha256,x.bytes,x.pages,x.source,x.license,x.license_url)});
+ }
+ const results=writes.length?await db.batch([...writes,...checks.map(x=>x.stmt)]):[];
+ const counts={sources:0,materials:0,awaiting_files:0,skipped:0};
+ checks.forEach((x,i)=>{if(results[writes.length+i].results.length)counts[x.kind]++;else counts.skipped++});
+ const state=counts.skipped?'partial':checks.length?'stored-draft':'no-qualified-content';
+ await save(state,counts).run();
+ return {day,state,...counts};
+}
+async function readBounded(res){
+ if(res.status===404)return null;if(!res.ok)throw Error('source unavailable');
+ if(Number(res.headers.get('Content-Length')||0)>MAX||!res.body)throw Error('size');
+ const reader=res.body.getReader(),chunks=[];let size=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>MAX)throw Error('size');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
+ const data=new Uint8Array(size);let pos=0;for(const chunk of chunks){data.set(chunk,pos);pos+=chunk.length}
+ return new TextDecoder('utf-8',{fatal:true}).decode(data);
+}
+export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch){
+ if(env.SHOP_SKILL_MATERIAL_INBOX!=='1')return {state:'disabled'};
+ await init(db);const runs=[];
+ for(const day of [dayFor(now),dayFor(now-DAY)]){
+  const prior=await q(db,'SELECT * FROM sf_skill_material_runs WHERE day=?',day).first();
+  if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});continue}
+  let state='missing';
+  try{
+   const raw=await readBounded(await fetcher(BASE+day+'.json',{headers:{Accept:'application/json','User-Agent':'SideDo-material-inbox'},redirect:'error',signal:AbortSignal.timeout(12000)}));
+   if(raw!==null){runs.push(await importMaterialInbox(db,day,raw,now));continue}
+  }catch{state='source-unavailable'}
+  await q(db,"INSERT INTO sf_skill_material_runs VALUES(?,'',?,?,0,0,0,0) ON CONFLICT(day) DO UPDATE SET state=excluded.state,checked=excluded.checked WHERE sf_skill_material_runs.state IN ('missing','source-unavailable')",day,state,Math.floor(now/1000)).run();
+  runs.push({day,state});
+ }
+ return {runs};
+}
+export async function materialInboxStatus(db,env,json){
+ await init(db);
+ const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
+ return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。'});
+}
+export async function materialEvidence(db,gid){
+ await init(db);
+ const row=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',gid).first();
+ return row?{day:row.day,sources:JSON.parse(row.source_urls)}:null;
+}

@@ -1046,3 +1046,27 @@ test('Skill cron retries a missing repository file and imports only fixed reposi
   assert.ok(next.runs.every(x=>x.state==='no-qualified-content'));
  }finally{DB.close()}
 });
+
+test('operator Skill manual sync requires authorization and same-origin confirmation',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret,SHOP_SKILL_INBOX:'off'};
+ const path='/api/admin/skill-inbox/sync';
+ const send=(headers,data)=>worker.fetch(new Request(url+path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)}),env);
+ try{
+  assert.equal((await send({Origin:url},{confirm:true})).status,401);
+  assert.equal((await send({Authorization:'Bearer not-an-operator',Origin:url},{confirm:true})).status,401);
+  assert.equal((await send({...headers,Origin:'https://unrelated.example'},{confirm:true})).status,403);
+  assert.equal((await send({...headers,Origin:url},{confirm:false})).status,400);
+  const ok=await send({...headers,Origin:url},{confirm:true});assert.equal(ok.status,200);assert.equal((await ok.json()).state,'disabled');
+  assert.equal((await worker.fetch(new Request(url+path,{headers}),env)).status,405);
+ }finally{DB.close()}
+});
+test('Skill review UI is admin-gated and source code has no automatic approval',()=>{
+ const src=readFileSync(new URL('./public/benefits.js',import.meta.url),'utf8');
+ new Script(src);
+ const html=readFileSync(new URL('./public/benefits.html',import.meta.url),'utf8');
+ for(const id of ['skillSyncNow','skillSyncStatus','skillBenefitDrafts','skillBenefitMore'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(src,/if\(admin\)\{\s*\$\('skillBenefitMore'\)/);
+ assert.match(src,/form\.reportValidity\(\)/);
+ assert.match(src,/payload\.resolved=resolved\.filter/);
+ assert.match(src,/check\.required=true/);
+});

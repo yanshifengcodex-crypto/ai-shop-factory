@@ -12,3 +12,5 @@ If the operator explicitly chooses paid official X search, select the topic: `si
 Keep source post URLs and external pages separate. For a side-project case, distinguish what the author reports from independently verified demand, revenue, and costs. For a free offer, open the provider's terms and verify expiry, geography, eligibility, renewal and payment-card requirements. Mark claims and free tiers as unverified until reviewed. A referral found in a post is evidence only. Use `/growth-draft` after operator verification to select an outbound link.
 
 For authorization issues, report the sanitized diagnostic and HTTP code from the output. Ask the operator to use the X Developer Console and the repository's Actions secrets. Do not expose Bearer tokens in terminal logs, files or chat.
+
+For manual intake, original notes or titles mentioning referral programs now generate referral hints without calling X. Merge retains signals from both manual and API evidence. Use the growth-draft batch queue for the next step. Do not paste private account tokens into notes.

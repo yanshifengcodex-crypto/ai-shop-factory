@@ -66,21 +66,59 @@ def choose(offer, registry, site, today=None):
     draft["commission_verified"]=None
     return draft
 
+def review_queue(snapshots):
+    """Unify bounded discovery snapshots. Preserve original evidence; never emit claim URLs."""
+    if not isinstance(snapshots,list) or not 1<=len(snapshots)<=10:
+        raise ValueError("expected 1..10 snapshots")
+    entries={}
+    for snapshot in snapshots:
+        if not isinstance(snapshot,dict) or snapshot.get("published") is not False:
+            raise ValueError("expected research snapshot")
+        if "candidates" in snapshot:
+            rows=snapshot["candidates"]
+        else:
+            sources=snapshot.get("sources")
+            if not isinstance(sources,list) or len(sources)>30:
+                raise ValueError("invalid index snapshot")
+            rows=[item for src in sources if src.get("state")=="completed" for item in src.get("items",[])]
+        if not isinstance(rows,list) or len(rows)>600:
+            raise ValueError("snapshot exceeds 600 rows")
+        for row in rows:
+            hints=row.get("referral_hints") or []
+            if not isinstance(hints,list):
+                raise ValueError("invalid referral hints")
+            hints=sorted(set(h for h in hints if isinstance(h,str) and (h in ("referral-like-path","referral-like-text") or h.startswith("query:") and h[6:] in KEYS)))
+            if not hints:
+                continue
+            source=row.get("source") or row.get("url")
+            https(source)
+            if len(source)>1000 or signals(source):
+                continue
+            current=entries.setdefault(source,{"source":source,"title":str(row.get("title") or "")[:120],"referral_hints":[],"state":"needs-program-review","commission_verified":None})
+            current["referral_hints"]=sorted(set(current["referral_hints"]+hints))
+    return {"state":"research-only","published":False,"count":len(entries),"items":list(entries.values()),"next_checks":["确认对应服务商及具体活动","核对官方推广计划及用户权益","取得并核验自有链接；否则使用官方入口","按真实结算凭证记录收益"]}
+
 def read(path):
     if path.stat().st_size>2*1024*1024: raise ValueError("JSON exceeds 2 MiB")
     return json.loads(path.read_text(encoding="utf-8"))
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--offer",type=Path,required=True)
-    p.add_argument("--registry",type=Path,required=True)
-    p.add_argument("--site",required=True)
+    p.add_argument("--offer",type=Path)
+    p.add_argument("--registry",type=Path)
+    p.add_argument("--site")
+    p.add_argument("--snapshot",type=Path,action="append",help="generate a referral review queue from discovery snapshots")
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    result=choose(read(a.offer),read(a.registry),a.site)
+    if a.snapshot:
+        if a.offer or a.registry or a.site: p.error("use snapshot mode or offer selection mode, not both")
+        result=review_queue([read(path) for path in a.snapshot])
+    else:
+        if not (a.offer and a.registry and a.site): p.error("offer, registry and site are required")
+        result=choose(read(a.offer),read(a.registry),a.site)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"state":result["referral_decision"]["state"],"published":False},ensure_ascii=False))
+    print(json.dumps({"state":result.get("referral_decision",{}).get("state",result["state"]),"published":False,"count":result.get("count")},ensure_ascii=False))
 
 if __name__=="__main__":
     main()

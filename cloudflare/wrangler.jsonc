@@ -36,6 +36,7 @@
     "SHOP_AUTH_PUBLIC_KEY": "sb_publishable_-4d3Ls4A15vJ3M5H0uUHOw_fkVbAL3H",
     "SHOP_DAILY_INTEL": "1",
     "SHOP_SKILL_INBOX": "1",
-    "SHOP_SKILL_RELEASE": "2026-12-09-monitoring-v1"
+    "SHOP_SKILL_RELEASE": "2026-12-09-monitoring-v1",
+    "SHOP_SKILL_MATERIAL_INBOX": "1"
   }
 }

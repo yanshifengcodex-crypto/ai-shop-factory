@@ -1,5 +1,6 @@
 // Bounded, original, domain-specific artifact factory. No automatic paid calls.
 import {initVersions} from './versions.mjs';
+import {initPdfDelivery,deliverPdf} from './library.mjs';
 const q=(db,s,...v)=>db.prepare(s).bind(...v);
 const THEMES=[
  {id:'travel',match:/旅行|旅游|出游|行李|travel|packing/,name:'出行准备',tasks:[['出发前','核对日期、目的地、交通和住宿确认单'],['证件','核对证件有效期和入境要求；以官方渠道为准'],['行李','按天气、天数和活动列衣物及必需品'],['预算','记录已付款、预计支出和应急预留'],['离家','确认门窗、电器、钥匙及必要联络安排'],['返程','核对返程交通、退房和物品清点']]},
@@ -11,7 +12,7 @@ export async function initGoods(db){await db.batch([
  "CREATE TABLE IF NOT EXISTS sf_goods(id TEXT PRIMARY KEY, topic TEXT NOT NULL UNIQUE, title TEXT NOT NULL, summary TEXT NOT NULL, mode TEXT NOT NULL, state TEXT NOT NULL, version INTEGER NOT NULL, payload TEXT NOT NULL, basis TEXT NOT NULL, created INTEGER NOT NULL, published INTEGER)",
  "CREATE TABLE IF NOT EXISTS sf_goods_claims(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, gid TEXT NOT NULL REFERENCES sf_goods(id), claimed INTEGER NOT NULL, helpful INTEGER, PRIMARY KEY(uid,gid))",
  "CREATE TABLE IF NOT EXISTS sf_factory_runs(day TEXT PRIMARY KEY, status TEXT NOT NULL, detail TEXT NOT NULL, created INTEGER NOT NULL)"
- ].map(s=>db.prepare(s)));await initVersions(db)}
+ ].map(s=>db.prepare(s)));await initVersions(db);await initPdfDelivery(db)}
 export function makeKit(topic){
  const t=THEMES.find(t=>t.match.test(topic));if(!t)return null;
  return {title:t.name+'行动工具包',summary:'用于'+t.name+'的独立原创清单及复盘表，帮助逐项记录和核对。',sections:t.tasks.map(([heading,body])=>({heading,body})),rows:t.tasks.map(([h,b])=>[h,b,'待完成','']),limitations:'一般个人整理工具，不构成专业意见。请核实适用规则和实际情况。'};
@@ -41,7 +42,8 @@ export async function produce(db,day,requests,now=Math.floor(Date.now()/1000)){
 }
 export async function listGoods(db,uid=null){
  await initGoods(db);
- return (await q(db,"SELECT g.id,g.title,g.summary,g.version,g.state,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid WHERE g.state='published' OR (g.state='withdrawn' AND c.uid IS NOT NULL) ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;
+ const items=(await q(db,"SELECT g.id,g.title,g.summary,g.version,g.state,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered,l.title pdf_title,l.authors pdf_authors,l.source pdf_source,l.license pdf_license,l.license_url pdf_license_url,l.pages pdf_pages,l.bytes pdf_bytes,CASE WHEN l.sha256 IS NOT NULL THEN p.attribution ELSE NULL END pdf_attribution FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid LEFT JOIN sf_goods_pdf p ON p.gid=g.id AND p.version=g.version LEFT JOIN sf_library l ON l.sha256=p.sha256 AND l.state='delivery-review-passed' AND l.stored IS NOT NULL WHERE g.state='published' OR (g.state='withdrawn' AND c.uid IS NOT NULL) ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;
+ return items.map(({pdf_title,pdf_authors,pdf_source,pdf_license,pdf_license_url,pdf_pages,pdf_bytes,pdf_attribution,...item})=>({...item,...(pdf_title?{pdf:{title:pdf_title,authors:pdf_authors,source:pdf_source,license:pdf_license,license_url:pdf_license_url,pages:pdf_pages,bytes:pdf_bytes,attribution:pdf_attribution}}:{})}));
 }
 function csvCell(value){
  const text=String(value??'');
@@ -83,7 +85,7 @@ function materialAttachment(id,version,kit,format){
   'Content-Security-Policy':"default-src 'none'; sandbox"
  }});
 }
-export async function userGoods(db,uid,path,method,d,json){
+export async function userGoods(db,uid,path,method,d,json,env={}){
  await initGoods(db);
  if(path==='goods'&&method==='GET')return json(await listGoods(db,uid));
  if(typeof d?.id!=='string'||! /^[a-f0-9-]{36}$/.test(d.id))return json({error:'商品编号无效'},400);
@@ -95,15 +97,21 @@ export async function userGoods(db,uid,path,method,d,json){
  }
  const c=await q(db,'SELECT * FROM sf_goods_claims WHERE uid=? AND gid=?',uid,g.id).first();
  if(!c)return json({error:'请先领取商品'},403);
- if(path==='goods-versions'&&method==='POST'){const old=(await q(db,'SELECT version,published FROM sf_goods_archive WHERE gid=? ORDER BY version DESC',g.id).all()).results;return json({versions:[{version:g.version,published:g.published},...old]})}
+ if(path==='goods-versions'&&method==='POST'){
+  const old=(await q(db,'SELECT version,published FROM sf_goods_archive WHERE gid=? ORDER BY version DESC',g.id).all()).results;
+  const attached=(await q(db,"SELECT p.version,l.title,l.authors,l.source,l.license,l.license_url,l.pages,l.bytes,p.attribution FROM sf_goods_pdf p JOIN sf_library l ON l.sha256=p.sha256 WHERE p.gid=? AND l.state='delivery-review-passed' AND l.stored IS NOT NULL",g.id).all()).results;
+  const byVersion=new Map(attached.map(({version,...info})=>[version,info]));
+  return json({versions:[{version:g.version,published:g.published},...old].map(x=>({...x,...(byVersion.has(x.version)?{pdf:byVersion.get(x.version)}:{})}))})
+ }
  if(path==='goods-download'&&method==='POST'){
-  if(d.format!==undefined&&!['md','csv','zip'].includes(d.format))return json({error:'下载格式无效'},400);
+  if(d.format!==undefined&&!['md','csv','zip','pdf'].includes(d.format))return json({error:'下载格式无效'},400);
   const version=d.version===undefined?g.version:d.version;
   if(!Number.isSafeInteger(version))return json({error:'版本无效'},400);
   const v=version===g.version?g:await q(db,'SELECT payload FROM sf_goods_archive WHERE gid=? AND version=?',g.id,version).first();
   if(!v)return json({error:'版本不存在'},404);
   const kit=JSON.parse(v.payload);
-  const attachment=d.format?materialAttachment(g.id,version,kit,d.format):null;
+  const attachment=d.format==='pdf'?await deliverPdf(db,env,g.id,version,uid,json):d.format?materialAttachment(g.id,version,kit,d.format):null;
+  if(attachment&&!attachment.ok)return attachment;
   await q(db,'INSERT INTO sf_version_events(uid,gid,version,delivered) VALUES(?,?,?,?) ON CONFLICT(uid,gid,version) DO NOTHING',uid,g.id,version,Math.floor(Date.now()/1000)).run();
   return attachment||json({id:g.id,version,kit});
  }
@@ -124,6 +132,8 @@ export async function adminGoods(db,path,method,d,json){
   // Attach the exact original research links for operator review, without changing the public kit schema.
   const table=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='sf_skill_material_evidence'").first();
   if(table){const evidence=new Map((await db.prepare('SELECT gid,day,source_urls FROM sf_skill_material_evidence LIMIT 200').all()).results.map(x=>[x.gid,{day:x.day,sources:JSON.parse(x.source_urls)}]));for(const g of goods)g.skill_evidence=evidence.get(g.id)||null}
+  const pdfs=new Map((await db.prepare("SELECT p.gid,p.version,l.title,l.state,l.license FROM sf_goods_pdf p JOIN sf_library l ON l.sha256=p.sha256 LIMIT 500").all()).results.map(x=>[x.gid+':'+x.version,x]));
+  for(const g of goods)g.pdf_attachment=pdfs.get(g.id+':'+g.version)||null;
   const runs=(await db.prepare('SELECT * FROM sf_factory_runs ORDER BY day DESC LIMIT 14').all()).results;return json({goods,runs});
  }
  if(path==='/api/admin/goods/draft'&&method==='POST'){
@@ -146,7 +156,8 @@ export async function adminGoods(db,path,method,d,json){
   if(d.version!==undefined&&d.version!==g.version)return json({error:'草稿版本已变化，请重新审核'},409);
   if(!['draft','withdrawn'].includes(g.state)||!['original','quality','claims','platform'].every(k=>d[k]===true))return json({error:'必须完成四项人工审核'},400);
   validateKit(JSON.parse(g.payload));
-  const r=await q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state=? AND version=?",Math.floor(Date.now()/1000),g.id,g.state,g.version).run();return json({ok:!!r.meta.changes});
+  const r=await q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state=? AND version=? AND NOT EXISTS(SELECT 1 FROM sf_goods_pdf p LEFT JOIN sf_library l ON l.sha256=p.sha256 WHERE p.gid=sf_goods.id AND p.version=sf_goods.version AND (l.sha256 IS NULL OR l.state!='delivery-review-passed' OR l.stored IS NULL))",Math.floor(Date.now()/1000),g.id,g.state,g.version).run();
+  return r.meta.changes?json({ok:true}):json({error:'资料版本或附件授权已变化'},409);
  }
  if(path==='/api/admin/goods/revise'){
   if(g.state!=='draft')return json({error:'只能修改未发布草稿'},409);

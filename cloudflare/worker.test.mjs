@@ -1195,3 +1195,75 @@ test('real approved kit ZIP downloads include guide, CSV, version manifest, vali
   assert.deepEqual(bytes,materialArchive(material.id,1,material.kit).zip());
  }finally{DB.close()}
 });
+
+import {collectPublisherPdf} from './publisher-pdf-pull.mjs';
+test('private PDF delivery requires actual verified bytes, explicit version approval and entitlement; revocation blocks every download',async()=>{
+ const DB=openDB(':memory:'),files=new Map();
+ const storage={isPrivate:async()=>true,put:async(k,v)=>files.set(k,new Uint8Array(v)),head:async k=>files.has(k)?{size:files.get(k).length}:null,get:async k=>files.has(k)?{size:files.get(k).length,body:files.get(k)}:null};
+ const env={DB,SHOP_PASSWORD:secret,MATERIAL_FILES:storage},enc=new TextEncoder();
+ // Minimal structurally valid one-page synthetic PDF; never used in production.
+ let pdf='%PDF-1.4\n%'+('synthetic review fixture '.repeat(60))+'\n',offsets=[0];
+ for(const [i,obj] of ['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Contents 4 0 R >>','<< /Length 0 >>\nstream\nendstream'].entries()){offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'}
+ const xref=pdf.length;pdf+='xref\n0 5\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n';
+ const bytes=enc.encode(pdf),sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ const admin=(path,d,method='POST',h=headers)=>worker.fetch(new Request(url+'/api/admin/'+path,{method,headers:{...h,Origin:url,'Content-Type':method==='PUT'?'application/pdf':'application/json'},...(method==='GET'?{}:{body:method==='PUT'?d:JSON.stringify(d)})}),env);
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ const gid=crypto.randomUUID(),item={sha256,title:'Synthetic public domain test file',authors:'Synthetic fixture',source:'https://example.invalid/file',license:'Fixture only',license_url:'https://example.invalid/terms',category:'fixture',pages:1,bytes:bytes.length,state:'downloaded-review-required',commercial_clearance:false};
+ const attach={gid,version:1,sha256,confirm:true,attribution:'Synthetic author and fixture license only',note:'Synthetic local test review, not a real commercial authorization'};
+ const review={sha256,rights_checked:true,quality_checked:true,attribution_checked:true,note:'Synthetic local test of required review state, not a real authorization'};
+ const payload={id:gid,version:1,format:'pdf'};
+ try{
+  assert.equal((await admin('goods/draft',{id:gid,kit:validateKit(makeKit('旅行行李'))})).status,201);
+  assert.equal((await admin('library/import',{published:false,review_required:true,materials:[item]})).status,200);
+  assert.equal((await admin('library/attach',attach)).status,409);
+  assert.equal((await admin('library/review',review)).status,409);
+  const bad=new Uint8Array(bytes);bad[30]^=1;
+  assert.equal((await admin('library/file/'+sha256,bad,'PUT')).status,400);
+  assert.equal((await admin('library/file/'+sha256,bytes,'PUT')).status,200);
+  assert.equal((await admin('library/attach',attach)).status,409);
+  assert.equal((await admin('library/review',review)).status,200);
+  assert.equal((await admin('library/attach',attach,'POST',{})).status,401);
+  assert.equal((await admin('library/attach',{...attach,confirm:false})).status,400);
+  files.set('review/'+sha256+'.pdf',bad);
+  assert.equal((await admin('library/attach',attach)).status,503);
+  files.set('review/'+sha256+'.pdf',bytes);
+  assert.equal((await admin('library/attach',attach)).status,201);
+  assert.equal((await admin('library/attach',attach)).status,409);
+  assert.equal((await (await send('catalog')).json()).goods.length,0);
+  assert.equal((await admin('goods/publish',{id:gid,version:1,original:true,quality:true,claims:true,platform:true})).status,200);
+  const listing=(await (await send('catalog')).json()).goods[0];assert.equal(listing.pdf.title,item.title);assert.equal(listing.pdf.attribution,attach.attribution);assert.ok(!('sha256' in listing.pdf));
+  const a=await send('register',{nickname:'Synthetic PDF owner',agree:true}),b=await send('register',{nickname:'Synthetic PDF other',agree:true});
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0];
+  assert.equal((await send('goods-download',payload)).status,401);
+  assert.equal((await send('goods-download',payload,ca)).status,403);
+  assert.equal((await send('goods-claim',{id:gid},ca)).status,200);
+  assert.equal((await send('goods-download',payload,cb)).status,403);
+  const got=await send('goods-download',payload,ca);assert.equal(got.status,200);assert.equal(got.headers.get('Content-Type'),'application/pdf');assert.equal(got.headers.get('Cache-Control'),'private, no-store');assert.deepEqual(new Uint8Array(await got.arrayBuffer()),bytes);
+  files.set('review/'+sha256+'.pdf',bad);
+  assert.equal((await send('goods-download',payload,ca)).status,503);
+  files.set('review/'+sha256+'.pdf',bytes);
+  assert.equal((await admin('goods/withdraw',{id:gid,version:1,confirm:true})).status,200);
+  assert.equal((await send('goods-download',payload,ca)).status,200);
+  assert.equal((await admin('library/revoke',{sha256,confirm:true,note:'Synthetic rights withdrawal test with explicit confirmation'})).status,200);
+  assert.equal((await send('goods-download',payload,ca)).status,404);
+  const history=(await (await send('goods-versions',{id:gid},ca)).json()).versions;assert.ok(history.every(x=>!x.pdf));
+  assert.equal((await admin('goods/publish',{id:gid,version:1,original:true,quality:true,claims:true,platform:true})).status,409);
+  assert.equal((await send('goods-download',{id:gid,format:'zip'},ca)).status,200);
+  assert.equal((await admin('library/review',review)).status,409);
+ }finally{DB.close()}
+});
+test('publisher collection pilot fails closed on missing storage and external redirect, bounded by one attempt per day',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T10:47:00Z');
+ try{
+  let calls=0;
+  const fetcher=async()=>{calls++;return new Response('',{status:302,headers:{Location:'https://example.invalid/unapproved.pdf'}})};
+  assert.equal((await collectPublisherPdf(DB,{},now,fetcher)).state,'disabled');
+  assert.equal((await collectPublisherPdf(DB,{DB,SHOP_PUBLISHER_PDF_REVIEW:'1'},now,fetcher)).state,'storage-unavailable');
+  assert.equal(calls,0);
+  const env={DB,SHOP_PUBLISHER_PDF_REVIEW:'1',MATERIAL_FILES:{isPrivate:async()=>true}};
+  assert.equal((await collectPublisherPdf(DB,env,now,fetcher)).state,'already-attempted');
+  assert.equal((await collectPublisherPdf(DB,env,now+86400000,fetcher)).state,'collection-failed');assert.equal(calls,1);
+  assert.equal((await collectPublisherPdf(DB,env,now+86400000,fetcher)).state,'already-attempted');
+  const row=await DB.prepare('SELECT state,stored FROM sf_library').first();assert.equal(row.state,'awaiting-file');assert.equal(row.stored,null);
+ }finally{DB.close()}
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r16');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v2-sidedo-duoyu-r17');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -1437,5 +1437,37 @@ test('deployment snapshot is exact repository bytes and imports pending material
   const future=now+86400000,nextDay=new Date(future).toISOString().slice(0,10);
   await pullMaterialInbox(DB,env,future,async()=>{fetches++;return new Response(null,{status:404})},nextDay,'cron-independent');
   assert.equal(fetches,1);
+ }finally{DB.close()}
+});
+
+import {MATERIAL_RELEASE,applyReviewedMaterialRelease,reviewedMaterialReleaseStatus} from './reviewed-skill-release.mjs';
+test('operator-reviewed fixed two material release corrects version and never republishes withdrawn goods',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T15:47:00Z'),day='2026-12-09',env={DB,SHOP_PASSWORD:secret,SHOP_PUBLIC_REFRESH:'1',SHOP_SKILL_MATERIAL_INBOX:'1',SHOP_REVIEWED_MATERIAL_RELEASE:MATERIAL_RELEASE};
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8'),pack=JSON.parse(raw),[a,b]=pack.materials;
+ try{
+  assert.equal((await applyReviewedMaterialRelease(DB,env,now)).state,'blocked-inbox');
+  assert.equal((await importMaterialInbox(DB,day,raw,now)).state,'stored-draft');
+  assert.equal((await applyReviewedMaterialRelease(DB,{...env,SHOP_REVIEWED_MATERIAL_RELEASE:undefined},now)).state,'disabled');
+  assert.equal((await applyReviewedMaterialRelease(DB,env,Date.parse('2026-12-11T04:00:00Z'))).state,'outside-review-window');
+  assert.equal((await applyReviewedMaterialRelease(DB,env,now)).state,'applied');
+  const catalog=await (await worker.fetch(new Request(url+'/api/customer/catalog'),env)).json();
+  assert.equal(catalog.goods.length,2);
+  assert.equal(catalog.goods.find(x=>x.id===a.id).version,1);assert.equal(catalog.goods.find(x=>x.id===b.id).version,2);
+  const html=await (await worker.fetch(new Request(url+'/p/'+b.id),env)).text();assert.match(html,/文件字节数相同但 SHA-256 不符/);assert.ok(!html.includes('字节相同但哈希不符'));
+  assert.equal((await reviewedMaterialReleaseStatus(DB)).id,MATERIAL_RELEASE);
+  await DB.prepare("UPDATE sf_goods SET state='withdrawn' WHERE id=?").bind(a.id).run();
+  assert.equal((await applyReviewedMaterialRelease(DB,env,now)).state,'already-applied');
+  assert.equal((await worker.fetch(new Request(url+'/p/'+a.id),env)).status,404);
+ }finally{DB.close()}
+});
+test('fixed material release blocks on any modified original draft',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-09T15:47:00Z'),env={DB,SHOP_PUBLIC_REFRESH:'1',SHOP_SKILL_MATERIAL_INBOX:'1',SHOP_REVIEWED_MATERIAL_RELEASE:MATERIAL_RELEASE};
+ const raw=readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-09.json',import.meta.url),'utf8'),[a,b]=JSON.parse(raw).materials;
+ try{
+  await importMaterialInbox(DB,'2026-12-09',raw,now);
+  await DB.prepare("UPDATE sf_goods SET version=2 WHERE id=?").bind(b.id).run();
+  assert.equal((await applyReviewedMaterialRelease(DB,env,now)).state,'blocked-edited-or-reviewed');
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM sf_goods WHERE state='published'").first()).n,0);
+  assert.equal(await reviewedMaterialReleaseStatus(DB),null);
  }finally{DB.close()}
 });

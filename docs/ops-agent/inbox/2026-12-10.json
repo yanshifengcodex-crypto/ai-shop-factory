@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "state": "review-required",
+  "published": false,
+  "editorial": [
+    {
+      "state": "review-required",
+      "published": false,
+      "verified_revenue": null,
+      "category": "guide",
+      "title": "免费API实操：先算清 Workers AI 的十次分类预算",
+      "summary": "12月10日核对官方12月9日更新的价格页：每日免费额度为10000 Neurons，北京时间08:00重置；部分模型要求付费方式。适合独立开发者用虚构咨询做分类验证，不是已实测免费调用。",
+      "action": "在已有合法免费账户内确认模型及剩余额度，选择 llama-3.2-1b-instruct；先用一条虚构咨询试做，核对实际计量，再最多追加9条。假设每条500输入及200输出token，十条约48.789 Neurons。记录准确率、实际用量和账单；目标8/10正确，超限、意外收费或资格不明立即停止。预计30–60分钟。",
+      "risk": "未调用API；估算不是实际账单。地区、绑卡、模型可用性、商用及数据条款须在账户中核实；不输入真实客户数据，不自动升级付费。",
+      "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/"
+    },
+    {
+      "state": "review-required",
+      "published": false,
+      "verified_revenue": null,
+      "category": "opportunity",
+      "title": "【待核实】DigitalOcean 邀新奖励不是现金收入",
+      "summary": "12月10日核对官方推广页：推荐对象达到25美元账单后，推荐人可获25美元额度；页面称奖励为服务额度，不是现金。完整条款、地区、用户优惠及多鱼资格未确认。",
+      "action": "先在官方说明核对奖励用途、有效期、是否允许公开网站推广及受邀用户实际费用；仅在已有合法授权账户中核对专属链接。未确认前不注册、不消费、不替换福利入口。",
+      "risk": "免费注册本身不触发奖励；完整条款页面未读回，不能作为已核验福利或现金收益。无自有链接及真实结算。",
+      "source": "https://www.digitalocean.com/referral-program"
+    }
+  ],
+  "benefits": [],
+  "material": null
+}

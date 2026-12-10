@@ -56,3 +56,6 @@ collections 0–3 项，仅实际合法下载并检查 PDF 后提交元数据：
 
 ## V2.1 直接待审入库
 原样 POST /api/research/material-inbox（64KiB、Bearer研究专用凭据），最近7日、原字节幂等。回执区分来源、原创草稿、待存储文件，不视作已发布。归档、直接同步、旧Cron可互补；统一批量审批仅站内无附件原创，授权文件另走原流程。详见 docs/SIDEDO_CONTENT_PIPELINE_V21.md。
+
+## V3.5 同日补充资料与福利
+在当天主清单已成功归档后，允许额外原创资料 material-1..3（每批1–3个原创包、1–10来源、collections为空，schema_version:2，track:material）和福利 benefit-1..3（每批1–5项福利、editorial空、material:null，schema_version:1，track:editorial），手记 extra-1..3 不变。按北京时间当天或昨日，在 docs/ops-agent/supplemental/YYYY-MM-DD/{batch_id}/ 保存 manifest.json 与 review.json，均含 batch_id，原字节哈希及逐项审核；合法推广和第三方文件仍走专项流程。归档触发既有补充发布流水线，分别确认真实数据库回执、首次发布、完整公开正文/行动表或福利条件读回。不可覆盖成功包或重复发布。不要将站内原创建议等同于已上传网盘或实际领取。新质量评审按V3.4。

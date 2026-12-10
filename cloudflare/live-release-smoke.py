@@ -36,7 +36,7 @@ with sync_playwright() as p:
             assert h.get('public_experience_revision') == 3, h
             assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_RADAR:
-                assert h.get('radar_benefits_revision', 0) >= 4 and h.get('radar_benefits_enabled') is True, h
+                assert h.get('radar_benefits_revision', 0) >= 5 and h.get('radar_benefits_enabled') is True, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
@@ -146,6 +146,11 @@ with sync_playwright() as p:
         expiry = req.get('/api/benefits?period=expiring&limit=24').json()
         assert all(x['expires'] and time.time() < x['expires'] <= time.time()+7*86400 for x in expiry['items'])
         record('Freebie Radar discovery filters and database pagination')
+        ranked = req.get('/api/benefits?sort=popular&limit=24').json()
+        counts = [x['clicks_7d'] for x in ranked['items']]
+        assert all(x > 0 for x in counts) and counts == sorted(counts,reverse=True)
+        assert ranked['total'] >= len(counts)
+        record('Freebie Radar real-click popularity ranking (zero traffic allowed)')
     benefit_items = benefits['items']
     goods_items = cat['goods']
     skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}
@@ -352,6 +357,21 @@ with sync_playwright() as p:
                     expect(page.locator('body')).to_have_attribute('data-catalog-state','ready',timeout=12000)
                 elif path=='/benefits':
                     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
+                    if EXPECT_RADAR:
+                        expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
+                        details = page.locator('#benefitList .benefit-detail-link').first
+                        expect(details).to_be_visible(timeout=12000)
+                        href = details.get_attribute('href')
+                        page.goto(BASE+href,wait_until='domcontentloaded',timeout=18000)
+                        expect(page.locator('.benefit-detail-facts')).to_be_visible(timeout=12000)
+                        expect(page.locator('.benefit-claim-primary')).to_be_visible()
+                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), ('benefit detail',width)
+                        page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
+                        expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
+                        page.locator('#benefitSort').select_option('popular')
+                        expect(page.locator('#benefitRankNote')).to_be_visible(timeout=12000)
+                        page.locator('#benefitSort').select_option('')
+                        expect(page.locator('#benefitList .benefit-detail-link').first).to_be_visible(timeout=12000)
                 elif path=='/insights':
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
                 else:

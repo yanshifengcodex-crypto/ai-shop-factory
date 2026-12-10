@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from ops_agent.candidate_queue import ROOT, funnel, load_queue, select_queue
+from ops_agent.candidate_queue import ROOT, funnel, load_queue, select_queue, source_links
 from ops_agent.knowledge_backlog import build
 
 
@@ -81,3 +81,15 @@ class CandidateQueueTests(unittest.TestCase):
         self.assertEqual(select_queue([row], "2026-12-11", 30), [])
         self.assertEqual(select_queue([row], "2026-12-10", 30, states={"pending-review"}), [])
         self.assertEqual(select_queue([row], "2026-12-11", 30, states={"pending-review"}), [row])
+
+    def test_source_links_preserve_original_fields_and_exclude_non_candidates(self):
+        row = {"id": "a", "title": "Original title", "state": "archived",
+               "duplicate_of": None, "category": "Media", "url": "https://example.com/tool",
+               "repo": "example/catalog", "revision": "b" * 40, "path": "README.md", "line": 9}
+        results = source_links([row, {**row, "duplicate_of": "a"},
+                                {**row, "url": None}, {**row, "state": "rejected"}], "media")
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["title"], row["title"])
+        self.assertEqual(results[0]["url"], row["url"])
+        self.assertEqual(results[0]["source"]["line"], 9)
+        self.assertEqual(results[0]["state"], "link-review-required")

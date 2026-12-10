@@ -172,11 +172,31 @@ def funnel(discovered, rows):
             "ever_reached": {stage: reached[stage] for stage in FLOW}}
 
 
+def source_links(rows, category=None):
+    """Adapt unprocessed links using their existing titles and catalog fields."""
+    return [
+        {
+            "id": row["id"],
+            "title": row["title"],
+            "category": row["category"],
+            "url": row["url"],
+            "source": {key: row[key] for key in ("repo", "revision", "path", "line")},
+            "state": "link-review-required",
+        }
+        for row in rows
+        if row["state"] == "archived" and not row["duplicate_of"]
+        and row["title"] and safe_url(row["url"])
+        and (not category or category.casefold() in row["category"].casefold())
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("funnel")
+    links = commands.add_parser("source-links")
+    links.add_argument("--category")
     plan = commands.add_parser("plan")
     plan.add_argument("--day", type=date.fromisoformat)
     plan.add_argument("--limit", type=int, default=60)
@@ -203,6 +223,8 @@ def main():
             "reconcile_first": select_queue(canonical, day, args.limit, states=RECONCILIATION),
             "research": select_queue(canonical, day, args.limit),
         }
+    elif args.command == "source-links":
+        result = source_links(canonical, args.category)
     elif args.command == "pending":
         result = [row for row in canonical if row["state"] == args.state]
     elif args.command == "show":

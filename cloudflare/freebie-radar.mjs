@@ -2,6 +2,7 @@ import {initBenefits} from './benefits.mjs';
 // The public API of the operator-selected Freebie Radar instance.
 export const RADAR_ORIGIN='https://radar.zichuanlan.top/';
 export const RADAR_FOCUS=['ai','cloud','vps','domain','dev','software','design','opensource','invite'];
+export const RADAR_RESET_REVISION=11;
 export const RADAR_HOURLY_CRON='17 1-23 * * *';
 const PAGE_SIZE=100;
 // The public instance rejects offset 200 and beyond. Read its latest two pages.
@@ -35,6 +36,7 @@ export function radarClaimEntrance(item,original){
 }
 export async function convertRadarItem(item,now){
  if(!Number.isSafeInteger(item?.id)||item.id<=0||item.kind!=='freebie'||!['free','conditional'].includes(item.obtain)||item.status!=='active')return null;
+ if(!RADAR_FOCUS.includes(item.category))return null;
  if(typeof item.title!=='string'||!item.title.trim()||typeof item.url!=='string'||item.url.length>2000)return null;
  let link;
  try{link=new URL(item.url)}catch{return null}
@@ -85,7 +87,7 @@ export async function readRadarCatalog(fetcher=fetch,now=Math.floor(Date.now()/1
   fetched+=data.items.length;
   if(offset+data.items.length>=total||page===MAX_PAGES-1){
    if(fetched<Math.min(total,MAX_PAGES*PAGE_SIZE)||!rows.length&&total>0)throw Error('upstream-snapshot-incomplete');
-   return {rows,total,fetched};
+   return {rows,total,fetched,complete:seen.size===total&&fetched===total};
   }
   if(data.items.length!==PAGE_SIZE)throw Error('upstream-pagination-incomplete');
  }
@@ -94,6 +96,7 @@ export async function readRadarCatalog(fetcher=fetch,now=Math.floor(Date.now()/1
 
 async function init(db){
  await db.prepare('CREATE TABLE IF NOT EXISTS sf_radar_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,fetched INTEGER NOT NULL,imported INTEGER NOT NULL,error TEXT NOT NULL)').run();
+ await db.prepare('CREATE TABLE IF NOT EXISTS sf_radar_reset(revision INTEGER PRIMARY KEY,completed INTEGER NOT NULL,removed INTEGER NOT NULL,retained INTEGER NOT NULL)').run();
 }
 
 export async function radarStatus(db){
@@ -102,13 +105,14 @@ export async function radarStatus(db){
  await initBenefits(db);
  const t=Math.floor(Date.now()/1000);
  const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND (instr(conditions,?)>0 OR instr(conditions,?)>0) THEN 1 ELSE 0 END),0) AS classified_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',t,'\n入口类型：platform\n','\n入口类型：reference\n',RADAR_ORIGIN).first();
- return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
+ const reset=await q(db,'SELECT completed,removed,retained FROM sf_radar_reset WHERE revision=?',RADAR_RESET_REVISION).first();
+ return {reset_revision:RADAR_RESET_REVISION,reset_completed:reset?.completed??0,reset_removed:reset?.removed??0,reset_retained:reset?.retained??0,source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
 }
 
 // Asia/Shanghai day boundary and 08:17 target; throttle retries even on failure.
 export function radarDue(state,now=Math.floor(Date.now()/1000)){
  if((state.attempt||0)>now-900)return false;
- if(!state.synced)return true;
+ if(!state.synced||state.reset_completed===0)return true;
  // One migration refresh for previously imported, unclassified inventory; normal throttle still applies.
  if(state.available>0&&state.classified_entries===0)return true;
  return now-state.synced>=3600;
@@ -122,13 +126,22 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
  if(!lock.meta.changes)return {state:'busy'};
  let stage='read';
  try{
-  const {rows,total,fetched}=await readRadarCatalog(fetcher,now);
+  const {rows,total,fetched,complete}=await readRadarCatalog(fetcher,now);
   stage='schema';
   await initBenefits(db);
   stage='prepare';
   const tasks=[];
-  // A scoped query cannot reconcile records outside its scope; preserve historical entries.
-  if(fetched>=total)tasks.push(q(db,"UPDATE sf_benefits SET active=0 WHERE source=? AND category IN ('ai','cloud','software')",RADAR_ORIGIN));
+  const reset=await q(db,'SELECT completed FROM sf_radar_reset WHERE revision=?',RADAR_RESET_REVISION).first();
+  const ids=JSON.stringify(rows.map(x=>x.id));
+  if(!reset){
+   if(!rows.length)throw Error('upstream-reset-empty');
+   // One-time user-requested reset, scoped to the public Radar inventory.
+   // Keep matching stable IDs and their existing user references; remove only obsolete Radar rows.
+   // D1 batch is atomic: no deletion is committed unless fresh rows and the receipt also commit.
+   tasks.push(q(db,"INSERT INTO sf_radar_reset(revision,completed,removed,retained) SELECT ?,?,SUM(CASE WHEN id NOT IN (SELECT value FROM json_each(?)) THEN 1 ELSE 0 END),SUM(CASE WHEN id IN (SELECT value FROM json_each(?)) THEN 1 ELSE 0 END) FROM sf_benefits WHERE source=? HAVING COUNT(*)>0",RADAR_RESET_REVISION,now,ids,ids,RADAR_ORIGIN));
+   tasks.push(q(db,"INSERT INTO sf_radar_reset VALUES(?,?,0,0) ON CONFLICT(revision) DO NOTHING",RADAR_RESET_REVISION,now));
+   tasks.push(q(db,"DELETE FROM sf_benefits WHERE source=? AND id NOT IN (SELECT value FROM json_each(?))",RADAR_ORIGIN,ids));
+  }else if(complete)tasks.push(q(db,"UPDATE sf_benefits SET active=0 WHERE source=? AND category IN ('ai','cloud','software')",RADAR_ORIGIN));
   for(let i=0;i<rows.length;i+=20){
    tasks.push(q(db,`INSERT INTO sf_benefits(id,title,provider,summary,conditions,category,source,claim,promoted,expires,reviewed,active)
     SELECT json_extract(value,'$.id'),json_extract(value,'$.title'),json_extract(value,'$.provider'),

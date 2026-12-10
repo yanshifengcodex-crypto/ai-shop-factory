@@ -1,0 +1,1437 @@
+{
+  "schema_version": 1,
+  "indexed": 4225,
+  "exact_url_duplicate_entries": 13,
+  "unique_exact_url_adjusted": 4212,
+  "sources": [
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "revision": "eeefd456453de1bedadeab2d1e08a9ec5dc4f9e4",
+      "count": 598,
+      "coverage": {
+        "readme": true,
+        "tree": true,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+      "count": 77,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "revision": "a8f52b3c5cb49bea68f6c3e784dbfe7cb5d2ac41",
+      "count": 41,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+      "count": 33,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "revision": "652abdcf3259125ad7166a084d0c187373b73d08",
+      "count": 1424,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "revision": "fd0a2b7d63ddc1dfcacedea0f1c83a18cc09198b",
+      "count": 551,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [
+          "packages/nodes-base/package.json",
+          "packages/@n8n/nodes-langchain/package.json"
+        ],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "revision": "01eec265dcebd107bbe16bf51fa01d8dbdc2f823",
+      "count": 310,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [
+          "projects.html",
+          "legal.html",
+          "games.html",
+          "tools.html"
+        ],
+        "partial": []
+      }
+    },
+    {
+      "repo": "xukeek/hackernews-side-projects",
+      "revision": "2af96b12184c419f9882249c174ac7c110b31179",
+      "count": 9,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "revision": "d7c1d773841358f72212c4c1a123adff6af56c78",
+      "count": 513,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "revision": "bc98e517ddca672f55f9857d714fc3ea3c3540b2",
+      "count": 669,
+      "coverage": {
+        "readme": true,
+        "tree": false,
+        "manifests": [],
+        "html_pages": [],
+        "partial": []
+      }
+    }
+  ],
+  "categories": [
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI技术赚钱思路分享 / 已验证的技术赚钱方案",
+      "count": 6
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI技术赚钱思路分享 / 技术赚钱的一些认知",
+      "count": 10
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / AI图片赚钱副业",
+      "count": 9
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / AI文案赚钱副业",
+      "count": 4
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / AI直播",
+      "count": 2
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / AI音频赚钱副业",
+      "count": 2
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / ai脚本视频赚钱",
+      "count": 4
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / 更多副业思路",
+      "count": 3
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / 视频变幻赚钱",
+      "count": 3
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "AI自媒体赚钱思路分享 / 视频翻译&搬运",
+      "count": 1
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "写给 0-1 岁的初创公司合伙人 系列文章汇总",
+      "count": 31
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "创业者早期的烦恼树洞",
+      "count": 70
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "如何开始副业最稳妥 / 四条建议",
+      "count": 4
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "常用资源清单",
+      "count": 5
+    },
+    {
+      "repo": "XiaomingX/ai-money-maker-handbook",
+      "category": "程序员的副业赚钱宝典",
+      "count": 444
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "AI / ChatGPT 工具",
+      "count": 3
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "SaaS / 工具类",
+      "count": 3
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "开源项目变现",
+      "count": 3
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "模板 / 主题",
+      "count": 2
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "浏览器插件",
+      "count": 2
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "社区 / 资讯",
+      "count": 4
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "🌟 推荐阅读",
+      "count": 1
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "🎯 新手入门指南 / 第一步：选方向",
+      "count": 5
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "🎯 新手入门指南 / 第四步：推广渠道",
+      "count": 7
+    },
+    {
+      "repo": "happysnaker/chinese-independent-developer",
+      "category": "📊 独立开发者收入排行（2024-2026）",
+      "count": 3
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Articles & Posts",
+      "count": 64
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Books",
+      "count": 5
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Communities",
+      "count": 6
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Companies with \"remote DNA\"",
+      "count": 230
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Conferences",
+      "count": 2
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Events",
+      "count": 3
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Housing",
+      "count": 13
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Humor",
+      "count": 1
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Interviewing",
+      "count": 14
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Job boards",
+      "count": 72
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Job boards aggregators",
+      "count": 15
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Law & Finance",
+      "count": 5
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Newsletters",
+      "count": 7
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Others",
+      "count": 9
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Podcasts",
+      "count": 5
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Q&A",
+      "count": 3
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Relocation Incentives",
+      "count": 6
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Tools / Communication",
+      "count": 24
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Tools / HR",
+      "count": 2
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Tools / Others",
+      "count": 11
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Tools / Project Management",
+      "count": 13
+    },
+    {
+      "repo": "lukasz-madon/awesome-remote-job",
+      "category": "Videos",
+      "count": 3
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Awesome Indie [![Awesome](https://cdn.rawgit.com/sindresorhus/awesome/d7305f38d29fed78fa85652e3a63e154dd8e8829/media/badge.svg)](https://github.com/sindresorhus/awesome)",
+      "count": 2
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Blogs",
+      "count": 6
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Blogs / Others",
+      "count": 3
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Books",
+      "count": 8
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Books / Other",
+      "count": 4
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Case Studies",
+      "count": 8
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Communities",
+      "count": 7
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Communities / Other",
+      "count": 8
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Courses",
+      "count": 2
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Events",
+      "count": 1
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Events / Not specific to indie founders:",
+      "count": 1
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Newsletters",
+      "count": 4
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Podcasts",
+      "count": 4
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Posts",
+      "count": 7
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Posts / Others",
+      "count": 2
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Talks",
+      "count": 5
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Talks / Other",
+      "count": 1
+    },
+    {
+      "repo": "mezod/awesome-indie",
+      "category": "Tools",
+      "count": 4
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / Guardrails",
+      "count": 1
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / ModelSelector",
+      "count": 1
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / ToolExecutor",
+      "count": 1
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / agents",
+      "count": 2
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / chains",
+      "count": 6
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / document_loaders",
+      "count": 1
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / embeddings",
+      "count": 13
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / llms",
+      "count": 25
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / mcp",
+      "count": 4
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / memory",
+      "count": 7
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / output_parser",
+      "count": 3
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / rerankers",
+      "count": 1
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / retrievers",
+      "count": 4
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / text_splitters",
+      "count": 3
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / tools",
+      "count": 8
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / trigger",
+      "count": 2
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / vector_store",
+      "count": 16
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "AI / vendors",
+      "count": 10
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "Key Capabilities",
+      "count": 6
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "Resources",
+      "count": 5
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "core / other",
+      "count": 328
+    },
+    {
+      "repo": "n8n-io/n8n",
+      "category": "core / trigger-named",
+      "count": 104
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "APIs, Data, and ML",
+      "count": 157
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Analytics, Events and Statistics",
+      "count": 41
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Artifact Repos",
+      "count": 6
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Authentication, Authorization, and User Management",
+      "count": 29
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "BaaS",
+      "count": 19
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "CDN and Protection",
+      "count": 17
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "CI and CD",
+      "count": 20
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "CMS",
+      "count": 11
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Cloud management solutions",
+      "count": 7
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Code Generation",
+      "count": 5
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Code Quality",
+      "count": 27
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Code Search and Browsing",
+      "count": 4
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Commenting Platforms",
+      "count": 4
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Crash and Exception Handling",
+      "count": 18
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "DNS",
+      "count": 23
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Data Visualization on Maps",
+      "count": 24
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Design and UI",
+      "count": 34
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Dev Blogging Sites",
+      "count": 6
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Docker Related",
+      "count": 5
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Domain",
+      "count": 4
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Education and Career Development",
+      "count": 24
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Email",
+      "count": 88
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Feature Toggles Management Platforms",
+      "count": 8
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Flutter Related and Building IOS Apps without Mac",
+      "count": 2
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Font",
+      "count": 10
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Forms",
+      "count": 43
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Generative AI",
+      "count": 22
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "IDE and Code Editing",
+      "count": 41
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "IaaS",
+      "count": 6
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "International Mobile Number Verification API and SDK",
+      "count": 2
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Issue Tracking and Project Management",
+      "count": 62
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Log Management",
+      "count": 8
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Low-code Platform",
+      "count": 10
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Major Cloud Providers",
+      "count": 84
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Managed Data Services",
+      "count": 27
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Management System",
+      "count": 8
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Messaging and Streaming",
+      "count": 23
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Miscellaneous",
+      "count": 24
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Mobile App Distribution and Feedback",
+      "count": 8
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Monitoring",
+      "count": 75
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Other Free Resources",
+      "count": 12
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "PaaS",
+      "count": 27
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Package Build System",
+      "count": 3
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Payment and Billing Integration",
+      "count": 18
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Privacy Management",
+      "count": 4
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Remote Desktop Tools",
+      "count": 7
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Screenshot APIs",
+      "count": 11
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Search",
+      "count": 3
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Security and PKI",
+      "count": 44
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Source Code Repos",
+      "count": 13
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Storage and Media Processing",
+      "count": 53
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Testing",
+      "count": 39
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Tools for Teams and Collaboration",
+      "count": 83
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Translation Management",
+      "count": 15
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Tunneling, WebRTC, Web Socket Servers and Other Routers",
+      "count": 17
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Visitor Session Recording",
+      "count": 10
+    },
+    {
+      "repo": "ripienaar/free-for-dev",
+      "category": "Web Hosting",
+      "count": 29
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "仓库价值 / 这个仓库解决什么问题？",
+      "count": 5
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源协议终极避坑手册 / AGPL 传染性风险 / 企业客户为什么怕 AGPL",
+      "count": 1
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源协议终极避坑手册 / Apache 2.0 协议商用规则 / 风险点",
+      "count": 2
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源协议终极避坑手册 / MIT 协议完全指南 / MIT 作者可行的变现路径",
+      "count": 6
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源变现 8 大体系 / 1. 无偿资助模式 / 国内落地要点",
+      "count": 4
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源变现 8 大体系 / 2. 付费内容模式 / 国内落地要点",
+      "count": 5
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源变现 8 大体系 / 4. 付费授权模式 / 风险/坑点",
+      "count": 3
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "开源变现 8 大体系 / 7. 付费工作模式 / 风险/坑点",
+      "count": 1
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "真实开源变现案例库 / 国内案例 / CGraph（底层 C++ 库变现实战）",
+      "count": 1
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "贡献指南",
+      "count": 4
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "高频 FAQ / Q5：国内开源作者怎么合法收款？",
+      "count": 4
+    },
+    {
+      "repo": "shixingya/awesome-oss-monetization-cn",
+      "category": "高频 FAQ / Q9：开源变现最常见的失败原因是什么？",
+      "count": 5
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Back-End Development",
+      "count": 32
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Big Data",
+      "count": 9
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Books",
+      "count": 6
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Business",
+      "count": 12
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Computer Science",
+      "count": 38
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Content Management Systems",
+      "count": 11
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Databases",
+      "count": 17
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Decentralized Systems",
+      "count": 17
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Development Environment",
+      "count": 21
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Editors",
+      "count": 5
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Entertainment",
+      "count": 5
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Events",
+      "count": 3
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Front-End Development",
+      "count": 85
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Gaming",
+      "count": 28
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Hardware",
+      "count": 11
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Health and Social Science",
+      "count": 12
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Learn",
+      "count": 15
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Media",
+      "count": 14
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Miscellaneous",
+      "count": 130
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Networking",
+      "count": 5
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Platforms",
+      "count": 55
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Programming Languages",
+      "count": 77
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Security",
+      "count": 29
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Testing",
+      "count": 11
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Theory",
+      "count": 14
+    },
+    {
+      "repo": "sindresorhus/awesome",
+      "category": "Work",
+      "count": 7
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "⌨️ 终端与命令行",
+      "count": 10
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "⚔️ MMORPG 打金",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "⚙️ 系统工具与优化",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "⚡ 效率与自动化",
+      "count": 3
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "✍️ 六、技术写作 / 付费专栏",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "⬇️ 下载工具",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🇨🇳 中国独立开发者成功项目",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🌍 十七、跨境在线创业",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🌍 跨境在线创业",
+      "count": 7
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🌐 网络与传输",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🎨 九、卖模板 / 主题 / 插件",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🎨 游戏资产 & 模板售卖",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🎬 视频/音频处理",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🎮 独立游戏开发变现",
+      "count": 8
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🎯 Steam / CS2 皮肤交易套利",
+      "count": 8
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🎲 P2E 链游 & NFT 游戏",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🏆 Windows 必装 Top 20",
+      "count": 20
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🏆 十四、编程竞赛",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🏠 二、自由职业 / 远程全职",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🐛 十三、Bug 赏金",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "👥 十九、付费社群",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "💎 SaaS / Indie Hacker 创业",
+      "count": 8
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "💎 四、SaaS 创业",
+      "count": 9
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "💤 十六、被动收入",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "💤 被动收入",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "💼 接私活 / 自由职业",
+      "count": 8
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📁 文件管理与搜索",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📄 PDF 工具",
+      "count": 3
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📈 量化交易",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📋 一、接单 / 外包 / 私活",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📖 内容",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📖 十八、出书 / 出版",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📝 笔记与知识管理",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📡 带宽共享被动收入",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📱 Telegram 小游戏 (Tap-to-Earn)",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📱 八、博客 / 自媒体",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "📸 截图与录屏",
+      "count": 3
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🔌 十一、API 服务",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🔒 密码与安全",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🔓 五、开源项目变现 — 18 种方式",
+      "count": 10
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🔗 Web3 / DeFi",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🔥 AI 开源工具赚钱 Top 45",
+      "count": 12
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🔧 开发辅助工具",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🖥️ 私服 & 服务器托管",
+      "count": 2
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🖼️ 图片处理与查看",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🚀 独立开发赚钱",
+      "count": 8
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🛠️ 三、独立开发产品",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🤖 AI 副业赚钱",
+      "count": 9
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🤖 十五、AI 相关赚钱",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🤖 游戏自动化脚本",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🤝 十二、技术咨询",
+      "count": 4
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🧠 核心策略与风险",
+      "count": 6
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🧩 SaaS 开源模板",
+      "count": 5
+    },
+    {
+      "repo": "thinkgin/money-hub",
+      "category": "🧱 Roblox 生态赚钱",
+      "count": 4
+    },
+    {
+      "repo": "xukeek/hackernews-side-projects",
+      "category": "Data Source",
+      "count": 9
+    }
+  ],
+  "shards": [
+    {
+      "path": "candidates-001.json",
+      "count": 200,
+      "sha256": "dd6909907f2ba7a1dd98a30d0a891f4f56827ffae3d662af298050016e5fe39c"
+    },
+    {
+      "path": "candidates-002.json",
+      "count": 200,
+      "sha256": "2a902527fa05f6634a5a0bc388496ee544bc73647531f24d0d71d2cc2c72875a"
+    },
+    {
+      "path": "candidates-003.json",
+      "count": 200,
+      "sha256": "af46cab42fda28a98fbf69c1534189436f5e49bb723d4045a20944f1cf89163f"
+    },
+    {
+      "path": "candidates-004.json",
+      "count": 200,
+      "sha256": "6b665eb803424a53794e34a15fc961ad5d8827f5a0ae9ba3d46bcd28bff696bc"
+    },
+    {
+      "path": "candidates-005.json",
+      "count": 200,
+      "sha256": "5e6c17ddcf57e5d3dec994073f77f2eeb41348baccabffc382189ac0382857c5"
+    },
+    {
+      "path": "candidates-006.json",
+      "count": 200,
+      "sha256": "d1ab3c61e9cf4afca102140131c04034df5e49751ee956872fb91623c09e3b80"
+    },
+    {
+      "path": "candidates-007.json",
+      "count": 200,
+      "sha256": "0b78cee0ccfd0d98caeae715be0057f05d9020c5c6061d65b3df60129cedaafa"
+    },
+    {
+      "path": "candidates-008.json",
+      "count": 200,
+      "sha256": "62019fb327e25af5dd9cadf223e6c83e808592b6443ae28eeff757403f6e367f"
+    },
+    {
+      "path": "candidates-009.json",
+      "count": 200,
+      "sha256": "b2a731fae93973099e8e9cb2cc85092b529ab1f7b1dbd8e79d4eb62f7e2bca1a"
+    },
+    {
+      "path": "candidates-010.json",
+      "count": 200,
+      "sha256": "a3a05906b1eda8347d4b2126e2bdd10436d1a9063b7b579a47c4bd6e757382b8"
+    },
+    {
+      "path": "candidates-011.json",
+      "count": 200,
+      "sha256": "afff42e8ee72d15d8fc256337b6acba22ff548ba64c360c2d04030cdc715961d"
+    },
+    {
+      "path": "candidates-012.json",
+      "count": 200,
+      "sha256": "bc475457e5b399f940cb8bc93f2d207a4492edce9ce6b9c95d90a3e17db8e787"
+    },
+    {
+      "path": "candidates-013.json",
+      "count": 200,
+      "sha256": "df094e1ae4542e283eee1fa90ab9f27c115ea2e6d89197e7681848e63271f939"
+    },
+    {
+      "path": "candidates-014.json",
+      "count": 200,
+      "sha256": "04d396ce56ce3373bd56a8c9c24f8566090b85e67b073986f31a44759c05ee30"
+    },
+    {
+      "path": "candidates-015.json",
+      "count": 200,
+      "sha256": "22809fee3081c7b338dd6128c73d5b760be3fce83fb97460afc31801b4dfaba3"
+    },
+    {
+      "path": "candidates-016.json",
+      "count": 200,
+      "sha256": "115d03f85c1b99735ed6fd2232875363f92d18b33664de0ef25c57c90b8b75cd"
+    },
+    {
+      "path": "candidates-017.json",
+      "count": 200,
+      "sha256": "553eb595ea63c23acb586304575cbffd9d8a25501082cdbb8be080a51c3c107a"
+    },
+    {
+      "path": "candidates-018.json",
+      "count": 200,
+      "sha256": "0631d727dce4932ff857f1e4d3c0c0e477b422f4df30efb6821f4e6745ce5075"
+    },
+    {
+      "path": "candidates-019.json",
+      "count": 200,
+      "sha256": "3c68eb1064ae7406271f9b666f14e5745bf1d67ee27a06a03904860275093c21"
+    },
+    {
+      "path": "candidates-020.json",
+      "count": 200,
+      "sha256": "fd86724230751bc28e14edf5309eeef16b58489411f795ad6dacfe3e1287268b"
+    },
+    {
+      "path": "candidates-021.json",
+      "count": 200,
+      "sha256": "0fe70fb1d9a8d5bd1d427e115b7c040dc315ec9aa9c3873b609f0ca90b3d803f"
+    },
+    {
+      "path": "candidates-022.json",
+      "count": 25,
+      "sha256": "8d6ae154263042073b081e0aab6056d60510b5f62058e10fbcbf6a12e07dd702"
+    }
+  ],
+  "verified_content": 0,
+  "note": "Snapshot of source inventory only; review evidence tracked separately. Exact URL dedup is not semantic dedup."
+}

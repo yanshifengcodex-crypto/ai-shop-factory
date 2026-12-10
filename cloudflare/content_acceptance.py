@@ -61,8 +61,11 @@ def evaluate_operating_records(day, root):
         plan=read(plan_path);result=read(result_path)
         validate_plan(plan);validate_result(result,plan)
         if plan['day']!=day or not daily_path.read_text(encoding='utf-8').strip():raise ValueError('record day or daily text invalid')
-    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
         evidence['state']='record-structure-invalid'
+        # Only fixed validator messages; never expose arbitrary input or URLs.
+        known={'invalid metrics','invalid list','invalid text','invalid public evidence URL','invalid header','invalid day','invalid/duplicate task id','invalid track','invalid delivery mode','expected 3..8 tasks','both revenue tracks and review required','day mismatch','result must cover each task','invalid task result','invalid metric','observed provider metrics need evidence references','record day or daily text invalid','input too large'}
+        evidence['validation_error']=str(exc) if isinstance(exc,ValueError) and str(exc) in known else type(exc).__name__
         return evidence
     evidence['state']='record-structure-valid-not-truth-verified'
     evidence['passed']=True

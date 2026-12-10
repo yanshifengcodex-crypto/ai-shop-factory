@@ -1,16 +1,18 @@
 import {initBenefits} from './benefits.mjs';
 // The public API of the operator-selected Freebie Radar instance.
 export const RADAR_ORIGIN='https://radar.zichuanlan.top/';
+export const RADAR_FOCUS=['ai','cloud','vps','domain','dev','software','design','opensource','invite'];
+export const RADAR_HOURLY_CRON='17 1-23 * * *';
 const PAGE_SIZE=100;
 // The public instance rejects offset 200 and beyond. Read its latest two pages.
 const MAX_PAGES=2;
 const MAX_BYTES=2_000_000;
-const RECIPES={ai:'ai',vps:'cloud',cloud:'cloud',domain:'cloud',software:'software',opensource:'software',dev:'software',design:'software',edu:'learning',course:'learning'};
+const RECIPES={ai:'ai',vps:'cloud',cloud:'cloud',domain:'cloud',software:'software',opensource:'software',dev:'software',design:'software',invite:'software',edu:'learning',course:'learning'};
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 
 function upstreamUrl(offset){
  const url=new URL('api/items',RADAR_ORIGIN);
- url.search=new URLSearchParams({kind:'freebie',obtain:'free,conditional',unexpired:'1',hideRejected:'1',merge:'1',sort:'newest',limit:String(PAGE_SIZE),offset:String(offset)});
+ url.search=new URLSearchParams({kind:'freebie',category:RADAR_FOCUS.join(','),obtain:'free,conditional',unexpired:'1',hideRejected:'1',merge:'1',sort:'newest',limit:String(PAGE_SIZE),offset:String(offset)});
  return url;
 }
 
@@ -46,7 +48,8 @@ export async function convertRadarItem(item,now){
  const summary=typeof item.summary==='string'?item.summary.trim().slice(0,500):'';
  const entrance=radarClaimEntrance(item,link.href);
  const base=item.obtain==='free'?'上游标为直接免费。':'上游标为有条件免费。';
- const conditions=base+(entrance.mode==='platform'?'来源明确提供领取链接，实际资格与费用以平台为准。':'来源未单独提供明确领取链接，可查看原始信息。')+'\n入口类型：'+entrance.mode+'\n原始来源：'+link.href;
+ const tags=Array.isArray(item.tags)?[...new Set(item.tags.filter(x=>typeof x==='string'&&x.trim()&&x.length<=48&&!/[\r\n]/.test(x)).map(x=>x.trim()))].slice(0,12):[];
+ const conditions=base+(entrance.mode==='platform'?'来源明确提供领取链接，实际资格与费用以平台为准。':'来源未单独提供明确领取链接，可查看原始信息。')+'\n入口类型：'+entrance.mode+'\n原始来源：'+link.href+'\n标签：'+JSON.stringify(tags);
  return {id,title:item.title.trim().slice(0,100),provider:'Freebie Radar',summary,conditions,
   category:Object.hasOwn(RECIPES,item.category)?RECIPES[item.category]:'other',source:RADAR_ORIGIN,claim:entrance.url,promoted:0,expires,reviewed};
 }
@@ -108,8 +111,7 @@ export function radarDue(state,now=Math.floor(Date.now()/1000)){
  if(!state.synced)return true;
  // One migration refresh for previously imported, unclassified inventory; normal throttle still applies.
  if(state.available>0&&state.classified_entries===0)return true;
- const shifted=now+8*3600,day=Math.floor(shifted/86400);
- return shifted%86400>=8*3600+17*60&&Math.floor((state.synced+8*3600)/86400)<day;
+ return now-state.synced>=3600;
 }
 
 // Partial windows only upsert: omission is not evidence of expiry or withdrawal.
@@ -125,15 +127,16 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
   await initBenefits(db);
   stage='prepare';
   const tasks=[];
-  if(fetched>=total)tasks.push(q(db,'UPDATE sf_benefits SET active=0 WHERE source=?',RADAR_ORIGIN));
-  for(let i=0;i<rows.length;i+=100){
+  // A scoped query cannot reconcile records outside its scope; preserve historical entries.
+  if(fetched>=total)tasks.push(q(db,"UPDATE sf_benefits SET active=0 WHERE source=? AND category IN ('ai','cloud','software')",RADAR_ORIGIN));
+  for(let i=0;i<rows.length;i+=20){
    tasks.push(q(db,`INSERT INTO sf_benefits(id,title,provider,summary,conditions,category,source,claim,promoted,expires,reviewed,active)
     SELECT json_extract(value,'$.id'),json_extract(value,'$.title'),json_extract(value,'$.provider'),
      json_extract(value,'$.summary'),json_extract(value,'$.conditions'),json_extract(value,'$.category'),
      json_extract(value,'$.source'),json_extract(value,'$.claim'),0,json_extract(value,'$.expires'),json_extract(value,'$.reviewed'),1
     FROM json_each(?) WHERE 1 ON CONFLICT(id) DO UPDATE SET title=excluded.title,provider=excluded.provider,
      summary=excluded.summary,conditions=excluded.conditions,category=excluded.category,source=excluded.source,
-     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+100))));
+     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+20))));
   }
   tasks.push(q(db,"UPDATE sf_radar_sync SET synced=?,reported=?,fetched=?,imported=?,error='' WHERE id=1",now,total,fetched,rows.length));
   stage='write';

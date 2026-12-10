@@ -55,6 +55,30 @@ def authorization_status(skill, call=cli):
     return {"state": "authorized", "directory_access_verified": False}
 
 
+def delivery_status(folder, now=None):
+    """Read the local checkpoint without returning share URLs or provider identifiers."""
+    folder = Path(folder).resolve()
+    if folder == ROOT or ROOT in folder.parents:
+        raise ValueError("private state must be outside repository")
+    prepared = folder / "prepared.json"
+    if not prepared.is_file():
+        return {"state": "not-prepared"}
+    kit = json.loads(prepared.read_bytes())
+    dbpath = folder / "private-quark.sqlite"
+    if not dbpath.is_file():
+        return {"state": "public-kit-prepared"}
+    with sqlite3.connect(dbpath.as_uri() + "?mode=ro", uri=True) as db:
+        row = db.execute("SELECT sha,state,valid_until FROM delivery WHERE id=?", (kit["id"],)).fetchone()
+    if row is None:
+        return {"state": "public-kit-prepared"}
+    digest, state, valid_until = row
+    if digest != kit["sha256"]:
+        raise ValueError("receipt identity mismatch")
+    if valid_until is not None and valid_until <= (time.time() if now is None else now):
+        return {"state": "share-verification-expired"}
+    return {"state": state, "needs_reconciliation": state in ("upload-attempted", "share-attempted")}
+
+
 def execute(folder,skill,parent,stage,download=None,call=cli):
     folder=Path(folder).resolve();p=json.loads((folder/"prepared.json").read_text())
     if not UUID.fullmatch(p["id"]) or p["version"]!=1 or p["filename"]!="sidedo-"+p["id"]+"-v1.zip" or p["rights_scope"]!="original-kit-only":raise ValueError("invalid prepared kit")
@@ -104,12 +128,15 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="command",required=True)
     a=sub.add_parser("prepare");a.add_argument("--manifest",required=True);a.add_argument("--review",required=True);a.add_argument("--id",required=True);a.add_argument("--folder",required=True)
     a=sub.add_parser("auth-status");a.add_argument("--skill-dir",required=True)
+    a=sub.add_parser("delivery-status");a.add_argument("--folder",required=True)
     for name in ("upload","verify","share","check-share"):
         a=sub.add_parser(name);a.add_argument("--folder",required=True);a.add_argument("--skill-dir",required=True);a.add_argument("--parent-fid",required=True)
         if name=="verify":a.add_argument("--download",required=True)
     a=p.parse_args()
     if a.command == "auth-status":
         receipt = authorization_status(a.skill_dir)
+    elif a.command == "delivery-status":
+        receipt = delivery_status(a.folder)
     elif a.command == "prepare":
         receipt = prepare(a.manifest, a.review, a.id, a.folder)
     else:

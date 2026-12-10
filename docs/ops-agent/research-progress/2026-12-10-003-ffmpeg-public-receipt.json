@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "artifact": "docs/ops-agent/supplemental/2026-12-10/material-2/manifest.json#402bb4ec-e2a5-426b-8ae1-cff02ab97135",
+      "from": "approved",
+      "to": "stored",
+      "reason": "D1 写入并读回 1 份草稿。请求 SHA256 8e117f8ed2b3027768bbfbc267eb13e0bde0f391c3c68166a4fc8ca6bab4b58a，零跳过。",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48555284408"
+      ]
+    },
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "artifact": "docs/ops-agent/supplemental/2026-12-10/material-2/manifest.json#402bb4ec-e2a5-426b-8ae1-cff02ab97135",
+      "from": "stored",
+      "to": "published",
+      "reason": "新的独立审核发布回执 257349f9-fdfe-4c1d-9c25-fea26c4a9e9b。公网详情与原始资料正文及行动表完全匹配。",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48555284408",
+        "https://ai-shop-factory.yanshifengcodex.workers.dev/api/materials/detail/402bb4ec-e2a5-426b-8ae1-cff02ab97135"
+      ]
+    }
+  ]
+}

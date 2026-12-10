@@ -1764,9 +1764,9 @@ test('supplemental material and benefit batches preserve exact independent recei
  }}finally{DB.close()}
 });
 
-test('latest real supplemental kit passes account claim and all original attachment formats in isolated D1',async()=>{
+for (const batch of ['material-1','material-2']) test(`supplemental kit ${batch} passes account claim and all original attachment formats in isolated D1`,async()=>{
  const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
- const pack=JSON.parse(readFileSync(new URL('../docs/ops-agent/supplemental/2026-12-10/material-1/manifest.json',import.meta.url),'utf8')),m=pack.materials[0],kit=validateKit(m.kit);
+ const pack=JSON.parse(readFileSync(new URL(`../docs/ops-agent/supplemental/2026-12-10/${batch}/manifest.json`,import.meta.url),'utf8')),m=pack.materials[0],kit=validateKit(m.kit);
  const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
  try{
   await initV2Goods(DB);

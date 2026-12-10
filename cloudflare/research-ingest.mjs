@@ -14,7 +14,7 @@ export async function researchAuth(req,env){
  const enc=new TextEncoder(),a=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(secret))),b=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(supplied.slice(7))));
  let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
-async function readResearchRaw(req,limit=32768){
+export async function readResearchRaw(req,limit=32768){
  if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||'')||Number(req.headers.get('Content-Length')||0)>limit)throw Error('invalid research body');
  const reader=req.body?.getReader();if(!reader)throw Error('missing body');const chunks=[];let size=0;
  try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error('body limit');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}

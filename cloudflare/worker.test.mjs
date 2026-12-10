@@ -1584,3 +1584,34 @@ test('editorial backup only uses fixed official GitHub Contents on transport out
  const db2=openDB(':memory:');let count=0;
  try{const r=await pullSkillInbox(db2,env,now,async endpoint=>{count++;assert.ok(endpoint.startsWith('https://raw.githubusercontent.com/'));return new Response(null,{status:403})});assert.equal(count,2);assert.ok(r.runs.every(x=>x.state==='source-unavailable'))}finally{db2.close()}
 });
+
+test('independent reviewer scoped release rejects research identity, mismatched bytes and stale rows',async()=>{
+ const DB=openDB(':memory:'),research='test-research-only-token-1234567890',reviewer='test-independent-review-token-1234567890';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW:'1',SHOP_INDEPENDENT_REVIEW_TOKEN:reviewer};
+ const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const e={state:'review-required',published:false,verified_revenue:null,category:'guide',title:'合成独立审核测试',summary:'只用于测试数据库审核，不是真实经营内容。',action:'执行本地合成测试并检查公开接口读回。',risk:'不代表真实客户需求或收益。',source:'https://example.org/review-test'};
+ const pack={schema_version:1,day,state:'review-required',published:false,editorial:[e],benefits:[],material:null};
+ const raw=JSON.stringify(pack);
+ const digest=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+ const review={schema_version:1,track:'editorial',day,reviewer_role:'independent-reviewer',manifest_sha256:await digest(raw),published:false,items:[{kind:'editorial',index:0,item_sha256:await digest(JSON.stringify(Object.fromEntries(Object.entries(e).sort(([a],[b])=>a<b?-1:a>b?1:0)))),decision:'recommend-approve',note:'独立合成测试说明，非实际来源审核。',checks:{source:true,claims:true,rights:true,quality:true},evidence:[{url:e.source,finding:'合成来源核验仅验证接口行为。',checked_day:day}],unresolved:[]}]};
+ const send=(path,body,token)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body}),env);
+ const call=(m=raw,v=review,t=reviewer)=>send('/api/review/content',JSON.stringify({manifest:m,review:v}),t);
+ try{
+  assert.equal((await call(raw,review,research)).status,401);
+  assert.equal((await send('/api/research/inbox',raw,reviewer)).status,401);
+  assert.equal((await call()).status,409);
+  assert.equal((await send('/api/research/inbox',raw,research)).status,200);
+  assert.equal((await call(raw+' ')).status,400);
+  assert.equal((await call(raw,{...review,items:[]})).status,400);
+  const x=review.items[0];
+  assert.equal((await call(raw,{...review,items:[{...x,checks:{...x.checks,rights:false}}]})).status,400);
+  assert.equal((await call(raw,{...review,items:[{...x,decision:'hold'}]})).status,200);
+  await DB.prepare("UPDATE sf_editorial SET summary='changed'").run();
+  assert.equal((await (await call()).json()).published,0);
+  await DB.prepare("UPDATE sf_editorial SET summary=?").bind(e.summary).run();
+  const result=await (await call()).json();assert.equal(result.published,1);assert.equal(result.public_readback_verified,false);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,1);
+  assert.equal((await (await call()).json()).published,0);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_content_review_receipts').first()).n,1);
+ }finally{DB.close()}
+});

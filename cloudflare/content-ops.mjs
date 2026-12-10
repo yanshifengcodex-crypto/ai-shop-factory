@@ -2,6 +2,8 @@
 import {initEditorial,validateEditorial} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
+import {validateInbox} from './skill-inbox.mjs';
+import {validateMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const types=['editorial','material','benefit'];
 const noop=(v,status=200)=>Response.json(v,{status});
@@ -39,7 +41,7 @@ export async function contentQueue(db,json){
 }
 const checks=['source','claims','rights','quality'];
 function validEntry(x){return x&&types.includes(x.kind)&&validId(x.kind,x.id)&&typeof x.snapshot==='string'&&/^[a-f0-9]{64}$/.test(x.snapshot)&&typeof x.note==='string'&&x.note.trim().length>=10&&x.note.length<=1000&&checks.every(k=>x.checks?.[k]===true)&&(!('resolved' in x)||Array.isArray(x.resolved)&&x.resolved.length<=12&&x.resolved.every(s=>typeof s==='string'&&s.length<=200))}
-async function approve(db,x,t){
+async function approve(db,x,t,independent=null){
  const {kind,id}=x,r=await rawRow(db,kind,id);
  if(!r||await snapshot(kind,r)!==x.snapshot)return {kind,id,state:'stale-or-ineligible'};
  const rid=crypto.randomUUID(),pub=kind==='benefit'?crypto.randomUUID():id;
@@ -60,7 +62,7 @@ async function approve(db,x,t){
   writes=[q(db,"INSERT INTO sf_benefits SELECT ?,?,?,?,?,?,?,?,?,?,?,1 WHERE "+marker,pub,b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,t,rid),q(db,"INSERT INTO sf_benefit_draft_reviews SELECT ?,'approve',?,?,? WHERE "+marker,id,x.note.trim(),pub,t,rid)];
  }
  // Each item has its own atomic approval and immutable review receipt. No blanket approval; conflicts cannot republish.
- const tasks=[q(db,"INSERT INTO sf_content_review_receipts SELECT ?,?,?,?,?,?,?,? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM sf_content_review_receipts WHERE kind=? AND item_id=? AND snapshot=?)",rid,kind,id,x.snapshot,x.note.trim(),JSON.stringify({checks:x.checks,resolved:x.resolved||[]}),pub,t,...args,kind,id,x.snapshot),...writes];
+ const tasks=[q(db,"INSERT INTO sf_content_review_receipts SELECT ?,?,?,?,?,?,?,? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM sf_content_review_receipts WHERE kind=? AND item_id=? AND snapshot=?)",rid,kind,id,x.snapshot,x.note.trim(),JSON.stringify({checks:x.checks,resolved:x.resolved||[],...(independent?{independent}:{})}),pub,t,...args,kind,id,x.snapshot),...writes];
  const result=await db.batch(tasks);
  return result[0].meta.changes?{kind,id,state:'published',public_id:pub,review_id:rid}:{kind,id,state:'stale-or-conflict'};
 }
@@ -71,4 +73,55 @@ export async function reviewContentBatch(db,d,json){
  for(const x of d.items){try{results.push(await approve(db,x,t))}catch{results.push({kind:x.kind,id:x.id,state:'validation-or-db-error'})}}
  const published=results.filter(x=>x.state==='published').length;
  return json({state:published===results.length?'published':'partial',published,requested:results.length,results,note:'已发布表示数据库事务成功；需再从公开API核对实际展示。'});
+}
+
+// Independent reviewer capability is disabled unless a distinct secret is explicitly provisioned.
+// The ordinary researcher, anonymous users and normal GitHub draft workflow cannot publish.
+export async function independentReviewAuth(req,env){
+ const s=env.SHOP_INDEPENDENT_REVIEW_TOKEN,a=req.headers.get('Authorization')||'';
+ if(env.SHOP_INDEPENDENT_REVIEW!=='1'||typeof s!=='string'||s.length<32||s.length>256||s===env.SHOP_RESEARCH_TOKEN||s===env.SHOP_PASSWORD||!a.startsWith('Bearer ')||a.length>263)return false;
+ const enc=new TextEncoder(),dig=async v=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(v)));
+ const [x,y]=await Promise.all([dig(s),dig(a.slice(7))]);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
+}
+const shaText=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);
+const safeEvidence=e=>{try{const u=new URL(e.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&typeof e.finding==='string'&&e.finding.trim().length>=10&&e.finding.length<=1000&&/^\d{4}-\d{2}-\d{2}$/.test(e.checked_day)}catch{return false}};
+export async function independentReviewBatch(db,d,json,now=Date.now()){
+ const raw=d?.manifest,review=d?.review,track=review?.track,day=review?.day;
+ if(typeof raw!=='string'||new TextEncoder().encode(raw).length>65536||!['editorial','material'].includes(track)||!materialRecoveryDays(now).includes(day)||review.schema_version!==1||review.reviewer_role!=='independent-reviewer'||review.published!==false||review.manifest_sha256!==await shaText(raw)||!Array.isArray(review.items))return json({error:'审核包身份、日期或原字节不匹配'},400);
+ let original,pack;try{original=JSON.parse(raw);pack=track==='editorial'?validateInbox(original,day,now):validateMaterialInbox(original,day)}catch{return json({error:'清单无效'},400)}
+ const groups=track==='editorial'?{editorial:original.editorial,benefit:original.benefits,...(original.material?{material:[original.material]}:{})}:{material:original.materials,collection:original.collections,source:original.sources};
+ const expected=new Map();for(const [k,list] of Object.entries(groups))for(let i=0;i<list.length;i++)expected.set(k+':'+i,list[i]);
+ if(review.items.length!==expected.size)return json({error:'必须完整逐项审核'},400);
+ const seen=new Set(),days=materialRecoveryDays(now);
+ for(const x of review.items){
+  const k=x?.kind+':'+x?.index,item=expected.get(k);
+  if(!item||!Number.isSafeInteger(x.index)||seen.has(k)||x.item_sha256!==await shaText(stable(item))||!['recommend-approve','hold','reject'].includes(x.decision)||typeof x.note!=='string'||x.note.trim().length<10||x.note.length>1000||!x.checks||Object.keys(x.checks).length!==4||!checks.every(c=>typeof x.checks[c]==='boolean')||!Array.isArray(x.evidence)||x.evidence.length>8||!x.evidence.every(safeEvidence))return json({error:'审核条目缺失、重复、过期或版本不一致'},400);
+  seen.add(k);
+  if(x.decision==='recommend-approve'&&(!checks.every(c=>x.checks[c]===true)||!x.evidence.length||!Array.isArray(x.unresolved)||x.unresolved.length||!x.evidence.every(e=>days.includes(e.checked_day))))return json({error:'批准缺少有效证据或仍有未解决事项'},400);
+ }
+ // Confirm exact bytes already accepted by D1. Never import from a publish call.
+ let accepted;try{accepted=await q(db,track==='editorial'?'SELECT digest,state,skipped FROM sf_skill_inbox_runs WHERE day=?':'SELECT digest,state,skipped FROM sf_skill_material_runs WHERE day=?',day).first()}catch{return json({error:'尚无入库回执'},409)}
+ if(!accepted||accepted.digest!==review.manifest_sha256||accepted.state!=='stored-draft'||accepted.skipped!==0)return json({error:'尚无对应完整入库回执'},409);
+ await init(db);
+ const results=[],t=Math.floor(now/1000);
+ for(const x of review.items){
+  const key={kind:x.kind,index:x.index};
+  if(x.decision!=='recommend-approve'){results.push({...key,state:x.decision});continue}
+  // V2.4 deliberately limits auto release to editorial and independent original kits.
+  if(x.kind==='benefit'||x.kind==='collection'||x.kind==='source'||track==='editorial'&&x.kind==='material'){results.push({...key,state:'special-review-required'});continue}
+  let r,id;
+  if(x.kind==='editorial'){
+   const e=pack.editorial[x.index];if(!x.evidence.some(v=>v.url===e.source)){results.push({...key,state:'missing-original-source-evidence'});continue}
+   r=await q(db,"SELECT id,category,title,summary,action,risk,source,source_label,day,state FROM sf_editorial WHERE source=? AND title=? AND state='draft'",e.source,e.title).first();
+   if(!r||!fields.every(k=>r[k]===e[k])){results.push({...key,state:'stale-or-ineligible'});continue}id=r.id;
+  }else{
+   const m=pack.materials[x.index];if(!m.sources.every(s=>x.evidence.some(v=>v.url===s))){results.push({...key,state:'missing-original-source-evidence'});continue}
+   r=await rawRow(db,'material',m.id);id=m.id;
+   const er=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',id).first();
+   if(!r||r.version!==1||r.basis!=='SideDo Skill 资料挖掘 · 原创待审'||r.payload!==JSON.stringify(m.kit)||r.title!==m.kit.title||r.summary!==m.kit.summary||er?.day!==day||er.source_urls!==JSON.stringify(m.sources)){results.push({...key,state:'stale-or-ineligible'});continue}
+  }
+  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,day,evidence:x.evidence,role:'independent-reviewer'})})}catch{results.push({...key,state:'validation-or-db-error'})}
+ }
+ return json({state:'review-processed',published:results.filter(x=>x.state==='published').length,results,public_readback_verified:false});
 }

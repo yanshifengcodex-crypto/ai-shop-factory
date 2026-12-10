@@ -10,8 +10,8 @@ import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {adminLibrary} from './library.mjs';
-import {researchAuth,researchBody,ingestResearch,ingestResearchManifest} from './research-ingest.mjs';
-import {contentQueue,reviewContentBatch} from './content-ops.mjs';
+import {researchAuth,researchBody,ingestResearch,ingestResearchManifest,readResearchRaw} from './research-ingest.mjs';
+import {contentQueue,reviewContentBatch,independentReviewAuth,independentReviewBatch} from './content-ops.mjs';
 import {contentOIDC} from './content-oidc.mjs';
 import {DAILY_INTEL_CRON,dailyIntel,dailyIntelStatus} from './daily-intel.mjs';
 import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
@@ -113,7 +113,7 @@ export default {async fetch(req,env){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:2,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:2,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:1,independent_review_enabled:env.SHOP_INDEPENDENT_REVIEW==='1'&&typeof env.SHOP_INDEPENDENT_REVIEW_TOKEN==='string'&&env.SHOP_INDEPENDENT_REVIEW_TOKEN.length>=32,pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -137,6 +137,11 @@ export default {async fetch(req,env){
   if(path==='/api/editorial/skill-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{const response=await skillInboxStatus(env.DB,env,json);const status=await response.json();return json({...status,reviewed_release:await reviewedReleaseStatus(env.DB)})}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial/daily-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await dailyIntelStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial'&&req.method==='GET'){if(!env.DB)return json({error:'资讯暂不可用'},503);try{return await publicEditorial(env.DB,json)}catch{return json({error:'资讯暂不可用'},503)}}
+  if(path==='/api/review/content'){
+   if(!env.DB||!await independentReviewAuth(req,env))return json({error:'未授权独立审核发布'},401);
+   if(req.method!=='POST')return json({error:'仅支持审核提交'},405);
+   try{return await independentReviewBatch(env.DB,JSON.parse(await readResearchRaw(req,196608)),json)}catch{return json({error:'独立审核提交失败'},400)}
+  }
   if(path.startsWith('/api/research/')){
    const manifest=req.method==='POST'&&['/api/research/inbox','/api/research/material-inbox'].includes(path);
    if(!env.DB||!await researchAuth(req,env)&&!(manifest&&env.SHOP_CONTENT_OIDC==='1'&&await contentOIDC(req)))return json({error:'未授权研究同步'},401);

@@ -1837,6 +1837,7 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
   assert.deepEqual(await syncRadar(DB,request,tick),{state:'synced',reported:2460,fetched:200,imported:200});
   const reset=await radarStatus(DB);
   assert.equal(reset.reset_completed,tick);assert.equal(reset.reset_removed,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_radar_arrivals').first()).n,200);
   assert.equal(await DB.prepare('SELECT id FROM sf_benefits WHERE id=?').bind(obsolete).first(),null);
   assert.ok(await DB.prepare("SELECT id FROM sf_benefits WHERE id='0a000000-0000-4000-8000-000000000000'").first());
 
@@ -1857,12 +1858,14 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
   assert.equal(nextWindow.imported,200);
   const accumulated=await radarStatus(DB);
   assert.equal(accumulated.stored,400);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_radar_arrivals').first()).n,400);
   assert.equal(accumulated.reset_completed,tick);
   assert.equal(accumulated.reset_removed,1);
   assert.equal(accumulated.coverage,'partial-window');
   assert.equal((await (await worker.fetch(new Request(url+'/api/benefits?id='+id),env)).json()).items.length,1);
   const later=await syncRadar(DB,async()=>Response.json({offset:0,limit:100,total:1,items:[make(1)]}),tick+3*86400);
   assert.equal(later.imported,1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_radar_arrivals').first()).n,400);
   const after=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();
   assert.equal(after.items.length,1);
   assert.equal(after.items[0].id,id);

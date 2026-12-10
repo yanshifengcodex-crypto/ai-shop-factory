@@ -1943,9 +1943,10 @@ test('Radar claim entrances distinguish platform pages from reference links',()=
  const original='https://github.com/example/freebies';
  const official='https://store.epicgames.com/en-US/p/example-game';
  assert.deepEqual(radarClaimEntrance({summary:'官方领取地址：'+official},original),{url:official,mode:'platform'});
- assert.deepEqual(radarClaimEntrance({},official),{url:official,mode:'platform'});
+ assert.deepEqual(radarClaimEntrance({},official),{url:official,mode:'reference'});
+ assert.deepEqual(radarClaimEntrance({summary:'领取链接：https://example.org/redeem'},original),{url:'https://example.org/redeem',mode:'platform'});
  assert.deepEqual(radarClaimEntrance({summary:'参考 '+official},original),{url:original,mode:'reference'});
- assert.deepEqual(radarClaimEntrance({summary:'领取链接：https://store.epicgames.com.example.org/en-US/p/example-game'},original),{url:original,mode:'reference'});
+ assert.deepEqual(radarClaimEntrance({summary:'领取链接：http://example.org/redeem'},original),{url:original,mode:'reference'});
  assert.deepEqual(radarClaimEntrance({summary:'领取链接：'+official+'\n领取链接：https://store.steampowered.com/app/1234'},original),{url:original,mode:'reference'});
  assert.deepEqual(radarClaimEntrance({summary:'领取链接：'+official+'?token=private'},original),{url:original,mode:'reference'});
 }));

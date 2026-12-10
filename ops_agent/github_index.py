@@ -6,8 +6,8 @@ import json
 import os
 import re
 from datetime import datetime, timezone
-from pathlib import Path
-from urllib.parse import quote, urlsplit, urlunsplit, parse_qsl, urlencode
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote, unquote, urlsplit, urlunsplit, parse_qsl, urlencode
 from urllib.error import HTTPError
 from ops_agent.run import get_json
 from ops_agent.referrals import signals
@@ -17,7 +17,7 @@ API = "https://api.github.com/repos/"
 HEADERS = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 SHA = re.compile(r"[0-9a-f]{40}")
-LINK = re.compile(r"(?<!!)\[([^\]\n]{1,180})\]\((https://[^\s)<>]{1,1000})\)")
+LINK = re.compile(r"(?<!!)\[([^\]\n]{1,180})\]\(([^\s)<>]{1,1000})\)")
 MAX_DOCUMENT = 256 * 1024
 
 def read_json(path):
@@ -57,6 +57,25 @@ def clean_url(raw):
     except ValueError:
         return None
 
+def index_target(raw, name, path, revision):
+    """Resolve explicit relative Markdown chapters to the exact inspected revision."""
+    if raw.startswith("https://"):
+        return clean_url(raw)
+    try:
+        u = urlsplit(raw)
+        if u.scheme or u.netloc or u.query or not u.path or u.path.startswith("/"):
+            return None
+        decoded = unquote(u.path)
+        if "\\" in decoded or any(part == ".." for part in decoded.split("/")) or any(ord(c)<32 for c in decoded):
+            return None
+        relative = PurePosixPath(decoded)
+        if relative.suffix.casefold() not in (".md",".markdown"):
+            return None
+        target = PurePosixPath(path).parent / relative
+        return "https://github.com/"+name+"/blob/"+revision+"/"+quote(str(target),safe="/")
+    except ValueError:
+        return None
+
 def extract(doc, name, path, revision, topic, sections=(), limit=40):
     """Extract section-aware link evidence from Markdown lists/tables, not verified facts."""
     if not 1 <= limit <= 60:
@@ -91,7 +110,7 @@ def extract(doc, name, path, revision, topic, sections=(), limit=40):
             continue
         for match in LINK.finditer(stripped):
             title = match[1].strip().strip("*`")[:120]
-            target = clean_url(match[2])
+            target = index_target(match[2], name, path, revision)
             if not title or not target or target in seen or target.rstrip("/").casefold() == ("https://github.com/"+name).casefold():
                 continue
             seen.add(target)
@@ -114,7 +133,9 @@ def collect(row, token="", limit=40, request=get_json):
     branch = meta.get("default_branch")
     if not isinstance(branch,str) or not branch or len(branch)>200:
         raise ValueError("invalid branch")
-    revision = req("/commits/"+quote(branch,safe="")).get("sha","")
+    commit = req("/commits/"+quote(branch,safe=""))
+    revision = commit.get("sha","")
+    commit_date = ((commit.get("commit") or {}).get("committer") or {}).get("date")
     if not SHA.fullmatch(revision): raise ValueError("invalid revision")
     readme = req("/readme",{"ref":revision})
     path = readme.get("path","")
@@ -127,9 +148,9 @@ def collect(row, token="", limit=40, request=get_json):
         raise ValueError("README too large or empty")
     document = raw.decode("utf-8")
     entries = extract(document,name,path,revision,row["topic"],row.get("sections",[]),limit)
-    return {"repo":name,"topic":row["topic"],"state":"completed","revision":revision,"path":path,"readme_sha256":hashlib.sha256(raw).hexdigest(),"license_hint":(meta.get("license") or {}).get("spdx_id"),"pushed_at":meta.get("pushed_at"),"count":len(entries),"limit_reached":len(entries)==limit,"items":entries}
+    return {"repo":name,"topic":row["topic"],"state":"completed","revision":revision,"path":path,"readme_sha256":hashlib.sha256(raw).hexdigest(),"license_hint":(meta.get("license") or {}).get("spdx_id"),"pushed_at":meta.get("pushed_at"),"commit_date":commit_date,"checked_at":datetime.now(timezone.utc).isoformat(),"count":len(entries),"limit_reached":len(entries)==limit,"items":entries}
 
-def snapshot(config, limit=40, max_sources=7, token="", request=get_json):
+def snapshot(config, limit=40, max_sources=10, token="", request=get_json):
     if not 1<=max_sources<=10: raise ValueError("source limit must be 1..10")
     rows=[]
     for row in sources(config)[:max_sources]:
@@ -158,7 +179,7 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--previous",type=Path)
     p.add_argument("--limit",type=int,default=40)
-    p.add_argument("--max-sources",type=int,default=7)
+    p.add_argument("--max-sources",type=int,default=10)
     a=p.parse_args()
     if not 1<=a.limit<=60: p.error("limit must be 1..60")
     result=snapshot(read_json(a.config),a.limit,a.max_sources,os.environ.get("GH_TOKEN",""))

@@ -9,7 +9,10 @@
         "常用资源清单",
         "兼职",
         "副业",
-        "出海"
+        "出海",
+        "程序员的副业赚钱宝典",
+        "AI技术赚钱思路分享",
+        "AI自媒体赚钱思路分享"
       ],
       "cadence": "weekly"
     },
@@ -62,7 +65,11 @@
         "BaaS",
         "Storage",
         "CI and CD",
-        "Web Hosting"
+        "Web Hosting",
+        "APIs, Data, and ML",
+        "Education and Career Development",
+        "Monitoring",
+        "Forms"
       ],
       "cadence": "daily"
     },

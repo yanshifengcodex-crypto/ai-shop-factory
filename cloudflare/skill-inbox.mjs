@@ -15,7 +15,7 @@ async function editorialId(x){const h=await hash(x.source+'\n'+x.title);return h
 function noSecrets(v){return !/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i.test(JSON.stringify(v))}
 function safeLink(v){const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||/\/(?:invite|referral|refer|affiliate|ref|r)(?:\/|$)/i.test(u.pathname)||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|api.?key|credential|auth|referral|affiliate|invite|promo|^ref$|^aff$|^via$|^coupon$/i.test(k)))throw Error('unsafe-link');return u.href}
 export function validateInbox(d,day,now=Date.now()){
- if(!d||d.schema_version!==1||d.day!==day||d.state!=='review-required'||d.published!==false||!noSecrets(d)||!Array.isArray(d.editorial)||d.editorial.length>3||!Array.isArray(d.benefits)||d.benefits.length>3||!(d.material===null||typeof d.material==='object'&&d.material!==null))throw Error('invalid-manifest');
+ if(!d||d.schema_version!==1||d.day!==day||d.state!=='review-required'||d.published!==false||!noSecrets(d)||!Array.isArray(d.editorial)||d.editorial.length>15||!Array.isArray(d.benefits)||d.benefits.length>5||!(d.material===null||typeof d.material==='object'&&d.material!==null))throw Error('invalid-manifest');
  const editorial=d.editorial.map(x=>{
   if(x.state!=='review-required'||x.published!==false||x.verified_revenue!==null)throw Error('invalid-editorial-state');
   safeLink(x.source);

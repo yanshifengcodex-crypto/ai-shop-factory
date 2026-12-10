@@ -1489,3 +1489,22 @@ test('fixed content expansion publishes original hypotheses and documented benef
   assert.equal((await DB.prepare("SELECT state FROM sf_editorial WHERE id=?").bind(editorial[0].id).first()).state,'withdrawn');
  }finally{DB.close()}
 });
+
+// Synthetic capacity regression, never published through production research.
+test('scaled daily inbox accepts fifteen editorials and five benefit drafts but not arbitrary publication',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-10T01:00:00Z'),day='2026-12-10';
+ const editorial=Array.from({length:15},(_,i)=>({state:'review-required',published:false,verified_revenue:null,category:'opportunity',title:'【副业想法】合成容量测试'+i,summary:'合成测试数据，不代表真实需求或收益。',action:'只验证待审数据库容量，不执行外部操作。',risk:'合成内容，不允许发布到实际生产。',source:'https://example.org/synthetic/'+i}));
+ const benefits=Array.from({length:5},(_,i)=>({id:'synthetic-offer-'+i,state:'review-required',published:false,reviewed:false,promoted:false,title:'合成测试福利'+i,provider:'Synthetic',category:'software',summary:'仅测试容量，不代表实际福利。',conditions:'没有真实资格，不可对外发布。',source:'https://example.org/pricing/'+i,claim:'https://example.org/start/'+i,expires:null,missing:['全部条件未核验'],evidence:['https://example.org/terms']}));
+ const pack={schema_version:1,day,state:'review-required',published:false,editorial,benefits,material:null};
+ try{
+  assert.throws(()=>validateInbox({...pack,editorial:[...editorial,{...editorial[0],title:'额外第十六篇'}]},day,now));
+  assert.throws(()=>validateInbox({...pack,benefits:[...benefits,{...benefits[0],id:'synthetic-extra'}]},day,now));
+  assert.throws(()=>validateInbox({...pack,editorial:[{...editorial[0],published:true}]},day,now));
+  assert.deepEqual(await importInbox(DB,day,JSON.stringify(pack),now),{day,state:'stored-draft',editorial:15,benefits:5,materials:0,skipped:0});
+  assert.equal((await importInbox(DB,day,JSON.stringify(pack),now)).duplicate,true);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM sf_editorial WHERE state='published'").first()).n,0);
+  const env={DB,SHOP_PASSWORD:secret};
+  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,0);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items.length,0);
+ }finally{DB.close()}
+});

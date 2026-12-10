@@ -56,9 +56,12 @@
 }
 ```
 
-- editorial 最多3篇；category 为 opportunity/case/guide/resource；title 120字以内，summary 10–600，action 10–500，risk 10–500。source 为核实过的 HTTPS 原始来源（不含 fragment 和敏感参数）；固定版本、行号等完整证据写入同日 Markdown。禁止收入承诺。
-- benefits 最多3项；id 为1–80字符稳定小写字母数字与连字符；category 为 cloud/ai/software/learning/other；title ≤100，provider ≤60，summary ≤500，conditions ≤1000。expires 为 null（未确认到期日）或未来 Unix 秒整数。missing 最多12项，每项≤200，evidence 1–12条公开 HTTPS 链接。不得提交推广链接、凭据、或将 reviewed 设为 true。
+- editorial 最多15篇；category 为 opportunity/case/guide/resource；title 120字以内，summary 10–600，action 10–500，risk 10–500。source 为核实过的 HTTPS 原始来源（不含 fragment 和敏感参数）；固定版本、行号等完整证据写入同日 Markdown。禁止收入承诺。
+- benefits 最多5项；id 为1–80字符稳定小写字母数字与连字符；category 为 cloud/ai/software/learning/other；title ≤100，provider ≤60，summary ≤500，conditions ≤1000。expires 为 null（未确认到期日）或未来 Unix 秒整数。missing 最多12项，每项≤200，evidence 1–12条公开 HTTPS 链接。不得提交推广链接、凭据、或将 reviewed 设为 true。
 - material 可为 null 或 {id: UUIDv4, state:"review-required", published:false, kit:{title,summary,sections:[{heading,body}],rows:[[阶段,行动,状态,备注]],limitations}}。title≤80，summary≤300，limitations≤400；4–10个独特章节，heading≤60，body 12–1200；4–30行，每行恰好4个字符串，每项≤500，备注允许为空。id 使用真实 UUIDv4，跨日重复资料保留相同ID。模板和样例必须可以实际复制使用，测试状态不造假。
 - 审核发布：运营端既有情报、资料四项审核接口；福利新增 /api/admin/benefits/drafts/review（仅已认证运营）。decision approve/reject、审核依据 note；批准时四项审核标志及 resolved 列表需反映真实核实情况。不借研究权限发布，不代填核验标志。公开 API 读回成功才记录已发布。
 
 参考真实首包 docs/ops-agent/inbox/2026-12-09.json；不要复制当天已存在的内容。
+
+## V2.0 容量与分类
+情报数组包括副业情报、原创想法、教程与案例等，合计≤15；福利≤5，独立资料≤3，仍≤64KiB。原创想法采用 opportunity 与【副业想法】标题，具体用户问题、交付、低成本试验、验收、停止和需求未验证边界。分类互斥计数；前端已有独立想法筛选。所有未来包仍只入待审，不自动继承固定内容发布授权。

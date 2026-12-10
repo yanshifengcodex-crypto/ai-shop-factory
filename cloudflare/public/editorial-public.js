@@ -22,8 +22,11 @@
   const a=make('article',undefined,compact?'intel-home-item':'intel-card');
   a.id='edition-'+row.id;a.dataset.category=row.category;a.dataset.evidence='reference';a.dataset.published=String(row.published||0);
   const info=make('div'),meta=make('div',undefined,'intel-card-meta');
-  meta.append(make('span',labels[row.category],'intel-type'),make('span','已审核 · 非收益验证','sf-status'));
-  info.append(meta,make(compact?'h3':'h2',row.title),make('p',row.summary,'intel-fact'),make('small',row.day+' · 内容核对','sf-status'));
+  const lead=row.title.startsWith('【待核实】');
+  if(lead)a.dataset.evidence='explore';
+  meta.append(make('span',labels[row.category],'intel-type'),make('span',lead?'待核实线索 · 非确认权益':'已编辑审核 · 非收益验证','sf-status'));
+  info.append(meta,make(compact?'h3':'h2',row.title),make('p',row.summary,'intel-fact'),make('small',row.day+(lead?' · 线索记录':' · 内容核对'),'sf-status'));
+  if(lead)info.append(make('p',row.risk,'v4-evidence-note'));
   if(compact){const link=make('a','详情 →');link.href='/insights?article=edition-'+row.id+'#edition-'+row.id;const footer=make('div',undefined,'sf-card-footer');footer.append(make('small',row.source_label),link);info.append(footer);a.append(thumb(row),info);return a}
   const head=make('div',undefined,'sf-card-head');head.append(thumb(row),info);a.append(head);
   const action=make('details',undefined,'intel-action');action.append(make('summary','验证方法与风险边界'),make('p','可以怎么验证：'+row.action),make('p','风险与证据边界：'+row.risk));a.append(action);

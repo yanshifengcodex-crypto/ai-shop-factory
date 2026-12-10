@@ -223,7 +223,7 @@ def run_case(browser,req,item):
         expect(page.locator('.intel-hero h1')).to_be_visible()
         expect(page.locator('#task-start')).to_be_visible()
         expect(page.locator('.sf-home-quicklinks a')).to_have_count(4)
-        expect(page.locator('.intel-hero h1')).to_have_text('今天，开始你的副业尝试')
+        expect(page.locator('.intel-hero h1')).to_have_text('让每一次创作，都更接近结果')
         expect(page.locator('.sf-clean-nav nav a')).to_have_text(['副业手记','资料口袋','工具'])
         result['copy']['home_heading']=page.locator('.intel-hero h1').inner_text()
         result['copy']['hero']=page.locator('.intel-hero').inner_text()[:600]

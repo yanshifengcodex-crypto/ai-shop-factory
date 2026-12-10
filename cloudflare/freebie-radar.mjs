@@ -19,7 +19,7 @@ function date(value){
  return Number.isFinite(ms)?Math.floor(ms/1000):null;
 }
 
-async function convert(item,now){
+export async function convertRadarItem(item,now){
  if(!Number.isSafeInteger(item?.id)||item.id<=0||item.kind!=='freebie'||!['free','conditional'].includes(item.obtain)||item.status!=='active')return null;
  if(typeof item.title!=='string'||!item.title.trim()||typeof item.url!=='string'||item.url.length>2000)return null;
  let link;
@@ -54,7 +54,7 @@ export async function readRadarCatalog(fetcher=fetch,now=Math.floor(Date.now()/1
   for(const item of data.items){
    if(seen.has(item?.id))continue;
    seen.add(item?.id);
-   const row=await convert(item,now);
+   const row=await convertRadarItem(item,now);
    if(row)rows.push(row);
   }
   fetched+=data.items.length;
@@ -74,7 +74,9 @@ async function init(db){
 export async function radarStatus(db){
  await init(db);
  const row=await db.prepare('SELECT attempt,synced,reported,fetched,imported,error FROM sf_radar_sync WHERE id=1').first();
- return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''})};
+ await initBenefits(db);
+ const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available FROM sf_benefits WHERE source=?",Math.floor(Date.now()/1000),RADAR_ORIGIN).first();
+ return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
 }
 
 // Asia/Shanghai day boundary and 08:17 target; throttle retries even on failure.
@@ -85,7 +87,8 @@ export function radarDue(state,now=Math.floor(Date.now()/1000)){
  return shifted%86400>=8*3600+17*60&&Math.floor((state.synced+8*3600)/86400)<day;
 }
 
-// Only a completed snapshot replaces the previous set. Stable IDs preserve bookmarks.
+// Partial windows only upsert: omission is not evidence of expiry or withdrawal.
+// A genuinely complete upstream window can reconcile inactive records. Stable IDs preserve bookmarks.
 export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)){
  await init(db);
  const lock=await q(db,"INSERT INTO sf_radar_sync VALUES(1,?,0,0,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=?",now,now-900).run();
@@ -93,7 +96,8 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
  try{
   const {rows,total,fetched}=await readRadarCatalog(fetcher,now);
   await initBenefits(db);
-  const tasks=[q(db,'UPDATE sf_benefits SET active=0 WHERE source=?',RADAR_ORIGIN)];
+  const tasks=[];
+  if(fetched>=total)tasks.push(q(db,'UPDATE sf_benefits SET active=0 WHERE source=?',RADAR_ORIGIN));
   for(let i=0;i<rows.length;i+=100){
    tasks.push(q(db,`INSERT INTO sf_benefits(id,title,provider,summary,conditions,category,source,claim,promoted,expires,reviewed,active)
     SELECT json_extract(value,'$.id'),json_extract(value,'$.title'),json_extract(value,'$.provider'),

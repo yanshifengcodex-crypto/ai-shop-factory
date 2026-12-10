@@ -13,10 +13,10 @@ def read_json(path,limit):
     return path.read_bytes()
 
 def http(path,token=None,payload=None):
-    if path not in ("/health","/api/research/inbox","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     h={"Accept":"application/json"}
     if token:
-        if path not in ("/api/review/content","/api/research/inbox"):raise ValueError("credential scope")
+        if path not in ("/api/review/content","/api/review/editorial-revision","/api/research/inbox"):raise ValueError("credential scope")
         h.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})
     req=Request(ORIGIN+path,data=payload,headers=h)
     with build_opener(NoRedirect()).open(req,timeout=40) as res:
@@ -26,8 +26,8 @@ def http(path,token=None,payload=None):
 
 def playwright_http(path,token=None,payload=None):
     from playwright.sync_api import sync_playwright
-    if path not in ("/health","/api/research/inbox","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
-    if token and path not in ("/api/review/content","/api/research/inbox"):raise ValueError("credential scope")
+    if path not in ("/health","/api/research/inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
+    if token and path not in ("/api/review/content","/api/review/editorial-revision","/api/research/inbox"):raise ValueError("credential scope")
     headers={"Accept":"application/json"}
     if token:headers.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})
     with sync_playwright() as p:

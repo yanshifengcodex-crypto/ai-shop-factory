@@ -82,3 +82,6 @@ V2.8：用户确认复用 SHOP_RESEARCH_TOKEN，不要求新增审核密钥。�
 不再以标题、短摘要和通用建议充当成品。新手记优先附 detail:{sections:[{heading,body}],related_kits:[已公开资料UUID]}，3–10个具体章节，总正文至少400字符（优质实操建议800–1800字）。围绕标题承诺组织：读者问题、关键发现、实际步骤、可复制样例、验收及常见坑；机会类给实际交付物、低成本获客验证与停止条件。事实与示例、未实测与实测明确区分。禁止机械扩写和标题党。配套资料确实相关才关联真实已发布资料；优先站内展示完整知识，可编辑表格、源码、设计素材、合法收集文件可走原网盘交付合同，实际授权上传下载核验前不声称网盘已可领取。旧短手记优先深读补充，不能自动生成假正文或复用不相关附件。独立审核核对完整正文与附件关系。公开读回应比对章节和资源ID而非仅标题。
 
 V3.1 覆盖V3.0的可选正文约定：从2026-12-11起，所有新情报清单遵循 actionable-content-contract.md 中的 content_quality_version:2 与分类角色合同。按标题选择具体写法，不硬套单案例。真实附件另生产和审核，未公开先不关联；低质量草稿留待补证而非凑数。
+
+## V3.2 历史内容持续维护
+每次经营先读实际 /api/editorial 和每篇 /api/editorial/detail/{id}，优先修订没有正文、正文较薄、旧质量版本或实际反馈低的内容。可参考最近 SideDo editorial quality maintenance 工作流的真实盘点产物；程序只做结构筛选，不替代内容价值判断。保留文章 ID、原标题、来源、摘要和已发布链接。重新查证原始来源，形成 V2 完整正文，按独立审核 Skill 复核。保存 docs/ops-agent/editorial-revisions/YYYY-MM-DD/{id}-v{base_version+1}/revision.json 与 review.json，revision 包 schema_version:1,state:review-required,published:false,id,day,base_version（来自公网 revision_version）,base_sha（来自公网 revision_base）,reason,detail；review 包 schema_version:1,reviewer_role:independent-reviewer,decision:recommend-approve,published:false,day,revision_sha256（精确原字节）,note,checks,editorial_quality,evidence,unresolved。证据不足保留待办，不提交批准包。每日优先完成1–3篇真正有价值的修订，不能为数量牺牲价值；同时继续新内容生产。待工作流返回版本和正文读回后才记为修订完成。不得改代码或凭据，不强制网盘转存。

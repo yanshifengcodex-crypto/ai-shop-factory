@@ -1,0 +1,40 @@
+name: SideDo editorial quality maintenance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/ops-agent/editorial-revisions/**'
+      - 'ops_agent/editorial_maintenance.py'
+      - 'cloudflare/editorial-revisions.mjs'
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sidedo-editorial-maintenance
+  cancel-in-progress: false
+jobs:
+  maintain:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_editorial_maintenance.py' -v
+      - run: python -m pip install playwright==1.51.0
+      - name: Apply only reviewed revision pairs, then audit public inventory
+        env:
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+          SHOP_INDEPENDENT_REVIEW_TOKEN: ${{ secrets.SHOP_INDEPENDENT_REVIEW_TOKEN }}
+        run: python -m ops_agent.editorial_maintenance --apply --output editorial-quality/inventory.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-quality-inventory
+          path: editorial-quality/
+          retention-days: 30
+          if-no-files-found: warn

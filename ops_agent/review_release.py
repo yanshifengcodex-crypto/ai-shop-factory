@@ -40,6 +40,9 @@ def playwright_http(path,token=None,payload=None):
             return json.loads(raw)
         finally:ctx.dispose()
 
+def normalized_sections(detail):
+    return [{k:v.strip() if isinstance(v,str) else v for k,v in s.items() if k in ("heading","body","role")} for s in detail["sections"]]
+
 def verify_public(pack,track,results,fetch):
     listings={}
     verified=[]
@@ -54,9 +57,9 @@ def verify_public(pack,track,results,fetch):
                 ok=any(x.get("id")==pid and all(x.get(k)==expected[k].strip() for k in ("category","title","summary","action","risk","source")) and x.get("day")==pack["day"] for x in listings[kind])
                 if ok and expected.get("detail"):
                     detail=fetch("/api/editorial/detail/"+pid)
-                    ok=detail.get("article",{}).get("id")==pid and detail.get("detail",{}).get("sections")==expected["detail"]["sections"] and set(expected["detail"]["related_kits"])=={a["id"] for a in detail.get("attachments",[])}
+                    ok=detail.get("article",{}).get("id")==pid and detail.get("detail",{}).get("sections")==normalized_sections(expected["detail"]) and set(expected["detail"]["related_kits"])=={a["id"] for a in detail.get("attachments",[])}
                     if ok and expected["detail"].get("version")==2:
-                        ok=detail["detail"].get("version")==2 and {a["id"]:a.get("purpose") for a in detail["attachments"]}=={a["id"]:a["purpose"] for a in expected["detail"]["attachment_notes"]}
+                        ok=detail["detail"].get("version")==2 and {a["id"]:a.get("purpose") for a in detail["attachments"]}=={a["id"]:a["purpose"].strip() for a in expected["detail"]["attachment_notes"]}
             elif kind=="benefit" and track=="editorial":
                 expected=pack["benefits"][index]
                 if kind not in listings:listings[kind]=fetch("/api/benefits")["items"]

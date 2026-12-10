@@ -13,7 +13,7 @@ class MaintenanceTests(unittest.TestCase):
     def test_apply_requires_exact_body_readback(self):
         id="abcdefab-1234-4123-8123-abcdefabcdef"
         article={"id":id,"category":"guide","title":"Synthetic fixture"}
-        sections=[{"role":r,"heading":"Synthetic "+r,"body":("Local synthetic role "+r+" fixture, no real claims. ")*5} for r in ("context","steps","example","verification")]
+        sections=[{"role":r,"heading":"Synthetic "+r,"body":(("Local synthetic role "+r+" fixture, no real claims. ")*5).strip()} for r in ("context","steps","example","verification")]
         v={"id":id,"day":"2026-12-10","base_version":0,"detail":{"version":2,"sections":sections,"related_kits":[],"attachment_notes":[]}}
         raw=json.dumps(v).encode()
         review={"revision_sha256":sha(raw),"day":v["day"],"published":False,"editorial_quality":dict.fromkeys(EDITORIAL_QUALITY,True)}

@@ -1687,7 +1687,7 @@ test('generic editorial revision retains original ID, blocks stale and unreviewe
   await DB.prepare("INSERT INTO sf_editorial VALUES(?,?,?,?,?,?,?,?,?,'published',?,?)").bind(id,'guide','Synthetic revision test','Original summary','Original action','Original risk',source,'Test source',day,1,1).run();
   const get=async()=> (await worker.fetch(new Request(url+'/api/editorial/detail/'+id),env)).json();
   const base=await get();
-  const detail={version:2,sections:['context','steps','example','verification'].map(role=>({role,heading:'Synthetic '+role,body:('Synthetic '+role+' local test content, not an actual user article. ').repeat(5)})),related_kits:[],attachment_notes:[]};
+  const detail={version:2,sections:['context','steps','example','verification'].map(role=>({role,heading:'Synthetic '+role,body:('Synthetic '+role+' local test content, not an actual user article. ').repeat(5).trim()})),related_kits:[],attachment_notes:[]};
   const revision=JSON.stringify({schema_version:1,state:'review-required',published:false,id,day,base_version:0,base_sha:base.revision_base,reason:'Synthetic local regression test',detail});
   const digest=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),b=>b.toString(16).padStart(2,'0')).join('');
   const review={schema_version:1,reviewer_role:'independent-reviewer',decision:'recommend-approve',published:false,day,revision_sha256:await digest(revision),note:'Synthetic local review regression',unresolved:[],checks:{source:true,claims:true,rights:true,quality:true},editorial_quality:{title_match:true,reader_value:true,actionability:true,evidence_boundary:true,attachment_fit:true},evidence:[{url:source,checked_day:day,finding:'Synthetic local evidence fixture'}]};

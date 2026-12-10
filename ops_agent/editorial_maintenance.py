@@ -2,7 +2,7 @@
 import argparse,json,os,re
 from pathlib import Path
 from ops_agent.independent_review import sha,validate_editorial_quality
-from ops_agent.review_release import playwright_http,read_json
+from ops_agent.review_release import playwright_http,read_json,normalized_sections
 
 def inventory(request):
     items=request("/api/editorial")["items"]
@@ -33,7 +33,7 @@ def apply(raw,review,token,request):
     receipt=request("/api/review/editorial-revision",token,body)
     if receipt.get("state") not in ("applied","already-applied") or receipt.get("digest")!=sha(raw) or receipt.get("id")!=v["id"] or receipt.get("version")!=v["base_version"]+1:raise ValueError("revision receipt mismatch")
     after=request(path)
-    verified=after["article"]==before["article"] and after["revision_version"]==receipt["version"] and after["detail"]["sections"]==v["detail"]["sections"] and {a["id"]:a.get("purpose") for a in after["attachments"]}=={a["id"]:a["purpose"] for a in v["detail"]["attachment_notes"]}
+    verified=after["article"]==before["article"] and after["revision_version"]==receipt["version"] and after["detail"]["sections"]==normalized_sections(v["detail"]) and {a["id"]:a.get("purpose") for a in after["attachments"]}=={a["id"]:a["purpose"].strip() for a in v["detail"]["attachment_notes"]}
     return {"id":v["id"],"state":"verified" if verified else "readback-unverified","version":receipt["version"],"newly_updated":receipt["newly_updated"],"public_verified":verified}
 
 def main():

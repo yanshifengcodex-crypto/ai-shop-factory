@@ -207,6 +207,35 @@ with sync_playwright() as p:
             assert req.post('/api/admin/'+path,data={'confirm':True},headers={'Origin':BASE}).status == 401
         record('publisher PDF collection, binding and revocation protected from guests')
     published_materials = cat['goods']
+    # Compare actual public payloads with every section and action table on the public page.
+    # No customer account, external referral click or private attachment is used here.
+    from html.parser import HTMLParser
+    class PublicText(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.parts=[]
+        def handle_data(self,data):
+            self.parts.append(data)
+    full_materials=[]
+    for material in published_materials:
+        if material.get('state')!='published':continue
+        mid=material['id']
+        payload=req.get('/api/materials/detail/'+mid)
+        assert payload.ok, ('material detail API',mid,payload.status)
+        item=payload.json()
+        assert item['id']==mid and item['version']==material['version']
+        kit=item['kit']
+        assert kit['title']==material['title'] and kit['summary']==material['summary']
+        page_response=req.get('/p/'+mid)
+        assert page_response.ok, ('material detail page',mid,page_response.status)
+        parser=PublicText();parser.feed(page_response.text())
+        public_text='\n'.join(parser.parts)
+        assert all(x['heading'] in public_text and x['body'] in public_text for x in kit['sections']), ('missing section',mid)
+        assert all(value in public_text for row in kit['rows'] for value in row), ('missing action table value',mid)
+        assert kit['limitations'] in public_text, ('missing limits',mid)
+        full_materials.append({'id':mid,'version':item['version'],'sections':len(kit['sections']),'rows':len(kit['rows'])})
+    report['material_full_body_readback']=full_materials
+    print('PUBLIC FULL MATERIAL READBACK '+json.dumps({'count':len(full_materials),'items':full_materials},ensure_ascii=False),flush=True)
     if published_materials:
         material = published_materials[0]
         detail = req.get('/p/' + material['id'])

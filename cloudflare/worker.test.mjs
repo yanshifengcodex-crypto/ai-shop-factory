@@ -1763,3 +1763,34 @@ test('supplemental material and benefit batches preserve exact independent recei
   assert.equal((await (await send('/api/review/content',JSON.stringify({manifest:raw,review}))).json()).results[0].state,'already-published');
  }}finally{DB.close()}
 });
+
+test('latest real supplemental kit passes account claim and all original attachment formats in isolated D1',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ const pack=JSON.parse(readFileSync(new URL('../docs/ops-agent/supplemental/2026-12-10/material-1/manifest.json',import.meta.url),'utf8')),m=pack.materials[0],kit=validateKit(m.kit);
+ const send=(path,data,cookie)=>worker.fetch(new Request(url+'/api/customer/'+path,{...(data===undefined?{}:{method:'POST',body:JSON.stringify(data)}),headers:{Origin:url,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})}}),env);
+ try{
+  await initV2Goods(DB);
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(m.id,'isolated-real-kit',kit.title,kit.summary,'manual',JSON.stringify(kit),'Isolated copy of real published kit',1796860800,1796860800).run();
+  const a=await send('register',{nickname:'Isolated kit reader',agree:true}),b=await send('register',{nickname:'Isolated second reader',agree:true});
+  assert.equal(a.status,201);assert.equal(b.status,201);
+  const ca=a.headers.get('Set-Cookie').split(';')[0],cb=b.headers.get('Set-Cookie').split(';')[0],payload={id:m.id,version:1};
+  for(const format of ['md','csv','zip']){assert.equal((await send('goods-download',{...payload,format})).status,401);assert.equal((await send('goods-download',{...payload,format},ca)).status,403)}
+  assert.equal((await send('goods-claim',{id:m.id},ca)).status,200);
+  assert.equal((await send('goods-claim',{id:m.id},ca)).status,200);
+  assert.deepEqual((await (await send('goods-download',payload,ca)).json()).kit,kit);
+  const archive=materialArchive(m.id,1,kit);
+  for(const [format,type,expected] of [['md','text/plain; charset=utf-8',new TextEncoder().encode(archive.guide)],['csv','text/csv; charset=utf-8',new TextEncoder().encode(archive.csv)],['zip','application/zip',archive.zip()]]){
+   const res=await send('goods-download',{...payload,format},ca);
+   assert.equal(res.status,200);assert.equal(res.headers.get('Content-Type'),type);assert.equal(res.headers.get('Cache-Control'),'private, no-store');
+   assert.deepEqual(new Uint8Array(await res.arrayBuffer()),expected);
+   assert.equal((await send('goods-download',{...payload,format},cb)).status,403);
+  }
+  assert.equal((await send('goods-download',{...payload,version:999,format:'zip'},ca)).status,404);
+  assert.equal((await send('goods-drive',payload,ca)).status,404);
+  const history=(await (await send('library-history',undefined,ca)).json()).items;
+  assert.equal(history.length,1);assert.equal(history[0].version,1);
+  assert.deepEqual((await (await send('library-history',undefined,cb)).json()).items,[]);
+  const zip=archive.zip(),sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',zip)),x=>x.toString(16).padStart(2,'0')).join('');
+  console.log('REAL KIT ISOLATED DELIVERY '+JSON.stringify({id:m.id,version:1,formats:['md','csv','zip'],zip_bytes:zip.length,zip_sha256:sha,isolated:true,production_customer:false,external_drive:false}));
+ }finally{DB.close()}
+});

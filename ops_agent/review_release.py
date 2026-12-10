@@ -94,6 +94,11 @@ def inspect_existing_public(pack,track,blocked,fetch):
                 if kind not in listings:listings[kind]=fetch("/api/customer/catalog")["goods"]
                 matches=[x for x in listings[kind] if x.get("id")==item["id"] and x.get("title")==item["kit"]["title"].strip() and x.get("summary")==item["kit"]["summary"].strip() and x.get("version")==1 and x.get("state")=="published"]
                 scope="catalog-metadata-only"
+                if len(matches)==1:
+                    detail=fetch("/api/materials/detail/"+matches[0]["id"])
+                    exact={k:item["kit"][k] for k in ("title","summary","sections","rows","limitations")}
+                    if detail.get("id")!=item["id"] or detail.get("version")!=1 or detail.get("kit")!=exact:continue
+                    scope="full-material-body"
             else:continue
             if len(matches)==1:candidates.append({"kind":kind,"index":index,"public_id":matches[0]["id"],"scope":scope,"state":"existing-public-no-independent-receipt"})
         except (OSError,RuntimeError,ValueError,KeyError,TypeError,IndexError):continue

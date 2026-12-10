@@ -50,9 +50,7 @@ async function approve(db,x,t,independent=null,detail=null){
   validateEditorial(r);
   guard="EXISTS(SELECT 1 FROM sf_editorial WHERE id=? AND state='draft' AND "+fields.map(k=>k+'=?').join(' AND ')+")";args=[id,...fields.map(k=>r[k])];
   writes=[q(db,"UPDATE sf_editorial SET state='published',published=? WHERE id=? AND state='draft' AND "+marker,t,id,rid)];
-  if(detail){const body=validateEditorialDetail(detail);guard+=" AND NOT EXISTS(SELECT 1 FROM sf_editorial_details WHERE id=?)";args.push(id);
-   writes.push(q(db,"INSERT INTO sf_editorial_details SELECT ?,?,? WHERE "+marker,id,JSON.stringify(body),rid));
-  }
+  if(detail)detail=validateEditorialDetail(detail);
  }else if(kind==='material'){
   validateKit(JSON.parse(r.payload));
   guard="EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND state='draft' AND version=? AND title=? AND summary=? AND payload=? AND basis=? AND "+materialGuard+")";args=[id,r.version,r.title,r.summary,r.payload,r.basis];
@@ -65,7 +63,7 @@ async function approve(db,x,t,independent=null,detail=null){
   writes=[q(db,"INSERT INTO sf_benefits SELECT ?,?,?,?,?,?,?,?,?,?,?,1 WHERE "+marker,pub,b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,t,rid),q(db,"INSERT INTO sf_benefit_draft_reviews SELECT ?,'approve',?,?,? WHERE "+marker,id,x.note.trim(),pub,t,rid)];
  }
  // Each item has its own atomic approval and immutable review receipt. No blanket approval; conflicts cannot republish.
- const tasks=[q(db,"INSERT INTO sf_content_review_receipts SELECT ?,?,?,?,?,?,?,? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM sf_content_review_receipts WHERE kind=? AND item_id=? AND snapshot=?)",rid,kind,id,x.snapshot,x.note.trim(),JSON.stringify({checks:x.checks,resolved:x.resolved||[],...(independent?{independent}:{})}),pub,t,...args,kind,id,x.snapshot),...writes];
+ const tasks=[q(db,"INSERT INTO sf_content_review_receipts SELECT ?,?,?,?,?,?,?,? WHERE "+guard+" AND NOT EXISTS(SELECT 1 FROM sf_content_review_receipts WHERE kind=? AND item_id=? AND snapshot=?)",rid,kind,id,x.snapshot,x.note.trim(),JSON.stringify({checks:x.checks,resolved:x.resolved||[],...(independent?{independent}:{}) ,...(detail?{detail}:{})}),pub,t,...args,kind,id,x.snapshot),...writes];
  const result=await db.batch(tasks);
  return result[0].meta.changes?{kind,id,state:'published',public_id:pub,review_id:rid}:{kind,id,state:'stale-or-conflict'};
 }

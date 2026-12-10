@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'docs/ops-agent/supplemental/**'
+      - 'cloudflare/content-ops.mjs'
+      - 'cloudflare/editorial.mjs'
+      - 'ops_agent/review_release.py'
   workflow_dispatch:
 permissions:
   contents: read

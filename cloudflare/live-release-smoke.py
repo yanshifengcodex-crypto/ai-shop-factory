@@ -310,7 +310,7 @@ with sync_playwright() as p:
                     expect(card).to_be_visible(timeout=12000)
                     expect(card).to_contain_text(article['title'])
                     if path == '/insights':
-                        expect(card.locator('a[href]').first).to_have_attribute('href', article['source'])
+                        expect(card.locator('.intel-source a[href]').first).to_have_attribute('href', article['source'])
                 if path == '/account' and cat.get('auth_mode') == 'email':
                     expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
                     page.locator('.v2-auth-tabs [data-email-view=register]').click()

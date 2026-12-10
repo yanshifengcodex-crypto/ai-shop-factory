@@ -25,9 +25,12 @@ export function validateEditorialDetail(d){
 export async function initEditorialDetail(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_details(id TEXT PRIMARY KEY REFERENCES sf_editorial(id),content TEXT NOT NULL,review_id TEXT NOT NULL)").run()}
 export async function publicEditorialDetail(db,id,json){
  await initEditorial(db);await initEditorialDetail(db);
- const r=await q(db,"SELECT e.id,e.title,e.summary,e.action,e.risk,e.day,e.source,d.content FROM sf_editorial e LEFT JOIN sf_editorial_details d ON d.id=e.id WHERE e.id=? AND e.state='published'",id).first();
- if(!r)return json({error:'文章不存在或已撤回'},404);
- const {content,...article}=r;const detail=content?validateEditorialDetail(JSON.parse(content)):null;
+ const article=await q(db,"SELECT id,title,summary,action,risk,day,source FROM sf_editorial WHERE id=? AND state='published'",id).first();
+ if(!article)return json({error:'文章不存在或已撤回'},404);
+ let detail=null;
+ try{const receipt=await q(db,"SELECT checks FROM sf_content_review_receipts WHERE kind='editorial' AND item_id=? AND public_id=? ORDER BY reviewed DESC LIMIT 1",id,id).first();const body=receipt?JSON.parse(receipt.checks).detail:null;if(body)detail=validateEditorialDetail(body)}catch{}
+ if(!detail){const stored=await q(db,"SELECT content FROM sf_editorial_details WHERE id=?",id).first();if(stored)detail=validateEditorialDetail(JSON.parse(stored.content))}
+
  const attachments=[];
  // Resolve only actual currently published kits, preserving the existing claim and drive rules.
  if(detail)for(const kit of detail.related_kits){try{const g=await q(db,"SELECT id,title,summary FROM sf_goods WHERE id=? AND state='published'",kit).first();if(g)attachments.push(g)}catch{}}

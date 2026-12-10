@@ -1840,7 +1840,16 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
   assert.equal(failed.state,'failed');
   assert.equal((await radarStatus(DB)).synced,tick);
   assert.equal((await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items[0].id,id);
-  const later=await syncRadar(DB,async()=>Response.json({offset:0,limit:100,total:1,items:[make(1)]}),tick+2*86400);
+  const nextWindow=await syncRadar(DB,async url=>{
+   const offset=Number(url.searchParams.get('offset'));
+   return Response.json({offset,limit:100,total:2460,items:Array.from({length:100},(_,i)=>make(200+offset+i+1))});
+  },tick+2*86400);
+  assert.equal(nextWindow.imported,200);
+  const accumulated=await radarStatus(DB);
+  assert.equal(accumulated.stored,400);
+  assert.equal(accumulated.coverage,'partial-window');
+  assert.equal((await (await worker.fetch(new Request(url+'/api/benefits?id='+id),env)).json()).items.length,1);
+  const later=await syncRadar(DB,async()=>Response.json({offset:0,limit:100,total:1,items:[make(1)]}),tick+3*86400);
   assert.equal(later.imported,1);
   const after=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();
   assert.equal(after.items.length,1);
@@ -1859,4 +1868,19 @@ test('Freebie Radar daily gate uses Beijing date and retries failures without du
  assert.equal(radarDue({synced:prev,attempt:next},next+900),true);
  assert.equal(radarDue({synced:next,attempt:next},next+3600),false);
  assert.equal(radarDue({synced:0,attempt:0},next),true);
+});
+
+
+test('Authorized Radar backfill validates complete count and preserves current item versions',async()=>{
+ const {prepareRadarBackfill}=await import('./radar-backfill.mjs');
+ const {RADAR_ORIGIN}=await import('./freebie-radar.mjs');
+ const tick=1796912800;
+ const item={id:1,title:"福利's",summary:'说明',url:'https://example.com/a',kind:'freebie',obtain:'free',category:'ai',status:'active',first_seen_at:new Date((tick-100)*1000).toISOString(),expires_at:null};
+ const snapshot={source:RADAR_ORIGIN,total:1,exported_at:new Date(tick*1000).toISOString(),items:[item]};
+ const result=await prepareRadarBackfill(snapshot,tick);
+ assert.equal(result.eligible,1);
+ assert.match(result.sql,/福利''s/);
+ assert.match(result.sql,/ON CONFLICT\(id\) DO NOTHING/);
+ await assert.rejects(prepareRadarBackfill({...snapshot,total:2},tick));
+ await assert.rejects(prepareRadarBackfill({...snapshot,total:2,items:[item,item]},tick));
 });

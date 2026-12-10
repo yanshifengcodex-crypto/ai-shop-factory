@@ -1,0 +1,41 @@
+name: SideDo material delivery readiness
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'drive_loop/delivery_queue.py'
+      - 'tests/test_delivery_queue.py'
+      - '.github/workflows/sidedo-delivery-queue.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m unittest discover -s tests -p 'test_delivery_queue.py' -v
+      - name: Verify real published original kits, no external writes
+        run: |
+          python -m drive_loop.delivery_queue --public-check | tee delivery-queue.json
+          python -c 'import json; d=json.load(open("delivery-queue.json")); assert d["counts"].get("public-original-kit-ready",0)>=1; assert d["counts"].get("file-rights-review-required",0)>=1'
+      - name: Rebuild actual collected third-party ZIP for review only
+        run: |
+          mkdir -p review-only
+          python -m ops_agent.bundle build --manifest docs/ops-agent/drive-bundles/n8n-automation-starter-v1/bundle.json --output review-only/n8n-automation-starter-v1.zip | tee review-only/receipt.json
+          python -m ops_agent.bundle verify --file review-only/n8n-automation-starter-v1.zip --sha256 "$(python -c 'import json; print(json.load(open("review-only/receipt.json"))["sha256"])')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: material-delivery-audit
+          path: |
+            delivery-queue.json
+            review-only/
+          retention-days: 7

@@ -59,3 +59,6 @@ collections 0–3 项，仅实际合法下载并检查 PDF 后提交元数据：
 
 ## V3.5 同日补充资料与福利
 在当天主清单已成功归档后，允许额外原创资料 material-1..3（每批1–3个原创包、1–10来源、collections为空，schema_version:2，track:material）和福利 benefit-1..3（每批1–5项福利、editorial空、material:null，schema_version:1，track:editorial），手记 extra-1..3 不变。按北京时间当天或昨日，在 docs/ops-agent/supplemental/YYYY-MM-DD/{batch_id}/ 保存 manifest.json 与 review.json，均含 batch_id，原字节哈希及逐项审核；合法推广和第三方文件仍走专项流程。归档触发既有补充发布流水线，分别确认真实数据库回执、首次发布、完整公开正文/行动表或福利条件读回。不可覆盖成功包或重复发布。不要将站内原创建议等同于已上传网盘或实际领取。新质量评审按V3.4。
+
+## V3.7 单 Agent 夸克交付（2026-12-10）
+资料发现、原创生产、独立审核、公网发布、夸克网盘交付及经营复盘由现有多鱼每日任务统一编排。审核后读取 .claude/skills/sidedo-quark-delivery/SKILL.md 并按其执行条件推进；无需新增 Agent 或任务。仓库 Skill 不是 ChatGPT 已安装插件，ChatGPT 当前无夸克连接器，长期 OAuth 及 CLI 执行须依赖实际授权的持久执行环境；未就绪记录 blocked 并继续研究及站内交付。不声称已安装或已授权，不重复上传，不向公开仓库写私有授权及分享凭据。真实归因、绑定及收益独立验收。

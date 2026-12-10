@@ -29,6 +29,8 @@
 
 运行 `plan --limit 60` 得到已有进度优先的研究清单和单列的审核、入库、发布对账清单。暂缓候选在到期后回到对应清单。 `funnel` 返回当前状态与历史到达量，单条 `show ID` 保留每次转换的日期、证据和理由。一个日期内批次序号唯一。提前检查最新 main，以免和同日提交冲突；生产完整回执到手后才追加对应事件。主候选的多个成品可按主交付版本对账，其它证据留在理由和归档中。
 
-## V4.1 现成清单格式适配
+## V4.3 GitHub 现成清单适配
 
-`source-links [--category 分类]` 导出仍在归档中的主候选及公开 HTTPS 目标，保留原题、分类与固定来源版本。没有独立链接的目录标题、精确重复项和已经进入其他工作状态的条目不会出现在本次导出。状态 link-review-required 仅指链接和来源待核对。对当前公开目录可验证的链接，优先将其作为原始项目线索，而不强制重写正文。现有正式情报和资料审核合同继续用于相应成品。需要页面发行时单独为来源链接提供线索展示和审核，避免误标为实测教程或已核实的福利。
+`source-links [--category 分类]` 导出已归档的主候选及可格式化公开 HTTPS 目标，保留原题、分类与固定版本。无需逐个访问目标链接。用 GitHub 固定来源提交时间倒序，相同版本按原目录行号；在公开页标明目录版本日期。必要的清单级结构验证、去重及公开页面读回继续执行。现成清单的链接不作为已实测、已核验收益及第三方原件分发的凭据。
+
+公开目录数据可用 `python -m ops_agent.candidate_queue source-links --source-dates docs/ops-agent/source-link-releases/source-commit-dates.json` 重建。日期表来自 GitHub 固定提交的 committer.date。站内文件为 `cloudflare/public/source-link-catalog.json`。

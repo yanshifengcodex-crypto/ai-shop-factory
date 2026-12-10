@@ -1797,7 +1797,7 @@ for (const batch of ['material-1','material-2']) test(`supplemental kit ${batch}
 
 test('public source links route serves the reviewed directory without a database',async()=>{
  const expected=readFileSync(new URL('./public/source-links.html',import.meta.url),'utf8');
- const archive=JSON.parse(readFileSync(new URL('../docs/ops-agent/source-link-releases/2026-12-10.json',import.meta.url),'utf8'));
+ const catalog=JSON.parse(readFileSync(new URL('./public/source-link-catalog.json',import.meta.url),'utf8'));
  const env={ASSETS:{fetch(req){
   assert.equal(new URL(req.url).pathname,'/source-links.html');
   return new Response(expected,{headers:{'Content-Type':'text/html'}});
@@ -1805,11 +1805,11 @@ test('public source links route serves the reviewed directory without a database
  const res=await worker.fetch(new Request(url+'/source-links'),env);
  assert.equal(res.status,200);
  const body=await res.text();
- const ids=[...body.matchAll(/data-source-id="([a-f0-9]{32})"/g)].map(match=>match[1]);
- assert.equal(ids.length,archive.selected_count);
- assert.equal(new Set(ids).size,ids.length);
- assert.deepEqual(new Set(ids),new Set(archive.included.map(row=>row.id)));
- assert.ok(archive.included.every(row=>row.status>=200&&row.status<300));
- assert.match(body,/CC BY-SA 3\.0/);
- assert.match(body,/CC0 1\.0/);
+ assert.match(body,/id="source-list"/);
+ assert.match(body,/目录版本日期/);
+ assert.equal(new Set(catalog.map(row=>row.id)).size,catalog.length);
+ assert.ok(catalog.length>0);
+ assert.ok(catalog.every((row,index)=>!index||catalog[index-1].source_updated_at>=row.source_updated_at));
+ assert.ok(catalog.every(row=>new URL(row.url).protocol==='https:'));
+
 });

@@ -172,9 +172,9 @@ def funnel(discovered, rows):
             "ever_reached": {stage: reached[stage] for stage in FLOW}}
 
 
-def source_links(rows, category=None):
+def source_links(rows, category=None, source_dates=None):
     """Adapt unprocessed links using their existing titles and catalog fields."""
-    return [
+    links = [
         {
             "id": row["id"],
             "title": row["title"],
@@ -189,6 +189,19 @@ def source_links(rows, category=None):
         and (not category or category.casefold() in row["category"].casefold())
     ]
 
+    if source_dates is None:
+        return links
+    for link in links:
+        source = link["source"]
+        timestamp = source_dates[f'{source["repo"]}@{source["revision"]}']
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", timestamp):
+            raise ValueError("source timestamp must be in GitHub UTC format")
+        datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        link["source_updated_at"] = timestamp
+        link.pop("state")
+    links.sort(key=lambda link: (link["source"]["repo"], link["source"]["path"], link["source"]["line"], link["id"]))
+    return sorted(links, key=lambda link: link["source_updated_at"], reverse=True)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -197,6 +210,7 @@ def main():
     commands.add_parser("funnel")
     links = commands.add_parser("source-links")
     links.add_argument("--category")
+    links.add_argument("--source-dates", type=Path, help="GitHub commit timestamps keyed by repository@revision")
     plan = commands.add_parser("plan")
     plan.add_argument("--day", type=date.fromisoformat)
     plan.add_argument("--limit", type=int, default=60)
@@ -224,7 +238,8 @@ def main():
             "research": select_queue(canonical, day, args.limit),
         }
     elif args.command == "source-links":
-        result = source_links(canonical, args.category)
+        dates = json.loads(args.source_dates.read_bytes()) if args.source_dates else None
+        result = source_links(canonical, args.category, dates)
     elif args.command == "pending":
         result = [row for row in canonical if row["state"] == args.state]
     elif args.command == "show":

@@ -262,7 +262,7 @@ def main():
         assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
-        expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('资料与工具')
+        expect(a.locator('.nav nav a')).to_have_text(['副业库', '免费领', '学点啥'])
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-account').evaluate("n=>n.getBoundingClientRect().height>=40")
         a.locator('#duoyuHello').click()
@@ -303,11 +303,9 @@ def main():
         expect(a.locator('#insights-home')).to_be_hidden()
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
-        expect(a.locator('.sf-home-quicklinks a')).to_have_count(4)
-        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/resources','/tools']
+        expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥'])
+        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
-        expect(a.locator('.v4-core a')).to_have_count(3)
-        assert a.locator('.v4-core a').evaluate_all("xs=>xs.map(x=>x.getAttribute('href'))")==['/insights','/insights?category=guide','/insights?category=opportunity']
         assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/v4-hero.webp'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
@@ -329,7 +327,7 @@ def main():
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.goto(BASE+'/')
         a.set_viewport_size({'width':390,'height':844})
-        a.locator('.sf-home-quicklinks a[href="/resources"]').click()
+        a.goto(BASE+'/resources')
         expect(a).to_have_url(BASE+'/resources')
         expect(a.locator('.sf-resource-tabs a[href="/benefits"]')).to_be_visible()
         a.goto(BASE+'/')
@@ -700,7 +698,7 @@ def main():
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
 
         # All public sections expose the same primary navigation and a search shortcut.
-        nav_paths=['/source-links','/insights?category=guide','/resources','/benefits']
+        nav_paths=['/source-links','/benefits','/insights?category=guide']
         for route in ['/','/benefits','/insights','/resources','/tools','/account','/orders','/search','/favorites']:
             a.set_viewport_size({'width':320,'height':740})
             a.goto(BASE+route)

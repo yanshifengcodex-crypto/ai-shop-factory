@@ -24,14 +24,14 @@
 .sf-public .sf-duoyu-hero .sf-cat-action img{width:100%;max-width:none;height:auto;display:block;mix-blend-mode:multiply;object-fit:contain}
 .sf-public .sf-duoyu-hero .sf-cat-caption{min-height:20px;font-size:12px;color:var(--v4-muted);margin:2px 0 0}
 .sf-public .sf-home-search{max-width:430px}
-.sf-public .v4-core{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 16px}
-.sf-public .v4-core a{display:flex;align-items:center;gap:16px;padding:18px 20px;min-height:104px;border:1px solid #f3e6db;border-radius:16px;background:#fff0e6;color:var(--v4-ink);text-decoration:none}
-.sf-public .v4-core a:nth-child(2){background:#eaf0ff;border-color:#e0e7f5;--v4-icon:#315dc0}
-.sf-public .v4-core a:nth-child(3){background:#f1eafa;border-color:#eae2f4;--v4-icon:#7852c0}
-.sf-public .v4-core-icon{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:#ffffff9c;color:var(--v4-icon,#c94c0b);font-size:33px;line-height:1;font-weight:800}
-.sf-public .v4-core a div{flex:1;min-width:0}
-.sf-public .v4-core b{font-size:23px;line-height:1.25;display:block;letter-spacing:-.03em}
-.sf-public .v4-core small{display:block;font-size:13px;color:#535c6d;line-height:1.5;margin-top:5px}
+
+
+
+
+
+
+
+
 .sf-public .sf-home-quicklinks{margin:8px 0 20px}
 .sf-public .sf-home-quicklinks a{background:white;color:var(--v4-ink);border-color:var(--v4-line);border-radius:10px}
 .sf-public .v4-discovery{display:grid;grid-template-columns:minmax(0,2.42fr) minmax(255px,1fr);gap:20px;align-items:start}
@@ -64,9 +64,9 @@
 .sf-public.sf-detail-mode .intel-action h3{font-size:21px;line-height:1.5;margin-top:24px}
 .sf-public .sf-product-section>div{font-size:16px;line-height:1.8}
 .sf-public .benefit-actions a,.sf-public .intel-source a,.sf-public .sf-subnav a{color:#a93a0d}
-@media(max-width:1100px){.sf-public .v4-discovery{grid-template-columns:minmax(0,1fr) minmax(235px,29%)}.sf-public .v4-discovery .intel-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sf-public .v4-core a{padding:14px;gap:10px}.sf-public .v4-core b{font-size:20px}.sf-public .v4-core-icon{width:44px;height:44px;flex-basis:44px}}
-@media(max-width:800px){.sf-public .sf-clean-nav{min-height:0;padding:12px 16px;gap:8px;flex-wrap:wrap}.sf-public .sf-clean-nav nav{order:3;width:100%;justify-content:space-between;gap:7px;flex-wrap:wrap}.sf-public .sf-clean-nav nav a{display:inline-flex;min-height:40px;align-items:center;font-size:13px;white-space:normal}.sf-public main{padding-inline:16px}.sf-public .v4-discovery{grid-template-columns:minmax(0,1fr)}.sf-public .v4-discovery-side{grid-column:1;grid-row:auto}.sf-public .v4-core{gap:8px}.sf-public .v4-core a{flex-wrap:wrap;min-height:96px;padding:12px;gap:6px}.sf-public .v4-core small{font-size:12px}.sf-public .v4-core a>span:last-child{display:none}.sf-public .v4-core b{font-size:18px}.sf-public .v4-core-icon{font-size:25px;width:36px;height:36px;flex-basis:36px}}
-@media(max-width:520px){.sf-public main{padding-inline:12px}.sf-public .sf-clean-nav{padding:10px 12px}.sf-public .sf-clean-nav nav a{font-size:12px}.sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:0;margin:8px 0 12px}.sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:12px 3px 0}.sf-public .sf-duoyu-hero h1{font-size:clamp(29px,8.1vw,39px);margin:10px 0}.sf-public .sf-duoyu-hero p{font-size:14px;line-height:1.55;margin:0}.sf-public .v4-hero-actions{margin:12px 0}.sf-public .v4-hero-actions a{font-size:13px;padding:8px 13px}.sf-public .sf-duoyu-hero .sf-cat-action img{width:100%;max-height:190px;object-fit:contain}.sf-public .sf-duoyu-hero .sf-cat-caption{font-size:11px}.sf-public .v4-core a{display:flex;flex-direction:column;align-items:flex-start;min-height:0;padding:10px 8px;gap:6px}.sf-public .v4-core b{font-size:15px;white-space:normal}.sf-public .v4-core small{font-size:11px}.sf-public .v4-core-icon{width:32px;height:32px;flex-basis:32px}.sf-public .v4-discovery .intel-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sf-public .v4-discovery .intel-home-item>div{padding:9px}.sf-public .v4-discovery .intel-home-item h3{font-size:14px}.sf-public .v4-discovery .intel-home-item p{font-size:12px}.sf-public .v4-discovery .sf-card-footer{flex-wrap:wrap}.sf-public .v4-discovery .sf-card-footer a{min-height:40px;display:inline-flex;align-items:center}.sf-public .v4-discovery-side{padding:15px}.sf-public .v4-discovery .intel-home-item>.sf-illustration svg{width:28px;height:28px}}
+@media(max-width:1100px){.sf-public .v4-discovery{grid-template-columns:minmax(0,1fr) minmax(235px,29%)}.sf-public .v4-discovery .intel-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.sf-public .sf-clean-nav{min-height:0;padding:12px 16px;gap:8px;flex-wrap:wrap}.sf-public .sf-clean-nav nav{order:3;width:100%;justify-content:space-between;gap:7px;flex-wrap:wrap}.sf-public .sf-clean-nav nav a{display:inline-flex;min-height:40px;align-items:center;font-size:13px;white-space:normal}.sf-public main{padding-inline:16px}.sf-public .v4-discovery{grid-template-columns:minmax(0,1fr)}.sf-public .v4-discovery-side{grid-column:1;grid-row:auto}}
+@media(max-width:520px){.sf-public main{padding-inline:12px}.sf-public .sf-clean-nav{padding:10px 12px}.sf-public .sf-clean-nav nav a{font-size:12px}.sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:0;margin:8px 0 12px}.sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:12px 3px 0}.sf-public .sf-duoyu-hero h1{font-size:clamp(29px,8.1vw,39px);margin:10px 0}.sf-public .sf-duoyu-hero p{font-size:14px;line-height:1.55;margin:0}.sf-public .v4-hero-actions{margin:12px 0}.sf-public .v4-hero-actions a{font-size:13px;padding:8px 13px}.sf-public .sf-duoyu-hero .sf-cat-action img{width:100%;max-height:190px;object-fit:contain}.sf-public .sf-duoyu-hero .sf-cat-caption{font-size:11px}.sf-public .v4-discovery .intel-home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sf-public .v4-discovery .intel-home-item>div{padding:9px}.sf-public .v4-discovery .intel-home-item h3{font-size:14px}.sf-public .v4-discovery .intel-home-item p{font-size:12px}.sf-public .v4-discovery .sf-card-footer{flex-wrap:wrap}.sf-public .v4-discovery .sf-card-footer a{min-height:40px;display:inline-flex;align-items:center}.sf-public .v4-discovery-side{padding:15px}.sf-public .v4-discovery .intel-home-item>.sf-illustration svg{width:28px;height:28px}}
 @media(prefers-reduced-motion:reduce){.sf-public *{scroll-behavior:auto}}
 
 /* Keep touch target and press feedback contracts while switching the color system. */

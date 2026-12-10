@@ -45,8 +45,13 @@ jobs:
           grep '"type":"install_result"' "$scratch/install.log" || true
           # Exercise official OAuth initialization only. Never log actual URL, state,
           # QR code, callback parameters, credentials or raw CLI output.
-          export BROWSER=false
+          mkdir -p "$scratch/bin"
+          export QUARK_PROBE_BROWSER_LOG="$scratch/browser.log"
+          printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$@" >> "$QUARK_PROBE_BROWSER_LOG"' 'exit 0' > "$scratch/bin/xdg-open"
+          chmod 700 "$scratch/bin/xdg-open"
+          export PATH="$scratch/bin:$PATH" BROWSER="$scratch/bin/xdg-open"
           timeout 25s node scripts/quark-drive.cjs login --session-id "$(date +%s)-$(openssl rand -hex 3)" > "$scratch/login.log" 2>&1 || true
+          if [ -f "$scratch/browser.log" ]; then cat "$scratch/browser.log" >> "$scratch/login.log"; fi
           python3 - "$scratch/login.log" <<'PY'
           import sys,re,json
           from urllib.parse import urlsplit
@@ -65,6 +70,6 @@ jobs:
                   if isinstance(x,dict) and x.get('type')=='result':
                       rows.append(x)
               except ValueError:pass
-          print(json.dumps({'quark_https_url_emitted':bool(urls),'official_hosts':sorted(set(u.hostname for u in urls)), 'result_codes':[x.get('code') for x in rows if isinstance(x.get('code'),int)], 'account_authorized':False,'raw_output_retained':False}))
+          print(json.dumps({'quark_https_url_emitted':bool(urls),'official_hosts':sorted(set(u.hostname for u in urls)), 'result_codes':[x.get('code') for x in rows if isinstance(x.get('code'),int)],'messages':[re.sub(r'[^\u4e00-\u9fff ，。；：、（）-]','',str(x.get('msg','')))[:100] for x in rows], 'account_authorized':False,'raw_output_retained':False}))
           if not urls:raise SystemExit('No official authorization URL observed')
           PY

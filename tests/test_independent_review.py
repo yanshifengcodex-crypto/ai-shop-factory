@@ -8,6 +8,15 @@ class IndependentReviewTests(unittest.TestCase):
         review={"schema_version":1,"day":"2026-12-10","track":"editorial","manifest_sha256":sha(raw),"reviewer_role":"independent-reviewer","published":False,"items":[row]}
         self.assertFalse(validate_review(raw,review,"editorial")["published"])
         with self.assertRaises(ValueError):validate_review(raw+b" ",review,"editorial")
+        del row["unresolved"]
+        with self.assertRaises(ValueError):validate_review(raw,review,"editorial")
+        row["unresolved"]=[]
+        row["evidence"][0]["checked_day"]="2026-02-30"
+        with self.assertRaises(ValueError):validate_review(raw,review,"editorial")
+        row["evidence"][0]["checked_day"]="2026-12-10"
+        row["note"]="x"*1001
+        with self.assertRaises(ValueError):validate_review(raw,review,"editorial")
+        row["note"]="Independent evidence reviewed, scope bounded."
         row["checks"]["rights"]=False
         with self.assertRaises(ValueError):validate_review(raw,review,"editorial")
         row["decision"]="hold";self.assertEqual(validate_review(raw,review,"editorial")["counts"]["hold"],1)

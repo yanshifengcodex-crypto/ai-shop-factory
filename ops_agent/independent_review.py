@@ -2,6 +2,7 @@
 This is a review artifact gate, not authority to publish or mark factual claims true.
 """
 import hashlib,json,re
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -13,7 +14,7 @@ def require(ok,msg):
     if not ok:raise ValueError(msg)
 def https(url):
     try:
-        u=urlsplit(url);return u.scheme=="https" and bool(u.hostname) and not u.username and not u.password
+        u=urlsplit(url);return u.scheme=="https" and bool(u.hostname) and not u.username and not u.password and u.port is None
     except (ValueError,TypeError):return False
 
 def validate_review(raw,review,track):
@@ -30,16 +31,17 @@ def validate_review(raw,review,track):
     for x in rows:
         key=(x.get("kind"),x.get("index"));require(type(key[1]) is int and key in expected and key not in seen and x.get("item_sha256")==expected[key],"stale or duplicate item")
         seen.add(key);decision=x.get("decision");require(decision in counts,"invalid decision");counts[decision]+=1
-        note=x.get("note");require(isinstance(note,str) and 10<=len(note.strip())<=2000,"review rationale required")
+        note=x.get("note");require(isinstance(note,str) and 10<=len(note.strip()) and len(note)<=1000,"review rationale required")
         checks=x.get("checks");require(isinstance(checks,dict) and set(checks)==set(CHECKS) and all(type(v) is bool for v in checks.values()),"four explicit checks required")
         evidence=x.get("evidence");require(isinstance(evidence,list) and len(evidence)<=8,"invalid evidence")
         for e in evidence:
-            require(isinstance(e,dict) and https(e.get("url")) and isinstance(e.get("finding"),str) and 10<=len(e["finding"].strip())<=1000,"invalid source evidence")
+            require(isinstance(e,dict) and https(e.get("url")) and isinstance(e.get("finding"),str) and 10<=len(e["finding"].strip()) and len(e["finding"])<=1000,"invalid source evidence")
             require(isinstance(e.get("checked_day"),str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",e["checked_day"]),"missing check date")
+            date.fromisoformat(e["checked_day"])
         if decision=="recommend-approve":
             require(all(checks.values()) and len(evidence)>0,"approval missing evidence")
             require(key[0] not in ("collection","source"),"file and source rights need separate review")
-            require(not x.get("unresolved"),"unresolved approval")
+            require(isinstance(x.get("unresolved"),list) and not x["unresolved"],"unresolved approval")
     return {"state":"review-validated","counts":counts,"published":False,"note":"Structure and exact bytes verified; evidence truth and publication not certified."}
 
 if __name__=="__main__":

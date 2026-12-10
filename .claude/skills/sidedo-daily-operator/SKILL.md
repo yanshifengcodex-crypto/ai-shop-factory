@@ -98,3 +98,6 @@ V3.4 新资料与福利也执行深度知识挖掘与专业编辑合同中的六
 
 ## V3.7 单 Agent 夸克交付（2026-12-10）
 资料发现、原创生产、独立审核、公网发布、夸克网盘交付及经营复盘由现有多鱼每日任务统一编排。审核后读取 .claude/skills/sidedo-quark-delivery/SKILL.md 并按其执行条件推进；无需新增 Agent 或任务。仓库 Skill 不是 ChatGPT 已安装插件，ChatGPT 当前无夸克连接器，长期 OAuth 及 CLI 执行须依赖实际授权的持久执行环境；未就绪记录 blocked 并继续研究及站内交付。不声称已安装或已授权，不重复上传，不向公开仓库写私有授权及分享凭据。真实归因、绑定及收益独立验收。
+
+## V3.8 真实知识库存与实用性
+每轮先读 references/knowledge-backlog-contract.md 及 docs/ops-agent/research/knowledge-backlog/2026-12-10/index.json，按真实候选ID持续处理；不以旧浏览数量限制知识加工，不将索引直接发布。审核以用户能直接使用的具体产物和真实证据为先，拒绝泛泛建议。每轮必须记录实际阶段及产物映射；优先完整内容及合法实体文件。

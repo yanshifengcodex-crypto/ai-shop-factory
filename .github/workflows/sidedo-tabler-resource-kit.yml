@@ -1,0 +1,48 @@
+name: SideDo actual licensed SVG resource collection
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ops_agent/collect_tabler_kit.py'
+      - '.github/workflows/sidedo-tabler-resource-kit.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          repository: tabler/tabler-icons
+          ref: ee6275cfcf4b3b656d5615ec1f0916053fe626a5
+          path: upstream-tabler
+          persist-credentials: false
+          sparse-checkout: |
+            LICENSE
+            icons/outline
+      - name: Collect and validate real licensed files without executing upstream code
+        run: |
+          set -eu
+          target=docs/ops-agent/drive-bundles/tabler-freelance-web-kit-v1
+          mkdir -p "$RUNNER_TEMP/kit"
+          if [ -f "$target/receipt.json" ]; then
+            echo "Preserving existing successful collection"
+            python -m ops_agent.bundle build --manifest "$target/bundle.json" --output "$RUNNER_TEMP/kit/tabler-freelance-web-kit-v1.zip"
+            exit 0
+          fi
+          python -m ops_agent.collect_tabler_kit --upstream upstream-tabler --out "$target" --zip "$RUNNER_TEMP/kit/tabler-freelance-web-kit-v1.zip"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$target"
+          git commit -m "Collect verified twenty MIT SVG assets with offline preview"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabler-freelance-web-kit-v1
+          path: ${{ runner.temp }}/kit/
+          retention-days: 30

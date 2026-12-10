@@ -20,3 +20,6 @@ V3.3 先读 `.claude/skills/sidedo-daily-operator/references/deep-editorial-cont
 V3.4 新资料、福利同样执行 deep-editorial-contract.md 的六维评估及 resource_quality 专项检查。资料摘录必须出自真实 kit 内容、行动表或限制；福利摘录必须来自公开摘要或分行领取条件。未确认费用、资格、期限、权利或领取方式则 hold，不以篇幅或模板通过；推广和文件仍需专项授权与真实回执。
 ## V3.7 单 Agent 夸克交付（2026-12-10）
 资料发现、原创生产、独立审核、公网发布、夸克网盘交付及经营复盘由现有多鱼每日任务统一编排。审核后读取 .claude/skills/sidedo-quark-delivery/SKILL.md 并按其执行条件推进；无需新增 Agent 或任务。仓库 Skill 不是 ChatGPT 已安装插件，ChatGPT 当前无夸克连接器，长期 OAuth 及 CLI 执行须依赖实际授权的持久执行环境；未就绪记录 blocked 并继续研究及站内交付。不声称已安装或已授权，不重复上传，不向公开仓库写私有授权及分享凭据。真实归因、绑定及收益独立验收。
+
+## V3.8 用户实用性否决
+先读 ../sidedo-daily-operator/references/knowledge-backlog-contract.md。文章结构及六维评分通过并不证明有用。若读者离开只获得空白表格、泛化建议、自己去找/去试的任务，而无具体资源、经过整理的真实结果、完整可用样例或可复现操作，必须 hold 并要求补足。真实文件附件仍单独审核。优先历史薄内容原位修订。

@@ -41,7 +41,7 @@ async function loadRadarStamp(epoch){
   if(epoch!==loadEpoch)return;
   if(!d.enabled){radarStamp.textContent='自动同步暂未启用';return;}
   const prefix='每日北京时间 08:17 自动更新';
-  radarStamp.textContent=prefix+' · '+(d.synced?'最近成功同步：'+date(d.synced)+' · 本次同步 '+d.imported+' 项 · 累计库存 '+(d.stored??d.imported)+' 项'+(d.coverage==='partial-window'?'（历史条目未逐项复核）':''):'首次同步尚未完成')+(d.error?' · 最近同步失败，'+(d.synced?'暂展示上次成功数据':'将自动重试'):'');
+  radarStamp.textContent=prefix+' · '+(d.synced?'最近成功同步：'+date(d.synced)+' · 本次同步 '+d.imported+' 项 · 累计库存 '+(d.stored??d.imported)+' 项'+(d.coverage==='partial-window'?'（历史条目未逐项复核）':''):'首次同步尚未完成')+(Number.isSafeInteger(d.platform_entries)?' · 已识别平台入口 '+d.platform_entries+' 项 / 待确认 '+d.pending_entries+' 项':'')+(d.error?' · 最近同步失败，'+(d.synced?'暂展示上次成功数据':'将自动重试'):'');
  }catch{if(epoch===loadEpoch)radarStamp.textContent='更新时间暂不可用，请稍后重试';}
 }
 async function loadIdentity(){try{const d=await api('/api/customer/benefit-personal?include=1');identity='account';accountSaved=new Set(d.saved);marked=new Set(d.marked);unavailable=d.unavailable||[];personalActive=d.active||[]}catch(e){accountSaved.clear();marked.clear();unavailable=[];personalActive=[];identity=e.status===401?'guest':'error'}if($('accountNav'))$('accountNav').textContent=identity==='account'?'个人空间':'登录 / 注册';$('benefitIdentity').textContent=identity==='account'?'账号收藏与领取标记已同步':identity==='guest'?'访客模式：收藏仅保存在此设备':'暂无法确认账号状态，请重试后操作';$('benefitLogin').hidden=identity!=='guest';$('benefitMarked').disabled=identity!=='account';$('benefitRetry').hidden=identity!=='error';if(identity!=='account')$('benefitMarked').checked=false;}

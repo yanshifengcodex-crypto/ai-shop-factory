@@ -97,6 +97,8 @@ export async function readRadarCatalog(fetcher=fetch,now=Math.floor(Date.now()/1
 async function init(db){
  await db.prepare('CREATE TABLE IF NOT EXISTS sf_radar_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,fetched INTEGER NOT NULL,imported INTEGER NOT NULL,error TEXT NOT NULL)').run();
  await db.prepare('CREATE TABLE IF NOT EXISTS sf_radar_reset(revision INTEGER PRIMARY KEY,completed INTEGER NOT NULL,removed INTEGER NOT NULL,retained INTEGER NOT NULL)').run();
+ await db.prepare('CREATE TABLE IF NOT EXISTS sf_radar_arrivals(bid TEXT PRIMARY KEY,discovered INTEGER NOT NULL)').run();
+ await db.prepare('CREATE INDEX IF NOT EXISTS sf_radar_arrivals_time ON sf_radar_arrivals(discovered)').run();
 }
 
 export async function radarStatus(db){
@@ -105,11 +107,13 @@ export async function radarStatus(db){
  await initBenefits(db);
  const t=Math.floor(Date.now()/1000);
  const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND (instr(conditions,?)>0 OR instr(conditions,?)>0) THEN 1 ELSE 0 END),0) AS classified_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',t,'\n入口类型：platform\n','\n入口类型：reference\n',RADAR_ORIGIN).first();
+ const midnight=Math.floor((t+28800)/86400)*86400-28800;
+ const arrivals=await q(db,'SELECT COUNT(*) AS new_today FROM sf_radar_arrivals WHERE discovered>=? AND discovered<=?',midnight,t).first();
  const reset=await q(db,'SELECT completed,removed,retained FROM sf_radar_reset WHERE revision=?',RADAR_RESET_REVISION).first();
- return {reset_revision:RADAR_RESET_REVISION,reset_completed:reset?.completed??0,reset_removed:reset?.removed??0,reset_retained:reset?.retained??0,source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
+ return {new_today:arrivals.new_today,arrival_tracking_revision:1,reset_revision:RADAR_RESET_REVISION,reset_completed:reset?.completed??0,reset_removed:reset?.removed??0,reset_retained:reset?.retained??0,source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
 }
 
-// Asia/Shanghai day boundary and 08:17 target; throttle retries even on failure.
+// Hourly sync; keep the 15-minute attempt throttle even during the one-time reset.
 export function radarDue(state,now=Math.floor(Date.now()/1000)){
  if((state.attempt||0)>now-900)return false;
  if(!state.synced||state.reset_completed===0)return true;
@@ -142,6 +146,8 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
    tasks.push(q(db,"INSERT INTO sf_radar_reset VALUES(?,?,0,0) ON CONFLICT(revision) DO NOTHING",RADAR_RESET_REVISION,now));
    tasks.push(q(db,"DELETE FROM sf_benefits WHERE source=? AND id NOT IN (SELECT value FROM json_each(?))",RADAR_ORIGIN,ids));
   }else if(complete)tasks.push(q(db,"UPDATE sf_benefits SET active=0 WHERE source=? AND category IN ('ai','cloud','software')",RADAR_ORIGIN));
+  // Count genuinely new IDs before upsert; known old rows are not newly discovered.
+  tasks.push(q(db,"INSERT INTO sf_radar_arrivals(bid,discovered) SELECT value,? FROM json_each(?) WHERE NOT EXISTS (SELECT 1 FROM sf_benefits b WHERE b.id=json_each.value) ON CONFLICT(bid) DO NOTHING",now,ids));
   for(let i=0;i<rows.length;i+=20){
    tasks.push(q(db,`INSERT INTO sf_benefits(id,title,provider,summary,conditions,category,source,claim,promoted,expires,reviewed,active)
     SELECT json_extract(value,'$.id'),json_extract(value,'$.title'),json_extract(value,'$.provider'),

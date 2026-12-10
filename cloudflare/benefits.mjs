@@ -51,7 +51,7 @@ export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',c
  const channel=options.channel||'',tag=options.tag||'';
  if(!['','focus','ai','side'].includes(channel)||typeof tag!=='string'||tag.length>48)return json({error:'筛选参数无效'},400);
  const kind=options.kind||'',period=options.period||'',sort=options.sort||'',limit=options.limit==null||options.limit===''?200:Number(options.limit);
- if(typeof query!=='string'||query.length>100||category&&!categories.includes(category)||!['','free','conditional'].includes(kind)||!['','today','expiring'].includes(period)||!['','popular'].includes(sort)||!Number.isSafeInteger(limit)||limit<1||limit>200)return json({error:'筛选参数无效'},400);
+ if(typeof query!=='string'||query.length>100||category&&!categories.includes(category)||!['','free','conditional'].includes(kind)||!['','today','recent','expiring'].includes(period)||!['','popular'].includes(sort)||!Number.isSafeInteger(limit)||limit<1||limit>200)return json({error:'筛选参数无效'},400);
  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const where=["active=1","(expires IS NULL OR expires>?)","(?='' OR category=?)","(?='' OR source=?)"],args=[t,category,category,source,source];
  if(channel)where.push(channel==='ai'?"category='ai'":channel==='side'?"category IN ('cloud','software')":"category IN ('ai','cloud','software')");
@@ -59,6 +59,7 @@ export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',c
  for(const word of words){where.push("instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0");args.push(word)}
  if(kind){where.push('conditions LIKE ?');args.push(kind==='free'?'上游标为直接免费。%':'上游标为有条件免费。%')}
  if(period==='today'){const midnight=Math.floor((t+28800)/86400)*86400-28800;where.push('reviewed>=? AND reviewed<=?');args.push(midnight,t)}
+ if(period==='recent'){where.push('reviewed>=? AND reviewed<=?');args.push(t-86400,t)}
  if(period==='expiring'){where.push('expires IS NOT NULL AND expires<=?');args.push(t+7*86400)}
  let table='sf_benefits',select='*',order=period==='expiring'?'expires ASC,reviewed DESC,id':'reviewed DESC,id';
  if(sort==='popular'){

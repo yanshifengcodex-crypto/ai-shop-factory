@@ -1,6 +1,7 @@
 """Bounded, profile-driven source inventory, not a content publication engine."""
 import argparse,base64,hashlib,json,os,re
 from pathlib import Path
+from html.parser import HTMLParser
 from urllib.parse import quote
 from ops_agent.github_index import API,HEADERS,REPO,SHA,index_target,clean_url,read_json,sources
 from ops_agent.run import get_json
@@ -25,19 +26,46 @@ def list_items(doc,repo,path,sha):
         h=re.match(r"^(#{1,6})\s+(.+)",s)
         if h:
             k=len(h[1]);headings={i:v for i,v in headings.items() if i<k};headings[k]=h[2];continue
-        if not headings or any(v.casefold() in SKIP for v in headings.values()):continue
-        category=" / ".join(v for k,v in headings.items() if k>=2) or next(iter(headings.values()))
+        if not headings or list(headings.values())[-1].casefold() in SKIP:continue
+        category=" / ".join(v for k,v in headings.items() if k>=2 and v.casefold() not in SKIP) or next(iter(headings.values()))
         m=re.match(r"^(?:[-*+]|\d+\.)\s+(.+)",s)
-        if not m and not re.match(r"^[^\w\s]+\s+\[",s):continue
+        if not m and not s.startswith("|") and not re.match(r"^[^\w\s]+\s+\[",s):continue
         body=m[1] if m else s
         link=re.search(r"(?<!!)\[([^\]\n]+)\]\(([^\s)<>]+)\)",body)
         target=index_target(link[2],repo,path,sha) if link else None
         if target and target.rstrip("/").casefold()!=("https://github.com/"+repo).casefold():
             rows.append(candidate(repo,"index-link",target,category,title=link[1][:180],url=target,path=path,line=n))
         elif not link:
-            b=re.match(r"^\*\*(.+?)\*\*\s*[:：]",body)
+            b=re.match(r"^\*\*(.+?)\*\*\s*(?:[:：]|—|–| - )",body)
             if b:rows.append(candidate(repo,"idea",category+"\n"+b[1],category,title=b[1][:180],path=path,line=n))
     return rows
+
+class HTMLInventory(HTMLParser):
+    """Extract visible main-content table row names and card headings without executing HTML/JS."""
+    def __init__(self,repo,path):
+        super().__init__(convert_charrefs=True)
+        self.repo,self.path=repo,path;self.main=False;self.section="";self.heading="";self.capture=None;self.buf=[];self.in_row=False;self.first_cell=False;self.rows=[]
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if tag=="main":self.main=True
+        if not self.main:return
+        if tag=="section":self.section=attrs.get("id","");self.heading=self.section
+        if tag=="h2":self.capture="h2";self.buf=[]
+        if tag=="tr":self.in_row=True;self.first_cell=True
+        if tag=="td" and self.in_row and self.first_cell:self.capture="td";self.buf=[];self.first_cell=False
+        if tag=="h4":self.capture="h4";self.buf=[]
+    def handle_data(self,data):
+        if self.capture:self.buf.append(data)
+    def handle_endtag(self,tag):
+        if tag=="main":self.main=False
+        if tag=="tr":self.in_row=False
+        if tag!=self.capture:return
+        value=" ".join("".join(self.buf).split())[:180];self.capture=None
+        if tag=="h2":self.heading=value
+        elif value and self.section:self.rows.append(candidate(self.repo,"html-entry",self.path+"\n"+self.section+"\n"+value,self.heading or self.section,title=value,path=self.path,line=self.getpos()[0],section_anchor=self.section))
+
+def html_items(doc,repo,path):
+    p=HTMLInventory(repo,path);p.feed(doc);return p.rows
 
 def collect_depth(row,token="",request=get_json):
     repo=row["repo"]
@@ -55,7 +83,7 @@ def collect_depth(row,token="",request=get_json):
         return f["path"],b.decode()
     path,readme=doc("/readme")
     profile=row.get("depth_profile",{})
-    rows=list_items(readme,repo,path,rev);coverage={"readme":True,"tree":False,"manifests":[],"partial":[]}
+    rows=list_items(readme,repo,path,rev);coverage={"readme":True,"tree":False,"manifests":[],"html_pages":[],"partial":[]}
     prefixes=profile.get("chapter_dirs",[])
     if prefixes:
         tree=req("/git/trees/"+rev,{"recursive":"1"})
@@ -75,6 +103,13 @@ def collect_depth(row,token="",request=get_json):
                 cat=("AI / "+parts[2]) if "langchain" in p and len(parts)>3 else "core / "+("trigger-named" if n.lower().endswith("trigger.node.js") else "other")
                 rows.append(candidate(repo,"registered-node",p+"\n"+n,cat,path=p,title=parts[-1].replace(".node.js",""),registered_path=n))
         except (OSError,ValueError,KeyError,TypeError):coverage["partial"].append(p)
+    for p in profile.get("html_pages",[]):
+        try:
+            _,html=doc("/contents/"+quote(p,safe="/"));entries=html_items(html,repo,p)
+            if not entries:coverage["partial"].append("no-entries:"+p)
+            coverage["html_pages"].append(p);rows.extend(entries)
+        except (OSError,ValueError,KeyError,TypeError):coverage["partial"].append(p)
+    if not rows:coverage["partial"].append("no-supported-entries")
     # Prefer chapter identity over an equivalent README link. Do not infer semantic equivalence.
     unique={}
     for x in rows:

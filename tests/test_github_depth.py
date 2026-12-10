@@ -17,3 +17,12 @@ class DepthTests(unittest.TestCase):
         self.assertFalse(row["published"])
     def test_navigation_and_code_are_not_candidates(self):
         self.assertEqual(list_items("# x\n## Contents\n- [fake](https://example.org/fake)\n## Real\n```\n- [code](https://example.org/code)\n```","example/repo","README.md","b"*40),[])
+
+    def test_nested_contents_and_html_tables(self):
+        from ops_agent.github_depth import html_items
+        rows=list_items("# Table of Contents\n- [Nav](#abc)\n## Real\n- [Resource](https://example.org/docs)","example/repo","README.md","b"*40)
+        self.assertEqual(len(rows),1)
+        rows=list_items("# Repo\n## Contents\n### Real entries\n- **[Resource](https://example.org/docs)**","example/repo","README.md","b"*40)
+        self.assertEqual(len(rows),1)
+        rows=html_items('<nav>fake</nav><main><section id="x"><h2>Useful</h2><table><tr><th>Header</th></tr><tr><td><a>One</a></td><td>Detail</td></tr></table><h4>Two</h4></section></main>',"example/repo","projects.html")
+        self.assertEqual([x["title"] for x in rows],["One","Two"])

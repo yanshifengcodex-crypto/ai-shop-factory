@@ -84,7 +84,15 @@
       "topic": "副业导航",
       "priority": 2,
       "sections": [],
-      "cadence": "weekly"
+      "cadence": "weekly",
+      "depth_profile": {
+        "html_pages": [
+          "projects.html",
+          "legal.html",
+          "games.html",
+          "tools.html"
+        ]
+      }
     },
     {
       "repo": "xukeek/hackernews-side-projects",

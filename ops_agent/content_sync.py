@@ -179,6 +179,11 @@ def main():
     a=p.parse_args()
     today=datetime.now(ZoneInfo("Asia/Shanghai")).date()
     token=os.environ.get("SHOP_RESEARCH_TOKEN","")
+    if token and not 32<=len(token)<=256:
+        a.output.parent.mkdir(parents=True,exist_ok=True)
+        a.output.write_text(json.dumps({"records":[],"published":False,"configuration_error":"research-secret-length-invalid"})+"\n",encoding="utf-8")
+        print("Configuration error: SHOP_RESEARCH_TOKEN must contain 32 to 256 characters; no credential logged",flush=True)
+        return 1
     allow_oidc=bool(os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL") and os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
     # Fresh GitHub-signed identity is acquired per request; only retry rejected/unavailable
     # transport, not content conflicts. Deployment can lag behind the workflow.

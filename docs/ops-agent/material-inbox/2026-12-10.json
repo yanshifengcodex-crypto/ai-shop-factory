@@ -1,0 +1,247 @@
+{
+  "schema_version": 2,
+  "day": "2026-12-10",
+  "state": "review-required",
+  "published": false,
+  "sources": [
+    {
+      "title": "n8n Code 节点官方操作",
+      "url": "https://docs.n8n.io/build/code-in-n8n/using-the-code-node.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "12月10日读回：支持 JavaScript、逐项或全量执行；旧 Python Pyodide 在2.0移除。仅链接及原创示例，未运行n8n。"
+    },
+    {
+      "title": "n8n 软件许可",
+      "url": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
+      "kind": "other",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "12月10日 GitHub 读回 blob f85f59baa906530c26cee26e0c9ddd6bd5f86dbd；内部业务或个人用途等限制，不能默认商业再分发。"
+    },
+    {
+      "title": "We Work Remotely 岗位目录",
+      "url": "https://weworkremotely.com/",
+      "kind": "business",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "12月10日读回岗位分类、Contract筛选及不同地域限制；未核验具体雇主申请状态，不转载岗位。"
+    },
+    {
+      "title": "GitHub 学生资格说明",
+      "url": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "12月10日读回在读、个人账号、年龄及证明要求；学校邮箱条件不同，未申请。"
+    },
+    {
+      "title": "GitHub 学生开发资源目录",
+      "url": "https://education.github.com/pack",
+      "kind": "tool",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "12月10日读回教育资源及合作权益目录；具体权益、期限、地区、费用、商用资格分别核验。"
+    }
+  ],
+  "materials": [
+    {
+      "id": "8c5c1468-9301-4fa7-a214-0f41ebbc7a51",
+      "kind": "original-kit",
+      "state": "review-required",
+      "published": false,
+      "sources": [
+        "https://docs.n8n.io/build/code-in-n8n/using-the-code-node.md",
+        "https://github.com/n8n-io/n8n/blob/master/LICENSE.md"
+      ],
+      "kit": {
+        "title": "n8n 咨询自动分流：三节点实操练习（未实测）",
+        "summary": "用虚构咨询建立本地分类工作流，输出报价、售后、人工复核三类结果。无需模型API；文档核验，尚未运行n8n。",
+        "sections": [
+          {
+            "heading": "任务与准备",
+            "body": "适合自动化新人。使用已有合法n8n环境，不新购服务；新建 Manual Trigger → Code → Code。两段Code均选 JavaScript、Run Once for All Items。预计30分钟。"
+          },
+          {
+            "heading": "输入节点",
+            "body": "第一段Code粘贴：\nreturn [{json:{id:'A01',text:'海报报价'}},{json:{id:'A02',text:'文件打不开'}},{json:{id:'A03',text:'报价后文件打不开'}},{json:{id:'A04',text:''}}];\n这些是虚构输入，不含个人信息。"
+          },
+          {
+            "heading": "分类节点",
+            "body": "第二段Code粘贴：\nreturn $input.all().map((item,i)=>{const t=String(item.json.text??'');const q=t.includes('报价');const a=t.includes('打不开');return {json:{id:item.json.id,category:q&&!a?'报价':a&&!q?'售后':'人工复核'},pairedItem:{item:i}};});\n规则冲突或空文本交给人工。"
+          },
+          {
+            "heading": "预期输出与验收",
+            "body": "A01=报价，A02=售后，A03/A04=人工复核。手动运行后检查4条输出、ID不丢失、无外部请求。再加入一条不含关键词的输入，预期人工复核。记录实际结果，不把预期写成已通过。"
+          },
+          {
+            "heading": "失败处理",
+            "body": "若节点报错，检查执行模式、语言、输入是否为 items 数组；若缺失ID，回到输入节点修复。不要连接真实客户邮箱、Webhook或自动发信。"
+          },
+          {
+            "heading": "需求与交付",
+            "body": "交付规则说明、虚构输入、输出截图及异常清单。仅在客户同意后验证是否确有重复分类需求；报价按工时×自定费率+实际成本，先小范围验收。n8n许可不等于收费托管或软件再分发授权。"
+          }
+        ],
+        "rows": [
+          [
+            "准备",
+            "创建三个节点",
+            "待试做",
+            "已有合法环境"
+          ],
+          [
+            "输入",
+            "粘贴四条虚构咨询",
+            "待试做",
+            "无真实客户"
+          ],
+          [
+            "分类",
+            "运行第二段Code",
+            "待试做",
+            "核对四条"
+          ],
+          [
+            "验收",
+            "记录实际输出及异常",
+            "待试做",
+            "不自动发送"
+          ]
+        ],
+        "limitations": "未实际运行n8n；不提供第三方软件或模板附件。现有资源包未核验网盘授权；仅站内原创代码，真实客户需求及收入未验证。"
+      }
+    },
+    {
+      "id": "5b992d84-77b3-4d39-8ad6-8f22d53ce411",
+      "kind": "original-kit",
+      "state": "review-required",
+      "published": false,
+      "sources": [
+        "https://weworkremotely.com/"
+      ],
+      "kit": {
+        "title": "远程副业机会筛选与报价准备表（未实测）",
+        "summary": "从公开岗位目录筛选合同型工作，避免把远程等同于不限地域或兼职。只做本地筛选练习，不投递。",
+        "sections": [
+          {
+            "heading": "入口与目标",
+            "body": "打开 We Work Remotely，按技能类别和 Contract 筛选；目录存在地区限制及全职岗位，不能把所有结果当兼职。预计30分钟。"
+          },
+          {
+            "heading": "核对原始需求",
+            "body": "挑选最多5项，打开雇主官网确认职位、日期、地区、工时、申请渠道及是否收费。无法确认则标待核实；不采集个人信息或批量投递。"
+          },
+          {
+            "heading": "可复制表",
+            "body": "字段：岗位URL,核验日期,地区,工时,技能,交付物,预算,费用,状态,下一步。只记录必要公开信息，不复制整份职位描述。"
+          },
+          {
+            "heading": "虚构示例",
+            "body": "样例A：每周5小时、允许所在地区、交付2张图、预算未知→待核实；样例B：仅限加拿大、自己不符合→停止；样例C：要求先交押金→拒绝。均非实际招聘。"
+          },
+          {
+            "heading": "报价与停止",
+            "body": "若雇主确认接受项目报价，先估算沟通、制作、修改工时及实际费用；例如虚构4小时×100元+20元成本=420元，仅计算示例。不要承诺成交。遇预付押金、身份不符、要求绕开平台规则则停止。"
+          },
+          {
+            "heading": "验收",
+            "body": "至少完成一条真实雇主原页核对，能明确是否值得申请；没有合格项也算筛选结果。实际申请由用户决定，未发送任何简历。"
+          }
+        ],
+        "rows": [
+          [
+            "筛选",
+            "选Contract与技能",
+            "待试做",
+            "最多5项"
+          ],
+          [
+            "核验",
+            "打开雇主官网",
+            "待试做",
+            "地域与日期"
+          ],
+          [
+            "报价",
+            "计算工时及成本",
+            "待试做",
+            "非市场报价"
+          ],
+          [
+            "决策",
+            "记录继续或停止",
+            "待试做",
+            "不自动投递"
+          ]
+        ],
+        "limitations": "只核验目录功能和公开展示，未核实具体岗位、雇主、真实需求或成交；部分平台功能可能收费，不购买。"
+      }
+    },
+    {
+      "id": "37ad12bf-83c5-4c5e-bb85-95a4ad5c6802",
+      "kind": "original-kit",
+      "state": "review-required",
+      "published": false,
+      "sources": [
+        "https://education.github.com/pack",
+        "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student"
+      ],
+      "kit": {
+        "title": "学生开发者免费资源资格与领取检查表",
+        "summary": "帮助在读学生判断教育权益资格，避免误用学生证明或把学习权益当作商业许可。",
+        "sections": [
+          {
+            "heading": "资格",
+            "body": "核对官方要求：当前在授予学历或文凭的项目就读、可提供在读证明、个人GitHub账号、至少13岁。"
+          },
+          {
+            "heading": "官方入口",
+            "body": "打开 education.github.com/pack，再进入官方申请；学校要求学术邮箱时在官方账户验证。仅本人提交必要证明，不上传到多鱼。"
+          },
+          {
+            "heading": "选工具",
+            "body": "审批后从目录选一个真实学习项目所需工具，逐项记录期限、地区、绑卡、续费及商业许可；条件不清先不领取。"
+          },
+          {
+            "heading": "虚构样例",
+            "body": "A：在读且有证明→可进一步核对；B：已毕业无当前在读证明→停止；C：已获教育权益但客户商用许可不明→只学习。"
+          },
+          {
+            "heading": "验收",
+            "body": "完成资格判断与一个权益的费用/期限记录；用自制材料完成学习练习。没有获批就保留待办，不承诺审批时长。"
+          }
+        ],
+        "rows": [
+          [
+            "资格",
+            "核对在读及年龄",
+            "待核实",
+            "本人判断"
+          ],
+          [
+            "申请",
+            "官方入口自行申请",
+            "待授权",
+            "不代办"
+          ],
+          [
+            "权益",
+            "逐项核对费用和许可",
+            "待核实",
+            "不自动付费"
+          ],
+          [
+            "练习",
+            "使用自制测试材料",
+            "待试做",
+            "不含隐私"
+          ]
+        ],
+        "limitations": "未申请、未验证实际权益；合作项目可能变化，地区、绑卡、续期及商用须逐项确认。无推广链接或收益证据。"
+      }
+    }
+  ],
+  "collections": []
+}

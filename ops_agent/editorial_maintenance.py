@@ -62,5 +62,7 @@ def main():
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"state":report["state"],"revisions":rows,"counts":report["counts"]},ensure_ascii=False),flush=True)
+    # Public article IDs, version fingerprints and structural flags only; no credentials or private data.
+    print("PUBLIC EDITORIAL INVENTORY "+json.dumps(audit,ensure_ascii=False),flush=True)
     return int(report["state"]!="verified")
 if __name__=="__main__":raise SystemExit(main())

@@ -7,6 +7,21 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 CHECKS=("source","claims","rights","quality")
+EDITORIAL_QUALITY=("title_match","reader_value","actionability","evidence_boundary","attachment_fit")
+ROLES={"guide":("context","steps","example","verification"),"opportunity":("context","customer","offer","validation"),"case":("context","process","evidence","lesson"),"resource":("context","contents","usage","verification")}
+OPTIONAL_ROLES=("cost","risk","alternatives","faq","delivery","limitations")
+
+def validate_editorial_quality(item,row):
+    d=item.get("detail") or {};sections=d.get("sections");required=ROLES.get(item.get("category"))
+    require(d.get("version")==2 and required and isinstance(sections,list) and 4<=len(sections)<=10,"quality structure required")
+    require(all(isinstance(x.get("heading"),str) and 3<=len(x["heading"].strip())<=90 and isinstance(x.get("body"),str) and 40<=len(x["body"].strip())<=2200 and x.get("role") in (*required,*OPTIONAL_ROLES) for x in sections),"section invalid")
+    require(sum(len(x["body"].strip()) for x in sections)>=600 and set(required)<={x["role"] for x in sections} and len({x["heading"].strip() for x in sections})==len(sections) and len({re.sub(r"\s+","",x["body"]) for x in sections})==len(sections),"missing or repeated content")
+    kits=d.get("related_kits");notes=d.get("attachment_notes")
+    require(isinstance(kits,list) and len(kits)<=3 and len(set(kits))==len(kits) and all(isinstance(x,str) and re.fullmatch(r"[a-f0-9-]{36}",x) for x in kits),"invalid kits")
+    require(isinstance(notes,list) and len(notes)==len(kits) and {x.get("id") for x in notes}==set(kits) and all(isinstance(x.get("purpose"),str) and 15<=len(x["purpose"].strip())<=300 for x in notes),"attachment purpose required")
+    c=row.get("editorial_quality")
+    require(isinstance(c,dict) and set(c)==set(EDITORIAL_QUALITY) and all(v is True for v in c.values()),"editorial quality approval required")
+
 
 def sha(raw):return hashlib.sha256(raw).hexdigest()
 def digest_item(item):return sha(json.dumps(item,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode())
@@ -43,6 +58,7 @@ def validate_review(raw,review,track):
             require(all(checks.values()) and len(evidence)>0,"approval missing evidence")
             require(key[0] not in ("collection","source"),"file and source rights need separate review")
             require(isinstance(x.get("unresolved"),list) and not x["unresolved"],"unresolved approval")
+            if key[0]=="editorial" and pack.get("content_quality_version")==2:validate_editorial_quality(groups["editorial"][key[1]],x)
     return {"state":"review-validated","counts":counts,"published":False,"note":"Structure and exact bytes verified; evidence truth and publication not certified."}
 
 if __name__=="__main__":

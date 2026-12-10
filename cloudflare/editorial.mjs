@@ -18,9 +18,28 @@ export function validateEditorial(d){
 // to already approved resource pages, not external URLs or fabricated share links.
 export function validateEditorialDetail(d){
  if(!d||typeof d!=='object'||!Array.isArray(d.sections)||d.sections.length<3||d.sections.length>10||!Array.isArray(d.related_kits)||d.related_kits.length>3||!d.related_kits.every(x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x))||new Set(d.related_kits).size!==d.related_kits.length)throw Error('invalid article detail');
- const sections=d.sections.map(x=>({heading:field(x.heading,90,3),body:field(x.body,2200,40)}));
+ const sections=d.sections.map(x=>({heading:field(x.heading,90,3),body:field(x.body,2200,40),...(d.version===2?{role:field(x.role,32)}:{})}));
  if(sections.reduce((n,x)=>n+x.body.length,0)<400||new Set(sections.map(x=>x.heading)).size!==sections.length)throw Error('insufficient article detail');
- return {sections,related_kits:d.related_kits};
+ return {sections,related_kits:d.related_kits,...(d.version===2?{version:2,attachment_notes:d.attachment_notes.map(x=>({id:x.id,purpose:field(x.purpose,300,15)}))}:{})};
+}
+// V2 defines the purpose of each section, not a fixed headline or prose template.
+const sectionRoles={
+ guide:['context','steps','example','verification'],
+ opportunity:['context','customer','offer','validation'],
+ case:['context','process','evidence','lesson'],
+ resource:['context','contents','usage','verification']
+};
+const optionalRoles=['cost','risk','alternatives','faq','delivery','limitations'];
+export const editorialQualityChecks=['title_match','reader_value','actionability','evidence_boundary','attachment_fit'];
+export function validateEditorialQuality(item,review=null){
+ const d=item?.detail,normalized=validateEditorialDetail(d),required=sectionRoles[item.category];
+ if(!required||d.version!==2||normalized.sections.length<4||normalized.sections.reduce((n,x)=>n+x.body.length,0)<600)throw Error('quality-incomplete');
+ const roles=d.sections.map(x=>x.role);
+ if(!roles.every(x=>required.includes(x)||optionalRoles.includes(x))||!required.every(x=>roles.includes(x)))throw Error('missing content roles');
+ if(new Set(normalized.sections.map(x=>x.body.replace(/\s+/g,''))).size!==normalized.sections.length)throw Error('repeated content');
+ if(!Array.isArray(d.attachment_notes)||d.attachment_notes.length!==normalized.related_kits.length||new Set(d.attachment_notes.map(x=>x.id)).size!==normalized.related_kits.length||!d.attachment_notes.every(x=>normalized.related_kits.includes(x.id)&&typeof x.purpose==='string'&&x.purpose.trim().length>=15&&x.purpose.length<=300))throw Error('attachment purpose required');
+ if(review){const c=review.editorial_quality;if(!c||Object.keys(c).length!==editorialQualityChecks.length||!editorialQualityChecks.every(k=>c[k]===true))throw Error('content quality not approved')}
+ return normalized;
 }
 export async function initEditorialDetail(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_details(id TEXT PRIMARY KEY REFERENCES sf_editorial(id),content TEXT NOT NULL,review_id TEXT NOT NULL)").run()}
 export async function publicEditorialDetail(db,id,json){
@@ -33,8 +52,8 @@ export async function publicEditorialDetail(db,id,json){
 
  const attachments=[];
  // Resolve only actual currently published kits, preserving the existing claim and drive rules.
- if(detail)for(const kit of detail.related_kits){try{const g=await q(db,"SELECT id,title,summary FROM sf_goods WHERE id=? AND state='published'",kit).first();if(g)attachments.push(g)}catch{}}
- return json({article,detail:detail?{sections:detail.sections}:null,attachments});
+ if(detail)for(const kit of detail.related_kits){try{const g=await q(db,"SELECT id,title,summary FROM sf_goods WHERE id=? AND state='published'",kit).first();if(g)attachments.push({...g,...(detail.attachment_notes?{purpose:detail.attachment_notes.find(x=>x.id===kit)?.purpose||''}:{})})}catch{}}
+ return json({article,detail:detail?{sections:detail.sections,...(detail.version===2?{version:2}:{})}:null,attachments});
 }
 export async function initEditorial(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial(id TEXT PRIMARY KEY,category TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,action TEXT NOT NULL,risk TEXT NOT NULL,source TEXT NOT NULL,source_label TEXT NOT NULL,day TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,published INTEGER,UNIQUE(source,title))").run();

@@ -1,6 +1,6 @@
 // Fixed-repository inbox: GitHub writers can submit drafts, never publish.
 // No credentials in content, no arbitrary URLs or external code execution.
-import {initEditorial,validateEditorial,validateEditorialDetail} from './editorial.mjs';
+import {initEditorial,validateEditorial,validateEditorialDetail,validateEditorialQuality} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {initBenefitDrafts,normalizeBenefitDraft} from './benefits.mjs';
 // Hourly during the Beijing 08:37–23:37 window; completed receipts skip network reads.
@@ -29,6 +29,7 @@ export function validateInbox(d,day,now=Date.now()){
   if(x.state!=='review-required'||x.published!==false||x.verified_revenue!==null)throw Error('invalid-editorial-state');
   safeLink(x.source);
   if(x.detail!==undefined)validateEditorialDetail(x.detail);
+  if(d.content_quality_version===2)validateEditorialQuality(x);
   return validateEditorial({...x,day,source_label:'多鱼 Skill · 待核验'});
  });
  const benefits=d.benefits.map(x=>{

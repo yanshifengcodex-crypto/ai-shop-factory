@@ -27,7 +27,7 @@
    else{const part=make('section',undefined,'sf-reading-section');part.append(make('h3','实操与下一步'),make('p',row.action),make('small','本文为短手记，尚未扩充为长篇教程。','sf-status'));host.append(part)}
    const risk=make('section',undefined,'sf-reading-section sf-reading-risk');risk.append(make('h3','适用条件与风险'),make('p',row.risk));host.append(risk);
    const files=make('section',undefined,'sf-reading-section sf-reading-attachments');files.append(make('h3','配套资料与附件'));
-   if(d.attachments?.length){for(const item of d.attachments){if(!/^[a-f0-9-]{36}$/.test(item.id))continue;const link=make('a','查看资料与领取附件 →');link.href='/p/'+encodeURIComponent(item.id);const entry=make('div',undefined,'sf-reading-file');entry.append(make('strong',item.title),make('p',item.summary),link);files.append(entry)}}
+   if(d.attachments?.length){for(const item of d.attachments){if(!/^[a-f0-9-]{36}$/.test(item.id))continue;const link=make('a','查看资料与领取附件 →');link.href='/p/'+encodeURIComponent(item.id);const entry=make('div',undefined,'sf-reading-file');entry.append(make('strong',item.title),make('p',item.summary));if(item.purpose)entry.append(make('p','配套用途：'+item.purpose));entry.append(link);files.append(entry)}}
    else files.append(make('p','本文暂无已审核的配套附件；正文可以直接阅读。','sf-status'));
    host.append(files);
   }catch{host.replaceChildren(make('p','完整文章暂时无法读取，以下为已发布的摘要和实操说明。','sf-status'),make('p',row.action),make('p',row.risk));const b=make('button','重新读取','secondary');b.type='button';b.onclick=()=>readDetail(row,host);host.append(b)}

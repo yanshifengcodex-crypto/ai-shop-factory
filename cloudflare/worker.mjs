@@ -141,7 +141,7 @@ export default {async fetch(req,env){
   if(path==='/api/review/content'){
    if(!env.DB||!await independentReviewAuth(req,env))return json({error:'未授权独立审核发布'},401);
    if(req.method!=='POST')return json({error:'仅支持审核提交'},405);
-   try{return await independentReviewBatch(env.DB,JSON.parse(await readResearchRaw(req,196608)),json)}catch{return json({error:'独立审核提交失败'},400)}
+   try{return await independentReviewBatch(env.DB,JSON.parse(await readResearchRaw(req,196608)),json,Date.now(),env.SHOP_CONTENT_QUALITY_V2==='1')}catch{return json({error:'独立审核提交失败'},400)}
   }
   if(path.startsWith('/api/research/')){
    const manifest=req.method==='POST'&&['/api/research/inbox','/api/research/material-inbox'].includes(path);

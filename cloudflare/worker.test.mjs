@@ -1656,3 +1656,16 @@ test('independent benefit release requires official exact evidence and no unreso
   const pub=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();assert.equal(pub.items.length,1);assert.equal(pub.items[0].promoted,0);
  }finally{DB.close()}
 });
+
+test('general editorial quality supports four categories and rejects incomplete roles or repeated paragraphs',async()=>{
+ const {validateEditorialQuality,editorialQualityChecks}=await import('./editorial.mjs');
+ const groups={guide:['context','steps','example','verification'],opportunity:['context','customer','offer','validation'],case:['context','process','evidence','lesson'],resource:['context','contents','usage','verification']};
+ for(const [category,roles] of Object.entries(groups)){
+  const detail={version:2,sections:roles.map(role=>({heading:'Synthetic '+role,role,body:('Synthetic role '+role+' test; not real content. ').repeat(6)})),related_kits:[],attachment_notes:[]};
+  const review={editorial_quality:Object.fromEntries(editorialQualityChecks.map(k=>[k,true]))};
+  assert.equal(validateEditorialQuality({category,detail},review).sections.length,4);
+  assert.throws(()=>validateEditorialQuality({category,detail:{...detail,sections:detail.sections.map((x,i)=>i?x:{...x,role:'risk'})}},review));
+  assert.throws(()=>validateEditorialQuality({category,detail:{...detail,sections:detail.sections.map(x=>({...x,body:detail.sections[0].body}))}},review));
+  assert.throws(()=>validateEditorialQuality({category,detail},{editorial_quality:{...review.editorial_quality,title_match:false}}));
+ }
+});

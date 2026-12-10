@@ -22,3 +22,16 @@ class IndependentReviewTests(unittest.TestCase):
         row["decision"]="hold";self.assertEqual(validate_review(raw,review,"editorial")["counts"]["hold"],1)
         review["items"]=[]
         with self.assertRaises(ValueError):validate_review(raw,review,"editorial")
+
+    def test_general_editorial_types_and_quality(self):
+        from ops_agent.independent_review import validate_editorial_quality,ROLES,EDITORIAL_QUALITY
+        for category,roles in ROLES.items():
+            with self.subTest(category=category):
+                item={"category":category,"detail":{"version":2,"sections":[{"heading":"Section "+role,"role":role,"body":("Synthetic local test of role "+role+"; no real article. ")*5} for role in roles],"related_kits":[],"attachment_notes":[]}}
+                row={"editorial_quality":dict.fromkeys(EDITORIAL_QUALITY,True)}
+                validate_editorial_quality(item,row)
+                item["detail"]["sections"][0]["role"]="risk"
+                with self.assertRaises(ValueError):validate_editorial_quality(item,row)
+                item["detail"]["sections"][0]["role"]=roles[0]
+                row["editorial_quality"]["title_match"]=False
+                with self.assertRaises(ValueError):validate_editorial_quality(item,row)

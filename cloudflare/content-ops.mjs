@@ -1,5 +1,5 @@
 // Operator-only exact-snapshot batch review. No research token or public write capability.
-import {initEditorial,validateEditorial,validateEditorialDetail,initEditorialDetail} from './editorial.mjs';
+import {initEditorial,validateEditorial,validateEditorialDetail,validateEditorialQuality,initEditorialDetail} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
 import {validateInbox,validEditorialBatch,initEditorialBatches} from './skill-inbox.mjs';
@@ -95,7 +95,7 @@ export async function independentReviewAuth(req,env){
 const shaText=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
 const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);
 const safeEvidence=e=>{try{const u=new URL(e.url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&typeof e.finding==='string'&&e.finding.trim().length>=10&&e.finding.length<=1000&&/^\d{4}-\d{2}-\d{2}$/.test(e.checked_day)}catch{return false}};
-export async function independentReviewBatch(db,d,json,now=Date.now()){
+export async function independentReviewBatch(db,d,json,now=Date.now(),requireQuality=false){
  const raw=d?.manifest,review=d?.review,track=review?.track,day=review?.day;
  if(typeof raw!=='string'||new TextEncoder().encode(raw).length>65536||!['editorial','material'].includes(track)||!materialRecoveryDays(now).includes(day)||review.schema_version!==1||review.reviewer_role!=='independent-reviewer'||review.published!==false||review.manifest_sha256!==await shaText(raw)||!Array.isArray(review.items))return json({error:'审核包身份、日期或原字节不匹配'},400);
  let original,pack;try{original=JSON.parse(raw);pack=track==='editorial'?validateInbox(original,day,now):validateMaterialInbox(original,day)}catch{return json({error:'清单无效'},400)}
@@ -135,6 +135,11 @@ export async function independentReviewBatch(db,d,json,now=Date.now()){
   if(prior){results.push({...key,id:prior.item_id,state:'already-published',public_id:prior.public_id,review_id:prior.id});continue}
   let r,id;
   if(x.kind==='editorial'){
+   const originalItem=expected.get('editorial:'+x.index);
+   if(original.content_quality_version===2||requireQuality&&day>='2026-12-11'){
+    try{if(original.content_quality_version!==2)throw Error('quality version required');validateEditorialQuality(originalItem,x)}catch{results.push({...key,state:'content-quality-required'});continue}
+   }
+   if(originalItem.detail){const detail=validateEditorialDetail(originalItem.detail);let valid=true;for(const kid of detail.related_kits){if(!await q(db,"SELECT id FROM sf_goods WHERE id=? AND state='published'",kid).first()){valid=false;break}}if(!valid){results.push({...key,state:'attachment-not-public'});continue}}
    const e=pack.editorial[x.index];if(!x.evidence.some(v=>v.url===e.source)){results.push({...key,state:'missing-original-source-evidence'});continue}
    r=await q(db,"SELECT id,category,title,summary,action,risk,source,source_label,day,state FROM sf_editorial WHERE source=? AND title=? AND state='draft'",e.source,e.title).first();
    if(!r||!fields.every(k=>r[k]===e[k])){results.push({...key,state:'stale-or-ineligible'});continue}id=r.id;

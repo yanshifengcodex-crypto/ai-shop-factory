@@ -4,6 +4,8 @@ import {adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {importCollection,initLibrary} from './library.mjs';
 import {adminGoods} from './goods.mjs';
 import {saveBenefitDraft} from './benefits.mjs';
+import {importInbox} from './skill-inbox.mjs';
+import {importMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 export async function researchAuth(req,env){
  const secret=env.SHOP_RESEARCH_TOKEN;
@@ -12,12 +14,23 @@ export async function researchAuth(req,env){
  const enc=new TextEncoder(),a=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(secret))),b=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(supplied.slice(7))));
  let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0;
 }
-export async function researchBody(req){
- if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||'')||Number(req.headers.get('Content-Length')||0)>32768)throw Error('invalid research body');
+async function readResearchRaw(req,limit=32768){
+ if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||'')||Number(req.headers.get('Content-Length')||0)>limit)throw Error('invalid research body');
  const reader=req.body?.getReader();if(!reader)throw Error('missing body');const chunks=[];let size=0;
- try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>32768)throw Error('body limit');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
+ try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit)throw Error('body limit');chunks.push(value)}}finally{await reader.cancel().catch(()=>{})}
  const bytes=new Uint8Array(size);let pos=0;for(const c of chunks){bytes.set(c,pos);pos+=c.length}
- const d=JSON.parse(new TextDecoder().decode(bytes));if(!d||typeof d!=='object'||Array.isArray(d))throw Error('invalid json');return d;
+ return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);
+}
+export async function researchBody(req){const d=JSON.parse(await readResearchRaw(req));if(!d||typeof d!=='object'||Array.isArray(d))throw Error('invalid json');return d;}
+// Exact manifest bytes are shared by the direct transport and fixed GitHub fallback.
+// The existing importers perform validation, deduplication and database readback; no approval capability.
+export async function ingestResearchManifest(db,req,track,json,now=Date.now()){
+ const raw=await readResearchRaw(req,65536),pack=JSON.parse(raw),day=pack?.day;
+ if(typeof day!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!materialRecoveryDays(now).includes(day)||track==='editorial'&&!materialRecoveryDays(now).slice(0,2).includes(day))return json({error:'日期超出允许同步范围'},400);
+ const r=track==='editorial'?await importInbox(db,day,raw,now):await importMaterialInbox(db,day,raw,now);
+ const ok=['stored-draft','no-qualified-content'].includes(r.state),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');
+ const counts=Object.fromEntries((track==='editorial'?['editorial','benefits','materials','skipped']:['sources','materials','awaiting_files','skipped']).filter(k=>Number.isInteger(r[k])).map(k=>[k,r[k]]));
+ return json({track,day,state:r.state,...counts,duplicate:r.duplicate===true,request_sha256:digest,database_verified:ok,published:false},ok?200:r.state==='invalid-manifest'?400:409);
 }
 export async function ingestResearch(db,path,d,json){
  if(path==='/api/research/feedback')return json(await editorialFeedbackSummary(db));

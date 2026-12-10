@@ -39,3 +39,35 @@
  $('editorialImport').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;try{const file=f.elements.file.files[0];if(!file||file.size>30000)throw Error('请选择30KB以内的研究 JSON 文件');await api('/import',JSON.parse(await file.text()));f.reset();await load();msg.textContent='研究候选已导入待审。'}catch(err){msg.textContent=err.message}finally{b.disabled=false}};
  load();
 })();
+
+// Unified batch workspace; selection is never automatic, each approval needs explicit evidence.
+(()=>{
+ const $=id=>document.getElementById(id),root=$('contentBatchRows');if(!root)return;
+ const msg=$('contentBatchStatus'),publish=$('contentBatchPublish'),load=$('contentBatchLoad');
+ const n=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
+ let current=[];
+ const check=(text)=>{const l=n('label'),input=n('input');input.type='checkbox';l.append(input,document.createTextNode(' '+text));return {l,input}};
+ async function api(path,data){const r=await fetch('/api/admin/content/'+path,data===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'审核请求失败');return j}
+ function update(){const selected=current.filter(x=>x.selected.checked);publish.disabled=selected.length<1||selected.length>15||selected.some(x=>!x.flags.every(f=>f.input.checked)||x.note.value.trim().length<10||!x.missing.every(f=>f.input.checked));publish.textContent='发布 '+selected.length+' 条已逐项核验内容（最多15）'}
+ function show(row){
+  const c=n('div');c.className='entry-row';const v=row.data,selected=check('选中此条');c.append(n('h3',({editorial:'文章 / 想法',material:'原创资料',benefit:'福利'})[row.kind]+' · '+v.title),selected.l,n('p',v.summary));
+  if(row.kind==='editorial')c.append(n('p',v.action),n('p',v.risk),n('p',v.day+' · '+v.source_label));
+  if(row.kind==='material'){c.append(n('p','版本 '+v.version+' · '+v.basis));for(const s of v.kit.sections)c.append(n('h4',s.heading),n('p',s.body));for(const r of v.kit.rows)c.append(n('p',r.join(' / ')));c.append(n('p',v.kit.limitations))}
+  if(row.kind==='benefit')c.append(n('p',v.conditions),n('p','领取入口：'+v.claim),n('p','期限：'+(v.expires?new Date(v.expires*1000).toISOString():'未注明，以官方为准')));
+  for(const url of [...new Set([v.source,...(v.evidence||[])].filter(Boolean))]){try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)continue;const a=n('a','原始来源 ↗ '+u.hostname);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';c.append(a,n('p',''))}catch{}}
+  const labels=['核对来源与日期','核对事实、需求假设及权益条件','核对原创性、权利与隐私','核对实用性、风险与交付质量'];
+  const flags=labels.map(check);for(const f of flags)c.append(f.l);
+  const missing=(v.missing||[]).map(s=>({...check('已解决：'+s),value:s}));for(const f of missing)c.append(f.l);
+  const label=n('label','此条审核依据（至少10字，不能虚构测试）'),note=n('textarea');note.maxLength=1000;note.rows=3;label.append(note);c.append(label);
+  for(const x of [selected,...flags,...missing])x.input.addEventListener('change',update);note.addEventListener('input',update);
+  current.push({row,selected:selected.input,flags,missing,note});return c
+ }
+ async function refresh(){load.disabled=true;publish.disabled=true;try{const d=await api('queue');current=[];root.replaceChildren(...d.items.map(show));msg.textContent='待审 '+d.items.length+' 条（每类最多50）；最近批量审核回执 '+d.receipts.length+' 条。';update()}catch(e){current=[];root.replaceChildren();msg.textContent=e.message}finally{load.disabled=false}}
+ load.onclick=refresh;
+ $('contentBatchForm').onsubmit=async e=>{e.preventDefault();update();if(publish.disabled)return;
+  const items=current.filter(x=>x.selected.checked).map(x=>({kind:x.row.kind,id:x.row.id,snapshot:x.row.snapshot,note:x.note.value,checks:Object.fromEntries(['source','claims','rights','quality'].map((k,i)=>[k,x.flags[i].input.checked])),resolved:x.missing.filter(f=>f.input.checked).map(f=>f.value)}));
+  if(!confirm('确认仅发布这 '+items.length+' 条已经逐项审核的具体版本？'))return;
+  publish.disabled=true;load.disabled=true;
+  try{const r=await api('review',{confirm:true,items});await refresh();msg.textContent='数据库发布 '+r.published+' / '+r.requested+' 条。'+r.results.filter(x=>x.state!=='published').map(x=>x.kind+' '+x.id+'：'+x.state).join('；')+'；请再核对用户端。'}catch(err){msg.textContent=err.message;update()}finally{load.disabled=false}
+ };
+})();

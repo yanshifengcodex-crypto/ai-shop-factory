@@ -1508,3 +1508,45 @@ test('scaled daily inbox accepts fifteen editorials and five benefit drafts but 
   assert.equal((await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items.length,0);
  }finally{DB.close()}
 });
+
+// End-to-end scoped exact-byte ingestion and separate operator approval against SQLite/D1 adapter.
+test('direct content manifests import without publishing; exact snapshot operator batch publishes and records receipts',async()=>{
+ const DB=openDB(':memory:'),token='test-scoped-direct-content-token-123456789',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:token};
+ const day=new Date(Date.now()+8*3600000-86400000).toISOString().slice(0,10);
+ const e={state:'review-required',published:false,verified_revenue:null,category:'opportunity',title:'【副业想法】合成接口测试',summary:'仅用于合成接口测试，不代表实际客户需求。',action:'仅测试数据库与审核权限，不执行外部操作。',risk:'合成数据，不得视为真实经营或收益。',source:'https://example.org/fiction'};
+ const b={id:'synthetic-direct-benefit',state:'review-required',published:false,reviewed:false,promoted:false,title:'合成福利测试',provider:'Synthetic',category:'software',summary:'仅测试，不代表真实福利。',conditions:'合成条件，仅限接口测试。',source:'https://example.org/pricing',claim:'https://example.org/start',expires:null,missing:['合成条件'],evidence:['https://example.org/terms']};
+ const ep={schema_version:1,day,state:'review-required',published:false,editorial:[e],benefits:[b],material:null};
+ const mp=JSON.parse(readFileSync(new URL('../docs/ops-agent/material-inbox/2026-12-10.json',import.meta.url),'utf8'));mp.day=day;
+ const raw=JSON.stringify(ep,null,2)+'\n',materialRaw=JSON.stringify(mp,null,2)+'\n';
+ const send=(path,body,authorization='Bearer '+token)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:authorization,'Content-Type':'application/json',Origin:url},body}),env);
+ const adminGet=path=>worker.fetch(new Request(url+path,{headers}),env);
+ const get=path=>worker.fetch(new Request(url+path),env);
+ try{
+  assert.equal((await send('/api/research/inbox',raw,'Bearer invalid')).status,401);
+  assert.equal((await send('/api/research/inbox',JSON.stringify({...ep,published:true}))).status,400);
+  let r=await send('/api/research/inbox',raw);assert.equal(r.status,200);let receipt=await r.json();assert.equal(receipt.database_verified,true);assert.equal(receipt.published,false);assert.equal(receipt.editorial,1);
+  assert.equal((await (await send('/api/research/inbox',raw)).json()).duplicate,true);
+  assert.equal((await send('/api/research/inbox',JSON.stringify(ep))).status,409);
+  r=await send('/api/research/material-inbox',materialRaw);assert.equal(r.status,200);assert.equal((await r.json()).materials,3);
+  assert.equal((await get('/api/admin/content/queue')).status,401);
+  assert.equal((await send('/api/admin/content/review','{}')).status,401);
+  assert.equal((await (await get('/api/editorial')).json()).items.length,0);
+  assert.equal((await (await get('/api/benefits')).json()).items.length,0);
+  assert.equal((await (await get('/api/customer/catalog')).json()).goods.length,0);
+  const queue=await (await adminGet('/api/admin/content/queue')).json();assert.equal(queue.items.length,5);
+  const make=x=>({kind:x.kind,id:x.id,snapshot:x.snapshot,note:'合成回归测试核验说明，不代表真实审核。',checks:{source:true,claims:true,rights:true,quality:true},resolved:x.data.missing||[]});
+  const items=queue.items.map(make),approve=d=>send('/api/admin/content/review',JSON.stringify(d),headers.Authorization);
+  assert.equal((await approve({confirm:false,items})).status,400);
+  assert.equal((await approve({confirm:true,items:[{...items[0],checks:{source:true}}]})).status,400);
+  const benefit=items.find(x=>x.kind==='benefit');
+  assert.equal((await (await approve({confirm:true,items:[{...benefit,resolved:[]}]})).json()).published,0);
+  const ed=items.find(x=>x.kind==='editorial');
+  assert.equal((await (await approve({confirm:true,items:[{...ed,snapshot:'0'.repeat(64)}]})).json()).published,0);
+  const result=await (await approve({confirm:true,items})).json();assert.equal(result.published,5);assert.equal(result.results.every(x=>x.review_id&&x.public_id),true);
+  assert.equal((await (await get('/api/editorial')).json()).items.length,1);
+  assert.equal((await (await get('/api/benefits')).json()).items.length,1);
+  assert.equal((await (await get('/api/customer/catalog')).json()).goods.length,3);
+  const after=await (await adminGet('/api/admin/content/queue')).json();assert.equal(after.items.length,0);assert.equal(after.receipts.length,5);
+  assert.equal((await (await approve({confirm:true,items})).json()).published,0);
+ }finally{DB.close()}
+});

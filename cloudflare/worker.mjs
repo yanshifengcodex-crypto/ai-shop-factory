@@ -10,7 +10,8 @@ import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
 import {adminLibrary} from './library.mjs';
-import {researchAuth,researchBody,ingestResearch} from './research-ingest.mjs';
+import {researchAuth,researchBody,ingestResearch,ingestResearchManifest} from './research-ingest.mjs';
+import {contentQueue,reviewContentBatch} from './content-ops.mjs';
 import {DAILY_INTEL_CRON,dailyIntel,dailyIntelStatus} from './daily-intel.mjs';
 import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
 import {MATERIAL_INBOX_CRON,pullMaterialInbox,materialInboxStatus,materialRecoveryDays} from './material-inbox.mjs';
@@ -111,7 +112,7 @@ export default {async fetch(req,env){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:1,content_batch_review_revision:1,pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -141,6 +142,7 @@ export default {async fetch(req,env){
    try{
     if(file&&req.method==='PUT'){const target=new URL('/api/admin/library/file/'+file[1],req.url);return await adminLibrary(new Request(target,req),env,json,researchBody)}
     if(req.method!=='POST')return json({error:'仅支持研究入库'},405);
+    if(path==='/api/research/inbox'||path==='/api/research/material-inbox')return await ingestResearchManifest(env.DB,req,path.endsWith('/material-inbox')?'material':'editorial',json);
     return await ingestResearch(env.DB,path,await researchBody(req),json);
    }catch{return json({error:'研究同步失败'},400)}
   }
@@ -188,6 +190,8 @@ export default {async fetch(req,env){
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,undefined,u.searchParams.get('offset'))}catch{return json({error:'福利操作失败'},400)}}
   if(path==='/api/admin/library/pull-approved'&&req.method==='POST'){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{if((await body(req)).confirm!==true)return json({error:'请确认仅收集已登记出版社文件至私有待审库'},400);return json(await collectPublisherPdf(env.DB,env))}catch{return json({error:'文件收集失败'},503)}}
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{if(path==='/api/admin/library/attach'){await initCustomers(env.DB);await initGoods(env.DB)}return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
+  if(path==='/api/admin/content/queue'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await contentQueue(env.DB,json)}catch{return json({error:'内容审核队列读取失败'},503)}}
+  if(path==='/api/admin/content/review'&&req.method==='POST'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await reviewContentBatch(env.DB,await body(req),json)}catch{return json({error:'批量审核失败'},400)}}
   if(path==='/api/admin/editorial/feedback'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{await initCustomers(env.DB);return json(await editorialFeedbackSummary(env.DB))}catch{return json({error:'反馈读取失败'},503)}}
   if(path==='/api/admin/editorial'||path.startsWith('/api/admin/editorial/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminEditorial(env.DB,path,req.method,req.method==='POST'?await body(req):null,json)}catch{return json({error:'资讯操作失败'},400)}}
   if(path==='/api/admin/commerce'||path.startsWith('/api/admin/commerce/')){if(!env.DB)return json({error:'缺少 D1 DB 绑定'},503);try{await initCustomers(env.DB);await initGoods(env.DB);await initGrowth(env.DB);await initCold(env.DB);return await adminCommerce(env.DB,env,path,req.method,req.method==='POST'?await body(req):{offers:u.searchParams.get('offers'),orders:u.searchParams.get('orders'),alerts:u.searchParams.get('alerts')},json,validateKit)}catch{return json({error:'商业订单操作失败'},400)}}

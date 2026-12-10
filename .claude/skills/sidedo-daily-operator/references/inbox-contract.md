@@ -65,3 +65,6 @@
 
 ## V2.0 容量与分类
 情报数组包括副业情报、原创想法、教程与案例等，合计≤15；福利≤5，独立资料≤3，仍≤64KiB。原创想法采用 opportunity 与【副业想法】标题，具体用户问题、交付、低成本试验、验收、停止和需求未验证边界。分类互斥计数；前端已有独立想法筛选。所有未来包仍只入待审，不自动继承固定内容发布授权。
+
+## V2.1 直接待审入库
+原样 POST /api/research/inbox（64KiB、Bearer研究专用凭据），两日有效、相同字节幂等、不同字节冲突。同日归档必须字节一致。验证回执 request_sha256/database_verified/实际数量/published:false；没有安全凭据则保留GitHub并检查独立同步工作流及旧Cron。正式发布由独立运营审核完成。详见 docs/SIDEDO_CONTENT_PIPELINE_V21.md。

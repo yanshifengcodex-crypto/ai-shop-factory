@@ -1,0 +1,39 @@
+name: SideDo direct content sync
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/ops-agent/inbox/**'
+      - 'docs/ops-agent/material-inbox/**'
+      - 'ops_agent/content_sync.py'
+      - 'tests/test_content_sync.py'
+      - '.github/workflows/sidedo-content-sync.yml'
+  schedule:
+    - cron: '20 1 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sidedo-direct-content-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_content_sync.py -v
+      - name: Sync exact manifests to private D1 draft queue
+        env:
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: python -m ops_agent.content_sync --output content-sync-evidence/receipts.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: direct-content-sync-receipts
+          path: content-sync-evidence/
+          retention-days: 14
+          if-no-files-found: warn

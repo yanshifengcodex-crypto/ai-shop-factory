@@ -36,7 +36,7 @@ with sync_playwright() as p:
             assert h.get('public_experience_revision') == 3, h
             assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_RADAR:
-                assert h.get('radar_benefits_revision', 0) >= 3 and h.get('radar_benefits_enabled') is True, h
+                assert h.get('radar_benefits_revision', 0) >= 4 and h.get('radar_benefits_enabled') is True, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
@@ -132,6 +132,20 @@ with sync_playwright() as p:
         assert benefits['catalog_source'] == radar['source']
         assert all(item['source'] == radar['source'] for item in benefits['items'])
         record('Freebie Radar public snapshot and D1 sync receipt')
+        discovery = req.get('/api/benefits?limit=24').json()
+        assert discovery['total'] >= len(discovery['items']) > 0 and len(discovery['items']) <= 24
+        if discovery['next_offset'] is not None:
+            next_page = req.get('/api/benefits?limit=24&offset='+str(discovery['next_offset'])).json()
+            assert not {x['id'] for x in discovery['items']} & {x['id'] for x in next_page['items']}
+        for kind, prefix in [('free','上游标为直接免费。'),('conditional','上游标为有条件免费。')]:
+            result = req.get('/api/benefits?kind='+kind+'&limit=24').json()
+            assert all(x['conditions'].startswith(prefix) for x in result['items'])
+        today = req.get('/api/benefits?period=today&limit=24').json()
+        midnight = int((time.time()+28800)//86400)*86400-28800
+        assert all(x['reviewed'] >= midnight for x in today['items'])
+        expiry = req.get('/api/benefits?period=expiring&limit=24').json()
+        assert all(x['expires'] and time.time() < x['expires'] <= time.time()+7*86400 for x in expiry['items'])
+        record('Freebie Radar discovery filters and database pagination')
     benefit_items = benefits['items']
     goods_items = cat['goods']
     skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}

@@ -43,3 +43,28 @@ jobs:
           node scripts/quark-drive.cjs --help > "$scratch/help.log"
           echo "Official CLI install and help verified; account authorization not attempted"
           grep '"type":"install_result"' "$scratch/install.log" || true
+          # Exercise official OAuth initialization only. Never log actual URL, state,
+          # QR code, callback parameters, credentials or raw CLI output.
+          export BROWSER=false
+          timeout 25s node scripts/quark-drive.cjs login --session-id "$(date +%s)-$(openssl rand -hex 3)" > "$scratch/login.log" 2>&1 || true
+          python3 - "$scratch/login.log" <<'PY'
+          import sys,re,json
+          from urllib.parse import urlsplit
+          data=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+          urls=[]
+          for match in re.findall(r'https://[^\s"<>]+',data):
+              try:
+                  u=urlsplit(match)
+                  if u.hostname and (u.hostname=='quark.cn' or u.hostname.endswith('.quark.cn')):
+                      urls.append(u)
+              except ValueError:pass
+          rows=[]
+          for line in data.splitlines():
+              try:
+                  x=json.loads(line)
+                  if isinstance(x,dict) and x.get('type')=='result':
+                      rows.append(x)
+              except ValueError:pass
+          print(json.dumps({'quark_https_url_emitted':bool(urls),'official_hosts':sorted(set(u.hostname for u in urls)), 'result_codes':[x.get('code') for x in rows if isinstance(x.get('code'),int)], 'account_authorized':False,'raw_output_retained':False}))
+          if not urls:raise SystemExit('No official authorization URL observed')
+          PY

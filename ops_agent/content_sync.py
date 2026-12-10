@@ -4,6 +4,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 from datetime import datetime,timedelta
@@ -70,7 +71,17 @@ def send_with_playwright(token,track,raw):
             if status.get("content_ingest_revision",0)<2:raise RuntimeError("HTTP 503")
             print(json.dumps({"identity":"scoped-secret" if not token.count(".")==2 else "oidc","production_oidc_enabled":status.get("content_oidc_enabled"),"ingest_revision":status.get("content_ingest_revision")}),flush=True)
             res=ctx.post(endpoint,data=raw,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},max_redirects=0)
-            if not res.ok:raise SyncHTTPError(res.status,res.headers)
+            if not res.ok:
+                err=SyncHTTPError(res.status,res.headers)
+                if res.status==503:
+                    try:
+                        body=res.body()
+                        code=json.loads(body).get('diagnostic','') if len(body)<=2048 else ''
+                        if isinstance(code,str) and re.fullmatch(r'jwks-(?:timeout|transport|size|error|http-[1-5][0-9]{2})',code):
+                            err.diagnostic['issuer_failure']=code
+                            print(json.dumps({'issuer_failure':code}),flush=True)
+                    except (ValueError,TypeError,AttributeError):pass
+                raise err
             data=res.body()
             if len(data)>16384:raise ValueError("oversized receipt")
             return json.loads(data)

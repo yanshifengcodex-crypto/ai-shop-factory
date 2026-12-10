@@ -256,9 +256,10 @@ def main():
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
         expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
-        expect(a.locator('.nav .brand img[src="/duoyu.svg"]')).to_be_visible()
+        expect(a.locator('.nav .brand img[src="/v4-brand.webp"]')).to_be_visible()
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','SideDo')
-        assert a.locator('.intel-hero .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(0, 100, 210)'
+        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(204, 69, 11)'
+        assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
         expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('资料口袋')
@@ -305,6 +306,9 @@ def main():
         expect(a.locator('.sf-home-quicklinks a')).to_have_count(4)
         assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/insights','/benefits','/resources','/tools']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
+        expect(a.locator('.v4-core a')).to_have_count(3)
+        assert a.locator('.v4-core a').evaluate_all("xs=>xs.map(x=>x.getAttribute('href'))")==['/insights','/insights?category=guide','/insights?category=opportunity']
+        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/v4-hero.webp'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -416,7 +420,7 @@ def main():
         assert a.locator('.sf-product-section').count() >= 4
         assert a.locator('.sf-product-limits tbody tr').count() >= 4
         expect(a.get_by_role('heading',name='可直接使用的行动表')).to_be_visible()
-        expect(a.locator('.nav nav a')).to_have_count(3)
+        expect(a.locator('.nav nav a')).to_have_count(4)
         expect(a.locator('.nav nav a[href="/resources"]')).to_be_visible()
         expect(a.locator('.nav a[href="/search"]')).to_be_visible()
         expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
@@ -694,7 +698,7 @@ def main():
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
 
         # All public sections expose the same primary navigation and a search shortcut.
-        nav_paths=['/insights','/resources','/tools']
+        nav_paths=['/insights','/resources','/benefits','/tools']
         for route in ['/','/benefits','/insights','/resources','/tools','/account','/orders','/search','/favorites']:
             a.set_viewport_size({'width':320,'height':740})
             a.goto(BASE+route)

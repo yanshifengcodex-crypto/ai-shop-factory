@@ -1858,15 +1858,15 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
 });
 
 
-test('Freebie Radar daily gate uses Beijing date and retries failures without duplicate same-day sync',async()=>{
+test('Freebie Radar hourly gate respects the retry throttle',async()=>{
  const {radarDue}=await import('./freebie-radar.mjs');
  const ts=s=>Date.parse(s)/1000;
  const prev=ts('2026-12-10T00:17:00Z'),next=ts('2026-12-11T00:17:00Z');
- assert.equal(radarDue({synced:prev,attempt:prev},next-1),false);
+ assert.equal(radarDue({synced:prev,attempt:prev},prev+3599),false);
  assert.equal(radarDue({synced:prev,attempt:prev},next),true);
  assert.equal(radarDue({synced:prev,attempt:next},next+899),false);
  assert.equal(radarDue({synced:prev,attempt:next},next+900),true);
- assert.equal(radarDue({synced:next,attempt:next},next+3600),false);
+ assert.equal(radarDue({synced:next,attempt:next},next+3600),true);
  assert.equal(radarDue({synced:0,attempt:0},next),true);
 });
 
@@ -1903,7 +1903,7 @@ test('Radar discovery filters cover the whole catalog and return accurate totals
  try{
   await initBenefits(DB);
   for(let i=1;i<=30;i++){
-   const b=await convertRadarItem({id:i,title:'资源 '+i,summary:'测试',url:'https://example.com/'+i,kind:'freebie',obtain:i%2?'free':'conditional',category:i%2?'ai':'software',status:'active',first_seen_at:new Date((tick-(i<=10?100:86400))*1000).toISOString(),expires_at:i<=4?new Date((tick+i*86400)*1000).toISOString():null},tick);
+   const b=await convertRadarItem({id:i,title:'资源 '+i,summary:'测试',url:'https://example.com/'+i,kind:'freebie',obtain:i%2?'free':'conditional',category:i%2?'ai':'software',tags:i%2?['AI','API']:['dev'],status:'active',first_seen_at:new Date((tick-(i<=10?100:86400))*1000).toISOString(),expires_at:i<=4?new Date((tick+i*86400)*1000).toISOString():null},tick);
    await DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)').bind(b.id,b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,b.reviewed).run();
   }
   const first=await response({limit:24});assert.equal(first.total,30);assert.equal(first.items.length,24);assert.equal(first.next_offset,24);
@@ -1927,6 +1927,11 @@ test('Radar discovery filters cover the whole catalog and return accurate totals
   assert.equal(ranked.total,2);
   assert.deepEqual(ranked.items.map(x=>[x.id,x.clicks_7d]),[[two,2],[one,1]]);
   assert.equal((await response({sort:'invalid'})).error,'筛选参数无效');
+  assert.equal((await response({channel:'ai'})).total,15);
+  assert.equal((await response({channel:'side'})).total,15);
+  assert.equal((await response({tag:'API'})).total,15);
+  assert.equal((await response({tag:'AP'})).total,0);
+  assert.equal((await response({channel:'side',tag:'API'})).total,0);
   const far=second.items[0].id,missing='00000000-0000-4000-8000-000000000000';
   const lookup=await response({ids:[one,far,missing,one].join(',')});
   assert.deepEqual(new Set(lookup.items.map(x=>x.id)),new Set([one,far]));

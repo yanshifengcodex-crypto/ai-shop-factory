@@ -11,6 +11,23 @@ EDITORIAL_QUALITY=("title_match","reader_value","actionability","evidence_bounda
 ROLES={"guide":("context","steps","example","verification"),"opportunity":("context","customer","offer","validation"),"case":("context","process","evidence","lesson"),"resource":("context","contents","usage","verification")}
 OPTIONAL_ROLES=("cost","risk","alternatives","faq","delivery","limitations")
 
+ASSESSMENT_KEYS=("research_depth","reader_value","practicality","readability","expression","evidence_delivery")
+def validate_editorial_assessment(detail,row):
+    a=row.get("editorial_assessment")
+    require(isinstance(a,dict) and a.get("version")==1 and isinstance(a.get("dimensions"),dict) and set(a["dimensions"])==set(ASSESSMENT_KEYS),"assessment missing")
+    body="\n".join(x["body"] for x in detail["sections"])
+    reasons=set();total=0
+    for key in ASSESSMENT_KEYS:
+        d=a["dimensions"][key]
+        require(isinstance(d,dict) and type(d.get("score")) is int and 3<=d["score"]<=4,"assessment dimension below standard")
+        excerpt=d.get("excerpt");finding=d.get("finding")
+        require(isinstance(excerpt,str) and 8<=len(excerpt.strip()) and len(excerpt)<=120 and excerpt in body,"assessment excerpt not in article")
+        require(isinstance(finding,str) and 20<=len(finding.strip()) and len(finding)<=500 and finding.strip() not in reasons,"specific assessment reason required")
+        reasons.add(finding.strip());total+=d["score"]
+    improve=a.get("improvement")
+    require(total>=20 and isinstance(improve,str) and 15<=len(improve.strip()) and len(improve)<=500,"assessment below standard")
+    return total
+
 def validate_editorial_quality(item,row):
     d=item.get("detail") or {};sections=d.get("sections");required=ROLES.get(item.get("category"))
     require(d.get("version")==2 and required and isinstance(sections,list) and 4<=len(sections)<=10,"quality structure required")
@@ -58,7 +75,9 @@ def validate_review(raw,review,track):
             require(all(checks.values()) and len(evidence)>0,"approval missing evidence")
             require(key[0] not in ("collection","source"),"file and source rights need separate review")
             require(isinstance(x.get("unresolved"),list) and not x["unresolved"],"unresolved approval")
-            if key[0]=="editorial" and pack.get("content_quality_version")==2:validate_editorial_quality(groups["editorial"][key[1]],x)
+            if key[0]=="editorial" and pack.get("content_quality_version")==2:
+                item=groups["editorial"][key[1]];validate_editorial_quality(item,x)
+                if x.get("editorial_assessment") is not None or pack["day"]>="2026-12-11":validate_editorial_assessment(item["detail"],x)
     return {"state":"review-validated","counts":counts,"published":False,"note":"Structure and exact bytes verified; evidence truth and publication not certified."}
 
 if __name__=="__main__":

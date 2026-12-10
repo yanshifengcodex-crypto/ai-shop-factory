@@ -1703,3 +1703,13 @@ test('generic editorial revision retains original ID, blocks stale and unreviewe
   assert.equal((await worker.fetch(new Request(url+'/api/editorial/detail/'+id),env)).status,404);
  }finally{DB.close()}
 });
+
+test('editorial assessment demands readable expression and actual text excerpts, not just boolean approval',async()=>{
+ const {validateEditorialAssessment,editorialAssessmentKeys}=await import('./editorial.mjs');
+ const detail={sections:[{body:'A concrete synthetic excerpt for local test purposes.'}]};
+ const dims=Object.fromEntries(editorialAssessmentKeys.map(k=>[k,{score:4,excerpt:'concrete synthetic excerpt',finding:'Local synthetic test checks dimension '+k}]));
+ const review={editorial_assessment:{version:1,dimensions:dims,improvement:'Replace the synthetic fixture with genuine evidence.'}};
+ assert.equal(validateEditorialAssessment(detail,review),24);
+ dims.readability.score=2;assert.throws(()=>validateEditorialAssessment(detail,review));
+ dims.readability.score=4;dims.expression.excerpt='not found';assert.throws(()=>validateEditorialAssessment(detail,review));
+});

@@ -24,7 +24,16 @@
    if(d.article?.id!==row.id)throw Error('detail mismatch');
    host.replaceChildren();
    if(d.revision_version>0)host.append(make('small','正文已审核更新 · 修订 '+d.revision_version,'sf-status'));
-   if(d.detail?.sections?.length){for(const section of d.detail.sections){const part=make('section',undefined,'sf-reading-section');part.append(make('h3',section.heading),make('p',section.body));host.append(part)}}
+   if(d.detail?.sections?.length){
+    const count=d.detail.sections.reduce((n,x)=>n+x.body.length,0),nav=make('nav',undefined,'sf-reading-toc');nav.setAttribute('aria-label','文章目录');
+    nav.append(make('strong','本文目录'),make('small','预计阅读 '+Math.max(1,Math.ceil(count/450))+' 分钟 · '+d.detail.sections.length+' 节','sf-status'));
+    const ol=make('ol');
+    for(const [i,section] of d.detail.sections.entries()){
+     const anchor='reading-'+row.id+'-'+i,li=make('li'),button=make('button',section.heading,'sf-toc-link');button.type='button';button.onclick=()=>document.getElementById(anchor)?.scrollIntoView({block:'start'});li.append(button);ol.append(li)
+    }
+    nav.append(ol);host.append(nav);
+    for(const [i,section] of d.detail.sections.entries()){const part=make('section',undefined,'sf-reading-section');part.id='reading-'+row.id+'-'+i;part.append(make('h3',section.heading));for(const paragraph of section.body.split(/\n{2,}/).filter(x=>x.trim()))part.append(make('p',paragraph));host.append(part)}
+   }
    else{const part=make('section',undefined,'sf-reading-section');part.append(make('h3','实操与下一步'),make('p',row.action),make('small','本文为短手记，尚未扩充为长篇教程。','sf-status'));host.append(part)}
    const risk=make('section',undefined,'sf-reading-section sf-reading-risk');risk.append(make('h3','适用条件与风险'),make('p',row.risk));host.append(risk);
    const files=make('section',undefined,'sf-reading-section sf-reading-attachments');files.append(make('h3','配套资料与附件'));

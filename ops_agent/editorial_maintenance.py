@@ -1,7 +1,7 @@
 """Read-only quality inventory and application of independently reviewed revision archives."""
 import argparse,json,os,re
 from pathlib import Path
-from ops_agent.independent_review import sha,validate_editorial_quality
+from ops_agent.independent_review import sha,validate_editorial_quality,validate_editorial_assessment
 from ops_agent.review_release import playwright_http,read_json,normalized_sections
 
 def inventory(request):
@@ -29,6 +29,7 @@ def apply(raw,review,token,request):
     path="/api/editorial/detail/"+v["id"]
     before=request(path)
     validate_editorial_quality({"category":before["article"]["category"],"detail":v["detail"]},review)
+    if review.get("editorial_assessment") is not None or v["day"]>="2026-12-11":validate_editorial_assessment(v["detail"],review)
     body=json.dumps({"revision":raw.decode(),"review":review},ensure_ascii=False,separators=(",",":")).encode()
     receipt=request("/api/review/editorial-revision",token,body)
     if receipt.get("state") not in ("applied","already-applied") or receipt.get("digest")!=sha(raw) or receipt.get("id")!=v["id"] or receipt.get("version")!=v["base_version"]+1:raise ValueError("revision receipt mismatch")

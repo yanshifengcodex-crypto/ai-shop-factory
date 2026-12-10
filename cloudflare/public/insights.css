@@ -70,3 +70,5 @@
 @media(max-width:650px){.sf-reading-section p{font-size:15px}.sf-reading-card{padding:22px}}
 
 .sf-editorial-title{color:inherit!important;text-decoration:none;font-size:inherit!important;font-weight:inherit!important}.sf-editorial-title:hover{text-decoration:underline;text-underline-offset:4px}
+
+.sf-reading-toc{display:grid;gap:8px;padding:18px 22px;background:#f7f8fa;border-radius:14px;border:1px solid #e5e7eb}.sf-reading-toc ol{margin:0;padding-left:20px;display:grid;gap:5px}.sf-toc-link{font:inherit;text-align:left;color:inherit;background:none!important;border:0!important;padding:3px 0!important;cursor:pointer;text-decoration:none}.sf-toc-link:hover{text-decoration:underline}.sf-reading-section{scroll-margin-top:100px}.sf-reading-section p+p{margin-top:14px}.sf-reading-card .sf-reading-section p{line-height:1.95;max-width:75ch}

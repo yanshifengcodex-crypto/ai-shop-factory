@@ -41,6 +41,20 @@ export function validateEditorialQuality(item,review=null){
  if(review){const c=review.editorial_quality;if(!c||Object.keys(c).length!==editorialQualityChecks.length||!editorialQualityChecks.every(k=>c[k]===true))throw Error('content quality not approved')}
  return normalized;
 }
+// A score is an editor's reasoned judgment, not automated proof of truth.
+export const editorialAssessmentKeys=['research_depth','reader_value','practicality','readability','expression','evidence_delivery'];
+export function validateEditorialAssessment(detail,review){
+ const a=review?.editorial_assessment,body=detail?.sections?.map(x=>x.body).join('\n')||'';
+ if(!a||a.version!==1||!a.dimensions||Object.keys(a.dimensions).length!==editorialAssessmentKeys.length)throw Error('assessment missing');
+ let total=0;const reasons=new Set();
+ for(const k of editorialAssessmentKeys){
+  const d=a.dimensions[k];
+  if(!d||!Number.isInteger(d.score)||d.score<3||d.score>4||typeof d.excerpt!=='string'||d.excerpt.trim().length<8||d.excerpt.length>120||!body.includes(d.excerpt)||typeof d.finding!=='string'||d.finding.trim().length<20||d.finding.length>500||reasons.has(d.finding.trim()))throw Error('assessment insufficient');
+  reasons.add(d.finding.trim());total+=d.score;
+ }
+ if(total<20||typeof a.improvement!=='string'||a.improvement.trim().length<15||a.improvement.length>500)throw Error('assessment below quality threshold');
+ return total;
+}
 export async function initEditorialDetail(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_details(id TEXT PRIMARY KEY REFERENCES sf_editorial(id),content TEXT NOT NULL,review_id TEXT NOT NULL)").run()}
 export async function initEditorialRevisions(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_revisions(id TEXT NOT NULL REFERENCES sf_editorial(id),version INTEGER NOT NULL,base_sha TEXT NOT NULL,digest TEXT NOT NULL,decision_sha TEXT NOT NULL,content TEXT NOT NULL,review TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version),UNIQUE(id,digest))").run()

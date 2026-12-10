@@ -1,5 +1,5 @@
 // Operator-only exact-snapshot batch review. No research token or public write capability.
-import {initEditorial,validateEditorial,validateEditorialDetail,validateEditorialQuality,initEditorialDetail} from './editorial.mjs';
+import {initEditorial,validateEditorial,validateEditorialDetail,validateEditorialQuality,validateEditorialAssessment,initEditorialDetail} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
 import {validateInbox,validEditorialBatch,initEditorialBatches} from './skill-inbox.mjs';
@@ -137,7 +137,7 @@ export async function independentReviewBatch(db,d,json,now=Date.now(),requireQua
   if(x.kind==='editorial'){
    const originalItem=expected.get('editorial:'+x.index);
    if(original.content_quality_version===2||requireQuality&&day>='2026-12-11'){
-    try{if(original.content_quality_version!==2)throw Error('quality version required');validateEditorialQuality(originalItem,x)}catch{results.push({...key,state:'content-quality-required'});continue}
+    try{if(original.content_quality_version!==2)throw Error('quality version required');validateEditorialQuality(originalItem,x);if(x.editorial_assessment||requireQuality&&day>='2026-12-11')validateEditorialAssessment(originalItem.detail,x)}catch{results.push({...key,state:'content-quality-required'});continue}
    }
    if(originalItem.detail){const detail=validateEditorialDetail(originalItem.detail);let valid=true;for(const kid of detail.related_kits){if(!await q(db,"SELECT id FROM sf_goods WHERE id=? AND state='published'",kid).first()){valid=false;break}}if(!valid){results.push({...key,state:'attachment-not-public'});continue}}
    const e=pack.editorial[x.index];if(!x.evidence.some(v=>v.url===e.source)){results.push({...key,state:'missing-original-source-evidence'});continue}
@@ -158,7 +158,7 @@ export async function independentReviewBatch(db,d,json,now=Date.now(),requireQua
    const er=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',id).first();
    if(!r||r.version!==1||r.basis!=='SideDo Skill 资料挖掘 · 原创待审'||r.payload!==JSON.stringify(m.kit)||r.title!==m.kit.title||r.summary!==m.kit.summary||er?.day!==day||er.source_urls!==JSON.stringify(m.sources)){results.push({...key,state:'stale-or-ineligible'});continue}
   }
-  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer'},x.kind==='editorial'?(expected.get('editorial:'+x.index).detail??null):null)})}catch{results.push({...key,state:'validation-or-db-error'})}
+  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer',...(x.editorial_assessment?{editorial_assessment:x.editorial_assessment}:{})},x.kind==='editorial'?(expected.get('editorial:'+x.index).detail??null):null)})}catch{results.push({...key,state:'validation-or-db-error'})}
  }
  return json({state:'review-processed',published:results.filter(x=>x.state==='published').length,results,public_readback_verified:false});
 }

@@ -35,3 +35,14 @@ class IndependentReviewTests(unittest.TestCase):
                 item["detail"]["sections"][0]["role"]=roles[0]
                 row["editorial_quality"]["title_match"]=False
                 with self.assertRaises(ValueError):validate_editorial_quality(item,row)
+
+    def test_assessment_requires_specific_body_evidence_and_no_low_dimension(self):
+        from ops_agent.independent_review import validate_editorial_assessment,ASSESSMENT_KEYS
+        detail={"sections":[{"body":"A concrete synthetic excerpt for local tests only."}]}
+        review={"editorial_assessment":{"version":1,"dimensions":{k:{"score":4,"excerpt":"concrete synthetic excerpt","finding":"Local regression checks the distinct dimension "+k} for k in ASSESSMENT_KEYS},"improvement":"Replace synthetic fixtures with real evidence in production."}}
+        self.assertEqual(validate_editorial_assessment(detail,review),24)
+        review["editorial_assessment"]["dimensions"]["readability"]["score"]=2
+        with self.assertRaises(ValueError):validate_editorial_assessment(detail,review)
+        review["editorial_assessment"]["dimensions"]["readability"]["score"]=4
+        review["editorial_assessment"]["dimensions"]["expression"]["excerpt"]="not in article"
+        with self.assertRaises(ValueError):validate_editorial_assessment(detail,review)

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "state": "review-required",
+  "published": false,
+  "results": [
+    {
+      "id": "sync-repair",
+      "state": "blocked",
+      "evidence": [
+        "https://ai-shop-factory.yanshifengcodex.workers.dev/api/editorial/skill-status",
+        "https://ai-shop-factory.yanshifengcodex.workers.dev/api/editorial/material-status",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48340946355"
+      ],
+      "observed": "网页工具两路不可访问；容器 DNS 解析失败 HTTP 000。历史r17公开证据来自交接，非本轮读回。当天两个GitHub包已保存并逐字读回；D1、公开目录及真实反馈未知。",
+      "next_action": "下一轮复查两路实际回执、公开ID及原词搜索，不能把投递当入库。"
+    },
+    {
+      "id": "benefit-owned-link",
+      "state": "partial",
+      "evidence": [
+        "https://betterstack.com/affiliates",
+        "https://betterstack.com/pricing",
+        "https://www.digitalocean.com/referral-program"
+      ],
+      "observed": "Better Stack付费转化首年净收入25%，余额超过100美元且退款期后PayPal结算；DigitalOcean推荐奖励为额度，受邀者达到25美元账单才触发。完整条款、地区和自有链接未确认；不新增福利，提交待核实手记。",
+      "next_action": "核对允许渠道、地区、额度有效期及免费有效注册奖励，未授权保持官方入口。"
+    },
+    {
+      "id": "n8n-page-hybrid",
+      "state": "partial",
+      "evidence": [
+        "https://docs.n8n.io/build/code-in-n8n/using-the-code-node.md",
+        "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/material-inbox/2026-12-10.json"
+      ],
+      "observed": "原创三节点咨询分流练习含四条虚构输入、两段代码、预期输出及验收；未实际运行n8n。旧许可文档返回缺页，官方仓库许可读回；不分发软件，网盘授权缺失。",
+      "next_action": "在合法测试环境运行并记录实际输出；授权网盘另验收，不强制附件。"
+    },
+    {
+      "id": "new-knowledge",
+      "state": "completed",
+      "evidence": [
+        "https://github.com/lukasz-madon/awesome-remote-job/blob/master/README.md",
+        "https://weworkremotely.com/",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/material-inbox/2026-12-10.json"
+      ],
+      "observed": "从远程目录深读WWR实际分类及地域限制，形成原创筛选报价准备表；未核验具体岗位或投递，不宣称已实测或收入。",
+      "next_action": "独立审核后公开，下一轮核验具体雇主原页及截止日期。"
+    },
+    {
+      "id": "persona-coverage",
+      "state": "partial",
+      "evidence": [
+        "https://education.github.com/pack",
+        "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+        "https://developers.cloudflare.com/workers-ai/platform/pricing/"
+      ],
+      "observed": "学生资格检查表及免费API预算指南已投递；价格页12月9日更新，12月10日读回。未确认单项学生权益全部条件，故不入福利目录。小红书未深读，生产搜索未能访问。",
+      "next_action": "审核后复验学生、免费API、n8n原词；补小红书合法原创制作专题。"
+    }
+  ],
+  "metrics": {
+    "benefit_confirmed_new_users": null,
+    "drive_confirmed_new_users": null,
+    "settled_revenue_fen": null,
+    "verified_receipt_refs": []
+  },
+  "next_plan_inputs": [
+    "优先复查12月10日两路D1回执及公开目录，保留已成功GitHub包。",
+    "学生权益逐项核验费用、期限、地区和许可后再考虑福利。",
+    "DigitalOcean额度不计现金；寻找免费有效注册奖励并核验完整条款。",
+    "n8n原创样例实际运行及合法网盘授权分别验收。",
+    "补小红书原创内容任务，使用官方规则，不自动发帖。",
+    "无真实反馈、转化、结算时保持未知。"
+  ]
+}

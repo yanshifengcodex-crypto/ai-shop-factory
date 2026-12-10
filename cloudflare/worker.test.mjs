@@ -1884,3 +1884,12 @@ test('Authorized Radar backfill validates complete count and preserves current i
  await assert.rejects(prepareRadarBackfill({...snapshot,total:2},tick));
  await assert.rejects(prepareRadarBackfill({...snapshot,total:2,items:[item,item]},tick));
 });
+
+
+test('Radar fetch diagnostics distinguish upstream HTTP, network and invalid payload failures',async()=>{
+ const {readRadarCatalog}=await import('./freebie-radar.mjs');
+ await assert.rejects(readRadarCatalog(async()=>new Response('blocked',{status:429})),/upstream-http-429/);
+ await assert.rejects(readRadarCatalog(async()=>{throw new TypeError('network')}),/upstream-network-failed/);
+ await assert.rejects(readRadarCatalog(async()=>new Response('<html>not JSON</html>')),/upstream-invalid-json/);
+ await assert.rejects(readRadarCatalog(async()=>new Response(null,{status:302,headers:{Location:'https://example.com'}})),/upstream-http-302/);
+});

@@ -65,6 +65,39 @@ async function init(db){await db.batch([
  db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_evidence(gid TEXT PRIMARY KEY,day TEXT NOT NULL,source_urls TEXT NOT NULL)"),
  db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_attempts(day TEXT NOT NULL,trigger TEXT NOT NULL,id TEXT NOT NULL,scheduled INTEGER NOT NULL,started INTEGER NOT NULL,finished INTEGER,state TEXT NOT NULL,transport TEXT NOT NULL,PRIMARY KEY(day,trigger))")
 ])}
+export const validMaterialBatch=b=>typeof b==='string'&&/^material-[1-3]$/.test(b);
+export async function initMaterialBatches(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_material_batches(day TEXT NOT NULL,batch_id TEXT NOT NULL,digest TEXT NOT NULL,state TEXT NOT NULL,checked INTEGER NOT NULL,sources INTEGER NOT NULL,materials INTEGER NOT NULL,awaiting_files INTEGER NOT NULL,skipped INTEGER NOT NULL,PRIMARY KEY(day,batch_id))").run();
+}
+// Supplemental original kits only; file collections keep the existing specialist path.
+export async function importMaterialBatch(db,day,raw,now=Date.now()){
+ const d=JSON.parse(raw),batch=d.batch_id;
+ if(!validMaterialBatch(batch)||!materialRecoveryDays(now).slice(0,2).includes(day)||new TextEncoder().encode(raw).length>MAX)return {day,batch_id:batch,state:'invalid-manifest'};
+ let pack;try{pack=validateMaterialInbox(d,day);if(!pack.materials.length||pack.collections.length||!pack.sources.length)throw Error('batch scope')}catch{return {day,batch_id:batch,state:'invalid-manifest'}}
+ await init(db);await initMaterialBatches(db);await initSources(db);await initGoods(db);
+ const sha=await digest(raw),t=Math.floor(now/1000);
+ const get=()=>q(db,"SELECT * FROM sf_skill_material_batches WHERE day=? AND batch_id=?",day,batch).first();
+ const prior=await get();if(prior)return prior.digest===sha?{...prior,duplicate:true}:{day,batch_id:batch,state:'changed-after-import'};
+ const urls=pack.sources.map(x=>x.url),ph=urls.map(()=>'?').join(',');
+ const guard=["NOT EXISTS(SELECT 1 FROM sf_skill_material_batches WHERE day=? AND batch_id=?)","(SELECT COUNT(*) FROM sf_goods)+?<=200","(SELECT COUNT(*) FROM sf_material_sources)+?-(SELECT COUNT(*) FROM sf_material_sources WHERE url IN ("+ph+"))<=300"],args=[day,batch,pack.materials.length,urls.length,...urls];
+ for(const x of pack.materials){guard.push("NOT EXISTS(SELECT 1 FROM sf_goods WHERE id=? OR title=?)");args.push(x.id,x.kit.title);guard.push("NOT EXISTS(SELECT 1 FROM sf_skill_material_evidence WHERE gid=?)");args.push(x.id)}
+ const tasks=[q(db,"INSERT INTO sf_skill_material_batches SELECT ?,?,?,'stored-draft',?,?,?,0,0 WHERE "+guard.join(" AND "),day,batch,sha,t,pack.sources.length,pack.materials.length,...args)];
+ const gate="EXISTS(SELECT 1 FROM sf_skill_material_batches WHERE day=? AND batch_id=? AND digest=? AND checked=?)",ga=[day,batch,sha,t];
+ for(const x of pack.sources)tasks.push(q(db,"INSERT INTO sf_material_sources SELECT ?,?,?,?,?,?,?,? WHERE "+gate+" ON CONFLICT(url) DO NOTHING",crypto.randomUUID(),x.title,x.url,x.kind,'link-only',x.evidence,t,t,...ga));
+ const writes=[];
+ for(const x of pack.materials){
+  const payload=JSON.stringify(x.kit);
+  writes.push(tasks.length);
+  tasks.push(q(db,"INSERT INTO sf_goods SELECT ?,?,?,?,'manual','draft',1,?,?,?,NULL WHERE "+gate+" AND NOT EXISTS(SELECT 1 FROM sf_goods WHERE id=? OR title=?)",x.id,'manual:'+x.id,x.kit.title,x.kit.summary,payload,'SideDo Skill 资料挖掘 · 原创待审',t,...ga,x.id,x.kit.title));
+  writes.push(tasks.length);
+  tasks.push(q(db,"INSERT INTO sf_skill_material_evidence SELECT ?,?,? WHERE "+gate+" AND EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND payload=? AND state='draft') ON CONFLICT(gid) DO NOTHING",x.id,day,JSON.stringify(x.sources),...ga,x.id,payload));
+ }
+ const results=await db.batch(tasks),receipt=await get();
+ if(!results[0].meta.changes)return receipt?.digest===sha?{...receipt,duplicate:true}:{day,batch_id:batch,state:receipt?'changed-after-import':'duplicate-or-capacity'};
+ if(!receipt||writes.some(i=>results[i].meta.changes!==1))throw Error('batch-readback');
+ for(const x of pack.materials)if(!await q(db,"SELECT g.id FROM sf_goods g JOIN sf_skill_material_evidence e ON e.gid=g.id WHERE g.id=? AND g.payload=? AND e.day=? AND e.source_urls=?",x.id,JSON.stringify(x.kit),day,JSON.stringify(x.sources)).first())throw Error('batch-readback');
+ return receipt;
+}
 export async function importMaterialInbox(db,day,raw,now=Date.now(),stage=()=>{}){
  if(!materialRecoveryDays(now).includes(day)||typeof raw!=='string'||new TextEncoder().encode(raw).length>MAX)throw Error('day or size');
  stage('db-init-failed');await init(db);

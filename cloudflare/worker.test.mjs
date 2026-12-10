@@ -1741,3 +1741,25 @@ test('public kit readback returns exact reviewed body, never drafts, private met
   await DB.prepare("UPDATE sf_goods SET state='withdrawn' WHERE id=?").bind(id).run();assert.equal((await get()).status,404);
  }finally{DB.close()}
 });
+
+test('supplemental material and benefit batches preserve exact independent receipts without replacing daily archives',async()=>{
+ const DB=openDB(':memory:'),research='test-research-token-for-supplements-123456',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW:'1'};
+ const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const source='https://example.org/docs',kit={title:'Synthetic supplemental kit',summary:'Local test only',sections:[0,1,2,3].map(i=>({heading:'Section '+i,body:'Local regression only '+i})),rows:[0,1,2,3].map(i=>['stage','action '+i,'pending','']),limitations:'Local test only'};
+ const material={id:'12345678-1234-4234-8234-123456789abc',kind:'original-kit',state:'review-required',published:false,sources:[source],kit};
+ const src={title:'Synthetic source',url:source,kind:'tutorial',rights:'link-only',state:'review-required',evidence:'Local regression fixture only.'};
+ const b={id:'synthetic-supplement-benefit',title:'Synthetic benefit',provider:'Test',summary:'Local test benefit only',conditions:'Local synthetic test conditions',category:'software',source,claim:'https://example.org/start',expires:null,state:'review-required',published:false,reviewed:false,promoted:false,missing:[],evidence:[source]};
+ const packs=[{track:'material',path:'/api/research/material-inbox',pack:{schema_version:2,day,batch_id:'material-1',state:'review-required',published:false,materials:[material],sources:[src],collections:[]},kind:'material',item:material},{track:'editorial',path:'/api/research/inbox',pack:{schema_version:1,day,batch_id:'benefit-1',state:'review-required',published:false,editorial:[],benefits:[b],material:null},kind:'benefit',item:b}];
+ const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+ const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v);
+ const send=(path,body)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+research,'Content-Type':'application/json'},body}),env);
+ try{for(const x of packs){
+  const raw=JSON.stringify(x.pack);const ingest=await (await send(x.path,raw)).json();assert.equal(ingest.state,'stored-draft');assert.equal(ingest.duplicate,false);
+  assert.equal((await (await send(x.path,raw)).json()).duplicate,true);assert.equal((await send(x.path,raw+' ')).status,409);
+  const row={kind:x.kind,index:0,item_sha256:await sha(stable(x.item)),decision:'recommend-approve',note:'Local synthetic evidence reviewed only',checks:{source:true,claims:true,rights:true,quality:true},evidence:(x.kind==='benefit'?[source,b.claim]:[source]).map(url=>({url,finding:'Synthetic local regression only',checked_day:day})),unresolved:[]};
+  const rows=x.kind==='material'?[row,{...row,kind:'source',item_sha256:await sha(stable(src)),decision:'hold'}]:[row];
+  const review={schema_version:1,day,batch_id:x.pack.batch_id,track:x.track,manifest_sha256:await sha(raw),reviewer_role:'independent-reviewer',published:false,items:rows};
+  const released=await (await send('/api/review/content',JSON.stringify({manifest:raw,review}))).json();assert.equal(released.published,1);
+  assert.equal((await (await send('/api/review/content',JSON.stringify({manifest:raw,review}))).json()).results[0].state,'already-published');
+ }}finally{DB.close()}
+});

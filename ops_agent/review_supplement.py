@@ -7,13 +7,26 @@ from ops_agent.independent_review import validate_review,sha
 from ops_agent.review_release import release,read_json,playwright_http
 
 def sync(raw,review,research,review_token,request=playwright_http):
-    validation=validate_review(raw,review,"editorial")
-    pack=json.loads(raw);batch=pack.get("batch_id")
-    if batch not in ("extra-1","extra-2","extra-3") or not 1<=len(pack["editorial"])<=5 or pack["benefits"] or pack["material"] is not None:raise ValueError("supplement scope")
+    pack=json.loads(raw);batch=pack.get("batch_id");track=review.get("track")
+    validate_review(raw,review,track)
+    if track=="editorial":
+        if batch in ("extra-1","extra-2","extra-3"):
+            valid=1<=len(pack["editorial"])<=5 and not pack["benefits"] and pack["material"] is None
+        elif batch in ("benefit-1","benefit-2","benefit-3"):
+            valid=1<=len(pack["benefits"])<=5 and not pack["editorial"] and pack["material"] is None
+        else:valid=False
+        counts={"editorial":len(pack["editorial"]),"benefits":len(pack["benefits"]),"materials":0,"skipped":0}
+        path="/api/research/inbox"
+    elif track=="material":
+        valid=batch in ("material-1","material-2","material-3") and 1<=len(pack["materials"])<=3 and 1<=len(pack["sources"])<=10 and not pack["collections"]
+        counts={"materials":len(pack["materials"]),"sources":len(pack["sources"]),"awaiting_files":0,"skipped":0}
+        path="/api/research/material-inbox"
+    else:raise ValueError("supplement scope")
+    if not valid:raise ValueError("supplement scope")
     if not 32<=len(research)<=256 or not 32<=len(review_token)<=256:raise ValueError("credential unavailable")
-    receipt=request("/api/research/inbox",research,raw)
-    if receipt.get("state")!="stored-draft" or receipt.get("database_verified") is not True or receipt.get("published") is not False or receipt.get("request_sha256")!=sha(raw) or receipt.get("day")!=pack["day"] or receipt.get("batch_id")!=batch or receipt.get("editorial")!=len(pack["editorial"]) or receipt.get("skipped")!=0 or receipt.get("benefits")!=0 or receipt.get("materials")!=0 or type(receipt.get("duplicate")) is not bool:raise ValueError("exact ingest receipt missing")
-    result=release(raw,review,"editorial",review_token,True,request)
+    receipt=request(path,research,raw)
+    if receipt.get("state")!="stored-draft" or receipt.get("database_verified") is not True or receipt.get("published") is not False or receipt.get("request_sha256")!=sha(raw) or receipt.get("day")!=pack["day"] or receipt.get("batch_id")!=batch or any(receipt.get(k)!=v for k,v in counts.items()) or type(receipt.get("duplicate")) is not bool:raise ValueError("exact ingest receipt missing")
+    result=release(raw,review,track,review_token,True,request)
     return {"day":pack["day"],"batch_id":batch,"ingest":receipt,"release":result}
 
 def main():
@@ -25,7 +38,7 @@ def main():
     review_token=os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN") or research
     rows=[]
     for day in (today,today-timedelta(days=1)):
-        for batch in ("extra-1","extra-2","extra-3"):
+        for batch in tuple(f"{prefix}-{n}" for prefix in ("extra","material","benefit") for n in (1,2,3)):
             folder=a.root/day.isoformat()/batch
             manifest=folder/"manifest.json";review=folder/"review.json"
             if not manifest.is_file() and not review.is_file():continue

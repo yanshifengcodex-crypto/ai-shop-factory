@@ -60,20 +60,25 @@ async function bounded(res){
  return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
 }
 // Supplemental editorial batches are bounded, immutable and separate from daily receipts.
-export const validEditorialBatch=b=>typeof b==='string'&&/^extra-[1-3]$/.test(b);
+export const validEditorialBatch=b=>typeof b==='string'&&/^(?:extra|benefit)-[1-3]$/.test(b);
 export async function initEditorialBatches(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_skill_editorial_batches(day TEXT NOT NULL,batch_id TEXT NOT NULL,digest TEXT NOT NULL,state TEXT NOT NULL,checked INTEGER NOT NULL,editorial INTEGER NOT NULL,benefits INTEGER NOT NULL,materials INTEGER NOT NULL,skipped INTEGER NOT NULL,PRIMARY KEY(day,batch_id))").run()}
 export async function importEditorialBatch(db,day,raw,now=Date.now()){
  const d=JSON.parse(raw),batch=d.batch_id;
  if(!validEditorialBatch(batch)||day!==dateString(now)&&day!==dateString(now-DAY)||new TextEncoder().encode(raw).length>MAX)return {day,batch_id:batch,state:'invalid-manifest'};
- let pack;try{pack=validateInbox(d,day,now);if(!pack.editorial.length||pack.editorial.length>5||pack.benefits.length||pack.material)throw Error('editorial only')}catch{return {day,batch_id:batch,state:'invalid-manifest'}}
- await initEditorialBatches(db);await initEditorial(db);
+ let pack;try{pack=validateInbox(d,day,now);if(pack.material||(batch.startsWith('extra-')?(!pack.editorial.length||pack.editorial.length>5||pack.benefits.length):(!pack.benefits.length||pack.benefits.length>5||pack.editorial.length)))throw Error('batch scope')}catch{return {day,batch_id:batch,state:'invalid-manifest'}}
+ await initEditorialBatches(db);await initEditorial(db);await initBenefitDrafts(db);
  const digest=await hash(raw),t=Math.floor(now/1000);
  const prior=await q(db,'SELECT * FROM sf_skill_editorial_batches WHERE day=? AND batch_id=?',day,batch).first();
  if(prior)return prior.digest===digest?{...prior,duplicate:true}:{day,batch_id:batch,state:'changed-after-import'};
  const guard=["NOT EXISTS(SELECT 1 FROM sf_skill_editorial_batches WHERE day=? AND batch_id=?)","(SELECT COUNT(*) FROM sf_editorial)+?<=200"],args=[day,batch,pack.editorial.length];
  for(const x of pack.editorial){guard.push("NOT EXISTS(SELECT 1 FROM sf_editorial WHERE source=? AND title=?)");args.push(x.source,x.title)}
- const tasks=[q(db,"INSERT INTO sf_skill_editorial_batches SELECT ?,?,?,'stored-draft',?,?,0,0,0 WHERE "+guard.join(" AND "),day,batch,digest,t,pack.editorial.length,...args)];
+ if(pack.benefits.length){
+  guard.push("(SELECT COUNT(*) FROM sf_benefit_drafts)+?<=300");args.push(pack.benefits.length);
+  for(const x of pack.benefits){guard.push("NOT EXISTS(SELECT 1 FROM sf_benefit_drafts WHERE id=?)");args.push(x.id)}
+ }
+ const tasks=[q(db,"INSERT INTO sf_skill_editorial_batches SELECT ?,?,?,'stored-draft',?,?,?,0,0 WHERE "+guard.join(" AND "),day,batch,digest,t,pack.editorial.length,pack.benefits.length,...args)];
  for(const x of pack.editorial){const id=await editorialId(x);tasks.push(q(db,"INSERT INTO sf_editorial SELECT ?,?,?,?,?,?,?,?,?, 'draft',?,NULL WHERE EXISTS(SELECT 1 FROM sf_skill_editorial_batches WHERE day=? AND batch_id=? AND digest=? AND checked=?) AND NOT EXISTS(SELECT 1 FROM sf_editorial WHERE source=? AND title=?)",id,x.category,x.title,x.summary,x.action,x.risk,x.source,x.source_label,x.day,t,day,batch,digest,t,x.source,x.title))}
+ for(const x of pack.benefits)tasks.push(q(db,"INSERT INTO sf_benefit_drafts SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_skill_editorial_batches WHERE day=? AND batch_id=? AND digest=? AND checked=?) AND NOT EXISTS(SELECT 1 FROM sf_benefit_drafts WHERE id=?)",x.id,x.payload,t,day,batch,digest,t,x.id));
  const results=await db.batch(tasks);
  if(!results[0].meta.changes){const current=await q(db,'SELECT * FROM sf_skill_editorial_batches WHERE day=? AND batch_id=?',day,batch).first();return current?.digest===digest?{...current,duplicate:true}:{day,batch_id:batch,state:current?'changed-after-import':'duplicate-or-capacity'}}
  const receipt=await q(db,'SELECT * FROM sf_skill_editorial_batches WHERE day=? AND batch_id=? AND digest=?',day,batch,digest).first();

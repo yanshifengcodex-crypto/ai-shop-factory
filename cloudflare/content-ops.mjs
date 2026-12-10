@@ -3,7 +3,7 @@ import {initEditorial,validateEditorial,validateEditorialDetail,validateEditoria
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
 import {validateInbox,validEditorialBatch,initEditorialBatches} from './skill-inbox.mjs';
-import {validateMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
+import {validateMaterialInbox,materialRecoveryDays,validMaterialBatch,initMaterialBatches} from './material-inbox.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const types=['editorial','material','benefit'];
 const noop=(v,status=200)=>Response.json(v,{status});
@@ -112,9 +112,9 @@ export async function independentReviewBatch(db,d,json,now=Date.now(),requireQua
  // Confirm exact bytes already accepted by D1. Never import from a publish call.
  let accepted;try{
  if(original.batch_id!==undefined){
-  if(track!=='editorial'||!validEditorialBatch(original.batch_id)||review.batch_id!==original.batch_id)return json({error:'补充批次不匹配'},400);
-  await initEditorialBatches(db);
-  accepted=await q(db,'SELECT digest,state,skipped FROM sf_skill_editorial_batches WHERE day=? AND batch_id=?',day,original.batch_id).first();
+  if(review.batch_id!==original.batch_id||(track==='editorial'?!validEditorialBatch(original.batch_id):!validMaterialBatch(original.batch_id)))return json({error:'补充批次不匹配'},400);
+  if(track==='editorial'){await initEditorialBatches(db);accepted=await q(db,'SELECT digest,state,skipped FROM sf_skill_editorial_batches WHERE day=? AND batch_id=?',day,original.batch_id).first()}
+  else{await initMaterialBatches(db);accepted=await q(db,'SELECT digest,state,skipped FROM sf_skill_material_batches WHERE day=? AND batch_id=?',day,original.batch_id).first()}
  }else{
   if(review.batch_id!==undefined)return json({error:'批次不匹配'},400);
   accepted=await q(db,track==='editorial'?'SELECT digest,state,skipped FROM sf_skill_inbox_runs WHERE day=?':'SELECT digest,state,skipped FROM sf_skill_material_runs WHERE day=?',day).first()

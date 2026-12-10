@@ -6,6 +6,9 @@ on:
       - 'docs/ops-agent/supplemental/**'
       - 'cloudflare/content-ops.mjs'
       - 'cloudflare/editorial.mjs'
+      - 'cloudflare/material-inbox.mjs'
+      - 'cloudflare/skill-inbox.mjs'
+      - 'ops_agent/review_supplement.py'
       - 'ops_agent/review_release.py'
   workflow_dispatch:
 permissions:

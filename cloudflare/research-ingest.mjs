@@ -5,7 +5,7 @@ import {importCollection,initLibrary} from './library.mjs';
 import {adminGoods} from './goods.mjs';
 import {saveBenefitDraft} from './benefits.mjs';
 import {importInbox,importEditorialBatch,enforceEditorialQualityVersion} from './skill-inbox.mjs';
-import {importMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
+import {importMaterialInbox,importMaterialBatch,materialRecoveryDays} from './material-inbox.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 export async function researchAuth(req,env){
  const secret=env.SHOP_RESEARCH_TOKEN;
@@ -28,8 +28,7 @@ export async function ingestResearchManifest(db,req,track,json,now=Date.now(),re
  const raw=await readResearchRaw(req,65536),pack=JSON.parse(raw),day=pack?.day;
  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!materialRecoveryDays(now).includes(day)||track==='editorial'&&!materialRecoveryDays(now).slice(0,2).includes(day))return json({error:'日期超出允许同步范围'},400);
  if(track==='editorial'){try{enforceEditorialQualityVersion(pack,day,requireQuality)}catch{return json({error:'新情报须符合内容质量V2合同'},400)}}
- if(pack.batch_id!==undefined&&track!=='editorial')return json({error:'补充批次仅支持情报'},400);
- const r=track==='editorial'?(pack.batch_id===undefined?await importInbox(db,day,raw,now):await importEditorialBatch(db,day,raw,now)):await importMaterialInbox(db,day,raw,now);
+ const r=track==='editorial'?(pack.batch_id===undefined?await importInbox(db,day,raw,now):await importEditorialBatch(db,day,raw,now)):(pack.batch_id===undefined?await importMaterialInbox(db,day,raw,now):await importMaterialBatch(db,day,raw,now));
  const ok=['stored-draft','no-qualified-content'].includes(r.state),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');
  const counts=Object.fromEntries((track==='editorial'?['editorial','benefits','materials','skipped']:['sources','materials','awaiting_files','skipped']).filter(k=>Number.isInteger(r[k])).map(k=>[k,r[k]]));
  return json({track,day,...(pack.batch_id!==undefined?{batch_id:r.batch_id}:{}),state:r.state,...counts,duplicate:r.duplicate===true,request_sha256:digest,database_verified:ok,published:false},ok?200:r.state==='invalid-manifest'?400:409);

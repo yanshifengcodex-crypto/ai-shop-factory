@@ -162,3 +162,14 @@ export async function applyReviewedDailyExpansion(db,env,now=Date.now()){
  for(const x of p.materials)tasks.push(q(db,"UPDATE sf_goods SET state='published',published=? WHERE id=? AND state='draft' AND version=1 AND "+markerExists,t,x.id,...m));
  const result=await db.batch(tasks);return {state:result[0].meta.changes?'applied':'blocked-edited-or-reviewed'};
 }
+
+// Read-only evidence for the one historical operator-approved daily release.
+// Do not manufacture per-item independent review receipts or modify published rows.
+export async function reviewedDailyExpansionStatus(db){
+ const table=await q(db,"SELECT name FROM sqlite_master WHERE type='table' AND name='sf_skill_releases'").first();
+ if(!table)return null;
+ const r=await q(db,"SELECT id,day,created,review_mode,note FROM sf_skill_releases WHERE id=?",DAILY_REVIEW_RELEASE).first();
+ if(!r||r.day!=='2026-12-10'||!r.review_mode.startsWith('operator-documented-only:')||r.note!==DAILY_NOTE)return null;
+ const sha=async raw=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');
+ return {id:r.id,day:r.day,created:r.created,mode:'historical-operator-document-review',manifest_sha256:{editorial:await sha(DAILY_EDITORIAL_RAW),material:await sha(DAILY_MATERIAL_RAW)},independent_receipt:false};
+}

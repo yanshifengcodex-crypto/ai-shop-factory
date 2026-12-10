@@ -13,7 +13,7 @@ def read_json(path,limit):
     return path.read_bytes()
 
 def http(path,token=None,payload=None):
-    if path not in ("/health","/api/research/inbox","/api/research/material-inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/(?:editorial|materials)/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/research/material-inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/editorial/skill-status","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/(?:editorial|materials)/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     h={"Accept":"application/json"}
     if token:
         if path not in ("/api/review/content","/api/review/editorial-revision","/api/research/inbox","/api/research/material-inbox"):raise ValueError("credential scope")
@@ -26,7 +26,7 @@ def http(path,token=None,payload=None):
 
 def playwright_http(path,token=None,payload=None):
     from playwright.sync_api import sync_playwright
-    if path not in ("/health","/api/research/inbox","/api/research/material-inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/(?:editorial|materials)/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/research/material-inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/editorial/skill-status","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/(?:editorial|materials)/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     if token and path not in ("/api/review/content","/api/review/editorial-revision","/api/research/inbox","/api/research/material-inbox"):raise ValueError("credential scope")
     headers={"Accept":"application/json"}
     if token:headers.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})

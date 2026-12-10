@@ -18,7 +18,7 @@ import {DAILY_INTEL_CRON,dailyIntel,dailyIntelStatus} from './daily-intel.mjs';
 import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
 import {MATERIAL_INBOX_CRON,pullMaterialInbox,materialInboxStatus,materialRecoveryDays} from './material-inbox.mjs';
 import {collectPublisherPdf,publisherPdfStatus} from './publisher-pdf-pull.mjs';
-import {RELEASE as REVIEWED_SKILL_RELEASE,applyReviewedRelease,reviewedReleaseStatus,MATERIAL_RELEASE,applyReviewedMaterialRelease,reviewedMaterialReleaseStatus,CONTENT_EXPANSION,applyContentExpansion,applyReviewedDailyExpansion} from './reviewed-skill-release.mjs';
+import {RELEASE as REVIEWED_SKILL_RELEASE,applyReviewedRelease,reviewedReleaseStatus,MATERIAL_RELEASE,applyReviewedMaterialRelease,reviewedMaterialReleaseStatus,CONTENT_EXPANSION,applyContentExpansion,applyReviewedDailyExpansion,reviewedDailyExpansionStatus} from './reviewed-skill-release.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
 // no-referrer on a form document can cause browsers to send Origin: null.
 // Send same-origin only referrers. If Origin is unavailable, require browser-provided
@@ -135,7 +135,7 @@ export default {async fetch(req,env){
   if(path==='/api/payments/stripe'){if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16||!env.DB)return json({error:'服务未配置'},503);try{return await stripeWebhook(req,env,json,async db=>{await initCustomers(db);await initGoods(db)})}catch{return json({error:'付款通知暂时无法处理'},503)}}
   if(path==='/api/editorial/pdf-status'&&req.method==='GET'){if(!env.DB)return json({error:'文件收集记录暂不可用'},503);try{return await publisherPdfStatus(env.DB,env,json)}catch{return json({error:'文件收集记录暂不可用'},503)}}
   if(path==='/api/editorial/material-status'&&req.method==='GET'){if(!env.DB)return json({error:'资料同步记录暂不可用'},503);try{return await materialInboxStatus(env.DB,env,json)}catch{return json({error:'资料同步记录暂不可用'},503)}}
-  if(path==='/api/editorial/skill-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{const response=await skillInboxStatus(env.DB,env,json);const status=await response.json();return json({...status,reviewed_release:await reviewedReleaseStatus(env.DB)})}catch{return json({error:'运行记录暂不可用'},503)}}
+  if(path==='/api/editorial/skill-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{const response=await skillInboxStatus(env.DB,env,json);const status=await response.json();return json({...status,reviewed_release:await reviewedReleaseStatus(env.DB),historical_daily_release:await reviewedDailyExpansionStatus(env.DB)})}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial/daily-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await dailyIntelStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
   if(req.method==='GET'&&/^\/api\/materials\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'资料暂不可用'},503);try{return await publicKitDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'资料暂不可用'},503)}}
   if(req.method==='GET'&&/^\/api\/editorial\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'文章暂不可用'},503);try{return await publicEditorialDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'文章暂不可用'},503)}}

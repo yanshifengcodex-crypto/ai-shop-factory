@@ -4,6 +4,22 @@ from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from ops_agent.review_release import release,read_json,playwright_http
+from ops_agent.independent_review import sha
+
+def reconcile_historical(day,track,raw,result,request):
+    # A distinct historical outcome, only with exact public matches and the actual
+    # one-time operator release marker bound to these immutable manifest bytes.
+    # It is NOT an independent review receipt and never increments release counts.
+    if day!="2026-12-10" or result.get("state")!="release-incomplete" or result.get("database_published")!=0 or result.get("public_verified")!=0:return result
+    blocked=result.get("blocked",[]);existing=result.get("existing_public",[])
+    expected={ (x["kind"],x["index"]) for x in blocked }
+    matches={ (x["kind"],x["index"]) for x in existing if x.get("scope")==("full-material-body" if track=="material" else "editorial-public-fields") }
+    if not blocked or len(blocked)!=result.get("approved") or len(existing)!=len(blocked) or expected!=matches or any(x.get("state")!="stale-or-ineligible" for x in blocked):return result
+    try:
+        marker=request("/api/editorial/skill-status").get("historical_daily_release") or {}
+        if marker.get("id")!="2026-12-10-reviewed-daily-v1" or marker.get("day")!=day or marker.get("mode")!="historical-operator-document-review" or marker.get("independent_receipt") is not False or marker.get("manifest_sha256",{}).get(track)!=sha(raw) or type(marker.get("created")) is not int or marker["created"]<=0:return result
+    except Exception:return result
+    return {**result,"state":"historical-operator-public-verified","historical_public_verified":len(existing),"historical_release_id":marker["id"],"independent_receipt":False}
 
 def run(root,days,token,request=playwright_http):
     rows=[]
@@ -15,7 +31,9 @@ def run(root,days,token,request=playwright_http):
             if not review.is_file():
                 rows.append({"day":day,"track":track,"state":"review-missing"});continue
             try:
-                result=release(read_json(manifest,65536),json.loads(read_json(review,131072)),track,token,True,request)
+                raw=read_json(manifest,65536)
+                result=release(raw,json.loads(read_json(review,131072)),track,token,True,request)
+                result=reconcile_historical(day,track,raw,result,request)
             except Exception as exc:
                 result={"state":"release-unverified","error_type":type(exc).__name__}
             rows.append({"day":day,"track":track,**result})
@@ -35,7 +53,7 @@ def main():
     except Exception as exc:preflight["error_type"]=type(exc).__name__
     print(json.dumps({"release_preflight":preflight}),flush=True)
     rows=run(a.root,[(today-timedelta(days=i)).isoformat() for i in range(2)],token)
-    state="no-review" if not rows or all(x["state"]=="review-missing" for x in rows) else "incomplete" if any(x["state"] not in ("processed","review-only") for x in rows) else "verified"
+    state="no-review" if not rows or all(x["state"]=="review-missing" for x in rows) else "incomplete" if any(x["state"] not in ("processed","review-only","historical-operator-public-verified") for x in rows) else "verified"
     result={"state":state,"preflight":preflight,"records":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

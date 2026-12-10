@@ -256,9 +256,10 @@ def main():
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
         expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
-        expect(a.locator('.nav .brand img[src="/duoyu.svg"]')).to_be_visible()
+        expect(a.locator('.nav .brand img[src="/v4-brand.webp"]')).to_be_visible()
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','SideDo')
-        assert a.locator('.intel-hero .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(0, 100, 210)'
+        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(204, 69, 11)'
+        assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
         expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('资料口袋')

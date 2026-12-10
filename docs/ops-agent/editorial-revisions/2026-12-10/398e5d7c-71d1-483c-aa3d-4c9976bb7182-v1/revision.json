@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "state": "review-required",
+  "published": false,
+  "id": "398e5d7c-71d1-483c-aa3d-4c9976bb7182",
+  "day": "2026-12-10",
+  "base_version": 0,
+  "base_sha": "d79f59084b3ee3ac354739d0d1d9565f446cc83f7d34549bc963819063da4861",
+  "reason": "保留原标题和原始链接，补充实际运行的原创本地样例与适用边界；原标题未实测仍指未验证真实客户文件。",
+  "detail": {
+    "version": 2,
+    "sections": [
+      {
+        "role": "context",
+        "heading": "先把错误找出来，不急着删除数据",
+        "body": "小商家的商品价格表可能出现两条相同编号、漏填价格或误填文本。如果直接删掉重复行，可能把真正需要保留的版本删了。\n\n本练习只生成问题清单，不修改原始 CSV。原标题保留历史的未实测标识；本次已运行下方六行虚构输入的本地 Python 逻辑，不代表已测试真实商家数据、Excel 兼容性或完整交付。"
+      },
+      {
+        "role": "steps",
+        "heading": "准备一份可复制的小样本",
+        "body": "官方 Python csv 文档说明 DictReader 能将记录映射为字典。这里使用标准库读取固定表头 sku,price 的简单样本，不需要额外安装依赖。\n\n把下面内容保存到 sample.csv（UTF-8），或者复制进 Python 字符串：\n\nsku,price\nA01,19.9\nA01,29.9\nA02,\nA03,0\nA04,abc\nA05,8.5\n\nA03 的0是有效数字，不应该因为真假值判断就被当作空价格。两个 A01 都标记为重复，方便人工选择，而不是默默保留第一条。"
+      },
+      {
+        "role": "example",
+        "heading": "复制运行：分别记录三种错误",
+        "body": "import csv, io\nfrom decimal import Decimal, InvalidOperation\ndef audit(text):\n    rows = list(csv.DictReader(io.StringIO(text)))\n    counts = {}\n    for row in rows:\n        sku = row['sku'].strip()\n        counts[sku] = counts.get(sku, 0) + 1\n    issues = []\n    for n, row in enumerate(rows, 2):\n        sku, price = row['sku'].strip(), row['price'].strip()\n        if counts[sku] > 1:\n            issues.append((n, sku, 'duplicate'))\n        if not price:\n            issues.append((n, sku, 'empty_price'))\n        else:\n            try:\n                p = Decimal(price)\n                if not p.is_finite() or p < 0:\n                    issues.append((n, sku, 'invalid_price'))\n            except InvalidOperation:\n                issues.append((n, sku, 'invalid_price'))\n    return issues\n\n将上节的完整 CSV 文本传给 audit，例如 print(audit(text))。text 是读取到的文本。读取实际文件时可用 with open('sample.csv', encoding='utf-8', newline='') as f: text = f.read()。函数使用 Decimal 检查数字，拒绝负数和非有限值；0 可以通过。示例预期每条原始记录可能产生多个问题。"
+      },
+      {
+        "role": "verification",
+        "heading": "本次实际运行结果",
+        "body": "在本地 Python 环境使用上节六行虚构输入运行，并断言输出与预期完全一致，实际得到：\n\n(2, 'A01', 'duplicate')\n(3, 'A01', 'duplicate')\n(4, 'A02', 'empty_price')\n(6, 'A04', 'invalid_price')\n\n总共4条问题记录，其中重复编号2条、空价格1条、非法价格1条。A03 的0和 A05 的8.5均没有被标记。这里行号是简单样例的记录序号加表头；存在多行引号字段时不等于物理文件行号。"
+      },
+      {
+        "role": "limitations",
+        "heading": "真实文件怎样接着做",
+        "body": "上述函数针对固定表头、字段齐全、每条记录一行的小样例。真实文件可能包含 BOM、缺列、额外列、金额符号、不同分隔符、空编号、重复标题或超大文件；先检查编码和字段规则，再扩展校验，不要把示例直接宣称生产可用。\n\n给商家交付时保留原件，输出独立问题表，字段为记录号、商品编号、问题类别、处理建议、确认状态。请商家决定重复行取舍和价格业务规则。不得上传未经授权的真实商品表。至少用一份对方允许的脱敏样本独立验收后，才能声称真实交付成功。"
+      }
+    ],
+    "related_kits": [],
+    "attachment_notes": []
+  }
+}

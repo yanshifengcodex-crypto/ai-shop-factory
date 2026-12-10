@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "extra-3",
+  "track": "editorial",
+  "manifest_sha256": "59e233cb9b7a3b465ff4bc96a3e80e7784d6c617e72c8f4000464f5b5cd019bd",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "reviewer_role": "independent-reviewer",
+      "decision": "recommend-approve",
+      "published": false,
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "editorial_quality": {
+        "title_match": true,
+        "reader_value": true,
+        "actionability": true,
+        "evidence_boundary": true,
+        "attachment_fit": true
+      },
+      "unresolved": [],
+      "kind": "editorial",
+      "index": 0,
+      "item_sha256": "271c9a232a63c758bb714cd8b654f9ee43f6b603049dc460ae4564b01a5f47d2",
+      "note": "核对官方模板及导入说明，评价方法与风险限制，关联现有公开资料；未声称实测模板。",
+      "evidence": [
+        {
+          "url": "https://docs.n8n.io/build/ways-of-building-workflows/use-templates.md",
+          "finding": "官方说明可通过 Templates 入口浏览默认 n8n 模板库，也允许组织配置自有模板库；不证明第三方工作流已经运行。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.n8n.io/build/manage-workflows/export-and-import.md",
+          "finding": "官方说明工作流 JSON 导入导出、凭据名称及 HTTP 认证信息分享风险；文章限定人工检查和授权测试。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "editorial_assessment": {
+        "version": 1,
+        "dimensions": {
+          "research_depth": {
+            "score": 4,
+            "excerpt": "n8n 官方文档介绍了 Templates 入口",
+            "finding": "依据官方模板入口和导出导入说明，解释模板选择与外部依赖的差别，不把节点数量当作工作流数量。"
+          },
+          "reader_value": {
+            "score": 4,
+            "excerpt": "你真正需要的是输入一批记录，得到带分类标签的清单",
+            "finding": "先确定一个明确的任务结果，再用统一目标筛选方案，避免读者被无关复杂度吸引。"
+          },
+          "practicality": {
+            "score": 3,
+            "excerpt": "能试用吗 → 售前",
+            "finding": "给出三条输入、预期类别与检查项，但实际 n8n 编辑器仍未运行，所以实用验证保留三分。"
+          },
+          "readability": {
+            "score": 3,
+            "excerpt": "如果你只需要分类清单，A 可以先验证逻辑",
+            "finding": "从目标、资源、取舍、验证到交付自然推进，段落明确，假设与操作边界可读。"
+          },
+          "expression": {
+            "score": 3,
+            "excerpt": "而不是顺便接上社交账号、CRM、向量库和付费大模型",
+            "finding": "开头用具体任务解释过度设计，避免空洞宣传；个别集成术语仍需读者基础。"
+          },
+          "evidence_delivery": {
+            "score": 4,
+            "excerpt": "第三方模板没有明确授权时，仅保留官方入口和原创使用说明",
+            "finding": "区分模板可访问与可分发，关联实际已发布三节点资料且说明具体作用，不宣称网盘已上传。"
+          }
+        },
+        "improvement": "后续在合法 n8n 实例中实际导入自建样例，记录真实输出并补充截图及无敏感数据的可导入文件。"
+      }
+    },
+    {
+      "reviewer_role": "independent-reviewer",
+      "decision": "recommend-approve",
+      "published": false,
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "editorial_quality": {
+        "title_match": true,
+        "reader_value": true,
+        "actionability": true,
+        "evidence_boundary": true,
+        "attachment_fit": true
+      },
+      "unresolved": [],
+      "kind": "editorial",
+      "index": 1,
+      "item_sha256": "c44820c19572767c3e73e1e2f185f4c7510b3f2fe0e9496ba39c366b62886659",
+      "note": "读回固定章节，独立判断模拟收益和原创小实验，明确无真实客户及收入。",
+      "evidence": [
+        {
+          "url": "https://github.com/XiaomingX/ai-money-maker-handbook/blob/eeefd456453de1bedadeab2d1e08a9ec5dc4f9e4/%E7%A8%8B%E5%BA%8F%E5%91%98%E7%9A%84%E5%89%AF%E4%B8%9A%E8%B5%9A%E9%92%B1%E5%AE%9D%E5%85%B8/ch0443.md",
+          "finding": "固定提交第443章提出垂直图文工具、目标人群、MVP、成本模型和模拟案例；本文另行设计人工编辑验证，不将模拟收益视为事实。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "editorial_assessment": {
+        "version": 1,
+        "dimensions": {
+          "research_depth": {
+            "score": 3,
+            "excerpt": "其中的收入测算和故事不是可核实的经营结果",
+            "finding": "深读固定章节并区分模拟经营和实际案例；市场需求仍缺真实访谈，因此不评四分。"
+          },
+          "reader_value": {
+            "score": 4,
+            "excerpt": "把软件想法缩成一次具体的编辑服务",
+            "finding": "为有真实素材的用户给出更小的试验和产品化判断，兑现标题而非泛谈AI创业。"
+          },
+          "practicality": {
+            "score": 4,
+            "excerpt": "共70分钟",
+            "finding": "逐项列出工时，提供自定义成本演算、可复制交付文件和试做输入，具备低成本执行条件。"
+          },
+          "readability": {
+            "score": 3,
+            "excerpt": "过去一周花多久编辑草稿？",
+            "finding": "通过三个实际问题和有序章节组织读者行动，能区分研究、执行和验证。"
+          },
+          "expression": {
+            "score": 3,
+            "excerpt": "纸盒收纳架：第一次失败后我改了哪一步",
+            "finding": "原创小例子避免夸大流量，语言自然，能说明标题编辑的实际取舍。"
+          },
+          "evidence_delivery": {
+            "score": 3,
+            "excerpt": "本轮没有真实客户、付费或已发布内容",
+            "finding": "保留原始证据、区分假设和结果、限制素材权限；当前没有真实交付附件，不能评价为优秀。"
+          }
+        },
+        "improvement": "取得自愿反馈后补真实编辑前后对照、实际耗时和需求证据；确有使用价值再生产可下载模板。"
+      }
+    }
+  ]
+}

@@ -36,14 +36,22 @@ export async function saveBenefitDraft(db,d,json,t=now()){
  return json({error:'候选已变化或待审库已满；请使用新版本编号'},409);
 }
 const pageOffset=v=>{const n=Number(v??0);if(!Number.isSafeInteger(n)||n<0||n>100000)throw Error('分页参数无效');return n};
-export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',category='',source=''){
+export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',category='',source='',options={}){
  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
  await initBenefits(db);
- if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,'SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) AND (?=\'\' OR source=?)',id,t,source,source).first();return json({items:row?[row]:[],limit:200,next_offset:null,...(source?{catalog_source:source}:{})})}
- if(typeof query!=='string'||query.length>100||category&&!categories.includes(category))return json({error:'筛选参数无效'},400);
- const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),filters=words.map(()=>" AND instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0").join('');
- const r=await q(db,"SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) AND (?='' OR category=?) AND (?='' OR source=?)"+filters+" ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?",t,category,category,source,source,...words,offset).all();
- return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null,...(source?{catalog_source:source}:{})});
+ if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,"SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) AND (?='' OR source=?)",id,t,source,source).first();return json({items:row?[row]:[],limit:200,next_offset:null,...(source?{catalog_source:source}:{})})}
+ const kind=options.kind||'',period=options.period||'',limit=options.limit==null||options.limit===''?200:Number(options.limit);
+ if(typeof query!=='string'||query.length>100||category&&!categories.includes(category)||!['','free','conditional'].includes(kind)||!['','today','expiring'].includes(period)||!Number.isSafeInteger(limit)||limit<1||limit>200)return json({error:'筛选参数无效'},400);
+ const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const where=["active=1","(expires IS NULL OR expires>?)","(?='' OR category=?)","(?='' OR source=?)"],args=[t,category,category,source,source];
+ for(const word of words){where.push("instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0");args.push(word)}
+ if(kind){where.push('conditions LIKE ?');args.push(kind==='free'?'上游标为直接免费。%':'上游标为有条件免费。%')}
+ if(period==='today'){const midnight=Math.floor((t+28800)/86400)*86400-28800;where.push('reviewed>=? AND reviewed<=?');args.push(midnight,t)}
+ if(period==='expiring'){where.push('expires IS NOT NULL AND expires<=?');args.push(t+7*86400)}
+ const predicate=where.join(' AND '),order=period==='expiring'?'expires ASC,reviewed DESC,id':'reviewed DESC,id';
+ const count=await q(db,'SELECT COUNT(*) AS total FROM sf_benefits WHERE '+predicate,...args).first();
+ const r=await q(db,'SELECT * FROM sf_benefits WHERE '+predicate+' ORDER BY '+order+' LIMIT ? OFFSET ?',...args,limit+1,offset).all();
+ return json({items:r.results.slice(0,limit),limit,total:count.total,next_offset:r.results.length>limit?offset+limit:null,...(source?{catalog_source:source}:{})});
 }
 export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
  if(path==='/api/admin/benefits/drafts'&&method==='GET'){

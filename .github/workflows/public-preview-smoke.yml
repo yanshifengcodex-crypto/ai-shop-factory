@@ -10,6 +10,10 @@ on:
       - 'cloudflare/**'
       - 'docs/ops-agent/inbox/**'
       - 'docs/ops-agent/material-inbox/**'
+      - 'docs/ops-agent/plans/**'
+      - 'docs/ops-agent/plan-results/**'
+      - 'docs/ops-agent/daily/**'
+      - 'ops_agent/knowledge_plan.py'
       - '.github/workflows/public-preview-smoke.yml'
 permissions:
   contents: read

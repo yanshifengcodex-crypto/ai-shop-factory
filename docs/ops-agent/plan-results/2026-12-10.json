@@ -63,9 +63,9 @@
   "metrics": {
     "benefit_confirmed_new_users": null,
     "drive_confirmed_new_users": null,
-    "settled_revenue_fen": null,
-    "verified_receipt_refs": []
+    "settled_revenue_fen": null
   },
+  "verified_receipt_refs": [],
   "next_plan_inputs": [
     "优先复查12月10日两路D1回执及公开目录，保留已成功GitHub包。",
     "学生权益逐项核验费用、期限、地区和许可后再考虑福利。",

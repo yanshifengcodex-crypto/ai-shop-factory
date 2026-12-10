@@ -35,7 +35,12 @@ def main():
                 raw=read_json(manifest,65536);v=json.loads(read_json(review,131072))
                 if v.get("day")!=day.isoformat() or v.get("batch_id")!=batch:raise ValueError("path mismatch")
                 rows.append(sync(raw,v,research,review_token))
-            except Exception as exc:rows.append({"day":day.isoformat(),"batch_id":batch,"state":"unverified","error_type":type(exc).__name__})
+            except Exception as exc:
+                # Only a fixed allowlist of local validator messages may be logged.
+                # Never emit a raw response, request, exception URL or secret.
+                safe={"manifest mismatch","stale or duplicate item","missing or repeated content","section invalid","quality structure required","invalid kits","attachment purpose required","editorial quality approval required","assessment missing","assessment dimension below standard","assessment excerpt not in article","specific assessment reason required","assessment below standard","exact ingest receipt missing","unexpected receipt","incomplete receipt","inconsistent publication receipt","path mismatch","supplement scope","credential unavailable"}
+                reason=str(exc) if type(exc) is ValueError and str(exc) in safe else "details-redacted"
+                rows.append({"day":day.isoformat(),"batch_id":batch,"state":"unverified","error_type":type(exc).__name__,"reason":reason})
     ok=bool(rows) and all(x.get("release",{}).get("state") in ("processed","review-only") for x in rows)
     report={"state":"verified" if ok else "incomplete","records":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

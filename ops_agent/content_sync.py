@@ -1,5 +1,6 @@
 """Send exact archived public manifests to the scoped draft API, never publish."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -39,6 +40,19 @@ def oidc_token():
         obj=json.loads(r.read(16384))
     token=obj.get("value","")
     if not isinstance(token,str) or not 32<=len(token)<=8185 or token.count(".")!=2:raise ValueError("invalid runtime token")
+    # Decode locally for diagnosis only; never trust these claims for authentication.
+    # Production still verifies RS256 and issuer JWKS. Print no claim values or tokens.
+    try:
+        middle=token.split(".")[1]
+        claims=json.loads(base64.urlsafe_b64decode(middle+"="*((-len(middle))%4)))
+        now=int(time.time())
+        expected={"iss":"https://token.actions.githubusercontent.com","aud":AUDIENCE,"repository":"yanshifengcodex-crypto/ai-shop-factory","repository_id":"1485292968","repository_owner_id":"362168734","ref":"refs/heads/main","workflow_ref":"yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-content-sync.yml@refs/heads/main","runner_environment":"github-hosted"}
+        failures=[k for k,v in expected.items() if claims.get(k)!=v]
+        if claims.get("event_name") not in ("push","schedule","workflow_dispatch"):failures.append("event_name")
+        if not all(type(claims.get(k)) is int for k in ("iat","nbf","exp")) or not (now-600<=claims["iat"]<=now+30 and claims["nbf"]<=now+30 and now<claims["exp"]<=claims["iat"]+600):failures.append("lifetime")
+        print(json.dumps({"identity":"oidc","local_claim_mismatches":failures}),flush=True)
+    except (ValueError,TypeError,KeyError):
+        print('{"identity":"oidc","local_claim_diagnostic":"invalid"}',flush=True)
     return token
 
 def send_with_playwright(token,track,raw):
@@ -52,7 +66,9 @@ def send_with_playwright(token,track,raw):
         try:
             health=ctx.get("/health",max_redirects=0)
             if not health.ok:raise SyncHTTPError(health.status,health.headers)
-            if health.json().get("content_ingest_revision",0)<2:raise RuntimeError("HTTP 503")
+            status=health.json()
+            if status.get("content_ingest_revision",0)<2:raise RuntimeError("HTTP 503")
+            print(json.dumps({"identity":"scoped-secret" if not token.count(".")==2 else "oidc","production_oidc_enabled":status.get("content_oidc_enabled"),"ingest_revision":status.get("content_ingest_revision")}),flush=True)
             res=ctx.post(endpoint,data=raw,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},max_redirects=0)
             if not res.ok:raise SyncHTTPError(res.status,res.headers)
             data=res.body()

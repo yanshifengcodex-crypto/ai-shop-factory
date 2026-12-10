@@ -21,10 +21,23 @@ class ReviewReleaseTests(unittest.TestCase):
             return {"items":[{**e,"day":day,"id":"id","summary":"different"}]}
         result=release(raw,review,"editorial","x"*32,True,fake)
         self.assertEqual(result["database_published"],1);self.assertEqual(result["public_verified"],0)
+        self.assertEqual(result["state"],"release-incomplete")
         def exact(path,*args):
             if path=="/api/editorial":return {"items":[{**e,"day":day,"id":"id"}]}
             return fake(path,*args)
         self.assertEqual(release(raw,review,"editorial","x"*32,True,exact)["public_verified"],1)
+        def blocked(path,*args):
+            if path=="/api/review/content":return {"state":"review-processed","published":0,"results":[dict(kind="editorial",index=0,state="stale-or-ineligible")]}
+            return fake(path,*args)
+        result=release(raw,review,"editorial","x"*32,True,blocked)
+        self.assertEqual(result["state"],"release-incomplete")
+        self.assertEqual(result["approved"],1)
+        self.assertEqual(len(result["blocked"]),1)
+        row["decision"]="hold"
+        def held(path,*args):
+            if path=="/api/review/content":return {"state":"review-processed","published":0,"results":[dict(kind="editorial",index=0,state="hold")]}
+            return fake(path,*args)
+        self.assertEqual(release(raw,review,"editorial","x"*32,True,held)["state"],"review-only")
 
     def test_benefit_public_readback_never_counts_promoted_as_official(self):
         from ops_agent.review_release import verify_public

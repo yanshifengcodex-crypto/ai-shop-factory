@@ -65,7 +65,14 @@ def release(raw,review,track,token="",apply=False,request=http):
     published=[x for x in receipt["results"] if x.get("state")=="published"]
     if receipt.get("published")!=len(published) or any((x["kind"],x["index"]) not in approved or not x.get("public_id") or not x.get("review_id") for x in published):raise ValueError("inconsistent publication receipt")
     verified=verify_public(json.loads(raw),track,receipt["results"],request)
-    return {"state":"processed","database_published":len(published),"public_verified":sum(x["state"]=="public-readback-verified" for x in verified),"results":receipt["results"],"readback":verified}
+    public_count=sum(x["state"]=="public-readback-verified" for x in verified)
+    # A valid hold/reject-only review is not a publication. An approved but blocked
+    # item must never be counted as a successful release, even if zero == zero.
+    decisions={(x["kind"],x["index"]):x["decision"] for x in review["items"]}
+    if any(x.get("state")!=decisions[(x["kind"],x["index"])] for x in receipt["results"] if (x["kind"],x["index"]) not in approved):raise ValueError("unexpected nonapproval outcome")
+    blocked=[x for x in receipt["results"] if (x["kind"],x["index"]) in approved and x.get("state")!="published"]
+    state="release-incomplete" if blocked or public_count!=len(published) else "review-only" if not approved else "processed"
+    return {"state":state,"approved":len(approved),"database_published":len(published),"public_verified":public_count,"blocked":blocked,"results":receipt["results"],"readback":verified}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -75,5 +82,5 @@ def main():
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
-    return int(result["state"] not in ("dry-run","processed") or result.get("database_published",0)!=result.get("public_verified",0))
+    return int(result["state"] not in ("dry-run","processed","review-only") or result.get("database_published",0)!=result.get("public_verified",0))
 if __name__=="__main__":raise SystemExit(main())

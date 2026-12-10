@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "reviewer_role": "independent-reviewer",
+  "decision": "recommend-approve",
+  "published": false,
+  "day": "2026-12-10",
+  "revision_sha256": "76b8753867db43edb37b310932843494e92b910e35640c77127a6792dc8bbd48",
+  "note": "重新核对原始官方证据，正文与原标题一致，具体步骤及假设均标明适用条件；未冒充实测、客户或收益；暂无经核验的相关附件，不虚构网盘。",
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "editorial_quality": {
+    "title_match": true,
+    "reader_value": true,
+    "actionability": true,
+    "evidence_boundary": true,
+    "attachment_fit": true
+  },
+  "evidence": [
+    {
+      "url": "https://www.digitalocean.com/referral-program",
+      "finding": "官方推荐页面确认推荐对象达到25美元账单后推荐人获得25美元服务额度；未证明现金奖励、地区资格、公开推广许可或多鱼实际结算。",
+      "checked_day": "2026-12-10"
+    }
+  ]
+}

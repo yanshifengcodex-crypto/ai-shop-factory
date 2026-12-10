@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "reviewer_role": "independent-reviewer",
+  "decision": "recommend-approve",
+  "published": false,
+  "day": "2026-12-10",
+  "revision_sha256": "93a7f65714bbbc4c48286a2ae524a35f974a933f9a9642c6a3d2d493e9685749",
+  "note": "重新核对原始官方证据，正文与原标题一致，具体步骤及假设均标明适用条件；未冒充实测、客户或收益；暂无经核验的相关附件，不虚构网盘。",
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "editorial_quality": {
+    "title_match": true,
+    "reader_value": true,
+    "actionability": true,
+    "evidence_boundary": true,
+    "attachment_fit": true
+  },
+  "evidence": [
+    {
+      "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts",
+      "finding": "官方文档确认默认保留90天、登录及仓库读取权限要求、Actions运行摘要及CLI下载方法。",
+      "checked_day": "2026-12-10"
+    },
+    {
+      "url": "https://docs.github.com/en/actions/tutorials/store-and-share-data",
+      "finding": "官方教程说明可配置单个产物保留期，不能超过仓库、组织或企业限制；工作流产物用于共享构建数据。",
+      "checked_day": "2026-12-10"
+    }
+  ]
+}

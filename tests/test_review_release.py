@@ -25,3 +25,11 @@ class ReviewReleaseTests(unittest.TestCase):
             if path=="/api/editorial":return {"items":[{**e,"day":day,"id":"id"}]}
             return fake(path,*args)
         self.assertEqual(release(raw,review,"editorial","x"*32,True,exact)["public_verified"],1)
+
+    def test_benefit_public_readback_never_counts_promoted_as_official(self):
+        from ops_agent.review_release import verify_public
+        b=dict(title="title",provider="provider",summary="summary",conditions="conditions",category="software",source="https://example.org/pricing",claim="https://example.org/start",expires=None)
+        rows=[dict(kind="benefit",index=0,state="published",public_id="id")]
+        for promoted in (0,1):
+            result=verify_public({"benefits":[b]},"editorial",rows,lambda path:{"items":[{**b,"id":"id","promoted":promoted}]})
+            self.assertEqual(result[0]["state"],"public-readback-verified" if promoted==0 else "public-readback-unverified")

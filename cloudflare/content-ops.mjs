@@ -108,13 +108,22 @@ export async function independentReviewBatch(db,d,json,now=Date.now()){
  for(const x of review.items){
   const key={kind:x.kind,index:x.index};
   if(x.decision!=='recommend-approve'){results.push({...key,state:x.decision});continue}
-  // V2.4 deliberately limits auto release to editorial and independent original kits.
-  if(x.kind==='benefit'||x.kind==='collection'||x.kind==='source'||track==='editorial'&&x.kind==='material'){results.push({...key,state:'special-review-required'});continue}
+  // Only official, fully resolved, non-promoted benefits qualify for this path.
+  if(x.kind==='collection'||x.kind==='source'||track==='editorial'&&x.kind==='material'){results.push({...key,state:'special-review-required'});continue}
   let r,id;
   if(x.kind==='editorial'){
    const e=pack.editorial[x.index];if(!x.evidence.some(v=>v.url===e.source)){results.push({...key,state:'missing-original-source-evidence'});continue}
    r=await q(db,"SELECT id,category,title,summary,action,risk,source,source_label,day,state FROM sf_editorial WHERE source=? AND title=? AND state='draft'",e.source,e.title).first();
    if(!r||!fields.every(k=>r[k]===e[k])){results.push({...key,state:'stale-or-ineligible'});continue}id=r.id;
+  }else if(x.kind==='benefit'){
+   const b=pack.benefits[x.index],p=JSON.parse(b.payload);id=b.id;
+   if(p.missing.length||p.promoted!==false){results.push({...key,state:'special-review-required'});continue}
+   const required=new Set([p.source,p.claim,...p.evidence]);
+   if(![...required].every(s=>x.evidence.some(v=>v.url===s))){results.push({...key,state:'missing-original-source-evidence'});continue}
+   // Cross-domain claim links require specialist review, even if the manifest labels them official.
+   if(new URL(p.source).hostname!==new URL(p.claim).hostname){results.push({...key,state:'special-review-required'});continue}
+   r=await rawRow(db,'benefit',id);
+   if(!r||r.payload!==b.payload){results.push({...key,state:'stale-or-ineligible'});continue}
   }else{
    const m=pack.materials[x.index];if(!m.sources.every(s=>x.evidence.some(v=>v.url===s))){results.push({...key,state:'missing-original-source-evidence'});continue}
    r=await rawRow(db,'material',m.id);id=m.id;

@@ -1617,3 +1617,23 @@ test('independent reviewer scoped release rejects research identity, mismatched 
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_content_review_receipts').first()).n,1);
  }finally{DB.close()}
 });
+
+test('independent benefit release requires official exact evidence and no unresolved conditions',async()=>{
+ const DB=openDB(':memory:'),research='test-research-benefits-token-1234567890',reviewer='test-review-benefits-token-1234567890';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW:'1',SHOP_INDEPENDENT_REVIEW_TOKEN:reviewer};
+ const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const b={id:'synthetic-official-benefit',state:'review-required',published:false,reviewed:false,promoted:false,title:'合成官方福利测试',provider:'Synthetic',category:'software',summary:'仅用于本地审核接口验证。',conditions:'仅供合成回归，无真实福利。',source:'https://example.org/pricing',claim:'https://example.org/start',expires:null,missing:[],evidence:['https://example.org/terms']};
+ const pending={...b,id:'synthetic-pending-benefit',title:'合成待核验福利',missing:['真实资格待核验']};
+ const pack={schema_version:1,day,state:'review-required',published:false,editorial:[],benefits:[b,pending],material:null};
+ const raw=JSON.stringify(pack),dig=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
+ const rows=await Promise.all(pack.benefits.map(async (v,index)=>({kind:'benefit',index,item_sha256:await dig(JSON.stringify(Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:a>b?1:0)))),decision:'recommend-approve',note:'合成独立审核测试，不代表真实经营。',checks:{source:true,claims:true,rights:true,quality:true},evidence:[v.source,v.claim,...v.evidence].map(url=>({url,finding:'本地合成测试用核验依据。',checked_day:day})),unresolved:[]})));
+ const review={schema_version:1,track:'editorial',day,reviewer_role:'independent-reviewer',manifest_sha256:await dig(raw),published:false,items:rows};
+ const send=(path,body,token)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body}),env);
+ try{
+  assert.equal((await send('/api/research/inbox',raw,research)).status,200);
+  const incomplete={...review,items:[{...rows[0],evidence:rows[0].evidence.slice(0,1)},rows[1]]};
+  const blocked=await (await send('/api/review/content',JSON.stringify({manifest:raw,review:incomplete}),reviewer)).json();assert.equal(blocked.published,0);
+  const ok=await (await send('/api/review/content',JSON.stringify({manifest:raw,review}),reviewer)).json();assert.equal(ok.published,1);assert.equal(ok.results[1].state,'special-review-required');
+  const pub=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();assert.equal(pub.items.length,1);assert.equal(pub.items[0].promoted,0);
+ }finally{DB.close()}
+});

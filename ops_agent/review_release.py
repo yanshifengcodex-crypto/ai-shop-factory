@@ -13,7 +13,7 @@ def read_json(path,limit):
     return path.read_bytes()
 
 def http(path,token=None,payload=None):
-    if path not in ("/health","/api/review/content","/api/editorial","/api/customer/catalog"):raise ValueError("unknown route")
+    if path not in ("/health","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits"):raise ValueError("unknown route")
     h={"Accept":"application/json"}
     if token:
         if path!="/api/review/content":raise ValueError("credential scope")
@@ -36,6 +36,10 @@ def verify_public(pack,track,results,fetch):
                 expected=pack["editorial"][index]
                 if kind not in listings:listings[kind]=fetch("/api/editorial")["items"]
                 ok=any(x.get("id")==pid and all(x.get(k)==expected[k].strip() for k in ("category","title","summary","action","risk","source")) and x.get("day")==pack["day"] for x in listings[kind])
+            elif kind=="benefit" and track=="editorial":
+                expected=pack["benefits"][index]
+                if kind not in listings:listings[kind]=fetch("/api/benefits")["items"]
+                ok=any(x.get("id")==pid and all(x.get(k)==expected[k].strip() for k in ("title","provider","summary","conditions","category","source","claim")) and x.get("promoted")==0 and x.get("expires")==expected.get("expires") for x in listings[kind])
             elif kind=="material" and track=="material":
                 expected=pack["materials"][index]
                 if kind not in listings:listings[kind]=fetch("/api/customer/catalog")["goods"]

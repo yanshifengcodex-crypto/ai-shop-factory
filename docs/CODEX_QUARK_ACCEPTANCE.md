@@ -27,3 +27,10 @@ python -m drive_loop.delivery_queue --prepare-id 6bc26cf4-5a71-4b5c-9568-74416b4
 ## 授权状态只读检查
 
 在官方支持的持久执行器，可以用 `python -m drive_loop.quark_kit auth-status --skill-dir <官方 Skill 路径>` 查看 CLI 缺失、授权未验证或官方账户读取成功。输出仅含状态。账户读取成功后，仍需单独核验多鱼专用目录权限，并在重启后再次确认授权复用。
+
+## 2026-12-10 Codex Cloud 联调回执
+
+- 通过官方仓库 `3f156ae28c2a0552cef54bf9e1037d11a4ec4983` 的安装脚本在当前 Codex Cloud 任务专用目录完成安装。CLI 版本为 `1.0.26-b8b542bf`，帮助命令确认了 `get-user-info`、`upload`、`download --fid --output-dir`、`share` 和 `share-detail`。
+- 只读账户探测返回 `authorization-unverified`。官方登录初始化退出码 1，输出 `node_error -100`，并报告当前环境缺少 `/sys/class/dmi/id/product_name`。未观察到授权页。这是当前 Codex Cloud 的结果，与此前 GitHub runner 的 `-104` 分开记录。通过 Cloud 配置的 HTTPS 代理，curl 和 Node 均收到夸克 API 的 HTTP 响应，证明基本可达；缺少机器标识和登录错误的因果关系仍待提供方确认。
+- 使用公网正文与审核归档的逐项匹配重新生成 Git 分支原创 ZIP。实际 4,863 字节，SHA-256 为 `98952e5834d169d91540eb877d264a73e58fb598b5764c5804f39d90f58c9b37`。2 项适配器测试通过。文件准备完成，实际网盘上传、下载、分享、绑定与归因尚未验证。
+- 下一轮在夸克明确支持的持久 Codex 执行器上复验官方登录，再通过官方页面授权并验证账户状态复用。继续沿用上面的专用目录和逐阶段交付验收。

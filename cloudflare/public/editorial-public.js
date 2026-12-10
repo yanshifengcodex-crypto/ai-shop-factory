@@ -22,9 +22,10 @@
   const a=make('article',undefined,compact?'intel-home-item':'intel-card');
   a.id='edition-'+row.id;a.dataset.category=row.category;a.dataset.evidence='reference';a.dataset.published=String(row.published||0);
   const info=make('div'),meta=make('div',undefined,'intel-card-meta');
-  const lead=row.title.startsWith('【待核实】');
+  const idea=row.title.startsWith('【副业想法】'),lead=idea||row.title.startsWith('【待核实】');
+  if(idea)a.dataset.idea='true';
   if(lead)a.dataset.evidence='explore';
-  meta.append(make('span',labels[row.category],'intel-type'),make('span',lead?'待核实线索 · 非确认权益':'已编辑审核 · 非收益验证','sf-status'));
+  meta.append(make('span',idea?'副业想法':labels[row.category],'intel-type'),make('span',idea?'需求待验证 · 原创假设':lead?'待核实线索 · 非确认权益':'已编辑审核 · 非收益验证','sf-status'));
   info.append(meta,make(compact?'h3':'h2',row.title),make('p',row.summary,'intel-fact'),make('small',row.day+(lead?' · 线索记录':' · 内容核对'),'sf-status'));
   if(lead)info.append(make('p',row.risk,'v4-evidence-note'));
   if(compact){const link=make('a','详情 →');link.href='/insights?article=edition-'+row.id+'#edition-'+row.id;const footer=make('div',undefined,'sf-card-footer');footer.append(make('small',row.source_label),link);info.append(footer);a.append(thumb(row),info);return a}

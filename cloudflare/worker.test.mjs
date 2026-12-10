@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import worker from './worker.mjs';
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v4-sidedo-duoyu-r1');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);assert.equal((await health.json()).ui_release,'v4-sidedo-duoyu-r2');assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -1469,5 +1469,23 @@ test('fixed material release blocks on any modified original draft',async()=>{
   assert.equal((await applyReviewedMaterialRelease(DB,env,now)).state,'blocked-edited-or-reviewed');
   assert.equal((await DB.prepare("SELECT COUNT(*) n FROM sf_goods WHERE state='published'").first()).n,0);
   assert.equal(await reviewedMaterialReleaseStatus(DB),null);
+ }finally{DB.close()}
+});
+
+import {CONTENT_EXPANSION,applyContentExpansion,applyReviewedDailyExpansion} from './reviewed-skill-release.mjs';
+test('fixed content expansion publishes original hypotheses and documented benefits once, never future drafts',async()=>{
+ const DB=openDB(':memory:'),now=Date.parse('2026-12-10T01:00:00Z'),env={DB,SHOP_PASSWORD:secret,SHOP_PUBLIC_REFRESH:'1',SHOP_CONTENT_EXPANSION:CONTENT_EXPANSION,SHOP_SKILL_INBOX:'1',SHOP_SKILL_MATERIAL_INBOX:'1'};
+ try{
+  assert.equal((await applyContentExpansion(DB,{...env,SHOP_CONTENT_EXPANSION:undefined},now)).state,'disabled');
+  assert.equal((await applyContentExpansion(DB,env,Date.parse('2026-12-12T01:00:00Z'))).state,'outside-review-window');
+  assert.equal((await applyContentExpansion(DB,env,now)).state,'applied');
+  assert.equal((await applyReviewedDailyExpansion(DB,env,now)).state,'applied');
+  const editorial=(await DB.prepare("SELECT * FROM sf_editorial WHERE state='published'").all()).results;assert.equal(editorial.length,14);assert.equal(editorial.filter(x=>x.title.startsWith('【副业想法】')).length,10);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM sf_benefits WHERE active=1 AND promoted=0").first()).n,7);
+  assert.equal((await DB.prepare("SELECT COUNT(*) n FROM sf_goods WHERE state='published'").first()).n,3);
+  assert.equal((await applyContentExpansion(DB,env,now)).state,'already-applied');assert.equal((await applyReviewedDailyExpansion(DB,env,now)).state,'already-applied');
+  await DB.prepare("UPDATE sf_editorial SET state='withdrawn' WHERE id=?").bind(editorial[0].id).run();
+  await applyContentExpansion(DB,env,now);await applyReviewedDailyExpansion(DB,env,now);
+  assert.equal((await DB.prepare("SELECT state FROM sf_editorial WHERE id=?").bind(editorial[0].id).first()).state,'withdrawn');
  }finally{DB.close()}
 });

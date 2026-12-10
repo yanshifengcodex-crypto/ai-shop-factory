@@ -1,0 +1,221 @@
+{
+  "day": "2026-12-10",
+  "editorial": [
+    {
+      "category": "opportunity",
+      "title": "【副业想法】给小商家做一份可编辑的商品价格目录",
+      "summary": "面向需要频繁更新报价的小店。原创经营假设：用简单网页替代反复发送的图片，交付可编辑目录，不代表已有客户。",
+      "action": "用自己虚构的5个商品制作 HTML 表格，字段名称、规格、价格、更新时间；浏览器打开手机尺寸，检查五项、价格与空值。已有电脑时先在本地做，预计60分钟；展示给一名同意试看的店主，问一周修改几次、是否愿意自行更新。交付HTML及修改说明；没有需求则不部署。",
+      "risk": "仅工具能力有官方依据；未验证需求或成交。不使用真实商标、商品图和联系方式，不承诺免费托管商用；线上发布前核对服务条款。",
+      "source": "https://developers.cloudflare.com/pages/platform/limits/",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】把自有录音整理成可交付的字幕文件",
+      "summary": "面向课程作者、播客和视频创作者。原创经营假设：人工复核后的字幕比自动转写初稿更有价值。",
+      "action": "录一段30秒自己的中文音频 demo.wav；已有合法Python/FFmpeg环境时参考官方README安装Whisper，运行 whisper demo.wav --model tiny --language Chinese --output_format srt --output_dir output 。回听每段，修复人名及时间轴。交付SRT、修订清单和耗时；先试做一次再询问一名自愿创作者需求。",
+      "risk": "未运行模型，下载和CPU时间待核，不能保证准确率。仅处理获授权音频；不得上传私密录音；若字幕漏句或时间戳不对应先停止交付。",
+      "source": "https://github.com/openai/whisper",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】帮内容创作者做视频规格转换和压缩",
+      "summary": "面向需要同一内容多个视频规格的创作者。原创假设：批量转换和质量检查可以减少重复操作。",
+      "action": "拿一段自己的30秒MP4，安装可信FFmpeg后执行 ffmpeg -i demo.mp4 -t 15 -vf scale=-2:720 -c:v libx264 -crf 25 -c:a aac out.mp4 。比较输入输出文件大小、前15秒画面声音和尺寸，记录耗时。交付视频、规格说明与质量检查；问一位自愿用户是否有重复处理需求。",
+      "risk": "未在客户文件上实测；编码器取决于安装版本，软件与编解码器许可需核对。不可处理未授权视频或承诺固定压缩比。",
+      "source": "https://ffmpeg.org/ffmpeg.html",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】为小商家整理重复商品数据和错误行",
+      "summary": "面向维护进货、报价或商品表的小商家。原创假设：可复核的清洗表比复杂AI系统更容易验证价值。",
+      "action": "用CSV表头sku,name,price，造5条记录，其中1条重复sku、1条空价格。先用表格筛选，或Python csv.DictReader按sku分组，重复及空价单独输出，不自动猜价格；保留原表。预期3条正常、2条异常（重复组只保留第一条但标记待确认）；交付清洗表和异常报告。约30–60分钟。",
+      "risk": "输入为虚构；规则需客户确认。不得把客户表上传外部模型；实际需求与工时未核验，异常未处理完不交付。",
+      "source": "https://docs.python.org/3/library/csv.html",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】把每周工作记录变成客户进度报告",
+      "summary": "面向独立设计师、开发者和小团队。原创假设：固定格式周报减少重复沟通。",
+      "action": "新建CSV列任务,状态,计划日期,实际日期,阻塞,下一步；填3个虚构任务（完成、进行中、阻塞各1）。用表格计数，或n8n Code节点汇总，再生成一页Markdown，保留原始任务ID；检查3个状态、阻塞和下一步是否一致。交付模板与示例，先问一位授权试用者是否需要。",
+      "risk": "未运行n8n或发送邮件。不得伪造完成进度，不自动发送；客户信息不得上传未授权服务，许可及实际成本另核。",
+      "source": "https://docs.n8n.io/build/code-in-n8n/using-the-code-node",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】为个人网站提供一次上线前质量检查",
+      "summary": "面向独立开发者或有自有网站的小店。原创假设：有明确检查清单的交付服务可能比泛泛建站更容易定价。",
+      "action": "对自己的测试站列出5条：主页返回200、主按钮可点、手机320px无横向溢出、表单空值提示、隐私入口存在。记录实际结果/截图/修复建议；未通过不写已验收。预计45分钟，交付一页报告。获得站长同意才测试他人网站，不做压力或攻击测试。",
+      "risk": "仅常规页面检查，不是安全认证；未验证付费意愿。客户权限、测试范围及报价需确认。",
+      "source": "https://developers.cloudflare.com/pages/platform/limits/",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】给原创数字资料做版本校验和更新提醒",
+      "summary": "面向售卖原创模板或课程的创作者。原创假设：减少发错文件及旧版本混淆。",
+      "action": "创建自有的guide-v1.md和guide-v2.md；记录版本、SHA-256、字节数、修改说明，输出manifest.csv。用本地sha256sum或系统等效命令计算，故意改一个字符再比对，预期哈希不同；原始文件不覆盖。可用GitHub Actions在自有仓库做自动校验；交付清单和校验说明。",
+      "risk": "仅公开可公开的原创文件；私有仓库有用量限制，不把客户素材或密钥放公共仓库。未验证客户需求或真实收入。",
+      "source": "https://docs.github.com/en/actions/concepts/billing-and-usage",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】用低成本原型验证一个预约记录工具",
+      "summary": "面向经常手工确认预约的个人服务者。原创假设：先验证记录和冲突提示价值，再考虑开发。",
+      "action": "先用本地表格录入5个虚构预约，列日期、开始、结束、状态，不填姓名电话；构造2个重叠时段并标记待确认。原型通过后才考虑使用Supabase免费计划测试存储与权限。展示给一位同意的服务者，问是否需要冲突提醒；无需求停止，不购买服务器。",
+      "risk": "未创建云项目或处理真实预约。免费计划可能暂停，生产隐私、行级访问控制、备份和计费另核；不承诺全天候服务。",
+      "source": "https://supabase.com/pricing",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】做一份独立开发者公开作品集和交付说明",
+      "summary": "面向想接单的学生、设计师与开发者。原创假设：清楚展示可交付结果有助于验证合作，而非追求浏览量。",
+      "action": "选一个自己的作品，整理问题、输入、实际结果、可复现步骤、限制和联系范围；用一页HTML本地预览，检查手机和外链。另写一段真实自我介绍及报价边界，邀请一名自愿协助者检查是否能理解。需要部署时再核对Cloudflare Pages现行条件。",
+      "risk": "只展示自己的或授权作品，不能虚构客户、公司、成果；未上线或成交，不承诺流量及收入。",
+      "source": "https://developers.cloudflare.com/pages/platform/limits/",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "opportunity",
+      "title": "【副业想法】把公开招聘要求拆成个人技能差距表",
+      "summary": "面向想找远程副业的初学者。原创假设：先判断技能缺口再投递，可降低无效申请。",
+      "action": "在We Work Remotely按技能查看最多3个岗位，到雇主原页核对地区、工时、申请状态。抄录必要技能关键词（不复制全文）；制作技能,已掌握,证明作品,待补,预计时间表。选一项技能用自有样例完成练习。无合适岗位就记录0个，不自动投递。",
+      "risk": "未核实具体实时招聘或资格，不是工作保证。无雇主原页、要求押金或索要不必要个人证件时停止。",
+      "source": "https://weworkremotely.com/",
+      "source_label": "多鱼原创想法 · 工具依据已读，需求未验证",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "guide",
+      "title": "FFmpeg 实操：用自己的视频制作15秒压缩样片（未实测）",
+      "summary": "官方命令行文档支持输入、限制输出时长及转换编码。适合用已有电脑先练习文件交付，不购买剪辑软件；实际安装版本与编码器需确认。",
+      "action": "准备自己的 demo.mp4（至少15秒），先运行 ffmpeg -version；执行 ffmpeg -i demo.mp4 -t 15 -vf scale=-2:720 -c:v libx264 -crf 25 -c:a aac out.mp4 。不要覆盖原片。打开out.mp4检查时长、画面、声音和文件大小，记录命令及耗时。若缺编码器或文件错误，核对官方安装与输入格式，不盲目下载二进制。",
+      "risk": "文档核验，未实际运行；压缩比例、速度、编解码器与商用许可取决于文件和安装版本。仅使用自有/授权素材，无法回放或音画不同步不得交付。",
+      "source": "https://ffmpeg.org/ffmpeg.html",
+      "source_label": "多鱼 · 官方文档核验，未实测",
+      "day": "2026-12-10"
+    },
+    {
+      "category": "guide",
+      "title": "Python CSV 实操：将重复编号和空价格分开记录（未实测）",
+      "summary": "Python 标准库 csv 支持读写表格。用虚构商品表练习保留原始记录和异常清单，避免AI自行补造价格。",
+      "action": "准备UTF-8 CSV：sku,name,price 三列，写 A,笔,5 / B,本, / A,笔,5 / C,袋,3 四条数据。用 csv.DictReader(open('demo.csv',encoding='utf-8',newline='')) 逐行读取；先判断价格是否空，再判断sku是否已见，异常原行另存；正常行用DictWriter写出。预期A、C正常，B缺价、第二条A重复。检查4条输入均有去向，重复值冲突需人工复核。",
+      "risk": "未执行完整脚本；分隔符、编码及Excel公式注入要另测，真实业务表不能自动删除数据或猜值；不上传未经授权的商品/客户资料。",
+      "source": "https://docs.python.org/3/library/csv.html",
+      "source_label": "多鱼 · 官方文档核验，未实测",
+      "day": "2026-12-10"
+    }
+  ],
+  "benefits": [
+    {
+      "id": "v4-content-cloudflare-pages-free",
+      "title": "Cloudflare Pages 免费静态站部署",
+      "provider": "Cloudflare",
+      "category": "cloud",
+      "summary": "适合练习部署自己的作品集、说明页或静态小工具。",
+      "conditions": "12月10日核对官方限制：Free每月500次构建，同一时间1次构建，20分钟超时。Functions另计Workers额度；域名费用、账户/地区资格、付费升级及商用条款须按实际账号核对。未实际部署或开户。",
+      "source": "https://developers.cloudflare.com/pages/platform/limits/",
+      "claim": "https://www.cloudflare.com/products/pages/",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    },
+    {
+      "id": "v4-content-workers-ai-free",
+      "title": "Cloudflare Workers AI 每日免费模型额度",
+      "provider": "Cloudflare",
+      "category": "ai",
+      "summary": "适合在已有合规账号里做小型分类和摘要练习。",
+      "conditions": "官方12月9日更新价格页，12月10日读回：每日10000 Neurons，UTC零点重置；某些模型必须使用付费方式，超免费范围先停止，不自动升级。实际模型、账单、数据条款、地区及开户条件需本人核对。未调用API。",
+      "source": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "claim": "https://developers.cloudflare.com/workers-ai/",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    },
+    {
+      "id": "v4-content-github-actions-free",
+      "title": "GitHub Actions 公开仓库标准运行器免费用量",
+      "provider": "GitHub",
+      "category": "software",
+      "summary": "适合原创开源项目自动测试、构建与资料版本校验。",
+      "conditions": "12月10日官方计费文档确认：公开仓库标准GitHub托管运行器不计执行分钟费用；私有仓库按套餐含量及超额规则，其他运行器和存储可能收费。不得为免费额度公开私密代码或超出使用政策；账号、地区及实际账单需核对。",
+      "source": "https://docs.github.com/en/actions/concepts/billing-and-usage",
+      "claim": "https://github.com/features/actions",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    },
+    {
+      "id": "v4-content-github-codespaces-free",
+      "title": "GitHub Codespaces 个人账号月度免费用量",
+      "provider": "GitHub",
+      "category": "cloud",
+      "summary": "适合临时浏览器开发环境、小型代码实验，减少本地环境配置。",
+      "conditions": "12月10日官方计费文档确认个人账号含月度免费计算及存储用量；存储在环境停止后仍可能占用配额，按账户套餐和机器类型计算。先查剩余额度与消费预算，停止并按需删除环境，不启用额外付费。未创建账号或云环境。",
+      "source": "https://docs.github.com/en/billing/concepts/product-billing/github-codespaces",
+      "claim": "https://github.com/features/codespaces",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    },
+    {
+      "id": "v4-content-supabase-free",
+      "title": "Supabase Free 小型应用数据库和认证练习",
+      "provider": "Supabase",
+      "category": "cloud",
+      "summary": "适合开发者验证小工具数据表、权限和登录原型。",
+      "conditions": "12月10日官方价格页显示Free为0美元/月、2个活跃项目上限、500MB数据库、50000月活用户额度；闲置一周后免费项目可能暂停。其他配额、地区、超额、升级、备份及安全规则需核对；不承诺生产服务稳定性。未新建项目。",
+      "source": "https://supabase.com/pricing",
+      "claim": "https://supabase.com/pricing",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    },
+    {
+      "id": "v4-content-gitlab-ci-free",
+      "title": "GitLab Free 月度 CI 计算分钟",
+      "provider": "GitLab",
+      "category": "software",
+      "summary": "适合自己的小项目构建、测试与学习CI。",
+      "conditions": "12月10日官方文档列出Free命名空间每月400计算分钟；实际消耗受运行器成本因子影响，需核对账户及剩余配额。不得误认为任意运行器免费；超出先停止，不购买额外额度。未注册或运行流水线。",
+      "source": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
+      "claim": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    },
+    {
+      "id": "v4-content-github-student-pack",
+      "title": "GitHub Student Developer Pack 学生开发资源",
+      "provider": "GitHub Education",
+      "category": "learning",
+      "summary": "在读学生可申请教育资源；获批后按真实学习需求选择工具。",
+      "conditions": "12月10日核对官方教育目录与资格说明：当前符合学历/文凭教育项目要求、可提交在读证明、个人GitHub账号及至少13岁。审批及合作权益各自有限制，不能保证全部免费、续期或商用。仅本人从官方申请，勿向多鱼提交证明。未代办或领取。",
+      "source": "https://education.github.com/pack",
+      "claim": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+      "expires": null,
+      "promoted": false,
+      "reviewed": true
+    }
+  ],
+  "state": "fixed-document-review",
+  "verified_revenue": null,
+  "actual_account_tests": false
+}

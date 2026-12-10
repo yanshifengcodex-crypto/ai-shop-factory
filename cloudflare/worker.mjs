@@ -1,7 +1,7 @@
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
 import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
 import {customer,initCustomers,retryEmailDeletions} from './customer.mjs';
-import {adminGoods,produce,initGoods,validateKit} from './goods.mjs';
+import {adminGoods,produce,initGoods,validateKit,publicKitDetail} from './goods.mjs';
 import {adminAI,runAI} from './ai.mjs';
 import {adminVersions} from './versions.mjs';
 import {adminGrowth,initGrowth} from './growth.mjs';
@@ -137,6 +137,7 @@ export default {async fetch(req,env){
   if(path==='/api/editorial/material-status'&&req.method==='GET'){if(!env.DB)return json({error:'资料同步记录暂不可用'},503);try{return await materialInboxStatus(env.DB,env,json)}catch{return json({error:'资料同步记录暂不可用'},503)}}
   if(path==='/api/editorial/skill-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{const response=await skillInboxStatus(env.DB,env,json);const status=await response.json();return json({...status,reviewed_release:await reviewedReleaseStatus(env.DB)})}catch{return json({error:'运行记录暂不可用'},503)}}
   if(path==='/api/editorial/daily-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await dailyIntelStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
+  if(req.method==='GET'&&/^\/api\/materials\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'资料暂不可用'},503);try{return await publicKitDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'资料暂不可用'},503)}}
   if(req.method==='GET'&&/^\/api\/editorial\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'文章暂不可用'},503);try{return await publicEditorialDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'文章暂不可用'},503)}}
   if(path==='/api/editorial'&&req.method==='GET'){if(!env.DB)return json({error:'资讯暂不可用'},503);try{return await publicEditorial(env.DB,json)}catch{return json({error:'资讯暂不可用'},503)}}
   if(path==='/api/review/editorial-revision'){

@@ -60,3 +60,17 @@ class ReviewReleaseTests(unittest.TestCase):
         for promoted in (0,1):
             result=verify_public({"benefits":[b]},"editorial",rows,lambda path:{"items":[{**b,"id":"id","promoted":promoted}]})
             self.assertEqual(result[0]["state"],"public-readback-verified" if promoted==0 else "public-readback-unverified")
+
+    def test_material_full_public_body_not_catalog_metadata_only(self):
+        from ops_agent.review_release import verify_public
+        pid="11111111-1111-4111-8111-111111111111"
+        kit={"title":"Fixture","summary":"Synthetic summary","sections":[{"heading":"one","body":"example"}],"rows":[["a","b","c","d"]],"limitations":"Local fixture"}
+        pack={"materials":[{"id":pid,"kit":kit}]};rows=[{"kind":"material","index":0,"state":"published","public_id":pid}]
+        def read(path):
+            if path=="/api/customer/catalog":return {"goods":[{"id":pid,"title":kit["title"],"summary":kit["summary"],"version":1,"state":"published"}]}
+            return {"id":pid,"version":1,"kit":kit}
+        self.assertEqual(verify_public(pack,"material",rows,read)[0]["state"],"public-readback-verified")
+        def changed(path):
+            if path=="/api/materials/detail/"+pid:return {"id":pid,"version":1,"kit":{**kit,"rows":[]}}
+            return read(path)
+        self.assertEqual(verify_public(pack,"material",rows,changed)[0]["state"],"public-readback-unverified")

@@ -49,6 +49,14 @@ function driveLink(d,now){
  if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash||!DRIVE_HOSTS[d.provider].includes(u.hostname)||! /^\/s\/[A-Za-z0-9_-]{4,128}$/.test(u.pathname))throw Error('invalid provider share link');
  return u.href;
 }
+// Same public knowledge already shown on /p/:id. Never expose private files,
+// claim identities, drive share credentials or unpublished goods.
+export async function publicKitDetail(db,id,json){
+ await initGoods(db);
+ const g=await q(db,"SELECT id,version,payload FROM sf_goods WHERE id=? AND state='published'",id).first();
+ if(!g)return json({error:'资料不存在或已撤回'},404);
+ return json({id:g.id,version:g.version,kit:validateKit(JSON.parse(g.payload))});
+}
 export async function listGoods(db,uid=null){
  await initGoods(db);
  const items=(await q(db,"SELECT g.id,g.title,g.summary,g.version,g.state,CASE WHEN c.uid IS NULL THEN 0 ELSE 1 END claimed,e.helpful,CASE WHEN e.uid IS NULL THEN 0 ELSE 1 END delivered,l.title pdf_title,l.authors pdf_authors,l.source pdf_source,l.license pdf_license,l.license_url pdf_license_url,l.pages pdf_pages,l.bytes pdf_bytes,CASE WHEN l.sha256 IS NOT NULL THEN p.attribution ELSE NULL END pdf_attribution FROM sf_goods g LEFT JOIN sf_goods_claims c ON g.id=c.gid AND c.uid=? LEFT JOIN sf_version_events e ON e.gid=g.id AND e.version=g.version AND e.uid=c.uid LEFT JOIN sf_goods_pdf p ON p.gid=g.id AND p.version=g.version LEFT JOIN sf_library l ON l.sha256=p.sha256 AND l.state='delivery-review-passed' AND l.stored IS NOT NULL WHERE g.state='published' OR (g.state='withdrawn' AND c.uid IS NOT NULL) ORDER BY g.published DESC,g.id LIMIT 200",uid||'').all()).results;

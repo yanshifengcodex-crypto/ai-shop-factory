@@ -13,7 +13,7 @@ def read_json(path,limit):
     return path.read_bytes()
 
 def http(path,token=None,payload=None):
-    if path not in ("/health","/api/research/inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/(?:editorial|materials)/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     h={"Accept":"application/json"}
     if token:
         if path not in ("/api/review/content","/api/review/editorial-revision","/api/research/inbox"):raise ValueError("credential scope")
@@ -26,7 +26,7 @@ def http(path,token=None,payload=None):
 
 def playwright_http(path,token=None,payload=None):
     from playwright.sync_api import sync_playwright
-    if path not in ("/health","/api/research/inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/review/content","/api/review/editorial-revision","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/(?:editorial|materials)/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     if token and path not in ("/api/review/content","/api/review/editorial-revision","/api/research/inbox"):raise ValueError("credential scope")
     headers={"Accept":"application/json"}
     if token:headers.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})
@@ -68,6 +68,11 @@ def verify_public(pack,track,results,fetch):
                 expected=pack["materials"][index]
                 if kind not in listings:listings[kind]=fetch("/api/customer/catalog")["goods"]
                 ok=pid==expected["id"] and any(x.get("id")==pid and x.get("title")==expected["kit"]["title"].strip() and x.get("summary")==expected["kit"]["summary"].strip() and x.get("version")==1 and x.get("state")=="published" for x in listings[kind])
+                if ok:
+                    detail=fetch("/api/materials/detail/"+pid)
+                    kit=expected["kit"]
+                    exact={k:kit[k] for k in ("title","summary","sections","rows","limitations")}
+                    ok=detail.get("id")==pid and detail.get("version")==1 and detail.get("kit")==exact
         except (OSError,RuntimeError,ValueError,KeyError,TypeError,IndexError,AttributeError):pass
         verified.append({"kind":kind,"index":index,"public_id":pid,"state":"public-readback-verified" if ok else "public-readback-unverified"})
     return verified

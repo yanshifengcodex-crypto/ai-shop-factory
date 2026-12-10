@@ -1727,3 +1727,17 @@ test('resource assessment checks actual published material and benefit text, rej
  assert.equal(validateResourceAssessment('benefit',benefit,br),24);
  benefit.conditions=benefit.conditions.replace('绑卡与续费：','');assert.throws(()=>validateResourceAssessment('benefit',benefit,br));
 });
+
+test('public kit readback returns exact reviewed body, never drafts, private metadata or withdrawn content',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret};
+ try{
+  const {initGoods}=await import('./goods.mjs');await initGoods(DB);
+  const id='11111111-1111-4111-8111-111111111111',kit={title:'Synthetic fixture',summary:'Local test summary',sections:[0,1,2,3].map(i=>({heading:'section '+i,body:'Local test body text '+i})),rows:[0,1,2,3].map(i=>['phase','action '+i,'pending','']),limitations:'Synthetic test only'};
+  await DB.prepare("INSERT INTO sf_goods SELECT ?,?,?,?,'template','draft',1,?,?,?,NULL").bind(id,'fixture',kit.title,kit.summary,JSON.stringify({...kit,private_marker:'not public'}),'fixture',1).run();
+  const get=()=>worker.fetch(new Request(url+'/api/materials/detail/'+id),env);
+  assert.equal((await get()).status,404);
+  await DB.prepare("UPDATE sf_goods SET state='published',published=1 WHERE id=?").bind(id).run();
+  const response=await get();assert.equal(response.status,200);assert.deepEqual(await response.json(),{id,version:1,kit});
+  await DB.prepare("UPDATE sf_goods SET state='withdrawn' WHERE id=?").bind(id).run();assert.equal((await get()).status,404);
+ }finally{DB.close()}
+});

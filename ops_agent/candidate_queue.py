@@ -17,9 +17,9 @@ FLOW = {
     "reading": {"verifying", "deferred", "rejected"},
     "verifying": {"processing", "deferred", "rejected"},
     "processing": {"pending-review", "deferred", "rejected"},
-    "pending-review": {"approved", "revision-required", "deferred", "rejected"},
-    "approved": {"stored", "revision-required"},
-    "stored": {"published", "revision-required"},
+    "pending-review": {"approved", "stored", "revision-required", "deferred", "rejected"},
+    "approved": {"stored", "published", "revision-required"},
+    "stored": {"approved", "published", "revision-required"},
     "published": {"revision-required"},
     "revision-required": {"processing", "deferred", "rejected"},
     "deferred": set(),
@@ -112,6 +112,12 @@ def apply_event(row, event, day):
         not isinstance(artifact, str) or not artifact.strip()
     ):
         raise ValueError(f"{target} requires a content ID or repository path")
+    stored = row.get("stored") == artifact
+    approved = row.get("approved") == artifact
+    if target == "published" and not (stored and approved):
+        raise ValueError("publication requires approval and database receipt for this artifact")
+    if target in {"approved", "stored"} and row.get(target) == artifact:
+        raise ValueError(f"artifact already reached {target}")
     priority = event.get("priority", row["priority"])
     if type(priority) is not int or not 0 <= priority <= 5:
         raise ValueError("priority must be between 0 and 5")
@@ -124,6 +130,11 @@ def apply_event(row, event, day):
         row.pop("resume_state", None)
         row.pop("retry_on", None)
     row.update(state=target, reason=reason, priority=priority, last_processed=day)
+    if target == "revision-required":
+        row.pop("approved", None)
+        row.pop("stored", None)
+    if target in {"approved", "stored"}:
+        row[target] = artifact
     if evidence:
         row["evidence"] = evidence
     if artifact:

@@ -46,3 +46,24 @@ class CandidateQueueTests(unittest.TestCase):
             record("2026-12-11", ("reading", "deferred", {"retry_on": "2026-12-12"}))
             with self.assertRaisesRegex(ValueError, "state conflict"):
                 load_queue(root)
+
+    def test_publish_requires_review_and_database_receipt_for_the_same_version(self):
+        from ops_agent.candidate_queue import apply_event
+
+        row = {"id": "a" * 32, "state": "pending-review", "archived_on": "2026-12-09",
+               "duplicate_of": None, "artifact": "guide-v1", "priority": 2}
+        day = "2026-12-10"
+
+        def advance(target, artifact):
+            apply_event(row, {"from": row["state"], "to": target, "reason": "verified",
+                              "artifact": artifact, "evidence": ["https://example.com/receipt"]}, day)
+
+        advance("stored", "guide-v1")
+        with self.assertRaisesRegex(ValueError, "requires approval"):
+            advance("published", "guide-v1")
+        advance("approved", "guide-v2")
+        with self.assertRaisesRegex(ValueError, "database receipt"):
+            advance("published", "guide-v2")
+        advance("stored", "guide-v2")
+        advance("published", "guide-v2")
+        self.assertEqual(row["state"], "published")

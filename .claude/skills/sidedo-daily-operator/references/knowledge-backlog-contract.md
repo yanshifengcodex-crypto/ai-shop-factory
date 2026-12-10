@@ -22,3 +22,5 @@
 主流程依次为 `archived`、`queued`、`reading`、`verifying`、`processing`、`pending-review`、`approved`、`stored`、`published`。发现量来自经过哈希校验的归档原始条目数。精确 URL 重复项仍能按 ID 查询，并关联第一条主候选，只推进主候选。需要补加工用 `revision-required` 及具体退回原因，再回到 `processing`。暂缓用 `deferred` 并给出 `retry_on`；到期回到原阶段重试。拒绝用 `rejected` 写清理由。每条事件可给 0–5 的 `priority`。进核验、待审核、批准、入库和发布需给公开 HTTPS `evidence`；待审核起加 `artifact` 内容 ID 或路径。证据字段是审计索引，审核、D1 入库和发布仍需实际回执。
 
 用 `python -m ops_agent.candidate_queue show ID` 查详情，通过 `pending --state pending-review` 等查看阶段积压。提交前执行 `funnel`，CI 会拒绝不匹配的前态或失效分片。
+
+生产链路允许先写 D1 草稿再独立审核，或先完成独立审核再写入。分别记录 `stored` 和 `approved`，只有两条记录指向同版产物时才可推进 `published`。产物标识应包含版本或不可变路径。

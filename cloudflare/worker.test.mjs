@@ -1893,3 +1893,26 @@ test('Radar fetch diagnostics distinguish upstream HTTP, network and invalid pay
  await assert.rejects(readRadarCatalog(async()=>new Response('<html>not JSON</html>')),/upstream-invalid-json/);
  await assert.rejects(readRadarCatalog(async()=>new Response(null,{status:302,headers:{Location:'https://example.com'}})),/upstream-http-302/);
 });
+
+
+test('Radar discovery filters cover the whole catalog and return accurate totals',async()=>{
+ const {publicBenefits,initBenefits}=await import('./benefits.mjs');
+ const {RADAR_ORIGIN,convertRadarItem}=await import('./freebie-radar.mjs');
+ const DB=openDB(':memory:'),tick=Date.parse('2026-12-10T12:00:00Z')/1000;
+ const response=async(opts={},offset=0,category='',query='')=>(await publicBenefits(DB,(x,s=200)=>Response.json(x,{status:s}),tick,offset,null,query,category,RADAR_ORIGIN,opts)).json();
+ try{
+  await initBenefits(DB);
+  for(let i=1;i<=30;i++){
+   const b=await convertRadarItem({id:i,title:'资源 '+i,summary:'测试',url:'https://example.com/'+i,kind:'freebie',obtain:i%2?'free':'conditional',category:i%2?'ai':'software',status:'active',first_seen_at:new Date((tick-(i<=10?100:86400))*1000).toISOString(),expires_at:i<=4?new Date((tick+i*86400)*1000).toISOString():null},tick);
+   await DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)').bind(b.id,b.title,b.provider,b.summary,b.conditions,b.category,b.source,b.claim,b.promoted,b.expires,b.reviewed).run();
+  }
+  const first=await response({limit:24});assert.equal(first.total,30);assert.equal(first.items.length,24);assert.equal(first.next_offset,24);
+  const second=await response({limit:24},24);assert.equal(second.items.length,6);assert.equal(second.next_offset,null);
+  assert.equal((await response({kind:'free'})).total,15);
+  assert.equal((await response({kind:'conditional'})).total,15);
+  assert.equal((await response({period:'today'})).total,10);
+  const expiry=await response({period:'expiring'});assert.equal(expiry.total,4);assert.ok(expiry.items.every((x,i,a)=>i===0||a[i-1].expires<=x.expires));
+  assert.equal((await response({kind:'free',period:'today'},0,'ai')).total,5);
+  assert.equal((await response({kind:'invalid'})).error,'筛选参数无效');
+ }finally{DB.close()}
+});

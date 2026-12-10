@@ -23,3 +23,19 @@ class ContentSyncTests(unittest.TestCase):
         self.assertEqual(e.diagnostic["layer_hint"],"edge-challenge")
         self.assertNotIn("private",str(e.diagnostic))
         self.assertEqual(SyncHTTPError(403,{"content-type":"application/json"}).diagnostic["layer_hint"],"undetermined")
+
+    def test_recovery_requires_exact_digest_counts_and_fresh_receipt(self):
+        from ops_agent.content_sync import reconcile
+        from datetime import datetime
+        day="2026-12-10";now=int(datetime.fromisoformat(day+"T09:00:00+08:00").timestamp())
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);(root/"inbox").mkdir()
+            raw=json.dumps({"day":day,"state":"review-required","published":False,"editorial":[{}],"benefits":[],"material":None}).encode()
+            (root/"inbox"/(day+".json")).write_bytes(raw)
+            rec={"day":day,"state":"stored-draft","digest":hashlib.sha256(raw).hexdigest(),"checked":now,"editorial":1,"benefits":0,"materials":0,"skipped":0}
+            def failed():return [{"day":day,"track":"editorial","state":"sync-failed"}]
+            for patch in ({"digest":"0"*64},{"editorial":2},{"checked":now-86400},{"skipped":1}):
+                self.assertFalse(reconcile(root,failed(),lambda _:{"runs":[{**rec,**patch}]},now)[0]["recovery_verified"])
+            got=reconcile(root,failed(),lambda _:{"runs":[rec]},now)[0]
+            self.assertTrue(got["database_verified"]);self.assertEqual(got["direct_state"],"sync-failed")
+            self.assertEqual(got["evidence_path"],"public-d1-receipt");self.assertFalse(got["published"])

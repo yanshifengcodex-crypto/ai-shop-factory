@@ -155,7 +155,7 @@ export async function pullMaterialInbox(db,env,now=Date.now(),fetcher=fetch,requ
 }
 export async function materialInboxStatus(db,env,json){
  await init(db);
- const runs=(await db.prepare('SELECT day,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
+ const runs=(await db.prepare('SELECT day,digest,state,checked,sources,materials,awaiting_files,skipped FROM sf_skill_material_runs ORDER BY day DESC LIMIT 7').all()).results;
  const attempts=(await db.prepare('SELECT day,trigger,scheduled,started,finished,state,transport FROM sf_skill_material_attempts ORDER BY started DESC,day DESC LIMIT 28').all()).results;
  return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,attempt_revision:1,bundled_recovery:env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1',bundled_days:env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1'?Object.keys(BUNDLED_MATERIALS).filter(day=>materialRecoveryDays().includes(day)):[],attempts,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }

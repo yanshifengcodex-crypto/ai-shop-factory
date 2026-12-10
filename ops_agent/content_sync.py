@@ -115,6 +115,50 @@ def sync(root,token,days,request=send,allow_oidc=False):
             records.append(row)
     return records
 
+STATUS_PATHS={"editorial":"/api/editorial/skill-status","material":"/api/editorial/material-status"}
+
+def read_status(track):
+    """Only anonymous reads; no research or review authorization on status requests."""
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        ctx=p.request.new_context(base_url=ORIGIN,timeout=15000)
+        try:
+            res=ctx.get(STATUS_PATHS[track],max_redirects=0)
+            if not res.ok:raise SyncHTTPError(res.status,res.headers)
+            data=res.body()
+            if len(data)>131072:raise ValueError("status response too large")
+            return json.loads(data)
+        finally:ctx.dispose()
+
+def reconcile(root,records,fetch=read_status,now=None):
+    """Prove matching archived bytes reached D1 even when direct POST failed.
+    Never label a fallback receipt as proof of the direct transport or publication.
+    """
+    now=int(time.time()) if now is None else now
+    status={}
+    for row in records:
+        if row.get("database_verified") is True:
+            row["evidence_path"]="direct-api";continue
+        track,day=row["track"],row["day"]
+        try:
+            path=root/TRACKS[track][0]/(day+".json")
+            if path.stat().st_size>65536:raise ValueError("manifest too large")
+            raw=path.read_bytes();pack=json.loads(raw)
+            if pack.get("day")!=day or pack.get("state")!="review-required" or pack.get("published") is not False:raise ValueError("invalid manifest")
+            counts=({"editorial":len(pack["editorial"]),"benefits":len(pack["benefits"]),"materials":int(pack["material"] is not None)} if track=="editorial" else {"sources":len(pack["sources"]),"materials":len(pack["materials"]),"awaiting_files":len(pack["collections"])})
+            if track not in status:status[track]=fetch(track)
+            receipt=next((r for r in status[track].get("runs",[]) if r.get("day")==day),{})
+            checked=receipt.get("checked");start=int(datetime.fromisoformat(day+"T00:00:00+08:00").timestamp())
+            expected="stored-draft" if sum(counts.values()) else "no-qualified-content"
+            digest=hashlib.sha256(raw).hexdigest()
+            row["recovery_receipt_state"]=receipt.get("state")
+            if receipt.get("digest")!=digest or receipt.get("state")!=expected or receipt.get("skipped")!=0 or not all(type(receipt.get(k)) is int and receipt[k]==v for k,v in counts.items()) or type(checked) is not int or not start<=checked<=now+300:
+                row["recovery_verified"]=False;continue
+            row.update(direct_state=row["state"],state=expected,recovery_verified=True,database_verified=True,published=False,request_sha256=digest,counts=counts,evidence_path="public-d1-receipt",checked=checked)
+        except (OSError,RuntimeError,ValueError,KeyError,TypeError,AttributeError) as exc:
+            row.update(recovery_verified=False,recovery_error=type(exc).__name__)
+    return records
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
@@ -131,9 +175,10 @@ def main():
         for i in range(6):
             try:return transport(token,track,raw)
             except (RuntimeError,OSError) as exc:
-                if i==5 or isinstance(exc,RuntimeError) and str(exc) not in ("HTTP 401","HTTP 503","HTTP 502","HTTP 504"):raise
+                if i==5 or isinstance(exc,RuntimeError) and str(exc) not in ("HTTP 503","HTTP 502","HTTP 504"):raise
                 time.sleep(10)
     rows=sync(a.root,token,[(today-timedelta(days=i)).isoformat() for i in range(2)],retry,allow_oidc)
+    if a.transport=="playwright":rows=reconcile(a.root,rows)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps({"records":rows,"published":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"records":rows,"published":False},ensure_ascii=False))

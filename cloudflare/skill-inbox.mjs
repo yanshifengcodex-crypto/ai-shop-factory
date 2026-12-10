@@ -112,6 +112,6 @@ export async function pullSkillInbox(db,env,now=Date.now(),fetcher=fetch){
 }
 export async function skillInboxStatus(db,env,json){
  await init(db);
- const rows=(await db.prepare('SELECT day,state,checked,editorial,benefits,materials,skipped FROM sf_skill_inbox_runs ORDER BY day DESC LIMIT 7').all()).results;
+ const rows=(await db.prepare('SELECT day,digest,state,checked,editorial,benefits,materials,skipped FROM sf_skill_inbox_runs ORDER BY day DESC LIMIT 7').all()).results;
  return json({enabled:env.SHOP_SKILL_INBOX==='1',schedule_utc:SKILL_INBOX_CRON,runs:rows,note:'计数为通过结构验证且数据库读回匹配的内容，不是公开发布数量；需完成独立审核。'});
 }

@@ -33,7 +33,7 @@ with sync_playwright() as p:
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
             assert h.get('public_experience_revision') == 3, h
-            assert h.get('content_ingest_revision') == 2 and h.get('content_batch_review_revision') == 1, h
+            assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
         assert req.get(path).status == 401, path
     record('anonymous private API rejected')
-    for path in ('/api/research/inbox','/api/research/material-inbox','/api/admin/content/review'):
+    for path in ('/api/research/inbox','/api/research/material-inbox','/api/admin/content/review','/api/review/content'):
         assert req.post(path,data={},headers={'Origin':BASE}).status==401,path
     assert req.get('/api/admin/content/queue').status==401
     record('new content ingestion and batch review reject anonymous access')

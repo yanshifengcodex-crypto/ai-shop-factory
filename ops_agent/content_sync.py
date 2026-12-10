@@ -31,6 +31,25 @@ def oidc_token():
     if not isinstance(token,str) or not 32<=len(token)<=8185 or token.count(".")!=2:raise ValueError("invalid runtime token")
     return token
 
+def send_with_playwright(token,track,raw):
+    """Use the same supported HTTP API client as production acceptance, not browser login."""
+    from playwright.sync_api import sync_playwright
+    token=token or oidc_token()
+    if not token:raise RuntimeError("identity unavailable")
+    _,endpoint,_=TRACKS[track]
+    with sync_playwright() as p:
+        ctx=p.request.new_context(base_url=ORIGIN,timeout=45000)
+        try:
+            health=ctx.get("/health",max_redirects=0)
+            if not health.ok:raise RuntimeError("HTTP "+str(health.status))
+            if health.json().get("content_ingest_revision",0)<2:raise RuntimeError("HTTP 503")
+            res=ctx.post(endpoint,data=raw,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},max_redirects=0)
+            if not res.ok:raise RuntimeError("HTTP "+str(res.status))
+            data=res.body()
+            if len(data)>16384:raise ValueError("oversized receipt")
+            return json.loads(data)
+        finally:ctx.dispose()
+
 def send(token,track,raw):
     token=token or oidc_token()
     if not token:raise RuntimeError('identity unavailable')
@@ -73,15 +92,17 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--transport",choices=["urllib","playwright"],default="urllib")
     a=p.parse_args()
     today=datetime.now(ZoneInfo("Asia/Shanghai")).date()
     token=os.environ.get("SHOP_RESEARCH_TOKEN","")
     allow_oidc=bool(os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL") and os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
     # Fresh GitHub-signed identity is acquired per request; only retry rejected/unavailable
     # transport, not content conflicts. Deployment can lag behind the workflow.
+    transport=send_with_playwright if a.transport=="playwright" else send
     def retry(token,track,raw):
         for i in range(6):
-            try:return send(token,track,raw)
+            try:return transport(token,track,raw)
             except (RuntimeError,OSError) as exc:
                 if i==5 or isinstance(exc,RuntimeError) and str(exc) not in ("HTTP 401","HTTP 503","HTTP 502","HTTP 504"):raise
                 time.sleep(10)

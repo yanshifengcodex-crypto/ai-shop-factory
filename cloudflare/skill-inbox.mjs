@@ -6,6 +6,15 @@ import {initBenefitDrafts,normalizeBenefitDraft} from './benefits.mjs';
 // Hourly during the Beijing 08:37–23:37 window; completed receipts skip network reads.
 export const SKILL_INBOX_CRON='37 0-15 * * *';
 const BASE='https://raw.githubusercontent.com/yanshifengcodex-crypto/ai-shop-factory/main/docs/ops-agent/inbox/';
+const FALLBACK='https://api.github.com/repos/yanshifengcodex-crypto/ai-shop-factory/contents/docs/ops-agent/inbox/';
+async function fetchEditorial(day,fetcher){
+ const request=(url,accept)=>fetcher(url,{headers:{Accept:accept,'User-Agent':'SideDo-skill-inbox'},redirect:'error',signal:AbortSignal.timeout(6000)});
+ let first;try{first=await request(BASE+day+'.json','application/json')}catch{}
+ // Only a transport/5xx outage permits one official alternate; never bypass 403/429.
+ if(first&&first.status<500)return first;
+ if(first)await first.body?.cancel().catch(()=>{});
+ return request(FALLBACK+day+'.json?ref=main','application/vnd.github.raw+json');
+}
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const MAX=65536,DAY=86400000;
 const dateString=t=>new Date(t+8*3600000).toISOString().slice(0,10);
@@ -89,7 +98,7 @@ export async function pullSkillInbox(db,env,now=Date.now(),fetcher=fetch){
   const prior=await q(db,'SELECT * FROM sf_skill_inbox_runs WHERE day=?',day).first();
   if(prior&&['stored-draft','no-qualified-content'].includes(prior.state)){runs.push({...prior,duplicate:true});continue}
   try{
-   const res=await fetcher(BASE+day+'.json',{headers:{Accept:'application/json','User-Agent':'SideDo-skill-inbox'},redirect:'error',signal:AbortSignal.timeout(12000)});
+   const res=await fetchEditorial(day,fetcher);
    const raw=await bounded(res);
    if(raw!==null){runs.push(await importInbox(db,day,raw,now));continue}
    await q(db,"INSERT INTO sf_skill_inbox_runs VALUES(?,'','missing',?,0,0,0,0) ON CONFLICT(day) DO UPDATE SET state=excluded.state,checked=excluded.checked WHERE sf_skill_inbox_runs.state IN ('missing','source-unavailable')",day,Math.floor(now/1000)).run();

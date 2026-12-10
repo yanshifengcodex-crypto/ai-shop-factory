@@ -1568,3 +1568,19 @@ test('OIDC draft-only identity verifies signature and exact immutable repository
  const DB=openDB(':memory:');
  try{const env={DB,SHOP_PASSWORD:secret,SHOP_CONTENT_OIDC:'1'};for(const path of ['/api/research/feedback','/api/research/material-draft','/api/admin/content/review'])assert.equal((await worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+good,'Content-Type':'application/json',Origin:url},body:'{}'}),env)).status,401)}finally{DB.close()}
 });
+
+test('editorial backup only uses fixed official GitHub Contents on transport outage',async()=>{
+ const DB=openDB(':memory:'),now=Date.now(),env={SHOP_SKILL_INBOX:'1'},seen=[];
+ try{
+  const result=await pullSkillInbox(DB,env,now,async (endpoint,options)=>{
+   seen.push(endpoint);assert.equal(options.redirect,'error');
+   if(endpoint.startsWith('https://raw.githubusercontent.com/'))throw Error('synthetic outage');
+   assert.match(endpoint,/^https:\/\/api\.github\.com\/repos\/yanshifengcodex-crypto\/ai-shop-factory\/contents\/docs\/ops-agent\/inbox\/\d{4}-\d{2}-\d{2}\.json\?ref=main$/);
+   const day=endpoint.match(/(\d{4}-\d{2}-\d{2})\.json/)[1];
+   return Response.json({schema_version:1,day,state:'review-required',published:false,editorial:[],benefits:[],material:null});
+  });
+  assert.equal(seen.length,4);assert.ok(result.runs.every(x=>x.state==='no-qualified-content'));
+ }finally{DB.close()}
+ const db2=openDB(':memory:');let count=0;
+ try{const r=await pullSkillInbox(db2,env,now,async endpoint=>{count++;assert.ok(endpoint.startsWith('https://raw.githubusercontent.com/'));return new Response(null,{status:403})});assert.equal(count,2);assert.ok(r.runs.every(x=>x.state==='source-unavailable'))}finally{db2.close()}
+});

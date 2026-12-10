@@ -1799,12 +1799,17 @@ test('public source links route serves the reviewed directory without a database
  const expected=readFileSync(new URL('./public/source-links.html',import.meta.url),'utf8');
  const catalog=JSON.parse(readFileSync(new URL('./public/source-link-catalog.json',import.meta.url),'utf8'));
  const env={ASSETS:{fetch(req){
-  assert.equal(new URL(req.url).pathname,'/source-links.html');
-  return new Response(expected,{headers:{'Content-Type':'text/html'}});
+  const path=new URL(req.url).pathname;
+  assert.ok(['/source-links.html','/source-links.js','/source-link-catalog.json'].includes(path));
+  return new Response(readFileSync(new URL('./public'+path,import.meta.url),'utf8'));
  }}};
  const res=await worker.fetch(new Request(url+'/source-links'),env);
  assert.equal(res.status,200);
  const body=await res.text();
+ assert.equal(body,expected);
+ for(const path of ['/source-links.js','/source-link-catalog.json']){
+  assert.equal((await worker.fetch(new Request(url+path),env)).status,200);
+ }
  assert.match(body,/id="source-list"/);
  assert.match(body,/目录版本日期/);
  assert.equal(new Set(catalog.map(row=>row.id)).size,catalog.length);

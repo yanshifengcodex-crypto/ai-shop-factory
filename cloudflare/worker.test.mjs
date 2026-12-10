@@ -1624,6 +1624,14 @@ test('independent reviewer scoped release rejects research identity, mismatched 
   const replay=await (await call()).json();assert.equal(replay.published,0);assert.equal(replay.results[0].state,'already-published');assert.equal(replay.results[0].review_id,result.results[0].review_id);
   const different=await (await call(raw,{...review,items:[{...x,note:'不同审核说明，不允许冒用旧凭证。'}]})).json();assert.equal(different.results[0].state,'stale-or-ineligible');
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_content_review_receipts').first()).n,1);
+  const extra={...pack,batch_id:'extra-1',editorial:[{...e,title:'真实补充批次接口合成回归'}]},extraRaw=JSON.stringify(extra);
+  const extraReview={...review,batch_id:'extra-1',manifest_sha256:await digest(extraRaw),items:[{...x,item_sha256:await digest(JSON.stringify(Object.fromEntries(Object.entries(extra.editorial[0]).sort(([a],[b])=>a<b?-1:a>b?1:0))))}]};
+  const extraIngest=await (await send('/api/research/inbox',extraRaw,research)).json();assert.equal(extraIngest.state,'stored-draft');assert.equal(extraIngest.duplicate,false);
+  assert.equal((await (await send('/api/research/inbox',extraRaw,research)).json()).duplicate,true);
+  assert.equal((await send('/api/research/inbox',extraRaw+' ',research)).status,409);
+  const extraResult=await (await call(extraRaw,extraReview)).json();assert.equal(extraResult.published,1);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,2);
+
  }finally{DB.close()}
 });
 

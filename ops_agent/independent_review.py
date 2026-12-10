@@ -22,6 +22,7 @@ def validate_review(raw,review,track):
     pack=json.loads(raw)
     require(pack.get("state")=="review-required" and pack.get("published") is False,"not a draft")
     require(review.get("schema_version")==1 and review.get("track")==track and review.get("day")==pack.get("day") and review.get("manifest_sha256")==sha(raw),"manifest mismatch")
+    require(review.get("batch_id")==pack.get("batch_id"),"batch mismatch")
     require(review.get("reviewer_role")=="independent-reviewer" and review.get("published") is False,"not independent review artifact")
     groups={"editorial":pack["editorial"],"benefit":pack["benefits"]} if track=="editorial" else {"material":pack["materials"],"collection":pack["collections"],"source":pack["sources"]}
     if track=="editorial" and pack.get("material") is not None:groups["material"]=[pack["material"]]

@@ -2,7 +2,7 @@
 import {initEditorial,validateEditorial} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
-import {validateInbox} from './skill-inbox.mjs';
+import {validateInbox,validEditorialBatch,initEditorialBatches} from './skill-inbox.mjs';
 import {validateMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const types=['editorial','material','benefit'];
@@ -109,7 +109,16 @@ export async function independentReviewBatch(db,d,json,now=Date.now()){
   if(x.decision==='recommend-approve'&&(!checks.every(c=>x.checks[c]===true)||!x.evidence.length||!Array.isArray(x.unresolved)||x.unresolved.length||!x.evidence.every(e=>days.includes(e.checked_day))))return json({error:'批准缺少有效证据或仍有未解决事项'},400);
  }
  // Confirm exact bytes already accepted by D1. Never import from a publish call.
- let accepted;try{accepted=await q(db,track==='editorial'?'SELECT digest,state,skipped FROM sf_skill_inbox_runs WHERE day=?':'SELECT digest,state,skipped FROM sf_skill_material_runs WHERE day=?',day).first()}catch{return json({error:'尚无入库回执'},409)}
+ let accepted;try{
+ if(original.batch_id!==undefined){
+  if(track!=='editorial'||!validEditorialBatch(original.batch_id)||review.batch_id!==original.batch_id)return json({error:'补充批次不匹配'},400);
+  await initEditorialBatches(db);
+  accepted=await q(db,'SELECT digest,state,skipped FROM sf_skill_editorial_batches WHERE day=? AND batch_id=?',day,original.batch_id).first();
+ }else{
+  if(review.batch_id!==undefined)return json({error:'批次不匹配'},400);
+  accepted=await q(db,track==='editorial'?'SELECT digest,state,skipped FROM sf_skill_inbox_runs WHERE day=?':'SELECT digest,state,skipped FROM sf_skill_material_runs WHERE day=?',day).first()
+ }
+ }catch{return json({error:'尚无入库回执'},409)}
  if(!accepted||accepted.digest!==review.manifest_sha256||accepted.state!=='stored-draft'||accepted.skipped!==0)return json({error:'尚无对应完整入库回执'},409);
  await init(db);
  const results=[],t=Math.floor(now/1000);

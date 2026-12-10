@@ -1927,5 +1927,13 @@ test('Radar discovery filters cover the whole catalog and return accurate totals
   assert.equal(ranked.total,2);
   assert.deepEqual(ranked.items.map(x=>[x.id,x.clicks_7d]),[[two,2],[one,1]]);
   assert.equal((await response({sort:'invalid'})).error,'筛选参数无效');
+  const far=second.items[0].id,missing='00000000-0000-4000-8000-000000000000';
+  const lookup=await response({ids:[one,far,missing,one].join(',')});
+  assert.deepEqual(new Set(lookup.items.map(x=>x.id)),new Set([one,far]));
+  assert.deepEqual(lookup.unavailable,[missing]);
+  assert.equal((await response({ids:'invalid'})).error,'资源编号列表无效');
+  assert.equal((await response({ids:Array(41).fill(one).join(',')})).error,'资源编号列表无效');
+  await DB.prepare('UPDATE sf_benefits SET active=0 WHERE id=?').bind(far).run();
+  assert.deepEqual((await response({ids:far})).unavailable,[far]);
  }finally{DB.close()}
 });

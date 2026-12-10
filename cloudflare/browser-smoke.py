@@ -262,7 +262,7 @@ def main():
         assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
-        expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('资料口袋')
+        expect(a.locator('.nav nav a[href="/resources"]')).to_have_text('资料与工具')
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-account').evaluate("n=>n.getBoundingClientRect().height>=40")
         a.locator('#duoyuHello').click()
@@ -304,7 +304,7 @@ def main():
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
         expect(a.locator('.sf-home-quicklinks a')).to_have_count(4)
-        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/insights','/benefits','/resources','/tools']
+        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/resources','/tools']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
         expect(a.locator('.v4-core a')).to_have_count(3)
         assert a.locator('.v4-core a').evaluate_all("xs=>xs.map(x=>x.getAttribute('href'))")==['/insights','/insights?category=guide','/insights?category=opportunity']
@@ -333,8 +333,10 @@ def main():
         expect(a).to_have_url(BASE+'/resources')
         expect(a.locator('.sf-resource-tabs a[href="/benefits"]')).to_be_visible()
         a.goto(BASE+'/')
-        a.locator('.sf-home-quicklinks a[href="/insights"]').click()
-        expect(a).to_have_url(BASE+'/insights')
+        a.locator('.sf-home-quicklinks a[href="/source-links"]').click()
+        expect(a).to_have_url(BASE+'/source-links')
+        expect(a.get_by_role('heading',name='副业项目',exact=True)).to_be_visible()
+        a.goto(BASE+'/insights')
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.locator('#intelSort').select_option('title')
         assert a.evaluate("Array.from(document.querySelectorAll('.intel-card h2'),x=>x.textContent).every((x,i,a)=>!i||a[i-1].localeCompare(x,'zh-CN')<=0)")
@@ -698,7 +700,7 @@ def main():
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
 
         # All public sections expose the same primary navigation and a search shortcut.
-        nav_paths=['/insights','/resources','/benefits','/tools']
+        nav_paths=['/source-links','/insights?category=guide','/resources','/benefits']
         for route in ['/','/benefits','/insights','/resources','/tools','/account','/orders','/search','/favorites']:
             a.set_viewport_size({'width':320,'height':740})
             a.goto(BASE+route)

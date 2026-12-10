@@ -3,37 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="保留原始项目名称和出处的独立开发项目、副业案例与实用资源线索。">
-<title>副业线索 · SideDo</title>
+<meta name="description" content="拆解真实项目的用户、产品和商业模式，并给出可以低成本尝试的交付方向。">
+<title>副业项目 · SideDo</title>
 <link rel="stylesheet" href="/store.css">
 <link rel="stylesheet" href="/insights.css">
 <link rel="stylesheet" href="/design-v1.css">
 <link rel="stylesheet" href="/design-v4.css">
-<script src="/source-links.js" defer></script>
+
 </head>
 <body class="intel-page sf-v1 sf-public">
 <a class="sf-skip-link" href="#sf-main">跳转到主要内容</a>
 <header class="nav intel-nav sf-clean-nav">
 <a class="brand" href="/" aria-label="SideDo 首页"><img src="/v4-brand.webp" width="42" height="34" alt=""><img class="sf-wordmark" src="/sidedo-wordmark.svg" width="89" height="31" alt="SideDo"></a>
-<nav aria-label="主要导航"><a href="/insights">副业手记</a><a href="/source-links" aria-current="page">副业线索</a><a href="/resources">资料口袋</a><a href="/benefits">免费福利</a></nav>
+<nav aria-label="主要导航"><a href="/source-links" aria-current="page">副业项目</a><a href="/insights?category=guide">实操教程</a><a href="/resources">资料与工具</a><a href="/benefits">免费福利</a></nav>
+<div class="sf-nav-actions"><a class="sf-nav-action" href="/search" aria-label="搜索" title="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a><a class="sf-nav-account" id="accountNav" href="/account">登录 / 注册</a></div>
 </header>
-<main class="intel-main" id="sf-main">
+<main class="intel-main" id="sf-main" tabindex="-1">
 <section class="intel-hero sf-inner-hero"><div>
-<h1>副业线索</h1>
-<p>按 GitHub 来源目录的版本时间从新到旧排列。每条保留原始标题和出处，日期为目录版本日期。</p>
+<h1>副业项目</h1>
+<p>看别人解决了什么问题，再判断自己能为谁交付什么。</p>
 </div></section>
-<section class="intel-list-section">
-<div id="source-search-tools">
-<label for="source-search">搜索标题、分类或整理者</label>
-<input type="search" id="source-search" autocomplete="off" disabled>
-</div>
-<p id="source-count" role="status">正在读取副业线索…</p>
-<ul id="source-list" class="source-link-list"></ul>
-<nav id="source-pagination" aria-label="副业线索分页" hidden>
-<button type="button" id="source-previous" class="secondary">上一页</button>
-<button type="button" id="source-next" class="secondary">下一页</button>
-</nav>
-<p>来源目录的许可与项目原始说明见各条 GitHub 出处。<a href="https://github.com/mezod/awesome-indie">Awesome Indie</a> 条目按 <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a> 提供，SideDo 调整显示顺序和格式。<a href="https://github.com/happysnaker/chinese-independent-developer">中国独立开发者出海项目列表</a> 的目录原许可为 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>。</p>
+<section class="intel-list-section" aria-label="副业项目内容">
+<nav class="sf-edition-line" aria-label="项目栏目"><a href="#project-cases">项目案例</a><a href="#project-ideas">可试做方向</a><a href="/insights?category=guide">找实操教程</a></nav>
+<section id="project-cases">
+<h2>项目案例</h2>
+<article class="sf-reading-section" id="carrd">
+<h3>Carrd｜先用单页网站解决一个小需求</h3>
+<p><strong>产品与用户</strong>　Carrd 把个人主页、作品展示、产品落地页等需求做成可挑起始模板的单页编辑器。创始人的复盘描述了从设计模板到做托管建站工具的过程。</p>
+<p><strong>商业入口</strong>　产品提供基础能力，再通过付费方案承接自定义域名、表单等需要。创始人复盘可用来理解产品取舍，历史经营数字不作为当前收入证据。</p>
+<p><strong>可以怎么借鉴</strong>　先给一位摄影师做一个能用的预约页，包含三张案例、服务区域、联系入口和移动端截图。交付可编辑源文件和域名续费说明。验收时让对方在手机上独立改一项内容并完成一次预约。先问两位潜在客户是否愿意为这份交付付费，再考虑做模板库。</p>
+<p><a href="https://themakingof.carrd.co/">创始人复盘</a> · <a href="https://carrd.co/pro">Carrd 付费功能</a></p>
+</article>
+<article class="sf-reading-section" id="aishort">
+<h3>AI Short｜把常用提示词做成能搜索的工作库</h3>
+<p><strong>产品与用户</strong>　AI Short 为反复处理翻译、写作等任务的用户提供可搜索、分类和复制的提示词。用户能把常用条目收进自己的空间。</p>
+<p><strong>值得学的是组织方式</strong>　用户一般先想到任务，如「把会议记录变成进度邮件」。用任务名、适用输入和可检查的输出组织条目，比只按模型或提示词长度分类更容易找到可用内容。</p>
+<p><strong>可以怎么借鉴</strong>　先面向一个岗位做三张原创任务卡，分别包含输入字段、可复制指令和一组示例。任选两条匿名记录做对照，检查生成结果是否保留负责人、截止日和未决事项。单独询问用户是否愿意为整理和维护付费。目前只核对了产品功能。</p>
+<p><a href="https://github.com/rockbenben/ChatGPT-Shortcut">项目说明</a></p>
+</article>
+</section>
+<section id="project-ideas">
+<h2>可试做方向</h2>
+<p>以下是基于现有工具的服务假设，需求和定价还需要向潜在客户验证。</p>
+<article class="sf-reading-section" id="excalidraw">
+<h3>给小团队交付一份能继续编辑的流程图</h3>
+<p><strong>借用的能力</strong>　Excalidraw 支持图形、连线、流程图编辑，以及导出 PNG、SVG 和可重新打开的场景文件。</p>
+<p><strong>第一份交付</strong>　选一个三步流程，例如「收到需求→报价→客户确认」。给客户交付可编辑场景和一张可插入文档的 SVG，附一页说明标出负责人和异常分支。让客户试着独立改一条连线并重新导出。如果他已经能用现有文档完成同样的交接，就暂缓扩写服务范围。</p>
+<p><a href="https://github.com/excalidraw/excalidraw/blob/master/README.md">编辑与导出能力</a></p>
+</article>
+<article class="sf-reading-section" id="nocodb">
+<h3>为小商家试做一张可筛选的订单台账</h3>
+<p><strong>借用的能力</strong>　NocoDB 把表数据放进可按条件查看的界面，适合先验证网格、表单和视图是否能减少重复录入。</p>
+<p><strong>第一份交付</strong>　用 10 笔虚构订单建表，设计订单号、交付日、状态和备注四列，再做「这周应交」与「待确认」两个视图。让用户从样例里找到今天该处理的三单并导出记录。准备接真实数据或托管收费前，先对照部署、数据权限与官方版本许可。</p>
+<p><a href="https://github.com/nocodb/nocodb">项目功能</a> · <a href="https://github.com/nocodb/nocodb/blob/develop/LICENSE.md">当前代码许可</a></p>
+</article>
+<article class="sf-reading-section" id="vben">
+<h3>先用模拟数据验证一页后台，再决定要不要接开发单</h3>
+<p><strong>借用的能力</strong>　Vue Vben Admin 提供 Vue 3 管理后台模板和 Mock 服务，可用于把列表、表单和操作流程先跑成界面样例。</p>
+<p><strong>第一份交付</strong>　给一个内部审核场景做「待审、通过、退回」列表，用虚构记录演示筛选和退回理由。验收时让委托方找出一条超时记录并完成退回。正式报价时独立列出权限、审计和数据对接工作，这些需要按照客户系统实现和验收。</p>
+<p><a href="https://github.com/vbenjs/vue-vben-admin">项目说明</a> · <a href="https://github.com/vbenjs/vue-vben-admin/blob/main/docs/src/en/index.md">Mock 文档</a></p>
+</article>
+</section>
 </section>
 </main>
 <footer><a class="brand" href="/">SideDo · 多鱼</a></footer>

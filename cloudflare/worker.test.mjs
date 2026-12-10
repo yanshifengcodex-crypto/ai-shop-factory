@@ -1795,26 +1795,18 @@ for (const batch of ['material-1','material-2']) test(`supplemental kit ${batch}
  }finally{DB.close()}
 });
 
-test('public source links route serves the reviewed directory without a database',async()=>{
+test('public project route serves on-site project analysis without a database',async()=>{
  const expected=readFileSync(new URL('./public/source-links.html',import.meta.url),'utf8');
- const catalog=JSON.parse(readFileSync(new URL('./public/source-link-catalog.json',import.meta.url),'utf8'));
  const env={ASSETS:{fetch(req){
-  const path=new URL(req.url).pathname;
-  assert.ok(['/source-links.html','/source-links.js','/source-link-catalog.json'].includes(path));
-  return new Response(readFileSync(new URL('./public'+path,import.meta.url),'utf8'));
+  assert.equal(new URL(req.url).pathname,'/source-links.html');
+  return new Response(expected);
  }}};
  const res=await worker.fetch(new Request(url+'/source-links'),env);
  assert.equal(res.status,200);
  const body=await res.text();
- assert.equal(body,expected);
- for(const path of ['/source-links.js','/source-link-catalog.json']){
-  assert.equal((await worker.fetch(new Request(url+path),env)).status,200);
- }
- assert.match(body,/id="source-list"/);
- assert.match(body,/目录版本日期/);
- assert.equal(new Set(catalog.map(row=>row.id)).size,catalog.length);
- assert.ok(catalog.length>0);
- assert.ok(catalog.every((row,index)=>!index||catalog[index-1].source_updated_at>=row.source_updated_at));
- assert.ok(catalog.every(row=>new URL(row.url).protocol==='https:'));
-
+ assert.match(body,/<h1>副业项目<\/h1>/);
+ assert.match(body,/<h2>项目案例<\/h2>/);
+ assert.match(body,/<h2>可试做方向<\/h2>/);
+ assert.equal((body.match(/<article class="sf-reading-section"/g)||[]).length,5);
+ assert.doesNotMatch(body,/source-link-catalog\.json/);
 });

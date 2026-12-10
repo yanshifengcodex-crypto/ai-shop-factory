@@ -26,3 +26,7 @@ Use the opportunity-analysis or collection-builder skill to turn selected entrie
 ## 现成目录适配
 
 GitHub 的已整理清单通过 `python -m ops_agent.candidate_queue source-links` 复用，保留原题、原分类、目标链接、整理者和固定行号。按固定来源提交的时间倒序，同一版本按原始行号。无需逐条访问站外链接或重复复核目录；保留安全格式校验与去重。
+
+## 从目录到项目解读
+
+按时间复用 GitHub 的整理结果是批量入队步骤。选中的公开项目需要读取项目正文，形成有依据的用户、场景、功能、投入、首个交付或验收办法，保留出处与已知限制。没有这类内容支撑的索引留在内部。

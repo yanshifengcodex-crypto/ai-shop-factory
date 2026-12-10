@@ -1829,7 +1829,17 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
    assert.equal(url.searchParams.get('obtain'),'free,conditional');
    return Response.json({offset,limit:100,total:2460,items:Array.from({length:100},(_,i)=>make(offset+i+1))});
   };
+  const obsolete='0b000000-0000-4000-8000-000000000000';
+  await DB.prepare("INSERT INTO sf_benefits VALUES(?,'旧Radar福利','Radar','旧','旧','other',?,'https://example.com',0,NULL,?,1)").bind(obsolete,RADAR_ORIGIN,tick).run();
+  assert.equal((await syncRadar(DB,async()=>new Response('blocked',{status:429}),tick-900)).state,'failed');
+  assert.ok(await DB.prepare('SELECT id FROM sf_benefits WHERE id=?').bind(obsolete).first());
+  assert.equal((await radarStatus(DB)).reset_completed,0);
   assert.deepEqual(await syncRadar(DB,request,tick),{state:'synced',reported:2460,fetched:200,imported:200});
+  const reset=await radarStatus(DB);
+  assert.equal(reset.reset_completed,tick);assert.equal(reset.reset_removed,1);
+  assert.equal(await DB.prepare('SELECT id FROM sf_benefits WHERE id=?').bind(obsolete).first(),null);
+  assert.ok(await DB.prepare("SELECT id FROM sf_benefits WHERE id='0a000000-0000-4000-8000-000000000000'").first());
+
   const catalog=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();
   assert.equal(catalog.items.length,200);
   assert.ok(catalog.items.every(item=>item.source===RADAR_ORIGIN));
@@ -1847,6 +1857,8 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
   assert.equal(nextWindow.imported,200);
   const accumulated=await radarStatus(DB);
   assert.equal(accumulated.stored,400);
+  assert.equal(accumulated.reset_completed,tick);
+  assert.equal(accumulated.reset_removed,1);
   assert.equal(accumulated.coverage,'partial-window');
   assert.equal((await (await worker.fetch(new Request(url+'/api/benefits?id='+id),env)).json()).items.length,1);
   const later=await syncRadar(DB,async()=>Response.json({offset:0,limit:100,total:1,items:[make(1)]}),tick+3*86400);
@@ -1911,6 +1923,7 @@ test('Radar discovery filters cover the whole catalog and return accurate totals
   assert.equal((await response({kind:'free'})).total,15);
   assert.equal((await response({kind:'conditional'})).total,15);
   assert.equal((await response({period:'today'})).total,10);
+  assert.equal((await response({period:'recent'})).total,30);
   const expiry=await response({period:'expiring'});assert.equal(expiry.total,4);assert.ok(expiry.items.every((x,i,a)=>i===0||a[i-1].expires<=x.expires));
   assert.equal((await response({kind:'free',period:'today'},0,'ai')).total,5);
   assert.equal((await response({kind:'invalid'})).error,'筛选参数无效');

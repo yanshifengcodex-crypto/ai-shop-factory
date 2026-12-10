@@ -5,7 +5,7 @@ The first external readback is an explicit downloaded-file check; never infer by
 import argparse,hashlib,json,os,re,secrets,sqlite3,subprocess,time
 from pathlib import Path
 from ops_agent.independent_review import validate_review
-from ops_agent.review_release import http
+from ops_agent.review_release import playwright_http
 from drive_loop.quark_delivery import result,upload_receipt
 from ops_agent.bundle import verify_download
 
@@ -13,7 +13,7 @@ UUID=re.compile(r"[a-f0-9-]{36}")
 FID=re.compile(r"[A-Za-z0-9_|-]{1,256}")
 ROOT=Path(__file__).resolve().parents[1]
 
-def prepare(manifest,review,gid,folder,fetch=http):
+def prepare(manifest,review,gid,folder,fetch=playwright_http):
     raw=Path(manifest).read_bytes()
     assessment=json.loads(Path(review).read_bytes())
     validate_review(raw,assessment,"material")

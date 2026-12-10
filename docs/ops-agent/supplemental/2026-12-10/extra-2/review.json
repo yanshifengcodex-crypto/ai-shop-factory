@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "extra-2",
+  "track": "editorial",
+  "manifest_sha256": "f98fcdb71b08217d545522497ffa084c70f0ec432d5745a77f7ec26b4c6767ad",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "editorial",
+      "index": 0,
+      "item_sha256": "ff140fc7497c881c0a036d01d979e5eb768dd1c815e3f5df0deeb0e3d2c4ec59",
+      "decision": "recommend-approve",
+      "note": "核对官方 Releases 与资产 API 文档；原创练习给出版本、结构、计算方法、权限与验收条件，标题与内容一致。关联既有版本交付资料，未声称存在网盘链接或真实成交。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository",
+          "finding": "官方文档明确发布版本可附二进制文件；启用不可变发布时先用草稿附齐资产，支持本文版本交付步骤。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.github.com/en/rest/releases/assets",
+          "finding": "官方资产接口示例包含 size 和 sha256 digest；本文要求计算实际本地文件哈希，不虚构校验值。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+          "finding": "官方说明 release 可将软件、发行说明与二进制文件链接组织交付。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    }
+  ]
+}

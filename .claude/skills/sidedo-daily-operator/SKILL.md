@@ -85,3 +85,6 @@ V3.1 覆盖V3.0的可选正文约定：从2026-12-11起，所有新情报清单�
 
 ## V3.2 历史内容持续维护
 每次经营先读实际 /api/editorial 和每篇 /api/editorial/detail/{id}，优先修订没有正文、正文较薄、旧质量版本或实际反馈低的内容。可参考最近 SideDo editorial quality maintenance 工作流的真实盘点产物；程序只做结构筛选，不替代内容价值判断。保留文章 ID、原标题、来源、摘要和已发布链接。重新查证原始来源，形成 V2 完整正文，按独立审核 Skill 复核。保存 docs/ops-agent/editorial-revisions/YYYY-MM-DD/{id}-v{base_version+1}/revision.json 与 review.json，revision 包 schema_version:1,state:review-required,published:false,id,day,base_version（来自公网 revision_version）,base_sha（来自公网 revision_base）,reason,detail；review 包 schema_version:1,reviewer_role:independent-reviewer,decision:recommend-approve,published:false,day,revision_sha256（精确原字节）,note,checks,editorial_quality,evidence,unresolved。证据不足保留待办，不提交批准包。每日优先完成1–3篇真正有价值的修订，不能为数量牺牲价值；同时继续新内容生产。待工作流返回版本和正文读回后才记为修订完成。不得改代码或凭据，不强制网盘转存。
+
+## V3.3 专业深度挖掘与编辑质量（最新，覆盖此前数量优先约定）
+每次必须读取 [深度知识挖掘与专业编辑合同](references/deep-editorial-contract.md)。读取实际四源2329条库存及后续增量，按来源结构深挖、逐阶段记数；不能把索引当文章。每日选题由实际价值和证据决定，不以14–23条作为强制产量。写出可读、有深度、能执行的正文，审核员逐维给真实摘录、具体评价和改进项；不合格返工。历史维护与新内容生产同时进行。严禁编造收益、评分依据、网盘链接。

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "track": "editorial",
+  "manifest_sha256": "aaab08db8cb7aad50a6a6b80040513609c096a97e1c26826c9893145554b8eea",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "editorial",
+      "index": 0,
+      "item_sha256": "2005a95da10d2d20a3509ef2528b44a40bc66a3a5bfb69ab9934dc0935b6ee41",
+      "decision": "recommend-approve",
+      "note": "重新打开原始官方资料，确认主要事实与原创实操边界；未实测、无收益承诺，未核实账户条件已明确披露。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+          "finding": "官方页确认每日10000 Neurons、UTC零点重置及模型2457/18252每百万输入输出计量；5000与2000 token估算48.789，非实际调用。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "kind": "editorial",
+      "index": 1,
+      "item_sha256": "c2e636ade6eff9b30af838798075e7b7c0d92fdaff24e97c937cebd601cc8fe3",
+      "decision": "recommend-approve",
+      "note": "重新打开原始官方资料，确认主要事实与原创实操边界；未实测、无收益承诺，未核实账户条件已明确披露。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://www.digitalocean.com/referral-program",
+          "finding": "官方推荐页确认25美元账单触发25美元服务额度；并未证明现金、地区、渠道及多鱼资格。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    }
+  ]
+}

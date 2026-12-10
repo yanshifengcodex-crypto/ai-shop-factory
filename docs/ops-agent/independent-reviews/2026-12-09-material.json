@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-09",
+  "track": "material",
+  "manifest_sha256": "3af271e8a9630fd16fdefcfa818be5354f6f053fd99db263393671932b010c97",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "material",
+      "index": 0,
+      "item_sha256": "ad97ee8a6f66607d5408d72eba30193b3339dca6a6cda14bf310cd7487d9443d",
+      "decision": "hold",
+      "note": "历史清单已有公开验收记录，避免重复发布；旧审核凭证不等同本次独立发布，保留人工核对。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository",
+          "finding": "官方许可说明公开仓库与授权使用、修改、分发并非同一概念。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://choosealicense.com/no-permission/",
+          "finding": "无许可页面确认默认版权以及平台浏览fork权利不等于任意再分发。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "历史固定发布及当前状态需核对，不重复发布"
+      ]
+    },
+    {
+      "kind": "material",
+      "index": 1,
+      "item_sha256": "8c39d6b67db2cb2e788ff5a1bf628c4764c511f6075cca768fb490cdd13d1ff7",
+      "decision": "hold",
+      "note": "历史清单已有公开验收记录，避免重复发布；旧审核凭证不等同本次独立发布，保留人工核对。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+          "finding": "官方文档确认release基于标签并可打包软件与下载资源。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository",
+          "finding": "官方文档确认release管理与草稿流程，实际外部发布未运行。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.github.com/en/rest/releases/assets",
+          "finding": "官方资产接口文档可读，提供下载与资产元数据；本轮未实际下载。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "历史固定发布及当前状态需核对，不重复发布"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 0,
+      "item_sha256": "1f5546d7e5fe9f731f3190ae1c683a00c464683f5d6e01b5feddf4ebd5c56ad0",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository",
+          "finding": "官方许可说明公开仓库与授权使用、修改、分发并非同一概念。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 1,
+      "item_sha256": "e5e5db8910df522573b308f3b57fe48d25c15bc968afbf8defa8c70b55f4a9dd",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://choosealicense.com/no-permission/",
+          "finding": "无许可页面确认默认版权以及平台浏览fork权利不等于任意再分发。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 2,
+      "item_sha256": "070e27b9bfa973674499ec41ce6121b70f56688d53329b386fc4685b3e250712",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+          "finding": "官方文档确认release基于标签并可打包软件与下载资源。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 3,
+      "item_sha256": "48f8f1f1fc07c7fddafa6c446816cd4ac4b6e78823009421757430d1250228c8",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository",
+          "finding": "官方文档确认release管理与草稿流程，实际外部发布未运行。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 4,
+      "item_sha256": "d5ee0c75ad8693384275a33a5a76c932395038525743015dc7f523f8c846f04e",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/rest/releases/assets",
+          "finding": "官方资产接口文档可读，提供下载与资产元数据；本轮未实际下载。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    }
+  ]
+}

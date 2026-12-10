@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-09",
+  "track": "editorial",
+  "manifest_sha256": "f2c57998652fdc10e8cc5021b8b0965caa079ee3eddc1749b7151e08b1b553d7",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "editorial",
+      "index": 0,
+      "item_sha256": "62ee7ba92b257a68ac0c799d369a52e5e535ef7c7e92c462b8775d3a0d120a03",
+      "decision": "hold",
+      "note": "历史清单已有公开验收记录，避免重复发布；旧审核凭证不等同本次独立发布，保留人工核对。",
+      "checks": {
+        "source": false,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://betterstack.com/pricing?region=us_east",
+          "finding": "官方定价确认个人用途免费定位，不等于商用许可。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://healthchecks.io/pricing/",
+          "finding": "官方定价确认免费20任务及每任务100日志。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "历史固定发布及当前状态需核对，不重复发布"
+      ]
+    },
+    {
+      "kind": "benefit",
+      "index": 0,
+      "item_sha256": "a085791b123a820c2aeb454b5bcebfa96b1315afbd8f1ae70f1b461dd743d9ca",
+      "decision": "hold",
+      "note": "官方页面已复核，原清单仍有明确未解决的账户、地区、商用或告警条件，保留专项审核。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://betterstack.com/pricing?region=us_east",
+          "finding": "官方定价确认个人用途免费定位，不等于商用许可。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://betterstack.com/uptime",
+          "finding": "官方产品页确认免费监控与三分钟检查，实际账户未验证。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "实际开户、绑卡及续费条件",
+        "地区与商业使用限制",
+        "实际监控及告警"
+      ]
+    },
+    {
+      "kind": "benefit",
+      "index": 1,
+      "item_sha256": "774e3d73af529789c4b3fdf39b659272c1d562999e56c1cd1ba1c10adb4ac9e4",
+      "decision": "hold",
+      "note": "官方页面已复核，原清单仍有明确未解决的账户、地区、商用或告警条件，保留专项审核。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://healthchecks.io/pricing/",
+          "finding": "官方定价确认免费20任务及每任务100日志。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://healthchecks.io/",
+          "finding": "官网说明心跳监控机制及免费任务数量，未运行实际告警。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://healthchecks.io/docs/faq/",
+          "finding": "官方FAQ可读，列出认证、计费和监控主题；未核验实际账户。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://healthchecks.io/about/",
+          "finding": "官方说明免费适用于爱好、开源与非营利场景，不能默认商用。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "开户及绑卡、续费条件",
+        "地区与实际商业使用条件",
+        "真实告警测试"
+      ]
+    },
+    {
+      "kind": "material",
+      "index": 0,
+      "item_sha256": "17bde9b1fbf9aae8a75de51324541fa6b93e64fd4be9df9213bf0dfadc907ae9",
+      "decision": "hold",
+      "note": "历史清单已有公开验收记录，避免重复发布；旧审核凭证不等同本次独立发布，保留人工核对。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://betterstack.com/pricing?region=us_east",
+          "finding": "官方定价确认个人用途免费定位，不等于商用许可。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://healthchecks.io/pricing/",
+          "finding": "官方定价确认免费20任务及每任务100日志。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "历史固定发布及当前状态需核对，不重复发布"
+      ]
+    }
+  ]
+}

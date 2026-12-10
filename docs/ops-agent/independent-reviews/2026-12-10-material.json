@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "track": "material",
+  "manifest_sha256": "3cadc233497846a43da0056fcb189f121cb9c20699b8c489c3af06263e2fbae4",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "material",
+      "index": 0,
+      "item_sha256": "9528af90107a94ff6da8b5cb11dec6501275a4cba90bdf4b1b96eb82ce138b31",
+      "decision": "recommend-approve",
+      "note": "重新打开原始官方资料，确认主要事实与原创实操边界；未实测、无收益承诺，未核实账户条件已明确披露。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://docs.n8n.io/build/code-in-n8n/using-the-code-node.md",
+          "finding": "官方 Code 文档确认 JavaScript 及全量运行模式，示例仅文档核验，不声称已运行n8n。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
+          "finding": "官方许可限制内部业务、个人或非商业用途，软件再分发有额外限制；本资料仅原创示例与链接。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "kind": "material",
+      "index": 1,
+      "item_sha256": "f80db245065b3176df27eb8b9e0c025df5354b33aa5fa5270603282414c12fb5",
+      "decision": "recommend-approve",
+      "note": "重新打开原始官方资料，确认主要事实与原创实操边界；未实测、无收益承诺，未核实账户条件已明确披露。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://weworkremotely.com/",
+          "finding": "目录实际展示Contract与Full-Time分类，地域及雇主资格需逐岗核对；没有真实岗位承诺。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "kind": "material",
+      "index": 2,
+      "item_sha256": "06c98b6cd5d269ed0445616a59f8691a1fc4bd899b4a97399d6db298594e8577",
+      "decision": "recommend-approve",
+      "note": "重新打开原始官方资料，确认主要事实与原创实操边界；未实测、无收益承诺，未核实账户条件已明确披露。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://education.github.com/pack",
+          "finding": "官方教育目录展示学习资源与合作权益，单项费用、期限与商业许可需逐一核对。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+          "finding": "官方申请文档确认在读项目、证明、个人账号、至少13岁以及按学校判断邮箱要求。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    },
+    {
+      "kind": "source",
+      "index": 0,
+      "item_sha256": "e0f4c9cee012c45f357fdc587fda10c875c9c8d244fcbdadf2ef194eb7d82b54",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.n8n.io/build/code-in-n8n/using-the-code-node.md",
+          "finding": "官方 Code 文档确认 JavaScript 及全量运行模式，示例仅文档核验，不声称已运行n8n。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 1,
+      "item_sha256": "aa62953889ccd61783b39c2de94253e01764e9247e09c777f68c5acf01b9e242",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/n8n-io/n8n/blob/master/LICENSE.md",
+          "finding": "官方许可限制内部业务、个人或非商业用途，软件再分发有额外限制；本资料仅原创示例与链接。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 2,
+      "item_sha256": "f7ee1145c98b6e4698452fece722d2bd89b55bd61173a3b1be3117a723c56b12",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://weworkremotely.com/",
+          "finding": "目录实际展示Contract与Full-Time分类，地域及雇主资格需逐岗核对；没有真实岗位承诺。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 3,
+      "item_sha256": "10264403f94f2d1b56b740f844f9f8a7bd3117516c174be8ffa8b421ff8a528c",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/education/about-github-education/github-education-for-students/apply-to-github-education-as-a-student",
+          "finding": "官方申请文档确认在读项目、证明、个人账号、至少13岁以及按学校判断邮箱要求。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 4,
+      "item_sha256": "c75dd529831d90e5e46b70f7009d63b8c81b17d51ea72140e3861d35942889b3",
+      "decision": "hold",
+      "note": "原始链接已复核，来源登记和第三方权利单独处理，不自动发布来源条目。",
+      "checks": {
+        "source": true,
+        "claims": false,
+        "rights": false,
+        "quality": false
+      },
+      "evidence": [
+        {
+          "url": "https://education.github.com/pack",
+          "finding": "官方教育目录展示学习资源与合作权益，单项费用、期限与商业许可需逐一核对。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "来源登记走专项审核"
+      ]
+    }
+  ]
+}

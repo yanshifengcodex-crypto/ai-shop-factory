@@ -24,6 +24,22 @@ def http(path,token=None,payload=None):
         if len(raw)>2*1024*1024:raise ValueError("oversized response")
         return json.loads(raw)
 
+def playwright_http(path,token=None,payload=None):
+    from playwright.sync_api import sync_playwright
+    if path not in ("/health","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits"):raise ValueError("unknown route")
+    if token and path!="/api/review/content":raise ValueError("credential scope")
+    headers={"Accept":"application/json"}
+    if token:headers.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+    with sync_playwright() as p:
+        ctx=p.request.new_context(base_url=ORIGIN,timeout=40000)
+        try:
+            res=ctx.fetch(path,method="POST" if payload is not None else "GET",data=payload,headers=headers,max_redirects=0)
+            if not res.ok:raise RuntimeError("HTTP "+str(res.status))
+            raw=res.body()
+            if len(raw)>2*1024*1024:raise ValueError("oversized response")
+            return json.loads(raw)
+        finally:ctx.dispose()
+
 def verify_public(pack,track,results,fetch):
     listings={}
     verified=[]

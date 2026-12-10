@@ -1,0 +1,37 @@
+name: SideDo reviewed content release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/ops-agent/independent-reviews/**'
+  schedule:
+    - cron: '40 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sidedo-reviewed-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_review*.py' -v
+      - run: python -m pip install playwright==1.51.0
+      - name: Release exact archived review and verify anonymous public readback
+        env:
+          SHOP_INDEPENDENT_REVIEW_TOKEN: ${{ secrets.SHOP_INDEPENDENT_REVIEW_TOKEN }}
+        run: python -m ops_agent.review_daily --output review-release-evidence/receipts.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-release-evidence
+          path: review-release-evidence/
+          retention-days: 30
+          if-no-files-found: warn

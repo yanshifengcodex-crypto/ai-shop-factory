@@ -113,7 +113,7 @@ export async function radarStatus(db){
  const row=await db.prepare('SELECT attempt,synced,reported,fetched,imported,error FROM sf_radar_sync WHERE id=1').first();
  await initBenefits(db);
  const t=Math.floor(Date.now()/1000);
- const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',RADAR_ORIGIN).first();
+ const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND (instr(conditions,?)>0 OR instr(conditions,?)>0) THEN 1 ELSE 0 END),0) AS classified_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',t,'\n入口类型：platform\n','\n入口类型：reference\n',RADAR_ORIGIN).first();
  return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
 }
 
@@ -121,6 +121,8 @@ export async function radarStatus(db){
 export function radarDue(state,now=Math.floor(Date.now()/1000)){
  if((state.attempt||0)>now-900)return false;
  if(!state.synced)return true;
+ // One migration refresh for previously imported, unclassified inventory; normal throttle still applies.
+ if(state.available>0&&state.classified_entries===0)return true;
  const shifted=now+8*3600,day=Math.floor(shifted/86400);
  return shifted%86400>=8*3600+17*60&&Math.floor((state.synced+8*3600)/86400)<day;
 }

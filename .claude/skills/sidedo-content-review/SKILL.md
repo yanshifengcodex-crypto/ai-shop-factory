@@ -16,3 +16,5 @@ V3.0 审核长文正文是否兑现标题承诺、可跟做、原创且符合来
 V3.1 新清单须核对分类内容角色与实际正文，审核项额外给 editorial_quality:{title_match,reader_value,actionability,evidence_boundary,attachment_fit} 五项显式布尔值。批准必须全部为 true，缺少条件则 hold。不得凭篇幅或角色名称推断内容有价值；按标题承诺、证据和实际可用性逐篇检查。未关联附件也需核实是否合理，不能虚构网盘链接。
 
 V3.3 先读 `.claude/skills/sidedo-daily-operator/references/deep-editorial-contract.md`。新情报及新修订审核加入 editorial_assessment 六维具体证据与评价，所有维度至少3/4、总分至少20/24才批准；每维实际正文摘录与独立判断，不允许结构合格就通过。资料与福利按相同专业编辑原则复核，使用原专项合同。若质量不足 hold 并具体指出修订问题。
+
+V3.4 新资料、福利同样执行 deep-editorial-contract.md 的六维评估及 resource_quality 专项检查。资料摘录必须出自真实 kit 内容、行动表或限制；福利摘录必须来自公开摘要或分行领取条件。未确认费用、资格、期限、权利或领取方式则 hold，不以篇幅或模板通过；推广和文件仍需专项授权与真实回执。

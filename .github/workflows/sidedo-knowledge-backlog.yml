@@ -1,0 +1,39 @@
+name: SideDo durable knowledge backlog
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ops_agent/knowledge_backlog.py'
+      - 'tests/test_knowledge_backlog.py'
+      - '.github/workflows/sidedo-knowledge-backlog.yml'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python -m unittest discover -s tests -p 'test_knowledge_backlog.py' -v
+      - name: Archive exact previously verified source inventory
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          target=docs/ops-agent/research/knowledge-backlog/2026-12-10
+          if [ -f "$target/index.json" ]; then
+            echo "Already archived; no overwrite"
+            exit 0
+          fi
+          gh run download 48479998052 --name source-depth-inventory --dir "$RUNNER_TEMP/sidedo-depth"
+          python -m ops_agent.knowledge_backlog --input "$RUNNER_TEMP/sidedo-depth/inventory.json" --output "$target"
+          python -c 'import json; d=json.load(open("docs/ops-agent/research/knowledge-backlog/2026-12-10/index.json")); assert d["indexed"]==4225; assert len(d["sources"])==10'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$target"
+          git commit -m "Archive actual 4225-source-candidate knowledge backlog"
+          git push origin HEAD:main

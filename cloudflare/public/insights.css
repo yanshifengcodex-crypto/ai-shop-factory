@@ -72,3 +72,12 @@
 .sf-editorial-title{color:inherit!important;text-decoration:none;font-size:inherit!important;font-weight:inherit!important}.sf-editorial-title:hover{text-decoration:underline;text-underline-offset:4px}
 
 .sf-reading-toc{display:grid;gap:8px;padding:18px 22px;background:#f7f8fa;border-radius:14px;border:1px solid #e5e7eb}.sf-reading-toc ol{margin:0;padding-left:20px;display:grid;gap:5px}.sf-toc-link{font:inherit;text-align:left;color:inherit;background:none!important;border:0!important;padding:3px 0!important;cursor:pointer;text-decoration:none}.sf-toc-link:hover{text-decoration:underline}.sf-reading-section{scroll-margin-top:100px}.sf-reading-section p+p{margin-top:14px}.sf-reading-card .sf-reading-section p{line-height:1.95;max-width:75ch}
+
+.sf-project-directory .sf-project-nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 24px}
+.sf-project-directory .sf-project-nav a{display:inline-flex;align-items:center;min-height:44px}
+.sf-project-directory .sf-project-nav a,.sf-project-directory article a{color:#8d3317;text-decoration:underline;text-underline-offset:.2em}
+.sf-project-directory #project-cases,.sf-project-directory #project-ideas{scroll-margin-top:120px}
+.sf-project-directory #project-ideas{margin-top:40px}
+.sf-project-directory h2{margin:0 0 12px}
+.sf-project-directory article{max-width:75ch;border-top:1px solid #e0d7cd;padding:20px 0 24px}
+.sf-project-directory article p+p{margin-top:10px}

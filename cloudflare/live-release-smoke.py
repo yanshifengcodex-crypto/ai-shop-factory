@@ -36,7 +36,7 @@ with sync_playwright() as p:
             assert h.get('public_experience_revision') == 3, h
             assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_RADAR:
-                assert h.get('radar_benefits_revision', 0) >= 2 and h.get('radar_benefits_enabled') is True, h
+                assert h.get('radar_benefits_revision', 0) >= 3 and h.get('radar_benefits_enabled') is True, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
@@ -127,7 +127,8 @@ with sync_playwright() as p:
         report['radar_benefits'] = radar
         (DEST/'radar-sync.json').write_text(json.dumps({'status':radar,'public_count':len(benefits.get('items',[])),'catalog_source':benefits.get('catalog_source')},ensure_ascii=False,indent=2),encoding='utf-8')
         assert radar.get('enabled') is True and radar.get('synced'), ('Freebie Radar sync', radar)
-        assert radar['imported'] >= len(benefits['items']) > 0
+        assert radar.get('mode') == 'incremental' and radar['stored'] >= radar['available'] >= len(benefits['items']) > 0
+        assert radar['imported'] <= radar['fetched'] <= radar['reported']
         assert benefits['catalog_source'] == radar['source']
         assert all(item['source'] == radar['source'] for item in benefits['items'])
         record('Freebie Radar public snapshot and D1 sync receipt')

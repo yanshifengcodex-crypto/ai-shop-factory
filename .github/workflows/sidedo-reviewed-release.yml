@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'docs/ops-agent/independent-reviews/**'
+      - 'ops_agent/review_daily.py'
+      - 'ops_agent/review_release.py'
+      - '.github/workflows/sidedo-reviewed-release.yml'
   schedule:
     - cron: '40 2 * * *'
   workflow_dispatch:

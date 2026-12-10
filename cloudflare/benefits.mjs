@@ -48,10 +48,14 @@ export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',c
   const found=new Set(rows.map(x=>x.id));
   return json({items:rows,unavailable:unique.filter(x=>!found.has(x)),...(source?{catalog_source:source}:{})});
  }
+ const channel=options.channel||'',tag=options.tag||'';
+ if(!['','focus','ai','side'].includes(channel)||typeof tag!=='string'||tag.length>48)return json({error:'筛选参数无效'},400);
  const kind=options.kind||'',period=options.period||'',sort=options.sort||'',limit=options.limit==null||options.limit===''?200:Number(options.limit);
  if(typeof query!=='string'||query.length>100||category&&!categories.includes(category)||!['','free','conditional'].includes(kind)||!['','today','expiring'].includes(period)||!['','popular'].includes(sort)||!Number.isSafeInteger(limit)||limit<1||limit>200)return json({error:'筛选参数无效'},400);
  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const where=["active=1","(expires IS NULL OR expires>?)","(?='' OR category=?)","(?='' OR source=?)"],args=[t,category,category,source,source];
+ if(channel)where.push(channel==='ai'?"category='ai'":channel==='side'?"category IN ('cloud','software')":"category IN ('ai','cloud','software')");
+ if(tag){const tail="substr(conditions,instr(conditions,char(10)||'标签：')+length(char(10)||'标签：'))";where.push("EXISTS (SELECT 1 FROM json_each(CASE WHEN instr(conditions,char(10)||'标签：')>0 AND json_valid("+tail+") THEN "+tail+" ELSE '[]' END) WHERE value=?)");args.push(tag)}
  for(const word of words){where.push("instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0");args.push(word)}
  if(kind){where.push('conditions LIKE ?');args.push(kind==='free'?'上游标为直接免费。%':'上游标为有条件免费。%')}
  if(period==='today'){const midnight=Math.floor((t+28800)/86400)*86400-28800;where.push('reviewed>=? AND reviewed<=?');args.push(midnight,t)}

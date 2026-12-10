@@ -15,3 +15,6 @@ description: 多鱼同一经营 Agent 在资料发现、原创生产、独立审
 6. 按实际活动条款分别记录上传、下载校验、分享、绑定、有效转存、拉新、待结算、到账；没有后台证据则 unknown，不自动自邀或刷量。将阻塞/下一步写入原每日复盘，而非结束全部工作。
 ## 状态
 prepared / uploaded / readback-verified / share-created / share-verified / production-bound / attribution-verified / settled 分开。任何未完成阶段不得升级为成功。用户授权前不运行真实写入动作。
+
+## 2026-12-10 实际 OAuth 阻塞验证
+GitHub Actions 48525294978 实际安装官方 Skill 1.0.26，三个官方域名 DNS 成功、CLI help 成功。48530689689 与 48530951358 两次隔离 OAuth 初始化测试均未返回官方授权 URL；后一轮通过独立 headless 浏览器捕获排除单纯输出问题，返回 code -104，"无法识别当前 Agent 环境，禁止继续使用"。无账号、授权码、实际上传或外部副作用。当前 Chat 临时容器 DNS 不通；不能认为传入 agent_auth_code 会解决平台环境限制。官方帮助 https://www.quark.cn/documents/help/quark-drive-skill 明确支持千问办公助理、WorkBuddy、Codex、OpenClaw、Hermes、豆包工作等；公开 issue https://github.com/quark-clouddrive/quarkclouddrive_offical/issues/4 同样有 Docker 独立后台及授权码登录 -104。不得伪造 Agent 身份、修改官方 CLI 或绕开环境限制。当前 blocked-provider-runtime；恢复条件为官方认可的真实持久 Agent 运行环境，或提供商正式开放平台接入。先验证该环境官方登录请求成功及授权可持久复用，才让用户授权一次。现有 Railway 服务属其他项目，Render 无现成服务；本次未新增任何付费资源、未向公开日志写授权 URL 或凭据。现有经营任务继续其它轨道。

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "extra-1",
+  "track": "editorial",
+  "manifest_sha256": "7cd6ab97871aab48d486484bba40ebd3c33d4f3c603eef64406d0d8f2d6c13ec",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "editorial",
+      "index": 0,
+      "item_sha256": "6b0d6e4caff8df8bee5b1607aea387f78b818a8c478550f2294c88f10cab375c",
+      "decision": "recommend-approve",
+      "note": "重新核对官方下载步骤、访问权限及保留设置；原创交付练习与文档事实一致，明确未实测和存储费用边界，不含外部文件或推广承诺。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts",
+          "finding": "官方文档确认登录且具有仓库读取权限方可下载；默认保留90天并可按仓库类型配置。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository",
+          "finding": "官方仓库设置说明确认可配置保留时间、仅对新产物生效、组织及企业策略可能限制上限。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": []
+    }
+  ]
+}

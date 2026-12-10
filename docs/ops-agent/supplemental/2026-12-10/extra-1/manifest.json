@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "extra-1",
+  "state": "review-required",
+  "published": false,
+  "editorial": [
+    {
+      "state": "review-required",
+      "published": false,
+      "verified_revenue": null,
+      "category": "guide",
+      "title": "副业开发交付实操：别把 GitHub Actions 构建产物当永久网盘",
+      "summary": "GitHub 官方文档说明，工作流构建产物默认保留90天，可依仓库类型和设置调整；下载需登录且拥有仓库读取权限。适合用自动化交付网页预览、测试报告和原创工具的独立开发者。这里提供一次自有项目的交付核验练习，不承诺长期托管。",
+      "action": "在自己的仓库打开 Actions，选择已有成功运行，下载一个非敏感产物到本地；记录运行ID、commit SHA、文件名、下载时间和实际SHA256。再到仓库 Settings → Actions → General 核对保留设置；如需长期交付，将有权分发的最终文件另存至合法持久渠道。验收：客户或自己能核对指定版本，过期后仍有合规备份。预计20分钟；没有已有产物则先用自己生成的文本文件练习。",
+      "risk": "官方文档核验，未代用户下载、修改仓库设置或上传文件；公开仓库也不等同无条件匿名下载。保留期限不代表免费存储无限，实际额度、组织策略及费用以账户为准。禁止把密钥、客户数据或无授权文件作为公开产物。没有持久交付回执不得宣称长期可下载。",
+      "source": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts"
+    }
+  ],
+  "benefits": [],
+  "material": null
+}

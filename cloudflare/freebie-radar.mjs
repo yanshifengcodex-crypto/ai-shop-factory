@@ -19,29 +19,14 @@ function date(value){
  return Number.isFinite(ms)?Math.floor(ms/1000):null;
 }
 
-// Only known platform-specific paths qualify as direct platform entrances.
-// Never guess destinations, follow arbitrary redirects, or copy private/single-use codes.
-function platformEntrance(raw){
- try{
-  const u=new URL(raw);
-  if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash)return null;
-  const h=u.hostname.toLowerCase(),p=u.pathname;
-  const match=(h==='store.epicgames.com'&&/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?p\/[a-z0-9-]+\/?$/i.test(p))||
-   (h==='store.steampowered.com'&&/^\/app\/\d+(?:\/[a-z0-9_%-]+)?\/?$/i.test(p))||
-   (h==='www.gog.com'&&/^\/(?:[a-z]{2}\/)?game\/[a-z0-9_]+\/?$/i.test(p))||
-   (h==='openrouter.ai'&&/^\/[a-z0-9_.-]+\/[a-z0-9_.:-]+\/?$/i.test(p)&&!/^\/(?:docs|api|settings|activity|chat)\//i.test(p));
-  return match?u.href:null;
- }catch{return null}
-}
+// Generic mapping from explicitly labelled upstream links; no provider-specific rules.
 export function radarClaimEntrance(item,original){
- const direct=platformEntrance(original);
- if(direct)return {url:direct,mode:'platform'};
  // Only explicit claim-labelled URLs in already public upstream text; ambiguity falls back to the original.
  const candidates=new Set();
  for(const value of [item.summary,item.content]){
   if(typeof value!=='string')continue;
   for(const m of value.slice(0,12000).matchAll(/(?:官方领取(?:地址|链接|入口)?|领取(?:地址|链接|入口)|claim(?:\s+(?:link|url))?)\s*[:：]\s*(https:\/\/[^\s<>"'，。；）)\]]+)/gi)){
-   const url=platformEntrance(m[1]);if(url)candidates.add(url);
+   try{const url=new URL(m[1]);if(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&!url.search&&!url.hash&&url.hostname.includes('.')&&url.href.length<=2000)candidates.add(url.href)}catch{}
   }
  }
  return candidates.size===1?{url:[...candidates][0],mode:'platform'}:{url:original,mode:'reference'};
@@ -58,10 +43,10 @@ export async function convertRadarItem(item,now){
  if(reviewed===null||reviewed<=0)return null;
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(RADAR_ORIGIN+item.id))),x=>x.toString(16).padStart(2,'0')).join('');
  const id=[hash.slice(0,8),hash.slice(8,12),'5'+hash.slice(13,16),'8'+hash.slice(17,20),hash.slice(20,32)].join('-');
- const summary=typeof item.summary==='string'?item.summary.trim().slice(0,240):'';
+ const summary=typeof item.summary==='string'?item.summary.trim().slice(0,500):'';
  const entrance=radarClaimEntrance(item,link.href);
  const base=item.obtain==='free'?'上游标为直接免费。':'上游标为有条件免费。';
- const conditions=base+(entrance.mode==='platform'?'已识别平台入口，实际资格与费用以平台为准。':'尚未确认直接领取入口，请核对原始信息。')+'\n入口类型：'+entrance.mode+'\n原始来源：'+link.href;
+ const conditions=base+(entrance.mode==='platform'?'来源明确提供领取链接，实际资格与费用以平台为准。':'来源未单独提供明确领取链接，可查看原始信息。')+'\n入口类型：'+entrance.mode+'\n原始来源：'+link.href;
  return {id,title:item.title.trim().slice(0,100),provider:'Freebie Radar',summary,conditions,
   category:Object.hasOwn(RECIPES,item.category)?RECIPES[item.category]:'other',source:RADAR_ORIGIN,claim:entrance.url,promoted:0,expires,reviewed};
 }

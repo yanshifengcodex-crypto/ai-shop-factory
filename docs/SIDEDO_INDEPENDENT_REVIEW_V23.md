@@ -17,3 +17,6 @@
 
 ## V2.6 生产直传验收（2026-12-10）
 北京时间 10:28:18，GitHub Actions run 48455759815 / job 148846506481 成功，生产 ingest revision 8，identity=scoped-secret，runner_secret_ready=true，production_research_secret_ready=true。12月9日及10日 editorial/material 四个批次均返回 evidence_path=direct-api、database_verified=true、duplicate=true、published=false，原始清单 SHA 与计数全部匹配。严格验收不允许 public-d1-receipt 替代 direct-api。此证据证明生产认证、真实直传请求与已存在 D1 回执一致，以及重复请求幂等；不证明新内容首次写入或审核发布。后续首个新日期清单需验证 duplicate=false 和精确回执。OIDC 仍为可选路径，其 JWKS 网络故障未宣称解决。研究密钥应通过两个平台 Secret 配置、定期轮换，禁止记录值；独立审核发布使用不同身份，不复用研究密钥。独立审核生产授权、真实审核发布与公开读回仍待验收。
+
+## V2.7 单 Agent 多 Skill（2026-12-10 用户确认）
+废弃必须双 Agent 或独立计算环境的设计要求。单一多鱼 Agent 顺序调用知识挖掘 Skill 和 sidedo-content-review Skill，重新读原始证据并独立形成审核决策；同仓库自动化执行入库与发布。仍保留不同用途的研究/发布凭据、发布阶段独占注入、服务器审核门、公开读回；这只是减少误用的职责分离，不是同仓库写权限或同一 Agent 的强安全隔离。具备仓库工作流修改权限的主体仍可能影响发布，因此限定 main、保护工作流、不得执行外部来源代码；平台端保留关闭发布开关。无需另建运行环境。

@@ -75,11 +75,19 @@ export async function reviewContentBatch(db,d,json){
  return json({state:published===results.length?'published':'partial',published,requested:results.length,results,note:'已发布表示数据库事务成功；需再从公开API核对实际展示。'});
 }
 
-// Independent reviewer capability is disabled unless a distinct secret is explicitly provisioned.
-// The ordinary researcher, anonymous users and normal GitHub draft workflow cannot publish.
+// One Agent may share the existing research credential, only with explicit release opt-in.
+// An optional separate review credential overrides it; invalid configured values fail closed.
+// Shared mode separates workflow stages, not the permissions of credential holders.
+function reviewCredential(env){
+ if(env.SHOP_INDEPENDENT_REVIEW!=='1')return null;
+ const separate=env.SHOP_INDEPENDENT_REVIEW_TOKEN!==undefined&&env.SHOP_INDEPENDENT_REVIEW_TOKEN!==null&&env.SHOP_INDEPENDENT_REVIEW_TOKEN!=='';
+ const s=separate?env.SHOP_INDEPENDENT_REVIEW_TOKEN:env.SHOP_RESEARCH_TOKEN;
+ return typeof s==='string'&&s.length>=32&&s.length<=256&&s!==env.SHOP_PASSWORD&&(!separate||s!==env.SHOP_RESEARCH_TOKEN)?s:null;
+}
+export function independentReviewReady(env){return reviewCredential(env)!==null}
 export async function independentReviewAuth(req,env){
- const s=env.SHOP_INDEPENDENT_REVIEW_TOKEN,a=req.headers.get('Authorization')||'';
- if(env.SHOP_INDEPENDENT_REVIEW!=='1'||typeof s!=='string'||s.length<32||s.length>256||s===env.SHOP_RESEARCH_TOKEN||s===env.SHOP_PASSWORD||!a.startsWith('Bearer ')||a.length>263)return false;
+ const s=reviewCredential(env),a=req.headers.get('Authorization')||'';
+ if(!s||!a.startsWith('Bearer ')||a.length>263)return false;
  const enc=new TextEncoder(),dig=async v=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(v)));
  const [x,y]=await Promise.all([dig(s),dig(a.slice(7))]);let diff=0;for(let i=0;i<x.length;i++)diff|=x[i]^y[i];return diff===0;
 }

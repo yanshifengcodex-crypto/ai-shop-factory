@@ -1599,6 +1599,14 @@ test('independent reviewer scoped release rejects research identity, mismatched 
  const send=(path,body,token)=>worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body}),env);
  const call=(m=raw,v=review,t=reviewer)=>send('/api/review/content',JSON.stringify({manifest:m,review:v}),t);
  try{
+  const shared={...env};delete shared.SHOP_INDEPENDENT_REVIEW_TOKEN;
+  const sharedCall=(e,t)=>worker.fetch(new Request(url+'/api/review/content',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({manifest:raw,review})}),e);
+  assert.equal((await sharedCall({...shared,SHOP_INDEPENDENT_REVIEW:'0'},research)).status,401);
+  assert.equal((await sharedCall({...shared,SHOP_INDEPENDENT_REVIEW_TOKEN:'short'},research)).status,401);
+  assert.equal((await sharedCall(shared,reviewer)).status,401);
+  assert.equal((await sharedCall({...shared,SHOP_PASSWORD:research},research)).status,401);
+  assert.equal((await sharedCall(shared,research)).status,409);
+  assert.equal((await (await worker.fetch(new Request(url+'/health'),shared)).json()).independent_review_enabled,true);
   assert.equal((await call(raw,review,research)).status,401);
   assert.equal((await send('/api/research/inbox',raw,reviewer)).status,401);
   assert.equal((await call()).status,409);

@@ -27,7 +27,7 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
     today=datetime.now(ZoneInfo("Asia/Shanghai")).date()
-    rows=run(a.root,[(today-timedelta(days=i)).isoformat() for i in range(2)],os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN",""))
+    rows=run(a.root,[(today-timedelta(days=i)).isoformat() for i in range(2)],(os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN") or os.environ.get("SHOP_RESEARCH_TOKEN","")))
     state="no-review" if not rows or all(x["state"]=="review-missing" for x in rows) else "incomplete" if any(x["state"] not in ("processed","review-only") for x in rows) else "verified"
     result={"state":state,"records":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True)

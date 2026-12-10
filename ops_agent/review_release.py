@@ -94,7 +94,7 @@ def release(raw,review,track,token="",apply=False,request=http):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("manifest",type=Path);p.add_argument("review",type=Path);p.add_argument("track",choices=["editorial","material"]);p.add_argument("--apply",action="store_true");p.add_argument("--output",type=Path,required=True);a=p.parse_args()
-    try:result=release(read_json(a.manifest,65536),json.loads(read_json(a.review,131072)),a.track,os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN",""),a.apply)
+    try:result=release(read_json(a.manifest,65536),json.loads(read_json(a.review,131072)),a.track,(os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN") or os.environ.get("SHOP_RESEARCH_TOKEN","")),a.apply)
     except Exception as exc:result={"state":"release-unverified","error_type":type(exc).__name__}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

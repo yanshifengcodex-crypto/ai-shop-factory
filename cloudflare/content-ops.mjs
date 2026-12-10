@@ -1,5 +1,5 @@
 // Operator-only exact-snapshot batch review. No research token or public write capability.
-import {initEditorial,validateEditorial} from './editorial.mjs';
+import {initEditorial,validateEditorial,validateEditorialDetail,initEditorialDetail} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
 import {validateInbox,validEditorialBatch,initEditorialBatches} from './skill-inbox.mjs';
@@ -13,7 +13,7 @@ const hash=async v=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-25
 const validId=(kind,id)=>typeof id==='string'&&(kind==='benefit'?/^[a-z0-9][a-z0-9-]{0,79}$/:/^[a-f0-9-]{36}$/).test(id);
 const materialGuard="NOT EXISTS(SELECT 1 FROM sf_goods_pdf WHERE gid=sf_goods.id AND version=sf_goods.version) AND NOT EXISTS(SELECT 1 FROM sf_goods_drive WHERE gid=sf_goods.id AND version=sf_goods.version)";
 async function init(db){
- await initEditorial(db);await initGoods(db);
+ await initEditorial(db);await initEditorialDetail(db);await initGoods(db);
  await publicBenefits(db,noop);
  await adminBenefits(db,'/api/admin/benefits/drafts','GET',null,noop);
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_content_review_receipts(id TEXT PRIMARY KEY,kind TEXT NOT NULL,item_id TEXT NOT NULL,snapshot TEXT NOT NULL,note TEXT NOT NULL,checks TEXT NOT NULL,public_id TEXT NOT NULL,reviewed INTEGER NOT NULL,UNIQUE(kind,item_id,snapshot))").run();
@@ -41,7 +41,7 @@ export async function contentQueue(db,json){
 }
 const checks=['source','claims','rights','quality'];
 function validEntry(x){return x&&types.includes(x.kind)&&validId(x.kind,x.id)&&typeof x.snapshot==='string'&&/^[a-f0-9]{64}$/.test(x.snapshot)&&typeof x.note==='string'&&x.note.trim().length>=10&&x.note.length<=1000&&checks.every(k=>x.checks?.[k]===true)&&(!('resolved' in x)||Array.isArray(x.resolved)&&x.resolved.length<=12&&x.resolved.every(s=>typeof s==='string'&&s.length<=200))}
-async function approve(db,x,t,independent=null){
+async function approve(db,x,t,independent=null,detail=null){
  const {kind,id}=x,r=await rawRow(db,kind,id);
  if(!r||await snapshot(kind,r)!==x.snapshot)return {kind,id,state:'stale-or-ineligible'};
  const rid=crypto.randomUUID(),pub=kind==='benefit'?crypto.randomUUID():id;
@@ -50,6 +50,9 @@ async function approve(db,x,t,independent=null){
   validateEditorial(r);
   guard="EXISTS(SELECT 1 FROM sf_editorial WHERE id=? AND state='draft' AND "+fields.map(k=>k+'=?').join(' AND ')+")";args=[id,...fields.map(k=>r[k])];
   writes=[q(db,"UPDATE sf_editorial SET state='published',published=? WHERE id=? AND state='draft' AND "+marker,t,id,rid)];
+  if(detail){const body=validateEditorialDetail(detail);guard+=" AND NOT EXISTS(SELECT 1 FROM sf_editorial_details WHERE id=?)";args.push(id);
+   writes.push(q(db,"INSERT INTO sf_editorial_details SELECT ?,?,? WHERE "+marker,id,JSON.stringify(body),rid));
+  }
  }else if(kind==='material'){
   validateKit(JSON.parse(r.payload));
   guard="EXISTS(SELECT 1 FROM sf_goods WHERE id=? AND state='draft' AND version=? AND title=? AND summary=? AND payload=? AND basis=? AND "+materialGuard+")";args=[id,r.version,r.title,r.summary,r.payload,r.basis];
@@ -152,7 +155,7 @@ export async function independentReviewBatch(db,d,json,now=Date.now()){
    const er=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',id).first();
    if(!r||r.version!==1||r.basis!=='SideDo Skill 资料挖掘 · 原创待审'||r.payload!==JSON.stringify(m.kit)||r.title!==m.kit.title||r.summary!==m.kit.summary||er?.day!==day||er.source_urls!==JSON.stringify(m.sources)){results.push({...key,state:'stale-or-ineligible'});continue}
   }
-  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer'})})}catch{results.push({...key,state:'validation-or-db-error'})}
+  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer'},x.kind==='editorial'?(expected.get('editorial:'+x.index).detail??null):null)})}catch{results.push({...key,state:'validation-or-db-error'})}
  }
  return json({state:'review-processed',published:results.filter(x=>x.state==='published').length,results,public_readback_verified:false});
 }

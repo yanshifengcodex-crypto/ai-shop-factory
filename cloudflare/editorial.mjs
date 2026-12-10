@@ -14,6 +14,25 @@ export function validateEditorial(d){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||day>new Date().toISOString().slice(0,10))throw Error('invalid review date');
  return {category:d.category,title:field(d.title,120),summary:field(d.summary,600,10),action:field(d.action,500,10),risk:field(d.risk,500,10),source,source_label:field(d.source_label,100),day};
 }
+// Rich article text is plain text, never untrusted HTML. Attachments are references
+// to already approved resource pages, not external URLs or fabricated share links.
+export function validateEditorialDetail(d){
+ if(!d||typeof d!=='object'||!Array.isArray(d.sections)||d.sections.length<3||d.sections.length>10||!Array.isArray(d.related_kits)||d.related_kits.length>3||!d.related_kits.every(x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x))||new Set(d.related_kits).size!==d.related_kits.length)throw Error('invalid article detail');
+ const sections=d.sections.map(x=>({heading:field(x.heading,90,3),body:field(x.body,2200,40)}));
+ if(sections.reduce((n,x)=>n+x.body.length,0)<400||new Set(sections.map(x=>x.heading)).size!==sections.length)throw Error('insufficient article detail');
+ return {sections,related_kits:d.related_kits};
+}
+export async function initEditorialDetail(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_details(id TEXT PRIMARY KEY REFERENCES sf_editorial(id),content TEXT NOT NULL,review_id TEXT NOT NULL)").run()}
+export async function publicEditorialDetail(db,id,json){
+ await initEditorial(db);await initEditorialDetail(db);
+ const r=await q(db,"SELECT e.id,e.title,e.summary,e.action,e.risk,e.day,e.source,d.content FROM sf_editorial e LEFT JOIN sf_editorial_details d ON d.id=e.id WHERE e.id=? AND e.state='published'",id).first();
+ if(!r)return json({error:'文章不存在或已撤回'},404);
+ const {content,...article}=r;const detail=content?validateEditorialDetail(JSON.parse(content)):null;
+ const attachments=[];
+ // Resolve only actual currently published kits, preserving the existing claim and drive rules.
+ if(detail)for(const kit of detail.related_kits){try{const g=await q(db,"SELECT id,title,summary FROM sf_goods WHERE id=? AND state='published'",kit).first();if(g)attachments.push(g)}catch{}}
+ return json({article,detail:detail?{sections:detail.sections}:null,attachments});
+}
 export async function initEditorial(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial(id TEXT PRIMARY KEY,category TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,action TEXT NOT NULL,risk TEXT NOT NULL,source TEXT NOT NULL,source_label TEXT NOT NULL,day TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,published INTEGER,UNIQUE(source,title))").run();
 }

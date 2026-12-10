@@ -54,3 +54,17 @@
 @media(max-width:850px){.intel-hero{padding:28px;gap:18px}.intel-home-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.intel-nav nav a:first-child{display:inline}.intel-nav .brand{font-size:18px}.intel-nav nav{gap:10px}.intel-nav nav a{font-size:11px}.intel-hero{grid-template-columns:1fr;padding:24px}.intel-edition{padding:16px}.intel-edition strong{font-size:32px}.intel-grid{grid-template-columns:1fr}.intel-card{padding:18px}.intel-cta{align-items:flex-start;flex-direction:column}.intel-home .section-head h2{font-size:23px}}
 
+
+/* Editorial long-form reading, separate from the compact feed. */
+.sf-detail-mode .intel-grid{grid-template-columns:minmax(0,1fr);max-width:850px;margin-inline:auto}
+.sf-reading-card{padding:clamp(22px,5vw,56px);gap:22px}
+.sf-reading-card h2{font-size:clamp(25px,4vw,38px);line-height:1.3;margin:12px 0}
+.sf-reading-card .intel-fact{font-size:16px;line-height:1.85}
+.sf-reading-body{display:grid;gap:24px;margin:8px 0;min-width:0}
+.sf-reading-section h3{font-size:21px;line-height:1.45;margin:0 0 12px}
+.sf-reading-section p{font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.sf-reading-risk,.sf-reading-attachments{padding:20px;border:1px solid #e1e4ea;border-radius:14px;background:#fafafa}
+.sf-reading-file{padding:14px 0;border-top:1px solid #e1e4ea}
+.sf-reading-file a,.sf-read-more{font-weight:700;color:#0064d2}
+.sf-reading-file p{font-size:14px;margin:6px 0}
+@media(max-width:650px){.sf-reading-section p{font-size:15px}.sf-reading-card{padding:22px}}

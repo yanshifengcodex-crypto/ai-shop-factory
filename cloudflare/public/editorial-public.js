@@ -18,6 +18,20 @@
   const n=make('span',({opportunity:'研',case:'例',guide:'行',resource:'阅'})[row.category],'sf-thumb');
   n.setAttribute('aria-hidden','true');return n;
  }
+ async function readDetail(row,host){
+  host.replaceChildren(make('p','正在读取完整文章…','sf-status'));
+  try{const r=await fetch('/api/editorial/detail/'+encodeURIComponent(row.id));if(!r.ok)throw Error('detail');const d=await r.json();
+   if(d.article?.id!==row.id)throw Error('detail mismatch');
+   host.replaceChildren();
+   if(d.detail?.sections?.length){for(const section of d.detail.sections){const part=make('section',undefined,'sf-reading-section');part.append(make('h3',section.heading),make('p',section.body));host.append(part)}}
+   else{const part=make('section',undefined,'sf-reading-section');part.append(make('h3','实操与下一步'),make('p',row.action),make('small','本文为短手记，尚未扩充为长篇教程。','sf-status'));host.append(part)}
+   const risk=make('section',undefined,'sf-reading-section sf-reading-risk');risk.append(make('h3','适用条件与风险'),make('p',row.risk));host.append(risk);
+   const files=make('section',undefined,'sf-reading-section sf-reading-attachments');files.append(make('h3','配套资料与附件'));
+   if(d.attachments?.length){for(const item of d.attachments){if(!/^[a-f0-9-]{36}$/.test(item.id))continue;const link=make('a','查看资料与领取附件 →');link.href='/p/'+encodeURIComponent(item.id);const entry=make('div',undefined,'sf-reading-file');entry.append(make('strong',item.title),make('p',item.summary),link);files.append(entry)}}
+   else files.append(make('p','本文暂无已审核的配套附件；正文可以直接阅读。','sf-status'));
+   host.append(files);
+  }catch{host.replaceChildren(make('p','完整文章暂时无法读取，以下为已发布的摘要和实操说明。','sf-status'),make('p',row.action),make('p',row.risk));const b=make('button','重新读取','secondary');b.type='button';b.onclick=()=>readDetail(row,host);host.append(b)}
+ }
  function article(row,compact){
   const a=make('article',undefined,compact?'intel-home-item':'intel-card');
   a.id='edition-'+row.id;a.dataset.category=row.category;a.dataset.evidence='reference';a.dataset.published=String(row.published||0);
@@ -30,7 +44,10 @@
   if(lead)info.append(make('p',row.risk,'v4-evidence-note'));
   if(compact){const link=make('a','详情 →');link.href='/insights?article=edition-'+row.id+'#edition-'+row.id;const footer=make('div',undefined,'sf-card-footer');footer.append(make('small',row.source_label),link);info.append(footer);a.append(thumb(row),info);return a}
   const head=make('div',undefined,'sf-card-head');head.append(thumb(row),info);a.append(head);
-  const action=make('details',undefined,'intel-action');action.append(make('summary','验证方法与风险边界'),make('p','可以怎么验证：'+row.action),make('p','风险与证据边界：'+row.risk));a.append(action);
+  const focused=new URLSearchParams(location.search).get('article')===a.id;
+  if(focused){a.classList.add('sf-reading-card');const content=make('div',undefined,'sf-reading-body');a.append(content);readDetail(row,content)}
+  else{const more=make('a','阅读全文 →','sf-read-more');more.href='/insights?article='+encodeURIComponent(a.id)+'#'+encodeURIComponent(a.id);a.append(more);
+  const action=make('details',undefined,'intel-action');action.append(make('summary','验证方法与风险边界'),make('p','可以怎么验证：'+row.action),make('p','风险与证据边界：'+row.risk));a.append(action)}
   const source=make('div',undefined,'intel-source'),link=sourceLink(row);source.append(make('span',row.source_label));if(link)source.append(link);a.append(source);
   const save=make('button','收藏','intel-save secondary');save.type='button';save.dataset.save='edition-'+row.id;save.setAttribute('aria-pressed','false');a.append(save);
   const feedback=make('div',undefined,'feedback');feedback.append(make('small','主动反馈（登录后保存，供选题分析）'));

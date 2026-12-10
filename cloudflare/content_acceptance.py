@@ -12,7 +12,7 @@ def due_days(now):
     start = max(FIRST, today-timedelta(days=6))
     return [(start+timedelta(days=i)).isoformat() for i in range(max(0,(end-start).days+1))]
 
-def evaluate_day(day, packages, skill_status, material_status, editorial, benefits, goods, now):
+def evaluate_day(day, packages, skill_status, material_status, editorial, benefits, goods, now, radar_catalog=False):
     result = {'day':day,'tracks':{},'passed':False}
     start = int(datetime.fromisoformat(day+'T00:00:00+08:00').timestamp())
     for key,status in [('editorial',skill_status),('material',material_status)]:
@@ -24,7 +24,7 @@ def evaluate_day(day, packages, skill_status, material_status, editorial, benefi
             if key=='editorial':
                 es,bs,ms = pack['editorial'],pack['benefits'],[pack['material']] if pack['material'] is not None else []
                 expected={'editorial':len(es),'benefits':len(bs),'materials':len(ms)}
-                matches = all(any(x.get('title')==y['title'] and x.get('source')==y['source'] for x in editorial) for y in es) and all(any(x.get('title')==y['title'] and x.get('source')==y['source'] for x in benefits) for y in bs)
+                matches = all(any(x.get('title')==y['title'] and x.get('source')==y['source'] for x in editorial) for y in es) and (radar_catalog or all(any(x.get('title')==y['title'] and x.get('source')==y['source'] for x in benefits) for y in bs))
             else:
                 es,bs,ms=[],[],pack['materials']
                 expected={'sources':len(pack['sources']),'materials':len(ms),'awaiting_files':len(pack['collections'])}
@@ -43,6 +43,8 @@ def evaluate_day(day, packages, skill_status, material_status, editorial, benefi
         pending_files=expected.get('awaiting_files',0)>0
         state='not-ingested' if not ingested else 'awaiting-review-or-publication' if not matches else 'file-delivery-unverified' if pending_files else 'no-qualified-content' if not count else 'passed'
         result['tracks'][key]={'state':state,'passed':state in ('passed','no-qualified-content'),'expected':expected,'receipt_state':receipt.get('state'),'checked':checked,'public_verified':matches and ingested}
+    if radar_catalog:
+        result['benefit_catalog']='freebie-radar; historical packages verified for ingestion only'
     result['passed']=all(result['tracks'][key]['passed'] for key in ('editorial','material'))
     return result
 

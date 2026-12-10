@@ -15,7 +15,7 @@ export function validateBenefit(d,t=now()){
  if(expires!==null&&(!Number.isSafeInteger(expires)||expires<=t||expires>t+86400*366*5))throw Error('有效期无效');
  return {title,provider,summary,conditions,category:d.category,source,claim,promoted:d.promoted?1:0,expires};
 }
-async function init(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
+export async function initBenefits(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefits(id TEXT PRIMARY KEY,title TEXT NOT NULL,provider TEXT NOT NULL,summary TEXT NOT NULL,conditions TEXT NOT NULL,category TEXT NOT NULL,source TEXT NOT NULL,claim TEXT NOT NULL,promoted INTEGER NOT NULL,expires INTEGER,reviewed INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
 // Agent submissions remain in a separate private queue; no research call can activate a benefit.
 export async function initBenefitDrafts(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_drafts(id TEXT PRIMARY KEY,payload TEXT NOT NULL,created INTEGER NOT NULL)").run()}
 async function initBenefitReviews(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_draft_reviews(id TEXT PRIMARY KEY,decision TEXT NOT NULL,note TEXT NOT NULL,public_id TEXT,reviewed INTEGER NOT NULL)").run()}
@@ -36,14 +36,14 @@ export async function saveBenefitDraft(db,d,json,t=now()){
  return json({error:'候选已变化或待审库已满；请使用新版本编号'},409);
 }
 const pageOffset=v=>{const n=Number(v??0);if(!Number.isSafeInteger(n)||n<0||n>100000)throw Error('分页参数无效');return n};
-export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',category=''){
+export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',category='',source=''){
  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
- await init(db);
- if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,'SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',id,t).first();return json({items:row?[row]:[],limit:200,next_offset:null})}
+ await initBenefits(db);
+ if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,'SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) AND (?=\'\' OR source=?)',id,t,source,source).first();return json({items:row?[row]:[],limit:200,next_offset:null,...(source?{catalog_source:source}:{})})}
  if(typeof query!=='string'||query.length>100||category&&!categories.includes(category))return json({error:'筛选参数无效'},400);
  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean),filters=words.map(()=>" AND instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0").join('');
- const r=await q(db,"SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) AND (?='' OR category=?)"+filters+" ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?",t,category,category,...words,offset).all();
- return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null});
+ const r=await q(db,"SELECT * FROM sf_benefits WHERE active=1 AND (expires IS NULL OR expires>?) AND (?='' OR category=?) AND (?='' OR source=?)"+filters+" ORDER BY reviewed DESC,id LIMIT 201 OFFSET ?",t,category,category,source,source,...words,offset).all();
+ return json({items:r.results.slice(0,200),limit:200,next_offset:r.results.length>200?offset+200:null,...(source?{catalog_source:source}:{})});
 }
 export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
  if(path==='/api/admin/benefits/drafts'&&method==='GET'){
@@ -53,7 +53,7 @@ export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
   const rows=(await q(db,"SELECT d.id,d.payload,d.created,r.decision,r.public_id,r.reviewed AS reviewed_at FROM sf_benefit_drafts d LEFT JOIN sf_benefit_draft_reviews r ON r.id=d.id ORDER BY d.created DESC,d.id LIMIT 51 OFFSET ?",offset).all()).results;
   return json({items:rows.slice(0,50).map(x=>({id:x.id,created:x.created,...JSON.parse(x.payload),decision:x.decision,public_id:x.public_id,reviewed_at:x.reviewed_at})),next_offset:rows.length>50?offset+50:null});
  }
- await init(db);
+ await initBenefits(db);
  if(path==='/api/admin/benefits/drafts/review'&&method==='POST'){
   if(typeof d?.id!=='string'||!/^[a-z0-9][a-z0-9-]{0,79}$/.test(d.id)||!['approve','reject'].includes(d.decision)||typeof d.note!=='string'||d.note.trim().length<10||d.note.length>1000)return json({error:'须填写审核决定和依据'},400);
   await initBenefitDrafts(db);
@@ -109,7 +109,7 @@ export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){
 }
 
 async function initPersonal(db){
- await init(db);
+ await initBenefits(db);
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_saves(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,bid TEXT NOT NULL REFERENCES sf_benefits(id) ON DELETE CASCADE,saved INTEGER NOT NULL,PRIMARY KEY(uid,bid))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_benefit_claim_notes(uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE,bid TEXT NOT NULL REFERENCES sf_benefits(id) ON DELETE CASCADE,marked INTEGER NOT NULL,PRIMARY KEY(uid,bid))").run();
 }
@@ -137,7 +137,7 @@ async function initClicks(db){
 // Store only per-resource daily aggregates. No visitor identifier, IP, or arbitrary destination.
 export async function recordBenefitClick(db,d,json,t=now()){
  if(typeof d.id!=='string'||!idPattern.test(d.id))return json({error:'资源编号无效'},400);
- await init(db);await initClicks(db);
+ await initBenefits(db);await initClicks(db);
  const minute=Math.floor(t/60);
  const minuteResult=await q(db,'INSERT INTO sf_benefit_click_minutes(bid,minute,clicks) SELECT id,?,1 FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) ON CONFLICT(bid,minute) DO UPDATE SET clicks=clicks+1 WHERE clicks<120',minute,d.id,t).run();
  if(!minuteResult.meta.changes){const row=await q(db,'SELECT id FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',d.id,t).first();return row?json({error:'资源点击统计暂时达到频率上限，领取链接仍可使用'},429):json({error:'福利已失效或不存在'},404)}
@@ -155,7 +155,7 @@ export async function recordBenefitClick(db,d,json,t=now()){
 
 // Resolve the current authorized destination at navigation time, never from caller input.
 export async function benefitDestination(db,id,t=now()){
- if(!idPattern.test(id))return null;await init(db);
+ if(!idPattern.test(id))return null;await initBenefits(db);
  const row=await q(db,'SELECT claim FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?)',id,t).first();
  if(!row)return null;try{return https(row.claim)}catch{return null}
 }

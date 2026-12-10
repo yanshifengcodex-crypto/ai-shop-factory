@@ -1,0 +1,106 @@
+import {initBenefits} from './benefits.mjs';
+// The public API of the operator-selected Freebie Radar instance.
+export const RADAR_ORIGIN='https://radar.zichuanlan.top/';
+const PAGE_SIZE=100;
+// The public instance rejects offset 200 and beyond. Read its latest two pages.
+const MAX_PAGES=2;
+const MAX_BYTES=2_000_000;
+const RECIPES={ai:'ai',vps:'cloud',cloud:'cloud',domain:'cloud',software:'software',opensource:'software',dev:'software',design:'software',edu:'learning',course:'learning'};
+const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
+
+function upstreamUrl(offset){
+ const url=new URL('api/items',RADAR_ORIGIN);
+ url.search=new URLSearchParams({kind:'freebie',obtain:'free,conditional',unexpired:'1',hideRejected:'1',merge:'1',sort:'newest',limit:String(PAGE_SIZE),offset:String(offset)});
+ return url;
+}
+
+function date(value){
+ const ms=typeof value==='string'?Date.parse(value):NaN;
+ return Number.isFinite(ms)?Math.floor(ms/1000):null;
+}
+
+async function convert(item,now){
+ if(!Number.isSafeInteger(item?.id)||item.id<=0||item.kind!=='freebie'||!['free','conditional'].includes(item.obtain)||item.status!=='active')return null;
+ if(typeof item.title!=='string'||!item.title.trim()||typeof item.url!=='string'||item.url.length>2000)return null;
+ let link;
+ try{link=new URL(item.url)}catch{return null}
+ if(link.protocol!=='https:'||link.username||link.password||link.port||!link.hostname.includes('.'))return null;
+ const expires=date(item.expires_at);
+ if(item.expires_at!=null&&(expires===null||expires<=now))return null;
+ const reviewed=date(item.published_at)??date(item.first_seen_at);
+ if(reviewed===null||reviewed<=0)return null;
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(RADAR_ORIGIN+item.id))),x=>x.toString(16).padStart(2,'0')).join('');
+ const id=[hash.slice(0,8),hash.slice(8,12),'5'+hash.slice(13,16),'8'+hash.slice(17,20),hash.slice(20,32)].join('-');
+ const summary=typeof item.summary==='string'?item.summary.trim().slice(0,240):'';
+ return {id,title:item.title.trim().slice(0,100),provider:'Freebie Radar',summary,
+  conditions:item.obtain==='free'?'上游标为直接免费。领取方式见原帖。':'上游标为有条件免费。适用资格和领取方式见原帖。',
+  category:Object.hasOwn(RECIPES,item.category)?RECIPES[item.category]:'other',source:RADAR_ORIGIN,claim:link.href,promoted:0,expires,reviewed};
+}
+
+export async function readRadarCatalog(fetcher=fetch,now=Math.floor(Date.now()/1000)){
+ let total;
+ const seen=new Set(),rows=[];
+ let fetched=0;
+ for(let page=0;page<MAX_PAGES;page++){
+  const offset=page*PAGE_SIZE;
+  const response=await fetcher(upstreamUrl(offset),{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+  if(!response.ok)throw Error('upstream-http-'+response.status);
+  const text=await response.text();
+  if(text.length>MAX_BYTES)throw Error('upstream-page-too-large');
+  const data=JSON.parse(text);
+  if(!Number.isSafeInteger(data.total)||data.total<0||data.offset!==offset||data.limit!==PAGE_SIZE||
+   !Array.isArray(data.items)||data.items.length>PAGE_SIZE||(!data.items.length&&offset<data.total))throw Error('upstream-pagination-invalid');
+  total=data.total;
+  for(const item of data.items){
+   if(seen.has(item?.id))continue;
+   seen.add(item?.id);
+   const row=await convert(item,now);
+   if(row)rows.push(row);
+  }
+  fetched+=data.items.length;
+  if(offset+data.items.length>=total||page===MAX_PAGES-1){
+   if(fetched<Math.min(total,MAX_PAGES*PAGE_SIZE)||!rows.length&&total>0)throw Error('upstream-snapshot-incomplete');
+   return {rows,total,fetched};
+  }
+  if(data.items.length!==PAGE_SIZE)throw Error('upstream-pagination-incomplete');
+ }
+ throw Error('upstream-page-limit');
+}
+
+async function init(db){
+ await db.prepare('CREATE TABLE IF NOT EXISTS sf_radar_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,fetched INTEGER NOT NULL,imported INTEGER NOT NULL,error TEXT NOT NULL)').run();
+}
+
+export async function radarStatus(db){
+ await init(db);
+ const row=await db.prepare('SELECT attempt,synced,reported,fetched,imported,error FROM sf_radar_sync WHERE id=1').first();
+ return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''})};
+}
+
+// Only a completed snapshot replaces the previous set. Stable IDs preserve bookmarks.
+export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)){
+ await init(db);
+ const lock=await q(db,"INSERT INTO sf_radar_sync VALUES(1,?,0,0,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=?",now,now-900).run();
+ if(!lock.meta.changes)return {state:'busy'};
+ try{
+  const {rows,total,fetched}=await readRadarCatalog(fetcher,now);
+  await initBenefits(db);
+  const tasks=[q(db,'UPDATE sf_benefits SET active=0 WHERE source=?',RADAR_ORIGIN)];
+  for(let i=0;i<rows.length;i+=100){
+   tasks.push(q(db,`INSERT INTO sf_benefits(id,title,provider,summary,conditions,category,source,claim,promoted,expires,reviewed,active)
+    SELECT json_extract(value,'$.id'),json_extract(value,'$.title'),json_extract(value,'$.provider'),
+     json_extract(value,'$.summary'),json_extract(value,'$.conditions'),json_extract(value,'$.category'),
+     json_extract(value,'$.source'),json_extract(value,'$.claim'),0,json_extract(value,'$.expires'),json_extract(value,'$.reviewed'),1
+    FROM json_each(?) WHERE 1 ON CONFLICT(id) DO UPDATE SET title=excluded.title,provider=excluded.provider,
+     summary=excluded.summary,conditions=excluded.conditions,category=excluded.category,source=excluded.source,
+     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+100))));
+  }
+  tasks.push(q(db,"UPDATE sf_radar_sync SET synced=?,reported=?,fetched=?,imported=?,error='' WHERE id=1",now,total,fetched,rows.length));
+  await db.batch(tasks);
+  return {state:'synced',reported:total,fetched,imported:rows.length};
+ }catch(error){
+  const reason=/^upstream-[a-z0-9-]+$/.test(error?.message)?error.message:'radar-sync-failed';
+  await q(db,'UPDATE sf_radar_sync SET error=? WHERE id=1',reason).run();
+  return {state:'failed',reason};
+ }
+}

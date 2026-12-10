@@ -1,3 +1,4 @@
+import {RADAR_ORIGIN,radarStatus,syncRadar} from './freebie-radar.mjs';
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
 import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
 import {customer,initCustomers,retryEmailDeletions} from './customer.mjs';
@@ -100,7 +101,7 @@ function text(d,k,max){const v=d[k];if(typeof v!=='string'||!v.trim()||v.length>
 function int(d,k,max=1000000){const v=d[k];if(!Number.isSafeInteger(v)||v<0||v>max)throw Error('数值无效：'+k);return v}
 async function body(req){if(!sameOrigin(req))throw Error('来源验证失败');if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||''))throw Error('JSON required');if(Number(req.headers.get('Content-Length')||0)>32768)throw Error('请求过大');const raw=await req.text();if(raw.length>32768)throw Error('请求过大');const d=JSON.parse(raw);if(!d||typeof d!=='object'||Array.isArray(d))throw Error('JSON对象必填');return d}
 async function init(db){await db.batch([db.prepare('CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, topic TEXT NOT NULL, audience TEXT NOT NULL, problem TEXT NOT NULL, price INTEGER NOT NULL, created TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), url TEXT NOT NULL, note TEXT NOT NULL, verified INTEGER NOT NULL DEFAULT 0, UNIQUE(project_id,url))'),db.prepare('CREATE TABLE IF NOT EXISTS trials(id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id), day TEXT NOT NULL, channel TEXT NOT NULL, variant TEXT NOT NULL, visits INTEGER NOT NULL, orders INTEGER NOT NULL, revenue INTEGER NOT NULL, refund INTEGER NOT NULL, spend INTEGER NOT NULL, budget INTEGER NOT NULL, UNIQUE(project_id,day,channel,variant))')])}
-export default {async fetch(req,env){
+export default {async fetch(req,env,ctx){
   const u=new URL(req.url),path=u.pathname;
   // Explicitly enabled deployment content migration, not a user-controlled write endpoint.
   // Only the immutable reviewed release can be installed; all ordinary research remains private.
@@ -128,7 +129,21 @@ export default {async fetch(req,env){
     let d;try{d=await body(req)}catch{return json({error:'请求无效'},400)}
     try{return await recordBenefitClick(env.DB,d,json)}catch{return json({error:'福利统计暂不可用'},503)}
   }
-  if(path==='/api/benefits'&&req.method==='GET'){if(!env.DB)return json({error:'福利目录暂不可用'},503);try{return await publicBenefits(env.DB,json,undefined,u.searchParams.get('offset'),u.searchParams.get('id'),u.searchParams.get('q')||'',u.searchParams.get('category')||'')}catch{return json({error:'福利目录暂不可用'},503)}}
+  if(path==='/api/benefits/sync-status'&&req.method==='GET'){
+   if(!env.DB||env.SHOP_RADAR_BENEFITS!=='1')return json({enabled:false});
+   try{return json({enabled:true,schedule_utc:DAILY_INTEL_CRON,...await radarStatus(env.DB)})}catch{return json({error:'福利同步记录暂不可用'},503)}
+  }
+  if(path==='/api/benefits'&&req.method==='GET'){
+   if(!env.DB)return json({error:'福利目录暂不可用'},503);
+   try{
+    const useRadar=env.SHOP_RADAR_BENEFITS==='1';
+    if(useRadar&&ctx?.waitUntil){
+     const state=await radarStatus(env.DB);
+     if(!state.synced&&state.attempt<=Math.floor(Date.now()/1000)-900)ctx.waitUntil(syncRadar(env.DB));
+    }
+    return await publicBenefits(env.DB,json,undefined,u.searchParams.get('offset'),u.searchParams.get('id'),u.searchParams.get('q')||'',u.searchParams.get('category')||'',useRadar?RADAR_ORIGIN:'');
+   }catch{return json({error:'福利目录暂不可用'},503)}
+  }
   if(req.method==='GET'&&path==='/orders'&&env.SHOP_PUBLIC_REFRESH==='1')return new Response(null,{status:302,headers:{...security,Location:'/account'}});
   if((req.method==='GET'||req.method==='HEAD')&&path==='/source-links')return asset(req,env,'/source-links.html');
   if(req.method==='GET'&&['/','/account','/resources','/tools','/orders','/request','/insights','/insights.css','/insights.js','/editorial-public.js','/design-v1.css','/design-v4.css','/v4-brand.webp','/v4-hero.webp','/v4-video.webp','/v4-book.webp','/v4-workflow.webp','/duoyu.svg','/desk-illustration.svg','/approved-hero.webp','/approved-ops-hero.webp','/approved-thumbs.webp','/store.css','/store.js','/duoyu-motion.js','/sidedo-wordmark.svg','/goods-store.js','/commerce-store.js'].includes(path))return asset(req,env,['/','/account','/resources','/tools','/orders','/request'].includes(path)?'/store.html':path==='/insights'?'/insights.html':path);
@@ -277,4 +292,4 @@ export default {async fetch(req,env){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===MATERIAL_INBOX_CRON){await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-independent');return;}if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-shared');await collectPublisherPdf(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};
+},async scheduled(event,env){if(!env.DB||!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===MATERIAL_INBOX_CRON){await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-independent');return;}if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-shared');await collectPublisherPdf(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){if(env.SHOP_RADAR_BENEFITS==='1')await syncRadar(env.DB,fetch,Math.floor(event.scheduledTime/1000));await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

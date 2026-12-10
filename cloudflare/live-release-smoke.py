@@ -14,6 +14,7 @@ RELEASE = re.search(r"ui_release:'([^']+)'", Path('cloudflare/worker.mjs').read_
 EMAIL_ACCEPTANCE_REVISION = int(re.search(r'email_acceptance_revision:(\d+)', Path('cloudflare/worker.mjs').read_text()).group(1))
 EXPECTED_SKILL_RELEASE = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_RELEASE')
 EXPECT_MATERIAL_INBOX = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_SKILL_MATERIAL_INBOX') == '1'
+EXPECT_RADAR = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_RADAR_BENEFITS') == '1'
 EXPECT_PDF_REVIEW = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_PUBLISHER_PDF_REVIEW') == '1'
 DEST = Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
@@ -110,7 +111,24 @@ with sync_playwright() as p:
     except Exception as error:
         skill['status_error'] = type(error).__name__
     editorial_items = req.get('/api/editorial').json()['items']
-    benefit_items = req.get('/api/benefits').json()['items']
+    benefits = req.get('/api/benefits').json()
+    if EXPECT_RADAR:
+        radar = {}
+        for _ in range(12):
+            status = req.get('/api/benefits/sync-status')
+            if status.ok:
+                radar = status.json()
+                if radar.get('synced'):
+                    break
+            time.sleep(3)
+        benefits = req.get('/api/benefits').json()
+        report['radar_benefits'] = radar
+        assert radar.get('enabled') is True and radar.get('synced'), ('Freebie Radar sync', radar)
+        assert radar['imported'] >= len(benefits['items']) > 0
+        assert benefits['catalog_source'] == radar['source']
+        assert all(item['source'] == radar['source'] for item in benefits['items'])
+        record('Freebie Radar public snapshot and D1 sync receipt')
+    benefit_items = benefits['items']
     goods_items = cat['goods']
     skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}
     skill['expected'] = {'editorial':len(inbox['editorial']),'benefits':len(inbox['benefits']),'materials':int(inbox['material'] is not None)}
@@ -121,7 +139,9 @@ with sync_playwright() as p:
     }
     receipt = skill['receipt'] or {}
     skill['database_verified'] = (skill['status_http']==200 and skill.get('enabled') is True and receipt.get('state')=='stored-draft' and all(receipt.get(k)==n for k,n in skill['expected'].items()))
-    skill['public_verified'] = all(len(skill['public_matches'][k])==n for k,n in skill['expected'].items())
+    skill['public_verified'] = all(len(skill['public_matches'][k])==n for k,n in skill['expected'].items() if not (EXPECT_RADAR and k=='benefits'))
+    if EXPECT_RADAR:
+        skill['public_benefit_catalog']='freebie-radar'
     report['skill_production'] = skill
     (DEST/'skill-production.json').write_text(json.dumps(skill,ensure_ascii=False,indent=2),encoding='utf-8')
     print('SKILL PRODUCTION ACCEPTANCE',json.dumps(skill,ensure_ascii=False),flush=True)
@@ -130,7 +150,7 @@ with sync_playwright() as p:
     if EXPECTED_SKILL_RELEASE:
         assert (skill.get('reviewed_release') or {}).get('id') == EXPECTED_SKILL_RELEASE, 'approved release not read back from production'
         assert skill['database_verified'] and skill['public_verified'], 'Skill production acceptance incomplete; inspect skill-production.json'
-        record('approved Skill release and all four real public records verified')
+        record('approved Skill release and applicable public records verified')
 
     if EXPECT_MATERIAL_INBOX:
         manifest = json.loads(Path('docs/ops-agent/material-inbox/2026-12-09.json').read_text(encoding='utf-8'))
@@ -181,7 +201,7 @@ with sync_playwright() as p:
             for key, folder in [('editorial','inbox'),('material','material-inbox')]:
                 path = Path('docs/ops-agent')/folder/(day+'.json')
                 packages[key] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
-            evidence = evaluate_day(day,packages,skill_status,status,editorial_items,benefit_items,cat['goods'],int(now.timestamp()))
+            evidence = evaluate_day(day,packages,skill_status,status,editorial_items,benefit_items,cat['goods'],int(now.timestamp()),radar_catalog=EXPECT_RADAR)
             records=evaluate_operating_records(day,Path('docs/ops-agent'))
             evidence['operating_records']=records
             evidence['plan_saved']=records['plan_saved']

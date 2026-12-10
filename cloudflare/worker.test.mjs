@@ -1811,3 +1811,39 @@ test('public project route serves on-site project analysis without a database',a
  assert.equal((body.match(/<article class="sf-reading-section"/g)||[]).length,5);
  assert.doesNotMatch(body,/source-link-catalog\.json/);
 });
+
+test('Freebie Radar synchronizes complete public pages and preserves a good snapshot on error', async()=>{
+ const {syncRadar,RADAR_ORIGIN,radarStatus}=await import('./freebie-radar.mjs');
+ const {initBenefits}=await import('./benefits.mjs');
+ const DB=openDB(':memory:'),tick=1796912800;
+ const env={DB,SHOP_RADAR_BENEFITS:'1'};
+ const make=id=>({id,title:'福利 '+id,summary:'说明',url:'https://example.com/item/'+id,
+  kind:'freebie',obtain:'conditional',category:'ai',status:'active',
+  first_seen_at:new Date((tick-id)*1000).toISOString(),expires_at:null});
+ try{
+  await initBenefits(DB);
+  await DB.prepare("INSERT INTO sf_benefits VALUES('0a000000-0000-4000-8000-000000000000','旧福利','其他','旧','旧','other','https://example.com','https://example.com',0,NULL,?,1)").bind(tick).run();
+  const request=async (url)=>{
+   const offset=Number(url.searchParams.get('offset'));
+   assert.equal(url.origin,new URL(RADAR_ORIGIN).origin);
+   assert.equal(url.searchParams.get('obtain'),'free,conditional');
+   return Response.json({offset,limit:100,total:2460,items:Array.from({length:100},(_,i)=>make(offset+i+1))});
+  };
+  assert.deepEqual(await syncRadar(DB,request,tick),{state:'synced',reported:2460,fetched:200,imported:200});
+  const catalog=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();
+  assert.equal(catalog.items.length,200);
+  assert.ok(catalog.items.every(item=>item.source===RADAR_ORIGIN));
+  const id=catalog.items[0].id;
+  const old=await (await worker.fetch(new Request(url+'/api/benefits?id=0a000000-0000-4000-8000-000000000000'),env)).json();
+  assert.deepEqual(old.items,[]);
+  const failed=await syncRadar(DB,async url=>url.searchParams.get('offset')==='100'?new Response('rate limit',{status:429}):request(url),tick+86400);
+  assert.equal(failed.state,'failed');
+  assert.equal((await radarStatus(DB)).synced,tick);
+  assert.equal((await (await worker.fetch(new Request(url+'/api/benefits'),env)).json()).items[0].id,id);
+  const later=await syncRadar(DB,async()=>Response.json({offset:0,limit:100,total:1,items:[make(1)]}),tick+2*86400);
+  assert.equal(later.imported,1);
+  const after=await (await worker.fetch(new Request(url+'/api/benefits'),env)).json();
+  assert.equal(after.items.length,1);
+  assert.equal(after.items[0].id,id);
+ }finally{DB.close()}
+});

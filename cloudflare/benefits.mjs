@@ -40,17 +40,24 @@ export async function publicBenefits(db,json,t=now(),offset=0,id=null,query='',c
  try{offset=pageOffset(offset)}catch(e){return json({error:e.message},400)}
  await initBenefits(db);
  if(id!==null){if(!idPattern.test(id))return json({error:'资源编号无效'},400);const row=await q(db,"SELECT * FROM sf_benefits WHERE id=? AND active=1 AND (expires IS NULL OR expires>?) AND (?='' OR source=?)",id,t,source,source).first();return json({items:row?[row]:[],limit:200,next_offset:null,...(source?{catalog_source:source}:{})})}
- const kind=options.kind||'',period=options.period||'',limit=options.limit==null||options.limit===''?200:Number(options.limit);
- if(typeof query!=='string'||query.length>100||category&&!categories.includes(category)||!['','free','conditional'].includes(kind)||!['','today','expiring'].includes(period)||!Number.isSafeInteger(limit)||limit<1||limit>200)return json({error:'筛选参数无效'},400);
+ const kind=options.kind||'',period=options.period||'',sort=options.sort||'',limit=options.limit==null||options.limit===''?200:Number(options.limit);
+ if(typeof query!=='string'||query.length>100||category&&!categories.includes(category)||!['','free','conditional'].includes(kind)||!['','today','expiring'].includes(period)||!['','popular'].includes(sort)||!Number.isSafeInteger(limit)||limit<1||limit>200)return json({error:'筛选参数无效'},400);
  const words=query.trim().toLowerCase().split(/\s+/).filter(Boolean);
  const where=["active=1","(expires IS NULL OR expires>?)","(?='' OR category=?)","(?='' OR source=?)"],args=[t,category,category,source,source];
  for(const word of words){where.push("instr(lower(title||' '||provider||' '||summary||' '||conditions),?)>0");args.push(word)}
  if(kind){where.push('conditions LIKE ?');args.push(kind==='free'?'上游标为直接免费。%':'上游标为有条件免费。%')}
  if(period==='today'){const midnight=Math.floor((t+28800)/86400)*86400-28800;where.push('reviewed>=? AND reviewed<=?');args.push(midnight,t)}
  if(period==='expiring'){where.push('expires IS NOT NULL AND expires<=?');args.push(t+7*86400)}
- const predicate=where.join(' AND '),order=period==='expiring'?'expires ASC,reviewed DESC,id':'reviewed DESC,id';
- const count=await q(db,'SELECT COUNT(*) AS total FROM sf_benefits WHERE '+predicate,...args).first();
- const r=await q(db,'SELECT * FROM sf_benefits WHERE '+predicate+' ORDER BY '+order+' LIMIT ? OFFSET ?',...args,limit+1,offset).all();
+ let table='sf_benefits',select='*',order=period==='expiring'?'expires ASC,reviewed DESC,id':'reviewed DESC,id';
+ if(sort==='popular'){
+  await initClicks(db);
+  const cutoff=new Date((t-6*86400)*1000).toISOString().slice(0,10),end=new Date(t*1000).toISOString().slice(0,10);
+  table="(SELECT b.*,COALESCE((SELECT SUM(c.clicks) FROM sf_benefit_click_days c WHERE c.bid=b.id AND c.day>=? AND c.day<=?),0) AS clicks_7d FROM sf_benefits b)";
+  args.unshift(cutoff,end);where.push('clicks_7d>0');order='clicks_7d DESC,reviewed DESC,id';
+ }
+ const predicate=where.join(' AND ');
+ const count=await q(db,'SELECT COUNT(*) AS total FROM '+table+' WHERE '+predicate,...args).first();
+ const r=await q(db,'SELECT '+select+' FROM '+table+' WHERE '+predicate+' ORDER BY '+order+' LIMIT ? OFFSET ?',...args,limit+1,offset).all();
  return json({items:r.results.slice(0,limit),limit,total:count.total,next_offset:r.results.length>limit?offset+limit:null,...(source?{catalog_source:source}:{})});
 }
 export async function adminBenefits(db,path,method,d,json,t=now(),offset=0){

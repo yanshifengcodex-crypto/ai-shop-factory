@@ -112,8 +112,9 @@ export async function radarStatus(db){
  await init(db);
  const row=await db.prepare('SELECT attempt,synced,reported,fetched,imported,error FROM sf_radar_sync WHERE id=1').first();
  await initBenefits(db);
- const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available FROM sf_benefits WHERE source=?",Math.floor(Date.now()/1000),RADAR_ORIGIN).first();
- return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
+ const t=Math.floor(Date.now()/1000);
+ const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',RADAR_ORIGIN).first();
+ return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
 }
 
 // Asia/Shanghai day boundary and 08:17 target; throttle retries even on failure.

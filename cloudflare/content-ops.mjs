@@ -1,5 +1,5 @@
 // Operator-only exact-snapshot batch review. No research token or public write capability.
-import {initEditorial,validateEditorial,validateEditorialDetail,validateEditorialQuality,validateEditorialAssessment,initEditorialDetail} from './editorial.mjs';
+import {initEditorial,validateEditorial,validateEditorialDetail,validateEditorialQuality,validateEditorialAssessment,validateResourceAssessment,initEditorialDetail} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
 import {validateInbox,validEditorialBatch,initEditorialBatches} from './skill-inbox.mjs';
@@ -133,6 +133,9 @@ export async function independentReviewBatch(db,d,json,now=Date.now(),requireQua
   const decisionDigest=await shaText(stable(x));
   const prior=await q(db,"SELECT id,item_id,public_id FROM sf_content_review_receipts WHERE kind=? AND json_extract(checks,'$.independent.manifest_sha256')=? AND json_extract(checks,'$.independent.item_sha256')=? AND json_extract(checks,'$.independent.decision_sha256')=? AND json_extract(checks,'$.independent.role')='independent-reviewer' LIMIT 1",x.kind,review.manifest_sha256,x.item_sha256,decisionDigest).first();
   if(prior){results.push({...key,id:prior.item_id,state:'already-published',public_id:prior.public_id,review_id:prior.id});continue}
+  if((x.kind==='material'||x.kind==='benefit')&&(x.editorial_assessment||requireQuality&&day>='2026-12-11')){
+   try{validateResourceAssessment(x.kind,expected.get(x.kind+':'+x.index),x)}catch{results.push({...key,state:'resource-quality-required'});continue}
+  }
   let r,id;
   if(x.kind==='editorial'){
    const originalItem=expected.get('editorial:'+x.index);
@@ -158,7 +161,7 @@ export async function independentReviewBatch(db,d,json,now=Date.now(),requireQua
    const er=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',id).first();
    if(!r||r.version!==1||r.basis!=='SideDo Skill 资料挖掘 · 原创待审'||r.payload!==JSON.stringify(m.kit)||r.title!==m.kit.title||r.summary!==m.kit.summary||er?.day!==day||er.source_urls!==JSON.stringify(m.sources)){results.push({...key,state:'stale-or-ineligible'});continue}
   }
-  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer',...(x.editorial_assessment?{editorial_assessment:x.editorial_assessment}:{})},x.kind==='editorial'?(expected.get('editorial:'+x.index).detail??null):null)})}catch{results.push({...key,state:'validation-or-db-error'})}
+  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer',...(x.editorial_assessment?{editorial_assessment:x.editorial_assessment}:{}),...(x.resource_quality?{resource_quality:x.resource_quality}:{})},x.kind==='editorial'?(expected.get('editorial:'+x.index).detail??null):null)})}catch{results.push({...key,state:'validation-or-db-error'})}
  }
  return json({state:'review-processed',published:results.filter(x=>x.state==='published').length,results,public_readback_verified:false});
 }

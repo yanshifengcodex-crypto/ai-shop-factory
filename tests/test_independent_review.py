@@ -46,3 +46,19 @@ class IndependentReviewTests(unittest.TestCase):
         review["editorial_assessment"]["dimensions"]["readability"]["score"]=4
         review["editorial_assessment"]["dimensions"]["expression"]["excerpt"]="not in article"
         with self.assertRaises(ValueError):validate_editorial_assessment(detail,review)
+
+    def test_resource_assessment_applies_to_materials_and_benefits(self):
+        from ops_agent.independent_review import validate_resource_assessment,ASSESSMENT_KEYS
+        text="Synthetic local assessment evidence for regression only."
+        def review(keys):return {"resource_quality":dict.fromkeys(keys,True),"editorial_assessment":{"version":1,"dimensions":{k:{"score":4,"excerpt":text,"finding":"Distinct synthetic regression dimension "+k} for k in ASSESSMENT_KEYS},"improvement":"Local fixture; replace with actual reviewed evidence."}}
+        k={"summary":text,"sections":[{"heading":str(i),"body":(text+" "+str(i)+" ")*4} for i in range(4)],"rows":[["phase",str(i),"pending","fixture"] for i in range(4)],"limitations":"Synthetic only"}
+        m={"kit":k};r=review(("usable_example","task_specific","acceptance","rights_delivery"))
+        self.assertEqual(validate_resource_assessment("material",m,r),24)
+        r["resource_quality"]["acceptance"]=False
+        with self.assertRaises(ValueError):validate_resource_assessment("material",m,r)
+        labels=("领取步骤","适用资格","免费范围","绑卡与续费","超额费用","期限与地区")
+        b={"summary":text,"conditions":"\n".join(x+"："+text for x in labels),"missing":[],"promoted":False}
+        r=review(("eligibility","claim_steps","billing","expiry_region","official_entry"))
+        self.assertEqual(validate_resource_assessment("benefit",b,r),24)
+        b["conditions"]=b["conditions"].replace("绑卡与续费：","")
+        with self.assertRaises(ValueError):validate_resource_assessment("benefit",b,r)

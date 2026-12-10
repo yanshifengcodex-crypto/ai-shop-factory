@@ -55,6 +55,27 @@ export function validateEditorialAssessment(detail,review){
  if(total<20||typeof a.improvement!=='string'||a.improvement.trim().length<15||a.improvement.length>500)throw Error('assessment below quality threshold');
  return total;
 }
+// Materials and offers use the same six editorial dimensions, but their
+// actual published fields and category-specific requirements differ.
+export function validateResourceAssessment(kind,item,review){
+ let detail,required;
+ if(kind==='material'){
+  const k=item?.kit;
+  if(!k||!Array.isArray(k.sections)||!Array.isArray(k.rows)||k.sections.length<4||k.sections.reduce((n,x)=>n+x.body.trim().length,0)<600||new Set(k.sections.map(x=>x.body.replace(/\s+/g,''))).size!==k.sections.length||new Set(k.rows.map(x=>x[1].trim())).size!==k.rows.length)throw Error('material depth incomplete');
+  detail={sections:[{body:k.summary},...k.sections,{body:k.rows.map(x=>x.join('｜')).join('\n')},{body:k.limitations}]};
+  required=['usable_example','task_specific','acceptance','rights_delivery'];
+ }else if(kind==='benefit'){
+  if(!item||typeof item.summary!=='string'||typeof item.conditions!=='string'||item.summary.trim().length<40||item.conditions.trim().length<100||!Array.isArray(item.missing)||item.missing.length||item.promoted!==false)throw Error('benefit detail incomplete');
+  // Each line is actual reader-facing text, not a detached review declaration.
+  const labels=['领取步骤','适用资格','免费范围','绑卡与续费','超额费用','期限与地区'];
+  for(const label of labels){const line=item.conditions.split('\n').find(x=>x.startsWith(label+'：'));if(!line||line.slice(label.length+1).trim().length<8)throw Error('benefit condition missing')}
+  detail={sections:[{body:item.summary},{body:item.conditions}]};
+  required=['eligibility','claim_steps','billing','expiry_region','official_entry'];
+ }else throw Error('unsupported resource');
+ const checks=review?.resource_quality;
+ if(!checks||Object.keys(checks).length!==required.length||!required.every(k=>checks[k]===true))throw Error('resource quality not approved');
+ return validateEditorialAssessment(detail,review);
+}
 export async function initEditorialDetail(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_details(id TEXT PRIMARY KEY REFERENCES sf_editorial(id),content TEXT NOT NULL,review_id TEXT NOT NULL)").run()}
 export async function initEditorialRevisions(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_revisions(id TEXT NOT NULL REFERENCES sf_editorial(id),version INTEGER NOT NULL,base_sha TEXT NOT NULL,digest TEXT NOT NULL,decision_sha TEXT NOT NULL,content TEXT NOT NULL,review TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version),UNIQUE(id,digest))").run()

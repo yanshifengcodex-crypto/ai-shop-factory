@@ -1713,3 +1713,17 @@ test('editorial assessment demands readable expression and actual text excerpts,
  dims.readability.score=2;assert.throws(()=>validateEditorialAssessment(detail,review));
  dims.readability.score=4;dims.expression.excerpt='not found';assert.throws(()=>validateEditorialAssessment(detail,review));
 });
+
+test('resource assessment checks actual published material and benefit text, rejects missing billing or examples',async()=>{
+ const {validateResourceAssessment,editorialAssessmentKeys}=await import('./editorial.mjs');
+ const body='Synthetic local assessment evidence for regression only.';
+ const review=keys=>({resource_quality:Object.fromEntries(keys.map(k=>[k,true])),editorial_assessment:{version:1,dimensions:Object.fromEntries(editorialAssessmentKeys.map(k=>[k,{score:4,excerpt:body,finding:'Distinct synthetic regression dimension '+k}])),improvement:'Local fixture; replace with actual reviewed evidence.'}});
+ const material={kit:{summary:body,sections:[0,1,2,3].map(i=>({heading:String(i),body:(body+' '+i+' ').repeat(4)})),rows:[0,1,2,3].map(i=>['phase',String(i),'pending','fixture']),limitations:'Synthetic only'}};
+ const mr=review(['usable_example','task_specific','acceptance','rights_delivery']);
+ assert.equal(validateResourceAssessment('material',material,mr),24);
+ mr.resource_quality.usable_example=false;assert.throws(()=>validateResourceAssessment('material',material,mr));
+ const benefit={summary:body,conditions:['领取步骤','适用资格','免费范围','绑卡与续费','超额费用','期限与地区'].map(x=>x+'：'+body).join('\n'),missing:[],promoted:false};
+ const br=review(['eligibility','claim_steps','billing','expiry_region','official_entry']);
+ assert.equal(validateResourceAssessment('benefit',benefit,br),24);
+ benefit.conditions=benefit.conditions.replace('绑卡与续费：','');assert.throws(()=>validateResourceAssessment('benefit',benefit,br));
+});

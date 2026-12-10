@@ -28,6 +28,23 @@ def validate_editorial_assessment(detail,row):
     require(total>=20 and isinstance(improve,str) and 15<=len(improve.strip()) and len(improve)<=500,"assessment below standard")
     return total
 
+def validate_resource_assessment(kind,item,row):
+    if kind=="material":
+        k=item["kit"];sections=k["sections"];rows=k["rows"]
+        require(len(sections)>=4 and sum(len(x["body"].strip()) for x in sections)>=600 and len({re.sub(r"\s+","",x["body"]) for x in sections})==len(sections) and len({x[1].strip() for x in rows})==len(rows),"material depth incomplete")
+        detail={"sections":[{"body":k["summary"]},*sections,{"body":"\n".join("｜".join(x) for x in rows)},{"body":k["limitations"]}]}
+        required=("usable_example","task_specific","acceptance","rights_delivery")
+    elif kind=="benefit":
+        require(len(item["summary"].strip())>=40 and len(item["conditions"].strip())>=100 and item.get("missing")==[] and item.get("promoted") is False,"benefit detail incomplete")
+        for label in ("领取步骤","适用资格","免费范围","绑卡与续费","超额费用","期限与地区"):
+            require(any(x.startswith(label+"：") and len(x[len(label)+1:].strip())>=8 for x in item["conditions"].split("\n")),"benefit condition missing")
+        detail={"sections":[{"body":item["summary"]},{"body":item["conditions"]}]}
+        required=("eligibility","claim_steps","billing","expiry_region","official_entry")
+    else:raise ValueError("unsupported resource")
+    c=row.get("resource_quality")
+    require(isinstance(c,dict) and set(c)==set(required) and all(v is True for v in c.values()),"resource quality not approved")
+    return validate_editorial_assessment(detail,row)
+
 def validate_editorial_quality(item,row):
     d=item.get("detail") or {};sections=d.get("sections");required=ROLES.get(item.get("category"))
     require(d.get("version")==2 and required and isinstance(sections,list) and 4<=len(sections)<=10,"quality structure required")
@@ -78,6 +95,8 @@ def validate_review(raw,review,track):
             if key[0]=="editorial" and pack.get("content_quality_version")==2:
                 item=groups["editorial"][key[1]];validate_editorial_quality(item,x)
                 if x.get("editorial_assessment") is not None or pack["day"]>="2026-12-11":validate_editorial_assessment(item["detail"],x)
+            if key[0] in ("material","benefit") and (x.get("editorial_assessment") is not None or pack["day"]>="2026-12-11"):
+                validate_resource_assessment(key[0],groups[key[0]][key[1]],x)
     return {"state":"review-validated","counts":counts,"published":False,"note":"Structure and exact bytes verified; evidence truth and publication not certified."}
 
 if __name__=="__main__":

@@ -14,3 +14,6 @@
 
 ## V2.5 福利审核增量
 仅对无 missing 条目、无推广链接、领取地址与官方来源同 hostname 且独立证据覆盖来源、领取地址及全部声明证据的候选开放独立审核发布桥；任何未解决条件、跨域领取、推广授权、第三方附件继续专项审核。仍须生产审核授权，合成回归不代表真实上新。公开福利列表读回比对内容、ID、有效期及 promoted=0。
+
+## V2.6 生产直传验收（2026-12-10）
+北京时间 10:28:18，GitHub Actions run 48455759815 / job 148846506481 成功，生产 ingest revision 8，identity=scoped-secret，runner_secret_ready=true，production_research_secret_ready=true。12月9日及10日 editorial/material 四个批次均返回 evidence_path=direct-api、database_verified=true、duplicate=true、published=false，原始清单 SHA 与计数全部匹配。严格验收不允许 public-d1-receipt 替代 direct-api。此证据证明生产认证、真实直传请求与已存在 D1 回执一致，以及重复请求幂等；不证明新内容首次写入或审核发布。后续首个新日期清单需验证 duplicate=false 和精确回执。OIDC 仍为可选路径，其 JWKS 网络故障未宣称解决。研究密钥应通过两个平台 Secret 配置、定期轮换，禁止记录值；独立审核发布使用不同身份，不复用研究密钥。独立审核生产授权、真实审核发布与公开读回仍待验收。

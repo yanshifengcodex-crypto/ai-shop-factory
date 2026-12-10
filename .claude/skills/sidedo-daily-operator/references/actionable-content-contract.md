@@ -18,3 +18,12 @@
 
 ## V3.1 通用内容质量合同（2026-12-10 用户确认）
 适用于所有新手记，不是一个案例的定制实现。2026-12-11及之后每日和补充情报清单使用 content_quality_version:2；每篇 detail.version:2，sections:[{role,heading,body}]，related_kits:[UUID]，attachment_notes:[{id,purpose}]。各类必需角色：guide=context,steps,example,verification；opportunity=context,customer,offer,validation；case=context,process,evidence,lesson；resource=context,contents,usage,verification。可选 cost,risk,alternatives,faq,delivery,limitations。角色不显示为固定标题，作者自主确定顺序、主题与表达。4–10节，每节至少40字符，总正文至少600字符；优质文章建议800–1800字或按题材决定。拒绝重复段落、空泛凑字。短摘要仍仅用于列表。没有适合的附件时两数组为空，不强制关联。配套附件必须是实际已公开且匹配主题的资料，purpose 写明具体能帮助读者完成什么。资料生产在 material-inbox，等待实际审核公开后再关联；附件不存在不得声称可领取。福利按既有条件和领取合同补齐，而非套用教程角色。审核决定增加 editorial_quality 五项布尔：title_match,reader_value,actionability,evidence_boundary,attachment_fit，全部真实确认才批准。源事实与推断分开。版本门由服务端强制，不能绕过；历史日期的已归档数据继续可核验，原始清单不覆盖。历史薄内容列入独立修订队列，需保留原ID和版本，重新核对证据、真实扩写和审核；修订写入能力尚待开发。
+
+## V3.9 按内容类型验收
+
+- **副业项目**写明付费者、交付物、付费动机、可核实的需求入口、启动成本和中国大陆适用条件。附完整可跑示例或可直接使用的交付物，说明报价与实验停止条件。分别标明收入证据、来源核验日期和失败情形。
+- **福利**给官方资格、入口、逐步领取、免费额度、到期、地域、绑卡、自动续费、自有邀新链接状态、官方规则核验日期和实际账户测试状态。未确认的资格或费用先暂缓。
+- **资料**说明用途、人群、文件清单、页面可直接读取内容、结果示例、运行方式、版本、权利来源及交付通道。实际打开或运行，并保存可复查结果。
+- **想法**分别写技术证据、可引用的已有案例、原创设想、尚未验证的商业假设。给愿意付费的证据门槛和停止条件，未验证收入保持未知。
+
+独立复核指出用户可直接获得的结果，再核对真实性、来源、时效、完整性、可操作性、原创增量、资料可用性、商业边界和版权。证据或实物不足时退回具体修订任务。

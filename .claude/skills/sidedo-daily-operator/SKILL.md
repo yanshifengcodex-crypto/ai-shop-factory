@@ -101,3 +101,7 @@ V3.4 新资料与福利也执行深度知识挖掘与专业编辑合同中的六
 
 ## V3.8 真实知识库存与实用性
 每轮先读 references/knowledge-backlog-contract.md 及 docs/ops-agent/research/knowledge-backlog/2026-12-10/index.json，按真实候选ID持续处理；不以旧浏览数量限制知识加工，不将索引直接发布。审核以用户能直接使用的具体产物和真实证据为先，拒绝泛泛建议。每轮必须记录实际阶段及产物映射；优先完整内容及合法实体文件。
+
+## V3.9 跨日候选工作台
+
+每轮同步 `main` 后执行 `python -m ops_agent.candidate_queue funnel` 与 `python -m ops_agent.candidate_queue queue --day YYYY-MM-DD --limit 60`。支持 `--category` 缩小到当日主题。可使用 GitHub 读取分片与进度批次并重放同样的状态；缺执行工具时记录未校验。先继续中断、到期或待修订的候选，再消费新归档。初筛 30–60 条、深读 8–15 条是可调整目标，记录实际值及损耗原因。有明确价值才生产；先证明正文给用户的可用结果，再决定交付方式。历史优先级参考最近一次公网修订队列、真实用户反馈和可读回指标。进度批次须核对 ID、前态、实际证据和产物。独立审核决定、D1 入库回执和公网详情读回分别记录。见 [候选进度合同](references/knowledge-backlog-contract.md)。

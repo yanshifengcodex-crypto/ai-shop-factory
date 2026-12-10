@@ -51,6 +51,9 @@ def main():
         token=os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN") or os.environ.get("SHOP_RESEARCH_TOKEN","")
         for folder in sorted(a.root.glob("*/*")):
             if folder.parent.name not in days:continue
+            if (folder/"revision.json").is_file() and not (folder/"review.json").exists():
+                rows.append({"archive":str(folder.relative_to(a.root)),"state":"awaiting-independent-review"})
+                continue
             try:
                 raw=read_json(folder/"revision.json",65536)
                 review=json.loads(read_json(folder/"review.json",131072))
@@ -59,7 +62,7 @@ def main():
                 rows.append(apply(raw,review,token,playwright_http))
             except Exception as exc:rows.append({"archive":str(folder.relative_to(a.root)),"state":"unverified","error_type":type(exc).__name__})
     audit=inventory(playwright_http)
-    report={"state":"incomplete" if any(x["state"]!="verified" for x in rows) or any(x["state"]=="unverified" for x in audit) else "verified","revisions":rows,"inventory":audit,"counts":{"total":len(audit),"needs_editor_review":sum(x["state"]=="needs-editor-review" for x in audit),"unverified":sum(x["state"]=="unverified" for x in audit)}}
+    report={"state":"incomplete" if any(x["state"] not in ("verified","awaiting-independent-review") for x in rows) or any(x["state"]=="unverified" for x in audit) else "verified","revisions":rows,"inventory":audit,"counts":{"total":len(audit),"needs_editor_review":sum(x["state"]=="needs-editor-review" for x in audit),"unverified":sum(x["state"]=="unverified" for x in audit)}}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"state":report["state"],"revisions":rows,"counts":report["counts"]},ensure_ascii=False),flush=True)

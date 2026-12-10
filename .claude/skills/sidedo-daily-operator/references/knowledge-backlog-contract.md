@@ -10,3 +10,15 @@
 - 副业机会给具体需求证据、可交付样例、实际获客入口和适用范围。无需求证据只作为想法，不能说已验证。少写泛化成本演算、空白表格、三问四步类泛指导。
 - 每篇发布前回答：读者离开页面后拿到了什么？是可直接使用的具体资源、可复现操作、已经整理的对比/选择结果、真正省时的文件，还是仅仅建议？后者 hold 并补足。编辑评分不能替代该判断。结构合格不是有用，不能靠加长正文或泛化复盘获得高分。
 - 正文质量验收采用现有六维审核及实物/原始证据，历史薄内容优先原位修订。不能承诺所有索引都会变成文章，库存中可淘汰、合并、保留为内部工具。真正需要的是可用内容密度和稳定增长。
+
+## V3.9 可查询进度批次
+
+库存快照保留原始条目。统一投递 `docs/ops-agent/research-progress/YYYY-MM-DD-NNN-主题.json`，其中主题为小写 ASCII，序号为当天三位递增数。先重放现有批次，使用下一个可用序号；提交前从最新 main 验证，遇到并行冲突重新计算序号与每条前态。成功批次不修改。最小示例为下列形状，实际使用时替换为快照内 ID 和评估理由。
+
+```json
+{"schema_version":1,"events":[{"id":"00000000000000000000000000000000","from":"archived","to":"queued","priority":3,"reason":"读者问题与候选适用范围"}]}
+```
+
+主流程依次为 `archived`、`queued`、`reading`、`verifying`、`processing`、`pending-review`、`approved`、`stored`、`published`。发现量来自经过哈希校验的归档原始条目数。精确 URL 重复项仍能按 ID 查询，并关联第一条主候选，只推进主候选。需要补加工用 `revision-required` 及具体退回原因，再回到 `processing`。暂缓用 `deferred` 并给出 `retry_on`；到期回到原阶段重试。拒绝用 `rejected` 写清理由。每条事件可给 0–5 的 `priority`。进核验、待审核、批准、入库和发布需给公开 HTTPS `evidence`；待审核起加 `artifact` 内容 ID 或路径。证据字段是审计索引，审核、D1 入库和发布仍需实际回执。
+
+用 `python -m ops_agent.candidate_queue show ID` 查详情，通过 `pending --state pending-review` 等查看阶段积压。提交前执行 `funnel`，CI 会拒绝不匹配的前态或失效分片。

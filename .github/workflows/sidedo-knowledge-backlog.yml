@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'ops_agent/knowledge_backlog.py'
+      - 'ops_agent/candidate_queue.py'
+      - 'tests/test_candidate_queue.py'
+      - 'docs/ops-agent/research-progress/**'
+      - 'docs/ops-agent/research/knowledge-backlog/**'
       - 'tests/test_knowledge_backlog.py'
       - '.github/workflows/sidedo-knowledge-backlog.yml'
   workflow_dispatch:
@@ -19,6 +23,12 @@ jobs:
         with:
           ref: main
       - run: python -m unittest discover -s tests -p 'test_knowledge_backlog.py' -v
+      - run: python -m unittest discover -s tests -p test_candidate_queue.py -v
+      - name: Verify the current candidate funnel
+        run: |
+          if [ -d docs/ops-agent/research/knowledge-backlog ]; then
+            python -m ops_agent.candidate_queue funnel
+          fi
       - name: Archive exact previously verified source inventory
         env:
           GH_TOKEN: ${{ github.token }}

@@ -44,6 +44,17 @@ def cli(skill,args):
     if run.returncode:raise ValueError("provider command failed; reconcile before retry")
     return result(run.stdout,args[0])
 
+def authorization_status(skill, call=cli):
+    """Expose only the outcome of the official read-only account probe."""
+    if not (Path(skill) / "scripts/quark-drive.cjs").is_file():
+        return {"state": "missing-official-cli"}
+    try:
+        call(skill, ["get-user-info"])
+    except (ValueError, OSError, subprocess.TimeoutExpired):
+        return {"state": "authorization-unverified"}
+    return {"state": "authorized", "directory_access_verified": False}
+
+
 def execute(folder,skill,parent,stage,download=None,call=cli):
     folder=Path(folder).resolve();p=json.loads((folder/"prepared.json").read_text())
     if not UUID.fullmatch(p["id"]) or p["version"]!=1 or p["filename"]!="sidedo-"+p["id"]+"-v1.zip" or p["rights_scope"]!="original-kit-only":raise ValueError("invalid prepared kit")
@@ -92,9 +103,16 @@ def execute(folder,skill,parent,stage,download=None,call=cli):
 def main():
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="command",required=True)
     a=sub.add_parser("prepare");a.add_argument("--manifest",required=True);a.add_argument("--review",required=True);a.add_argument("--id",required=True);a.add_argument("--folder",required=True)
+    a=sub.add_parser("auth-status");a.add_argument("--skill-dir",required=True)
     for name in ("upload","verify","share","check-share"):
         a=sub.add_parser(name);a.add_argument("--folder",required=True);a.add_argument("--skill-dir",required=True);a.add_argument("--parent-fid",required=True)
         if name=="verify":a.add_argument("--download",required=True)
     a=p.parse_args()
-    print(json.dumps(prepare(a.manifest,a.review,a.id,a.folder) if a.command=="prepare" else execute(a.folder,a.skill_dir,a.parent_fid,a.command,getattr(a,"download",None)),ensure_ascii=False))
+    if a.command == "auth-status":
+        receipt = authorization_status(a.skill_dir)
+    elif a.command == "prepare":
+        receipt = prepare(a.manifest, a.review, a.id, a.folder)
+    else:
+        receipt = execute(a.folder, a.skill_dir, a.parent_fid, a.command, getattr(a, "download", None))
+    print(json.dumps(receipt, ensure_ascii=False))
 if __name__=="__main__":main()

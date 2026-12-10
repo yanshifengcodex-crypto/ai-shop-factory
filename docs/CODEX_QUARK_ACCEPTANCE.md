@@ -23,3 +23,7 @@ python -m drive_loop.delivery_queue --prepare-id 6bc26cf4-5a71-4b5c-9568-74416b4
 只有分享清单核验后，由现有受保护运营后台 /admin/evolution 对应资料版本绑定真实分享；实际独立领取、打开链接、下载，随后核对真实活动归因规则。禁止自邀刷量，不伪造收益。外部账户、长期运行及每日 ChatGPT 到 Codex 任务的桥接未完成前明确 blocked；原站内经营继续运行。记录实际代码、日志、真实状态；不要将私人分享地址、授权码、Token、FID、账号数据提交公开 GitHub。
 ## 5. 第三方资料
 现有 n8n 实际7文件包在 docs/ops-agent/drive-bundles/n8n-automation-starter-v1。可以先重新 build、verify，审核许可证、源码、敏感信息、实际运行条件，再生成专项权利审批。未获审批不得上传；开源许可也需遵守 n8n 服务商业使用条件。不要将资源索引冒充文件实收。后续开发通用授权文件审核、队列、上传与用户下载绑定，原站内全文优先。
+
+## 授权状态只读检查
+
+在官方支持的持久执行器，可以用 `python -m drive_loop.quark_kit auth-status --skill-dir <官方 Skill 路径>` 查看 CLI 缺失、授权未验证或官方账户读取成功。输出仅含状态。账户读取成功后，仍需单独核验多鱼专用目录权限，并在重启后再次确认授权复用。

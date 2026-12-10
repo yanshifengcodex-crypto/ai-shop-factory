@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "state": "review-required",
+  "published": false,
+  "id": "1a721fc4-a952-449e-a400-7a8987aeadba",
+  "day": "2026-12-10",
+  "base_version": 0,
+  "base_sha": "7a9ef22abbd5745b1c75ab377d9f6486f43d633cba510177ff0ed5f4742b67bb",
+  "reason": "补上实际可运行的原创合成样片、命令和完整解码结果，保留正式独立复核。",
+  "detail": {
+    "version": 2,
+    "sections": [
+      {
+        "role": "context",
+        "heading": "先用合成素材跑通交付",
+        "body": "先用测试图和测试音跑一遍，可以确认本机具备 H.264 与 AAC 编码能力，并避免上传客户素材。本例在 Linux、FFmpeg 7.1.5 实际跑通。列表中的未实测针对原稿阶段及真实客户素材。"
+      },
+      {
+        "role": "steps",
+        "heading": "一次生成原片、样片和校验报告",
+        "body": "确认 ffmpeg -version 和 ffprobe -version 均能运行。将以下内容保存为 make-sample.sh，再执行 sh make-sample.sh。使用一个尚不存在的输出目录，避免覆盖已有文件。\n\n#!/bin/sh\nset -eu\nout_dir=${1:-sidedo-video-check}\nmkdir \"$out_dir\"\nffmpeg -nostdin -v error -n \\\n  -f lavfi -i 'testsrc2=size=1280x720:rate=30' \\\n  -f lavfi -i 'sine=frequency=440:sample_rate=48000' \\\n  -t 18 -c:v libx264 -preset fast -crf 16 -c:a aac \"$out_dir/original.mp4\"\nffmpeg -nostdin -v error -n -i \"$out_dir/original.mp4\" \\\n  -map 0:v:0 -map 0:a:0 -t 15 -vf 'scale=-2:720' \\\n  -c:v libx264 -preset fast -crf 25 -c:a aac -movflags +faststart \"$out_dir/sample.mp4\"\nffprobe -v error -show_entries stream=codec_name,codec_type,width,height:format=duration,size \\\n  -of json \"$out_dir/sample.mp4\" > \"$out_dir/report.json\"\nffmpeg -nostdin -v error -xerror -i \"$out_dir/sample.mp4\" -f null -\ncat \"$out_dir/report.json\""
+      },
+      {
+        "role": "example",
+        "heading": "换成自己的素材",
+        "body": "用自己的授权原片替换脚本生成 original.mp4 的命令。原片至少 15 秒，否则输出可能达不到目标时长。无声视频用 -map '0:a:0?' 并将验收条件改为无音轨。先和客户约定横竖屏，当前滤镜固定高度 720 并按比例计算偶数宽度。"
+      },
+      {
+        "role": "verification",
+        "heading": "报告读到什么才算通过",
+        "body": "本次合成素材的 report.json 显示 H.264 1280×720、AAC、15.000000 秒、4,476,932 字节。然后用 -xerror 完整解码成功。体积是本机样例记录。实际交付要在目标播放器检查画面方向、边缘和音画同步，并按约定检查体积。"
+      },
+      {
+        "role": "limitations",
+        "heading": "何时停下排查",
+        "body": "遇到 Unknown encoder，先核对本机 FFmpeg 构建的编码器清单。若客户要求低于指定大小，将原片保留，每次只调整一个编码参数，复看文字清晰度。脚本未覆盖 HDR、旋转元数据、客户素材实测或商用授权。只使用有处理权限的原片。"
+      }
+    ],
+    "related_kits": [],
+    "attachment_notes": []
+  }
+}

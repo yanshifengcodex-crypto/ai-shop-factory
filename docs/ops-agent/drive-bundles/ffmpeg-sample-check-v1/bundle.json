@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "ffmpeg-sample-check-v1",
+  "title": "FFmpeg 15 秒样片与交付校验包",
+  "state": "review-required",
+  "published": false,
+  "limitations": "只使用合成视频与测试音在本地验证，未测试客户素材、发行条款或目标平台。须独立审核后再投递。",
+  "files": [
+    {
+      "path": "README.md",
+      "git_blob": "7169c241254e7c5e1d40de616a9383d4c544be17",
+      "origin": "SideDo original",
+      "license": "SideDo 原创，待独立发布审核。"
+    },
+    {
+      "path": "make-sample.sh.txt",
+      "git_blob": "65da3f2c1825914ddd9d04064b997ddd44721025",
+      "origin": "SideDo original",
+      "license": "SideDo 原创，待独立发布审核。"
+    },
+    {
+      "path": "tested-report.json",
+      "git_blob": "95370e821875882125cacb7d316719cd5f5e9fcd",
+      "origin": "SideDo original",
+      "license": "SideDo 原创，待独立发布审核。"
+    }
+  ]
+}

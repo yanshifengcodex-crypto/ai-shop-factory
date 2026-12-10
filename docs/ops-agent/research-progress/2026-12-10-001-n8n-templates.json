@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "id": "9f56f5631df8debf97ddc39c48335ce6",
+      "from": "archived",
+      "to": "queued",
+      "priority": 4,
+      "reason": "公开教程已覆盖模板筛选，下一步验证对应可交付文件。"
+    },
+    {
+      "id": "9f56f5631df8debf97ddc39c48335ce6",
+      "from": "queued",
+      "to": "reading",
+      "reason": "已打开 n8n 官方模板使用说明，并检查已归档工作流 JSON。"
+    },
+    {
+      "id": "9f56f5631df8debf97ddc39c48335ce6",
+      "from": "reading",
+      "to": "verifying",
+      "evidence": [
+        "https://docs.n8n.io/workflows/templates/",
+        "https://github.com/pushbuild/n8n-automation-templates/blob/d111aebbdb854a201e04b8dccd368df2639d38e6/zapier-to-n8n-starter/workflow.json"
+      ],
+      "reason": "原始模板含 webhook、配置、格式化、过滤及 HTTP 请求；实测前需用合成数据并检查出站请求。"
+    },
+    {
+      "id": "9f56f5631df8debf97ddc39c48335ce6",
+      "from": "verifying",
+      "to": "deferred",
+      "retry_on": "2026-12-11",
+      "reason": "7 文件 ZIP 已通过归档校验；模板运行和专项分发授权待用隔离 n8n 沙箱核验。"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+out_dir=${1:-sidedo-video-check}
+mkdir "$out_dir"
+ffmpeg -nostdin -v error -n \
+  -f lavfi -i 'testsrc2=size=1280x720:rate=30' \
+  -f lavfi -i 'sine=frequency=440:sample_rate=48000' \
+  -t 18 -c:v libx264 -preset fast -crf 16 -c:a aac "$out_dir/original.mp4"
+ffmpeg -nostdin -v error -n -i "$out_dir/original.mp4" \
+  -map 0:v:0 -map 0:a:0 -t 15 -vf 'scale=-2:720' \
+  -c:v libx264 -preset fast -crf 25 -c:a aac -movflags +faststart "$out_dir/sample.mp4"
+ffprobe -v error -show_entries stream=codec_name,codec_type,width,height:format=duration,size \
+  -of json "$out_dir/sample.mp4" > "$out_dir/report.json"
+ffmpeg -nostdin -v error -xerror -i "$out_dir/sample.mp4" -f null -
+cat "$out_dir/report.json"

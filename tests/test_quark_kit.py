@@ -25,3 +25,20 @@ class QuarkKitTests(unittest.TestCase):
                 self.assertEqual(run("verify",p/"download.zip")["state"],"readback-verified")
                 self.assertEqual(run("share")["state"],"share-created")
                 self.assertFalse(run("check-share")["attribution_verified"])
+
+
+class QuarkAuthorizationTests(unittest.TestCase):
+    def test_probe_never_exposes_account_data(self):
+        from drive_loop.quark_kit import authorization_status
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(authorization_status(folder)["state"], "missing-official-cli")
+            entry = Path(folder) / "scripts/quark-drive.cjs"
+            entry.parent.mkdir()
+            entry.touch()
+
+            def call(skill, args):
+                self.assertEqual(args, ["get-user-info"])
+                return {"account": "private"}
+
+            self.assertEqual(authorization_status(folder, call),
+                             {"state": "authorized", "directory_access_verified": False})

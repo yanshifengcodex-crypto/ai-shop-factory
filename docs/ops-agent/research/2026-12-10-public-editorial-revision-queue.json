@@ -1,0 +1,111 @@
+{
+  "day": "2026-12-10",
+  "inspected": 20,
+  "rows": [
+    {
+      "id": "1a721fc4-a952-449e-a400-7a8987aeadba",
+      "title": "FFmpeg 实操：用自己的视频制作15秒压缩样片（未实测）",
+      "revision_base": "7a9ef22abbd5745b1c75ab377d9f6486f43d633cba510177ff0ed5f4742b67bb",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文",
+      "draft": "docs/ops-agent/editorial-revisions/2026-12-10/1a721fc4-a952-449e-a400-7a8987aeadba-v1/revision.json"
+    },
+    {
+      "id": "2aaf2a9f-e2fe-4225-865a-341d0f6466b5",
+      "title": "【副业想法】帮内容创作者做视频规格转换和压缩",
+      "revision_base": "f3920a23f0056b7b9a13a3e0eac3574dd64636edb3977f3cbe2696b915525d27",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "34232ee3-b986-4a4c-9d3a-69f327f01a40",
+      "title": "【副业想法】把每周工作记录变成客户进度报告",
+      "revision_base": "e8f1ce14e046410677af8d98bf1eb73acc270dc533667bde8614f589f90fba1a",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "37d16284-6d33-4f47-be5a-a5a6300dd9dd",
+      "title": "【副业想法】为个人网站提供一次上线前质量检查",
+      "revision_base": "8764412ce471996288b3506efd2c0d138281e44837b77e22b7630238b6397ac3",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "4c401d22-aa0b-4f39-9e4f-9da88f0a32b9",
+      "title": "【副业想法】给小商家做一份可编辑的商品价格目录",
+      "revision_base": "894dd73aace2e8046e0d95b7775602a5dd37496bb2f2d2ef7506bb6de2d64138",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "4fea9d6c-123d-4496-8d8d-9662cc51021c",
+      "title": "【副业想法】给原创数字资料做版本校验和更新提醒",
+      "revision_base": "46cee4cfbc9028288826f33c2ce7459d7662b2452a0d91831c89d060d85223da",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "6fb417b8-51e7-4814-8c37-19cd6d1378b8",
+      "title": "【副业想法】把自有录音整理成可交付的字幕文件",
+      "revision_base": "a95802ec7772777b2acda3886903734b1d8ca614d15653e9f416043ddf9fbd8e",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "70c03f10-0254-4a36-82f5-a354bd792928",
+      "title": "【副业想法】为小商家整理重复商品数据和错误行",
+      "revision_base": "b3603a43eddd4fce1a083d821a191a7bb65f33e9bed922593c203214be62c0de",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "b538a3b4-2cca-4ce9-b4e4-a79275edbd8b",
+      "title": "【副业想法】做一份独立开发者公开作品集和交付说明",
+      "revision_base": "62272e04aaa0dab7896674098813583242f81e3dccc60aac45a91deff031117d",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "e82cc20c-5319-40aa-b6a6-24a7f7aef6a3",
+      "title": "【副业想法】用低成本原型验证一个预约记录工具",
+      "revision_base": "316c73b97edd22510e98ddf55f87f44a0ed338897a092201bdd7e7431a050d9f",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "f1a43fc0-a3a3-453b-81f8-c8d99dd233b7",
+      "title": "【副业想法】把公开招聘要求拆成个人技能差距表",
+      "revision_base": "7624f44bd5b8130e073acd22cbaec0c393fd97987c4a2c7235106e5e0a057fce",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "8b732769-15a0-42f1-8f77-84e0aaee5af4",
+      "title": "别让副业网站和定时任务悄悄停摆",
+      "revision_base": "841913fd0703cc7f908cf4153a275d1adb99fa1c97cb57ca06357154b155b39c",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    },
+    {
+      "id": "c6aaecef-3221-48af-89a1-c0cbb852c0ab",
+      "title": "用一张表复盘第一次副业试做",
+      "revision_base": "7641b76ea800903217cb5d1b096c63656f4756198d30302e01d55957e640b46e",
+      "revision_version": 0,
+      "state": "revision-required",
+      "reason": "公开详情只有摘要、行动和风险字段，缺少扩展正文"
+    }
+  ]
+}

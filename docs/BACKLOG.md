@@ -1,5 +1,7 @@
 # 剩余开发与验收任务（以此清单为准）
 
+> **2026-12-10 P0 后续** 从 [候选工作台](../.claude/skills/sidedo-daily-operator/references/knowledge-backlog-contract.md) 续跑，复核并发布 FFmpeg 修订，处理 13 条正文缺失，核验原每日任务的 Skill 加载和独立回执。详见 [接手验收](audit/SIDEDO_20261210_CODEX.md)。
+
 > **2026-12-10 V2.1 内容经营解耦**：用户确认优化。已实现两个精确原始清单批量研究API，GitHub独立直传同步工作流，运营端统一逐项快照批量审核及事务回执；现有D1数据和权限保留。安全凭据与实际生产直传需确认，不声称无人审核已实现。详见 docs/SIDEDO_CONTENT_PIPELINE_V21.md；新CI待验。
 
 

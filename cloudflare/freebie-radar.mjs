@@ -77,6 +77,14 @@ export async function radarStatus(db){
  return {source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''})};
 }
 
+// Asia/Shanghai day boundary and 08:17 target; throttle retries even on failure.
+export function radarDue(state,now=Math.floor(Date.now()/1000)){
+ if((state.attempt||0)>now-900)return false;
+ if(!state.synced)return true;
+ const shifted=now+8*3600,day=Math.floor(shifted/86400);
+ return shifted%86400>=8*3600+17*60&&Math.floor((state.synced+8*3600)/86400)<day;
+}
+
 // Only a completed snapshot replaces the previous set. Stable IDs preserve bookmarks.
 export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)){
  await init(db);

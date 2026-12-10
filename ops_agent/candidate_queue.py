@@ -2,7 +2,8 @@
 
 import argparse
 from collections import Counter
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -27,6 +28,7 @@ FLOW = {
 }
 EVIDENCE_REQUIRED = {"verifying", "pending-review", "approved", "stored", "published"}
 BACKLOG = {"archived", "queued", "reading", "verifying", "processing", "revision-required"}
+RECONCILIATION = {"pending-review", "approved", "stored"}
 BATCH_NAME = re.compile(r"(\d{4}-\d{2}-\d{2})-(\d{3})-[a-z0-9-]+\.json")
 
 
@@ -74,9 +76,9 @@ def load_queue(root):
     slots = set()
     for path in sorted((root / "research-progress").glob("*.json")):
         name = BATCH_NAME.fullmatch(path.name)
-        if not name or name.groups() in slots:
+        if not name or name.groups()[:2] in slots:
             raise ValueError(f"invalid or duplicate batch sequence: {path.name}")
-        slots.add(name.groups())
+        slots.add(name.groups()[:2])
         day = date.fromisoformat(name[1]).isoformat()
         batch = json.loads(path.read_bytes())
         if batch.get("schema_version") != 1 or not isinstance(batch.get("events"), list) or not batch["events"]:
@@ -130,6 +132,7 @@ def apply_event(row, event, day):
         row.pop("resume_state", None)
         row.pop("retry_on", None)
     row.update(state=target, reason=reason, priority=priority, last_processed=day)
+    row.setdefault("history", []).append({**event, "day": day})
     if target == "revision-required":
         row.pop("approved", None)
         row.pop("stored", None)
@@ -141,11 +144,42 @@ def apply_event(row, event, day):
         row["artifact"] = artifact
 
 
+def select_queue(rows, day, limit, category=None, states=BACKLOG):
+    eligible = [
+        row for row in rows
+        if not row["duplicate_of"]
+        and (row["state"] in states or (
+            row.get("resume_state") in states and row["retry_on"] <= day
+        ))
+        and (not category or category.casefold() in row["category"].casefold())
+    ]
+    return sorted(eligible, key=lambda row: (
+        row["state"] == "archived", -row["priority"], row["last_processed"] or "", row["id"]
+    ))[:limit]
+
+
+def funnel(discovered, rows):
+    canonical = [row for row in rows.values() if not row["duplicate_of"]]
+    counts = Counter(row["state"] for row in canonical)
+    reached = Counter(stage for row in canonical for stage in {
+        event["to"] for event in row.get("history", [])
+    })
+    reached["archived"] = len(canonical)
+    return {"discovered": discovered, "archived_ids": len(rows),
+            "repeated_ids": discovered - len(rows),
+            "exact_url_duplicates": len(rows) - len(canonical),
+            "states": {stage: counts[stage] for stage in FLOW},
+            "ever_reached": {stage: reached[stage] for stage in FLOW}}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("funnel")
+    plan = commands.add_parser("plan")
+    plan.add_argument("--day", type=date.fromisoformat)
+    plan.add_argument("--limit", type=int, default=60)
     pending = commands.add_parser("pending")
     pending.add_argument("--state", choices=tuple(FLOW), required=True)
     queue = commands.add_parser("queue")
@@ -158,10 +192,17 @@ def main():
     discovered, rows = load_queue(args.root)
     canonical = [row for row in rows.values() if not row["duplicate_of"]]
     if args.command == "funnel":
-        counts = Counter(row["state"] for row in canonical)
-        result = {"discovered": discovered, "archived_ids": len(rows),
-                  "exact_url_duplicates": len(rows) - len(canonical),
-                  "states": {stage: counts[stage] for stage in FLOW}}
+        result = funnel(discovered, rows)
+    elif args.command == "plan":
+        if not 1 <= args.limit <= 500:
+            parser.error("limit must be between 1 and 500")
+        day = (args.day or datetime.now(ZoneInfo("Asia/Shanghai")).date()).isoformat()
+        result = {
+            "day": day,
+            "funnel": funnel(discovered, rows),
+            "reconcile_first": select_queue(canonical, day, args.limit, states=RECONCILIATION),
+            "research": select_queue(canonical, day, args.limit),
+        }
     elif args.command == "pending":
         result = [row for row in canonical if row["state"] == args.state]
     elif args.command == "show":
@@ -171,15 +212,7 @@ def main():
     else:
         if not 1 <= args.limit <= 500:
             parser.error("limit must be between 1 and 500")
-        eligible = [
-            row for row in canonical
-            if (row["state"] in BACKLOG or (
-                row.get("retry_on") and row["retry_on"] <= args.day.isoformat()
-            )) and (not args.category or args.category.casefold() in row["category"].casefold())
-        ]
-        result = sorted(eligible, key=lambda row: (
-            row["state"] == "archived", -row["priority"], row["last_processed"] or "", row["id"]
-        ))[:args.limit]
+        result = select_queue(canonical, args.day.isoformat(), args.limit, args.category)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

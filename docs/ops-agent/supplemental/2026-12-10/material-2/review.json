@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "material-2",
+  "track": "material",
+  "manifest_sha256": "8e117f8ed2b3027768bbfbc267eb13e0bde0f391c3c68166a4fc8ca6bab4b58a",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "material",
+      "index": 0,
+      "item_sha256": "cff08b9630d69aa69835f91d1f514e7e16ba153a81431899ec5eb8b884136336",
+      "decision": "recommend-approve",
+      "note": "复跑指南内脚本并检查实际轨道及长度；逐项对照验收表，核对包中无软件二进制和第三方素材。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "unresolved": [],
+      "evidence": [
+        {
+          "url": "https://ffmpeg.org/ffmpeg.html",
+          "finding": "官方文档核对 -map、-t 与转码顺序。复跑原创命令，FFmpeg 9.0.2 输出 H.264 1280×720、AAC、15.000000 秒，4671365 字节，完整解码成功。字节数与 Linux 原记录不同，符合说明。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "resource_quality": {
+        "usable_example": true,
+        "task_specific": true,
+        "acceptance": true,
+        "rights_delivery": true
+      },
+      "editorial_assessment": {
+        "version": 1,
+        "dimensions": {
+          "research_depth": {
+            "score": 4,
+            "excerpt": "当前样例是横屏 1280×720",
+            "finding": "把官方轨道与时间选项转成可复跑的特定交付规格。"
+          },
+          "reader_value": {
+            "score": 4,
+            "excerpt": "输出目录必须尚不存在",
+            "finding": "隔离输出目录，读者可以重复做实验而无需覆盖自己的已有样片。"
+          },
+          "practicality": {
+            "score": 4,
+            "excerpt": "完整解码必须返回退出码 0",
+            "finding": "实际运行探测和完整解码，能区分文件存在与正确编码。"
+          },
+          "readability": {
+            "score": 3,
+            "excerpt": "行动表的实际值列填入本机数据",
+            "finding": "探测结果可以直接转抄到行动表，方便与重新导出的文件逐一比对。"
+          },
+          "expression": {
+            "score": 3,
+            "excerpt": "导出成功不能代替客户确认",
+            "finding": "区分机器可检结果和交付确认，保留额外的播放器检查路径。"
+          },
+          "evidence_delivery": {
+            "score": 4,
+            "excerpt": "包内没有第三方媒体或软件二进制",
+            "finding": "资料交付范围写清楚，文件、源码与客户素材无未经授权的混用。"
+          }
+        },
+        "improvement": "下一轮补充竖屏和无声素材的独立验收，然后记录目标播放器的兼容情况。"
+      }
+    },
+    {
+      "kind": "source",
+      "index": 0,
+      "item_sha256": "5c779889c4551e117346f581f8dc1858e74a3fa714f4202a47892f9451d95f29",
+      "decision": "hold",
+      "note": "仅登记官方文档链接，第三方本体继续待专项分发审核。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": false,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://ffmpeg.org/ffmpeg.html",
+          "finding": "官方文档核对 -map、-t 与转码顺序。复跑原创命令，FFmpeg 9.0.2 输出 H.264 1280×720、AAC、15.000000 秒，4671365 字节，完整解码成功。字节数与 Linux 原记录不同，符合说明。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "无第三方文件再分发审批"
+      ]
+    }
+  ]
+}

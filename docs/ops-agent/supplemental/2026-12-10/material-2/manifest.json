@@ -1,0 +1,94 @@
+{
+  "schema_version": 2,
+  "day": "2026-12-10",
+  "batch_id": "material-2",
+  "state": "review-required",
+  "published": false,
+  "sources": [
+    {
+      "title": "FFmpeg 官方命令文档",
+      "url": "https://ffmpeg.org/ffmpeg.html",
+      "kind": "tool",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "官方手册说明转码、流选择和输出时长。提供官方链接与原创脚本，包内不含文档原件、FFmpeg 二进制或第三方音视频。"
+    }
+  ],
+  "materials": [
+    {
+      "id": "402bb4ec-e2a5-426b-8ae1-cff02ab97135",
+      "kind": "original-kit",
+      "state": "review-required",
+      "published": false,
+      "sources": [
+        "https://ffmpeg.org/ffmpeg.html"
+      ],
+      "kit": {
+        "title": "视频交付验收包：生成并检查一段 15 秒 MP4 样片",
+        "summary": "给接视频规格转换或压缩单的个人和小团队。用生成的测试图与测试音练习一次本地验收。附可直接保存的 shell 脚本、真实探测结果、交付验收清单。",
+        "sections": [
+          {
+            "heading": "收到素材前先跑通交付规格",
+            "body": "先约定输出规格：当前样例是横屏 1280×720、H.264 视频、AAC 音频和 15 秒时长。用测试图与测试音练习，不需要登录平台或提交客户文件。电脑需要 FFmpeg、ffprobe 和带 libx264 的构建，脚本用 POSIX shell。"
+          },
+          {
+            "heading": "一次生成样片和 JSON 报告",
+            "body": "复制下列脚本，保存为 make-sample.sh。进入可写目录运行 sh make-sample.sh demo-video。输出目录必须尚不存在，避免覆盖。目录内包含合成原片 original.mp4、待验收样片 sample.mp4、机器可读的 report.json。\n\n#!/bin/sh\nset -eu\nout_dir=${1:-sidedo-video-check}\nmkdir \"$out_dir\"\nffmpeg -nostdin -v error -n \\\n  -f lavfi -i 'testsrc2=size=1280x720:rate=30' \\\n  -f lavfi -i 'sine=frequency=440:sample_rate=48000' \\\n  -t 18 -c:v libx264 -preset fast -crf 16 -c:a aac \"$out_dir/original.mp4\"\nffmpeg -nostdin -v error -n -i \"$out_dir/original.mp4\" \\\n  -map 0:v:0 -map 0:a:0 -t 15 -vf 'scale=-2:720' \\\n  -c:v libx264 -preset fast -crf 25 -c:a aac -movflags +faststart \"$out_dir/sample.mp4\"\nffprobe -v error -show_entries stream=codec_name,codec_type,width,height:format=duration,size \\\n  -of json \"$out_dir/sample.mp4\" > \"$out_dir/report.json\"\nffmpeg -nostdin -v error -xerror -i \"$out_dir/sample.mp4\" -f null -\ncat \"$out_dir/report.json\""
+          },
+          {
+            "heading": "核对本轮试跑的真实数据",
+            "body": "本次 FFmpeg 9.0.2 执行成功，report.json 中视频为 h264，宽度 1280、高度 720，音频为 aac，时长 15.000000 秒，样片为 4671365 字节。不同构建的输出体积会变动，请用本机实际结果验收。完整解码必须返回退出码 0，再用目标播放器检查音画同步。"
+          },
+          {
+            "heading": "填写验收记录再交付",
+            "body": "将行动表的实际值列填入本机数据，核对视频尺寸、编码、时长和播放器结果，再发送已授权的最终视频。客户发来的无声素材需先约定是否保留无音轨，脚本当前需要音轨。客户要求竖屏时先单独确认尺寸，随后用新目录复跑。导出成功不能代替客户确认。"
+          },
+          {
+            "heading": "收包后能拿到什么",
+            "body": "站内 ZIP 含 guide.md、actions.csv、manifest.json。把指南中的脚本另存后执行，再用行动表核对结果。包内没有第三方媒体或软件二进制，也不含生成后的测试视频。当前实测仅为合成样片，未验证客户原片、HDR、特殊旋转标记、商用编码许可或夸克分享。"
+          }
+        ],
+        "rows": [
+          [
+            "环境",
+            "确认 ffmpeg 与 ffprobe 均可运行",
+            "待填写",
+            "检查 libx264 编码器是否可用"
+          ],
+          [
+            "轨道",
+            "检查 sample.mp4 是否包含 h264 和 aac",
+            "待填写",
+            "ffprobe 报告的 streams"
+          ],
+          [
+            "尺寸",
+            "检查宽度 1280 和高度 720",
+            "待填写",
+            "仅适用横屏测试图样例"
+          ],
+          [
+            "时间",
+            "比对时长 15.000000 秒",
+            "待填写",
+            "输入不足 15 秒应停下"
+          ],
+          [
+            "解码",
+            "确认完整解码命令退出码为 0",
+            "待填写",
+            "目标播放器另验"
+          ],
+          [
+            "交付",
+            "确认播放器结果和经授权文件名",
+            "待填写",
+            "保留实际生成的 report.json"
+          ]
+        ],
+        "limitations": "适用于具备 FFmpeg 和 POSIX shell 的本地环境。样片只用于规格验收练习，客户素材、设备兼容和授权另行核验。"
+      }
+    }
+  ],
+  "collections": []
+}

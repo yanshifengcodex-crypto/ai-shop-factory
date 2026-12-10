@@ -105,3 +105,9 @@ V3.4 新资料与福利也执行深度知识挖掘与专业编辑合同中的六
 ## V3.9 跨日候选工作台
 
 每轮同步 `main` 后执行 `python -m ops_agent.candidate_queue funnel` 与 `python -m ops_agent.candidate_queue queue --day YYYY-MM-DD --limit 60`。支持 `--category` 缩小到当日主题。可使用 GitHub 读取分片与进度批次并重放同样的状态；缺执行工具时记录未校验。先继续中断、到期或待修订的候选，再消费新归档。初筛 30–60 条、深读 8–15 条是可调整目标，记录实际值及损耗原因。有明确价值才生产；先证明正文给用户的可用结果，再决定交付方式。历史优先级参考最近一次公网修订队列、真实用户反馈和可读回指标。进度批次须核对 ID、前态、实际证据和产物。独立审核决定、D1 入库回执和公网详情读回分别记录。见 [候选进度合同](references/knowledge-backlog-contract.md)。
+
+## V4.0 每日先消费库存和核对回执
+
+每轮从最新 main 读取本 Skill 和知识库存合同，优先运行 `python -m ops_agent.candidate_queue plan --limit 60`。无命令行时读取现有 SideDo autonomous skill agent 最新运行的 candidate-plan.json，并与最新 main 的 research-progress 批次核对；无产物权限时直接重放同一归档与进度。先处理 reconcile_first 中的待审核、待入库和待发布条目，再续做 research 中已有进展的条目，随后从归档按专题补足当轮容量。模型未配置时计划仍可生成，经营报告保留 model-unconfigured。现有 GitHub runner 的候选计划产物不代表现有 ChatGPT 任务已经加载或执行此 Skill。
+
+初筛约 30–60 项、深读 8–15 项是工作量目标，按证据和实际时间调整。每轮以不可变进度批次记录具体理由，先提交已完成的阶段再离开会话。无回执留在当前阶段；有明确失败原因与重试日期时记 deferred。独立审核发现问题时记 revision-required，附可直接执行的返工要求；下一轮先读审核意见再从 processing 继续。文章、福利和资料的公开读回分别核对完整正文、有效条件、文件版本和交付渠道，不以 HTTP 200 或标题命中确认成品。对资料检查实际文件和授权，对福利核对有效期及续费，对想法明确商业假设和停止条件。每日复盘仅使用具备来源和时间窗口的实际浏览、收藏、领取、下载、分享或归因；读不到数据时记录缺口。

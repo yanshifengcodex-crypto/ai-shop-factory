@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "reviewer_role": "independent-reviewer",
+  "decision": "recommend-approve",
+  "published": false,
+  "day": "2026-12-10",
+  "revision_sha256": "bc047245c7dba4b38e750e276a09cea3db59a60f165202f30fe58203379632c0",
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "editorial_quality": {
+    "title_match": true,
+    "reader_value": true,
+    "actionability": true,
+    "evidence_boundary": true,
+    "attachment_fit": true
+  },
+  "unresolved": [],
+  "note": "复读官方文档，单独提取并执行已归档脚本；对比探测报告和完整解码，记录版本差异及真实素材边界。",
+  "evidence": [
+    {
+      "url": "https://ffmpeg.org/ffmpeg.html",
+      "finding": "官方文档核对 -map、-t 与转码顺序。复跑原创命令，FFmpeg 9.0.2 输出 H.264 1280×720、AAC、15.000000 秒，4671365 字节，完整解码成功。字节数与 Linux 原记录不同，符合说明。",
+      "checked_day": "2026-12-10"
+    }
+  ],
+  "editorial_assessment": {
+    "version": 1,
+    "dimensions": {
+      "research_depth": {
+        "score": 4,
+        "excerpt": "确认本机具备 H.264 与 AAC 编码能力",
+        "finding": "明确指出客户素材前置验收，复跑两种编码和样片探测命令。"
+      },
+      "reader_value": {
+        "score": 4,
+        "excerpt": "使用一个尚不存在的输出目录",
+        "finding": "新目录保护原始文件和已有结果，直接给小工作室可复现路径。"
+      },
+      "practicality": {
+        "score": 4,
+        "excerpt": "原片至少 15 秒",
+        "finding": "固定时长操作与探测结果可对应，避免给不足时长素材作错误承诺。"
+      },
+      "readability": {
+        "score": 3,
+        "excerpt": "当前滤镜固定高度 720",
+        "finding": "横竖屏约束邻近配置说明，读者能决定是否使用当前固定高度。"
+      },
+      "expression": {
+        "score": 3,
+        "excerpt": "每次只调整一个编码参数",
+        "finding": "压缩调整给出单变量方法，便于判定体积和清晰度之间的取舍。"
+      },
+      "evidence_delivery": {
+        "score": 4,
+        "excerpt": "脚本未覆盖 HDR、旋转元数据",
+        "finding": "复核中区分合成样片和客户场景，提供明确的未测范围和授权边界。"
+      }
+    },
+    "improvement": "下一轮补充竖屏和无声素材的独立验收，然后记录目标播放器的兼容情况。"
+  }
+}

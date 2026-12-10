@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from ops_agent.candidate_queue import ROOT, load_queue
+from ops_agent.candidate_queue import ROOT, funnel, load_queue, select_queue
 from ops_agent.knowledge_backlog import build
 
 
@@ -43,6 +43,12 @@ class CandidateQueueTests(unittest.TestCase):
             self.assertEqual((row["state"], row["priority"], row["last_processed"]),
                              ("verifying", 4, "2026-12-10"))
             self.assertNotIn("retry_on", row)
+            self.assertEqual(row["history"][-1]["day"], "2026-12-10")
+            self.assertEqual(funnel(1, {key: row})["ever_reached"]["deferred"], 1)
+            (batches / "2026-12-10-001-conflict.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "duplicate batch sequence"):
+                load_queue(root)
+            (batches / "2026-12-10-001-conflict.json").unlink()
             record("2026-12-11", ("reading", "deferred", {"retry_on": "2026-12-12"}))
             with self.assertRaisesRegex(ValueError, "state conflict"):
                 load_queue(root)
@@ -67,3 +73,11 @@ class CandidateQueueTests(unittest.TestCase):
         advance("stored", "guide-v2")
         advance("published", "guide-v2")
         self.assertEqual(row["state"], "published")
+
+    def test_overdue_retry_returns_to_review_reconciliation(self):
+        row = {"id": "a", "state": "deferred", "resume_state": "pending-review",
+               "retry_on": "2026-12-11", "duplicate_of": None, "priority": 3,
+               "category": "media", "last_processed": "2026-12-10"}
+        self.assertEqual(select_queue([row], "2026-12-11", 30), [])
+        self.assertEqual(select_queue([row], "2026-12-10", 30, states={"pending-review"}), [])
+        self.assertEqual(select_queue([row], "2026-12-11", 30, states={"pending-review"}), [row])

@@ -6,6 +6,8 @@ on:
   push:
     paths:
       - 'ops_agent/agent_runtime.py'
+      - 'ops_agent/candidate_queue.py'
+      - '.claude/skills/sidedo-daily-operator/**'
       - 'tests/test_agent_runtime.py'
       - '.github/workflows/sidedo-autonomous-agent.yml'
 permissions:
@@ -24,6 +26,10 @@ jobs:
           python-version: '3.12'
       - name: Test bounded model-directed skill execution
         run: python -m unittest discover -s tests -p test_agent_runtime.py -v
+      - name: Prepare the current cross-day operating queue
+        run: |
+          mkdir -p agent-output
+          python -m ops_agent.candidate_queue plan --limit 60 > agent-output/candidate-plan.json
       - name: Daily agent (only scheduled or manual; explicit model opt-in)
         if: github.event_name != 'push'
         env:
@@ -39,7 +45,7 @@ jobs:
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
         run: python -m ops_agent.agent_runtime --output agent-output --sync
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name != 'push'
+        if: always()
         with:
           name: sidedo-agent-run-${{ github.run_id }}
           path: agent-output/

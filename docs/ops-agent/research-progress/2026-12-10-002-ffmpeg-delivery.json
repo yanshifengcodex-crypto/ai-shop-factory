@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "from": "archived",
+      "to": "queued",
+      "priority": 4,
+      "reason": "媒体分类中的 FFmpeg 索引可追到官方手册，适合补齐站内缺失的转码验收正文。"
+    },
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "from": "queued",
+      "to": "reading",
+      "reason": "已打开资源目录及其链接指向的 FFmpeg 原站。",
+      "evidence": [
+        "https://github.com/transitive-bullshit/awesome-ffmpeg",
+        "https://ffmpeg.org/ffmpeg.html"
+      ]
+    },
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "from": "reading",
+      "to": "verifying",
+      "reason": "核对官方流选择、转码和输出时长，明确合成与实际客户素材边界。",
+      "evidence": [
+        "https://ffmpeg.org/ffmpeg.html"
+      ]
+    },
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "from": "verifying",
+      "to": "processing",
+      "reason": "用 FFmpeg 9.0.2 生成合成输入、完整解码并验证 H.264、AAC 和 15 秒输出。",
+      "evidence": [
+        "https://ffmpeg.org/ffmpeg.html"
+      ]
+    },
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "from": "processing",
+      "to": "pending-review",
+      "reason": "原创指南、可运行脚本与验收表形成站内资料清单。",
+      "evidence": [
+        "https://ffmpeg.org/ffmpeg.html"
+      ],
+      "artifact": "docs/ops-agent/supplemental/2026-12-10/material-2/manifest.json#402bb4ec-e2a5-426b-8ae1-cff02ab97135"
+    },
+    {
+      "id": "18dbd5b4953117a2b7d3a85db3798d67",
+      "from": "pending-review",
+      "to": "approved",
+      "reason": "按原字节复核稿件，核对复跑产物和内容、来源及授权，并单独记录审核。",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/supplemental/2026-12-10/material-2/review.json"
+      ],
+      "artifact": "docs/ops-agent/supplemental/2026-12-10/material-2/manifest.json#402bb4ec-e2a5-426b-8ae1-cff02ab97135"
+    }
+  ]
+}

@@ -1794,3 +1794,22 @@ for (const batch of ['material-1','material-2']) test(`supplemental kit ${batch}
   console.log('REAL KIT ISOLATED DELIVERY '+JSON.stringify({id:m.id,version:1,formats:['md','csv','zip'],zip_bytes:zip.length,zip_sha256:sha,isolated:true,production_customer:false,external_drive:false}));
  }finally{DB.close()}
 });
+
+test('public source links route serves the reviewed directory without a database',async()=>{
+ const expected=readFileSync(new URL('./public/source-links.html',import.meta.url),'utf8');
+ const archive=JSON.parse(readFileSync(new URL('../docs/ops-agent/source-link-releases/2026-12-10.json',import.meta.url),'utf8'));
+ const env={ASSETS:{fetch(req){
+  assert.equal(new URL(req.url).pathname,'/source-links.html');
+  return new Response(expected,{headers:{'Content-Type':'text/html'}});
+ }}};
+ const res=await worker.fetch(new Request(url+'/source-links'),env);
+ assert.equal(res.status,200);
+ const body=await res.text();
+ const ids=[...body.matchAll(/data-source-id="([a-f0-9]{32})"/g)].map(match=>match[1]);
+ assert.equal(ids.length,archive.selected_count);
+ assert.equal(new Set(ids).size,ids.length);
+ assert.deepEqual(new Set(ids),new Set(archive.included.map(row=>row.id)));
+ assert.ok(archive.included.every(row=>row.status>=200&&row.status<300));
+ assert.match(body,/CC BY-SA 3\.0/);
+ assert.match(body,/CC0 1\.0/);
+});

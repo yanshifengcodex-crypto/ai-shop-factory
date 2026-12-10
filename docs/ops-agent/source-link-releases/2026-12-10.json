@@ -1,0 +1,554 @@
+{
+  "day": "2026-12-10",
+  "path": "/source-links",
+  "selected_count": 32,
+  "checked_count": 42,
+  "licenses": {
+    "mezod/awesome-indie": "CC BY-SA 3.0",
+    "happysnaker/chinese-independent-developer": "CC0 1.0"
+  },
+  "included": [
+    {
+      "id": "497ea6c9c814aead85831b9baa77042d",
+      "title": "HackerNews",
+      "category": "Communities",
+      "url": "https://news.ycombinator.com/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 52
+      },
+      "status": 200,
+      "effective": "https://news.ycombinator.com/",
+      "probe_ok": true
+    },
+    {
+      "id": "e92281abfbce9f39d70a8fb96c62449b",
+      "title": "FounderCafe",
+      "category": "Communities",
+      "url": "https://www.foundercafe.com/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 60
+      },
+      "status": 200,
+      "effective": "https://www.foundercafe.com/",
+      "probe_ok": true
+    },
+    {
+      "id": "6f72aefa4dc4b240a8a785eb8c58a993",
+      "title": "Nugget.one",
+      "category": "Communities",
+      "url": "https://nugget.one/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 64
+      },
+      "status": 200,
+      "effective": "https://nugget.one/ideas",
+      "probe_ok": true
+    },
+    {
+      "id": "95604a072c2481b40b4eadf2d1651c1a",
+      "title": "Bootstrappers.io",
+      "category": "Newsletters",
+      "url": "https://bootstrappers.io/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 89
+      },
+      "status": 200,
+      "effective": "https://bootstrappers.io/",
+      "probe_ok": true
+    },
+    {
+      "id": "9d8644b4100f76ed89a47988b552f4f8",
+      "title": "Indie",
+      "category": "Newsletters",
+      "url": "https://justinjackson.ca/indie/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 97
+      },
+      "status": 200,
+      "effective": "https://justinjackson.ca/indie/",
+      "probe_ok": true
+    },
+    {
+      "id": "c88df520e68154e0e520d7acbf1e50b6",
+      "title": "Hackerpreneur",
+      "category": "Newsletters",
+      "url": "https://hackerpreneur.co/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 105
+      },
+      "status": 200,
+      "effective": "https://hackerpreneur.co/",
+      "probe_ok": true
+    },
+    {
+      "id": "0e31953071f1e8f1237851a0bf0fc67e",
+      "title": "NomadList",
+      "category": "Case Studies",
+      "url": "https://levels.io/product-hunt-hacker-news-number-one/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 291
+      },
+      "status": 200,
+      "effective": "https://levels.io/product-hunt-hacker-news-number-one/",
+      "probe_ok": true
+    },
+    {
+      "id": "0d81e3a3d897ee0ed271bd0146ea0e46",
+      "title": "Bugmuncher",
+      "category": "Case Studies",
+      "url": "https://www.bugmuncher.com/blog/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 295
+      },
+      "status": 200,
+      "effective": "https://www.bugmuncher.com/blog/",
+      "probe_ok": true
+    },
+    {
+      "id": "a19ba361783ffbc04455d8fa50c7edd1",
+      "title": "Basecamp",
+      "category": "Case Studies",
+      "url": "https://basecamp.com/bootstrapped",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 299
+      },
+      "status": 200,
+      "effective": "https://basecamp.com/bootstrapped",
+      "probe_ok": true
+    },
+    {
+      "id": "75360f3980c355d67186361c2bbeb3ac",
+      "title": "Baremetrics",
+      "category": "Case Studies",
+      "url": "https://baremetrics.com/blog",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 303
+      },
+      "status": 200,
+      "effective": "https://baremetrics.com/blog",
+      "probe_ok": true
+    },
+    {
+      "id": "d7afdb344439e065b2468cc6cf71135c",
+      "title": "Carrd.co",
+      "category": "Case Studies",
+      "url": "https://themakingof.carrd.co/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 307
+      },
+      "status": 200,
+      "effective": "https://themakingof.carrd.co/",
+      "probe_ok": true
+    },
+    {
+      "id": "5c0ef397b6ea9f9b8443c3529ab9280a",
+      "title": "CandyJapan",
+      "category": "Case Studies",
+      "url": "https://www.candyjapan.com/behind-the-scenes",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 311
+      },
+      "status": 200,
+      "effective": "https://www.candyjapan.com/behind-the-scenes",
+      "probe_ok": true
+    },
+    {
+      "id": "9e48c469906f0c9fc2d549bf053f6d94",
+      "title": "Awesome Self Funded",
+      "category": "Case Studies",
+      "url": "https://github.com/awesome-self-funded/awesome-self-funded",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 315
+      },
+      "status": 200,
+      "effective": "https://github.com/awesome-self-funded/awesome-self-funded",
+      "probe_ok": true
+    },
+    {
+      "id": "b8ae5bbfee7c35b4c2aa6b71adc35a1c",
+      "title": "Building Micro-SaaS Businesses",
+      "category": "Books",
+      "url": "https://tylertringas.com/micro-saas-ebook/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 358
+      },
+      "status": 200,
+      "effective": "https://tylertringas.com/micro-saas-ebook/",
+      "probe_ok": true
+    },
+    {
+      "id": "87124788b3cee0b74fe04ee0a4f9468e",
+      "title": "Getting Real",
+      "category": "Books",
+      "url": "https://gettingreal.37signals.com/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 360
+      },
+      "status": 200,
+      "effective": "https://basecamp.com/gettingreal",
+      "probe_ok": true
+    },
+    {
+      "id": "a61a98462db90ee3edae6fe0c1f8c52d",
+      "title": "MAKE",
+      "category": "Books",
+      "url": "https://makebook.io/",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 361
+      },
+      "status": 200,
+      "effective": "https://readmake.com/",
+      "probe_ok": true
+    },
+    {
+      "id": "b293ba3eea5227419612bfda6844dd39",
+      "title": "Rework",
+      "category": "Books",
+      "url": "https://37signals.com/rework",
+      "source": {
+        "repo": "mezod/awesome-indie",
+        "revision": "de8dab3f6668fab08a169d8904e3fca447c56f1d",
+        "path": "README.md",
+        "line": 362
+      },
+      "status": 200,
+      "effective": "https://basecamp.com/books",
+      "probe_ok": true
+    },
+    {
+      "id": "8b60091ea2df4904763bbd015856b259",
+      "title": "LobeChat",
+      "category": "SaaS / 工具类",
+      "url": "https://github.com/lobehub/lobe-chat",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 38
+      },
+      "status": 200,
+      "effective": "https://github.com/lobehub/lobehub",
+      "probe_ok": true
+    },
+    {
+      "id": "beb6e13e9cf8da27d5d4328330d7d0b7",
+      "title": "ChatGPT-Next-Web",
+      "category": "SaaS / 工具类",
+      "url": "https://github.com/Yidadaa/ChatGPT-Next-Web",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 39
+      },
+      "status": 200,
+      "effective": "https://github.com/ChatGPTNextWeb/NextChat",
+      "probe_ok": true
+    },
+    {
+      "id": "3d74dc7b7bbfebcf7e5b23753f75ae4a",
+      "title": "AFFiNE",
+      "category": "开源项目变现",
+      "url": "https://github.com/toeverything/AFFiNE",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 45
+      },
+      "status": 200,
+      "effective": "https://github.com/toeverything/AFFiNE",
+      "probe_ok": true
+    },
+    {
+      "id": "8fcc2caae1ba6e5cba1ca1ba0768710c",
+      "title": "NocoDB",
+      "category": "开源项目变现",
+      "url": "https://github.com/nocodb/nocodb",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 46
+      },
+      "status": 200,
+      "effective": "https://github.com/nocodb/nocodb",
+      "probe_ok": true
+    },
+    {
+      "id": "154a3350feffc33ab7f61c2af9d09187",
+      "title": "Appwrite",
+      "category": "开源项目变现",
+      "url": "https://github.com/appwrite/appwrite",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 47
+      },
+      "status": 200,
+      "effective": "https://github.com/appwrite/appwrite",
+      "probe_ok": true
+    },
+    {
+      "id": "b8d3d7bf1c151744caef0c44838265d6",
+      "title": "ChatGPT-Shortcut",
+      "category": "AI / ChatGPT 工具",
+      "url": "https://github.com/rockbenben/ChatGPT-Shortcut",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 53
+      },
+      "status": 200,
+      "effective": "https://github.com/rockbenben/ChatGPT-Shortcut",
+      "probe_ok": true
+    },
+    {
+      "id": "f88697d5adf353ed4f5e767989a6562e",
+      "title": "OpenAI Translator",
+      "category": "AI / ChatGPT 工具",
+      "url": "https://github.com/openai-translator/openai-translator",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 54
+      },
+      "status": 200,
+      "effective": "https://github.com/nextai-translator/nextai-translator",
+      "probe_ok": true
+    },
+    {
+      "id": "4ffe29ad07fab5d49a46b1b82320ed7e",
+      "title": "ChatBox",
+      "category": "AI / ChatGPT 工具",
+      "url": "https://github.com/Bin-Huang/chatbox",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 55
+      },
+      "status": 200,
+      "effective": "https://github.com/chatboxai/chatbox",
+      "probe_ok": true
+    },
+    {
+      "id": "021b4efed3bfa0ef4c937691b4281217",
+      "title": "沉浸式翻译",
+      "category": "浏览器插件",
+      "url": "https://immersivetranslate.com/",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 61
+      },
+      "status": 200,
+      "effective": "https://immersivetranslate.com/en/",
+      "probe_ok": true
+    },
+    {
+      "id": "087977f909ba80f44efc230218ca5f36",
+      "title": "划词翻译",
+      "category": "浏览器插件",
+      "url": "https://hcfy.app/",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 62
+      },
+      "status": 200,
+      "effective": "https://www.hcfy.ai/",
+      "probe_ok": true
+    },
+    {
+      "id": "3f1346971305e75cc4d3ab0663decc52",
+      "title": "Vue Vben Admin",
+      "category": "模板 / 主题",
+      "url": "https://github.com/vbenjs/vue-vben-admin",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 68
+      },
+      "status": 200,
+      "effective": "https://github.com/vbenjs/vue-vben-admin",
+      "probe_ok": true
+    },
+    {
+      "id": "e8c0c16dc8ffa6a77250dec1c7048c92",
+      "title": "Ant Design Pro",
+      "category": "模板 / 主题",
+      "url": "https://github.com/ant-design/ant-design-pro",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 69
+      },
+      "status": 200,
+      "effective": "https://github.com/ant-design/ant-design-pro",
+      "probe_ok": true
+    },
+    {
+      "id": "5636c9a5db52e2a10314817170c4bd21",
+      "title": "V2EX",
+      "category": "社区 / 资讯",
+      "url": "https://v2ex.com/",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 73
+      },
+      "status": 200,
+      "effective": "https://v2ex.com/",
+      "probe_ok": true
+    },
+    {
+      "id": "e4ea75ce307a92270480bcd27e61da14",
+      "title": "电鸭社区",
+      "category": "社区 / 资讯",
+      "url": "https://eleduck.com/",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 74
+      },
+      "status": 200,
+      "effective": "https://eleduck.com/",
+      "probe_ok": true
+    },
+    {
+      "id": "72da826e5bd279749a24a27a998da74b",
+      "title": "W2Solo",
+      "category": "社区 / 资讯",
+      "url": "https://w2solo.com/",
+      "source": {
+        "repo": "happysnaker/chinese-independent-developer",
+        "revision": "b6beab90df297b0d3ca82474dd437e5e32ac0ce0",
+        "path": "README.md",
+        "line": 76
+      },
+      "status": 200,
+      "effective": "https://w2solo.com/",
+      "probe_ok": true
+    }
+  ],
+  "held": [
+    {
+      "id": "a6e0cd7a10e2f079bcc970b0a51f824d",
+      "title": "MegaMaker Club",
+      "http_status": 404,
+      "reason": "目标未取得可用的 HTTP 成功回执"
+    },
+    {
+      "id": "355b9d5080e35f7eeace51ec422387d8",
+      "title": "Makerlog",
+      "http_status": 200,
+      "reason": "重定向目标与原条目不匹配或链接需进一步核实"
+    },
+    {
+      "id": "860939dec0c21770f4c7e94f7d696c20",
+      "title": "Aussie Founders",
+      "http_status": 0,
+      "reason": "目标未取得可用的 HTTP 成功回执"
+    },
+    {
+      "id": "b88f93933483916636c0758562416589",
+      "title": "Bootstrap Money",
+      "http_status": 200,
+      "reason": "重定向目标与原条目不匹配或链接需进一步核实"
+    },
+    {
+      "id": "885d8c196757b97921f884949ec47422",
+      "title": "Start Small, Stay Small",
+      "http_status": 503,
+      "reason": "目标未取得可用的 HTTP 成功回执"
+    },
+    {
+      "id": "ea4c387ea9bc9dbee18e439738ddc7bf",
+      "title": "Just Fucking Ship",
+      "http_status": 200,
+      "reason": "重定向目标与原条目不匹配或链接需进一步核实"
+    },
+    {
+      "id": "bb9483d508060ac533f8c5c75d6a217d",
+      "title": "Marketing for Developers",
+      "http_status": 0,
+      "reason": "目标未取得可用的 HTTP 成功回执"
+    },
+    {
+      "id": "9ecafd06b744bbcddb0d58eec1759abd",
+      "title": "Technical Blogging (2nd Edition)",
+      "http_status": 200,
+      "reason": "重定向目标与原条目不匹配或链接需进一步核实"
+    },
+    {
+      "id": "8109f9e02e37cf50975d76a967b0e820",
+      "title": "WeweOpen",
+      "http_status": 404,
+      "reason": "目标未取得可用的 HTTP 成功回执"
+    },
+    {
+      "id": "e72246241b3693b70c2f716cc8abb18a",
+      "title": "Indie Hackers",
+      "http_status": 403,
+      "reason": "目标未取得可用的 HTTP 成功回执"
+    }
+  ]
+}

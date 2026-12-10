@@ -36,7 +36,7 @@ with sync_playwright() as p:
             assert h.get('public_experience_revision') == 3, h
             assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_RADAR:
-                assert h.get('radar_benefits_revision', 0) >= 5 and h.get('radar_benefits_enabled') is True, h
+                assert h.get('radar_benefits_revision', 0) >= 6 and h.get('radar_benefits_enabled') is True, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
@@ -151,6 +151,10 @@ with sync_playwright() as p:
         assert all(x > 0 for x in counts) and counts == sorted(counts,reverse=True)
         assert ranked['total'] >= len(counts)
         record('Freebie Radar real-click popularity ranking (zero traffic allowed)')
+        saved_sample = benefits['items'][-1]['id']
+        lookup = req.get('/api/benefits?ids='+saved_sample).json()
+        assert [x['id'] for x in lookup['items']] == [saved_sample] and lookup['unavailable'] == []
+        record('Cross-page guest favorite lookup')
     benefit_items = benefits['items']
     goods_items = cat['goods']
     skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}
@@ -372,6 +376,14 @@ with sync_playwright() as p:
                         expect(page.locator('#benefitRankNote')).to_be_visible(timeout=12000)
                         page.locator('#benefitSort').select_option('')
                         expect(page.locator('#benefitList .benefit-detail-link').first).to_be_visible(timeout=12000)
+                        page.evaluate("(id)=>localStorage.setItem('sf-benefits-saved',JSON.stringify([id]))",saved_sample)
+                        page.goto(BASE+'/benefits?view=saved',wait_until='domcontentloaded',timeout=18000)
+                        expect(page.locator('#benefitList .benefit-detail-link')).to_have_count(1,timeout=12000)
+                        expect(page.locator('#benefitList .benefit-detail-link')).to_have_attribute('href','/benefits?item='+saved_sample)
+                        expect(page.locator('#benefitMore')).to_be_hidden()
+                        page.evaluate("localStorage.removeItem('sf-benefits-saved')")
+                        page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
+                        expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
                 elif path=='/insights':
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
                 else:

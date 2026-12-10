@@ -43,18 +43,26 @@ export async function readRadarCatalog(fetcher=fetch,now=Math.floor(Date.now()/1
  let fetched=0;
  for(let page=0;page<MAX_PAGES;page++){
   const offset=page*PAGE_SIZE;
-  const response=await fetcher(upstreamUrl(offset),{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
-  if(!response.ok)throw Error('upstream-http-'+response.status);
-  const text=await response.text();
-  if(text.length>MAX_BYTES)throw Error('upstream-page-too-large');
-  const data=JSON.parse(text);
+  let response,text,data;
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),12000);
+  try{
+   response=await fetcher(upstreamUrl(offset),{headers:{Accept:'application/json'},redirect:'manual',signal:controller.signal});
+   if(!response.ok)throw Error('upstream-http-'+response.status);
+   text=await response.text();
+  }catch(error){
+   if(/^upstream-http-\d{3}$/.test(error?.message))throw error;
+   throw Error(controller.signal.aborted?'upstream-timeout':'upstream-network-failed');
+  }finally{clearTimeout(timer)}
+  if(new TextEncoder().encode(text).byteLength>MAX_BYTES)throw Error('upstream-page-too-large');
+  try{data=JSON.parse(text)}catch{throw Error('upstream-invalid-json')}
   if(!Number.isSafeInteger(data.total)||data.total<0||data.offset!==offset||data.limit!==PAGE_SIZE||
    !Array.isArray(data.items)||data.items.length>PAGE_SIZE||(!data.items.length&&offset<data.total))throw Error('upstream-pagination-invalid');
   total=data.total;
   for(const item of data.items){
    if(seen.has(item?.id))continue;
    seen.add(item?.id);
-   const row=await convertRadarItem(item,now);
+   let row;try{row=await convertRadarItem(item,now)}catch{throw Error('upstream-item-conversion-failed')}
    if(row)rows.push(row);
   }
   fetched+=data.items.length;
@@ -93,9 +101,12 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
  await init(db);
  const lock=await q(db,"INSERT INTO sf_radar_sync VALUES(1,?,0,0,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=?",now,now-900).run();
  if(!lock.meta.changes)return {state:'busy'};
+ let stage='read';
  try{
   const {rows,total,fetched}=await readRadarCatalog(fetcher,now);
+  stage='schema';
   await initBenefits(db);
+  stage='prepare';
   const tasks=[];
   if(fetched>=total)tasks.push(q(db,'UPDATE sf_benefits SET active=0 WHERE source=?',RADAR_ORIGIN));
   for(let i=0;i<rows.length;i+=100){
@@ -108,10 +119,12 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
      claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+100))));
   }
   tasks.push(q(db,"UPDATE sf_radar_sync SET synced=?,reported=?,fetched=?,imported=?,error='' WHERE id=1",now,total,fetched,rows.length));
+  stage='write';
   await db.batch(tasks);
   return {state:'synced',reported:total,fetched,imported:rows.length};
  }catch(error){
-  const reason=/^upstream-[a-z0-9-]+$/.test(error?.message)?error.message:'radar-sync-failed';
+  const reason=/^upstream-[a-z0-9-]+$/.test(error?.message)?error.message:'radar-'+stage+'-failed';
+  console.warn('Freebie Radar sync failure',reason,String(error?.name||'Error').slice(0,80));
   await q(db,'UPDATE sf_radar_sync SET error=? WHERE id=1',reason).run();
   return {state:'failed',reason};
  }

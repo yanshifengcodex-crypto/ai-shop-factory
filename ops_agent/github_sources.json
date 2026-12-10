@@ -14,7 +14,13 @@
         "AI技术赚钱思路分享",
         "AI自媒体赚钱思路分享"
       ],
-      "cadence": "weekly"
+      "cadence": "weekly",
+      "depth_profile": {
+        "chapter_dirs": [
+          "程序员的副业赚钱宝典",
+          "创业者早期的烦恼树洞"
+        ]
+      }
     },
     {
       "repo": "mezod/awesome-indie",
@@ -96,7 +102,13 @@
         "Quick Start",
         "Resources"
       ],
-      "cadence": "daily"
+      "cadence": "daily",
+      "depth_profile": {
+        "node_manifests": [
+          "packages/nodes-base/package.json",
+          "packages/@n8n/nodes-langchain/package.json"
+        ]
+      }
     },
     {
       "repo": "lukasz-madon/awesome-remote-job",

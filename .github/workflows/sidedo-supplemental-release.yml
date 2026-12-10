@@ -1,0 +1,36 @@
+name: SideDo supplemental editorial release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/ops-agent/supplemental/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sidedo-supplemental-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_review*.py' -v
+      - run: python -m pip install playwright==1.51.0
+      - name: Ingest exact supplemental archive, apply review, verify public readback
+        env:
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+          SHOP_INDEPENDENT_REVIEW_TOKEN: ${{ secrets.SHOP_INDEPENDENT_REVIEW_TOKEN }}
+        run: python -m ops_agent.review_supplement --output supplemental-evidence/receipts.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supplemental-release-evidence
+          path: supplemental-evidence/
+          retention-days: 30
+          if-no-files-found: warn

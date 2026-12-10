@@ -45,10 +45,10 @@ class CandidateQueueTests(unittest.TestCase):
             self.assertNotIn("retry_on", row)
             self.assertEqual(row["history"][-1]["day"], "2026-12-10")
             self.assertEqual(funnel(1, {key: row})["ever_reached"]["deferred"], 1)
-            (batches / "2026-12-10-001-conflict.json").write_text("{}")
+            (batches / "2026-12-10-001-z-conflict.json").write_text("{}")
             with self.assertRaisesRegex(ValueError, "duplicate batch sequence"):
                 load_queue(root)
-            (batches / "2026-12-10-001-conflict.json").unlink()
+            (batches / "2026-12-10-001-z-conflict.json").unlink()
             record("2026-12-11", ("reading", "deferred", {"retry_on": "2026-12-12"}))
             with self.assertRaisesRegex(ValueError, "state conflict"):
                 load_queue(root)

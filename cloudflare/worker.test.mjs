@@ -1847,3 +1847,16 @@ test('Freebie Radar synchronizes complete public pages and preserves a good snap
   assert.equal(after.items[0].id,id);
  }finally{DB.close()}
 });
+
+
+test('Freebie Radar daily gate uses Beijing date and retries failures without duplicate same-day sync',async()=>{
+ const {radarDue}=await import('./freebie-radar.mjs');
+ const ts=s=>Date.parse(s)/1000;
+ const prev=ts('2026-12-10T00:17:00Z'),next=ts('2026-12-11T00:17:00Z');
+ assert.equal(radarDue({synced:prev,attempt:prev},next-1),false);
+ assert.equal(radarDue({synced:prev,attempt:prev},next),true);
+ assert.equal(radarDue({synced:prev,attempt:next},next+899),false);
+ assert.equal(radarDue({synced:prev,attempt:next},next+900),true);
+ assert.equal(radarDue({synced:next,attempt:next},next+3600),false);
+ assert.equal(radarDue({synced:0,attempt:0},next),true);
+});

@@ -1562,6 +1562,8 @@ test('OIDC draft-only identity verifies signature and exact immutable repository
  async function sign(patch={},header={}){const h=b64(JSON.stringify({alg:'RS256',kid:'ci-key',...header})),p=b64(JSON.stringify({...base,...patch})),sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(h+'.'+p));return h+'.'+p+'.'+b64(sig)}
  const req=token=>new Request(url+'/api/research/inbox',{headers:{Authorization:'Bearer '+token}});
  const good=await sign();assert.equal(await contentOIDC(req(good),fake,now),true);
+ const stages=[];assert.equal(await contentOIDC(req(good),async()=>{throw Error('network')},now,x=>stages.push(x)),false);assert.deepEqual(stages,['jwks-error']);
+ let reads=0;const rotating=async()=>Response.json({keys:++reads===1?[]:[{...jwk,x5c:['ignored-metadata']}]});assert.equal(await contentOIDC(req(good),rotating,now),true);assert.equal(reads,2);
  for(const patch of [{aud:'wrong'},{repository_id:'1'},{repository_owner_id:'2'},{ref:'refs/heads/other'},{workflow_ref:'wrong'},{event_name:'pull_request'},{runner_environment:'self-hosted'},{exp:now},{iat:now+500}])assert.equal(await contentOIDC(req(await sign(patch)),fake,now),false);
  assert.equal(await contentOIDC(req(await sign({}, {alg:'none'})),fake,now),false);
  const parts=good.split('.');parts[2]=b64('not a signature');assert.equal(await contentOIDC(req(parts.join('.')),fake,now),false);

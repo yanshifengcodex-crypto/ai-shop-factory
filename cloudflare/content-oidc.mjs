@@ -8,28 +8,38 @@ const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.
 const decode=s=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes(s)));
 const integer=v=>Number.isSafeInteger(v);
 let cached=null;
-async function keys(fetcher,now){
- if(cached&&cached.fetcher===fetcher&&cached.until>now)return cached.keys;
- const r=await fetcher(ISSUER+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(6000),headers:{Accept:'application/json'}});
+async function keys(fetcher,now,refresh=false){
+ if(!refresh&&cached&&cached.fetcher===fetcher&&cached.until>now)return cached.keys;
+ const r=await fetcher(ISSUER+'/.well-known/jwks',{redirect:'error',signal:AbortSignal.timeout(6000),headers:{Accept:'application/json','User-Agent':'SideDo-content-oidc/2.4'}});
  if(!r.ok||Number(r.headers.get('Content-Length')||0)>65536)throw Error('issuer unavailable');
  const body=await r.text();if(body.length>65536)throw Error('issuer response too large');
  const j=JSON.parse(body);if(!Array.isArray(j.keys)||j.keys.length>40)throw Error('issuer keys invalid');
  cached={fetcher,until:now+300,keys:j.keys};return j.keys;
 }
-export async function contentOIDC(req,fetcher=fetch,now=Math.floor(Date.now()/1000)){
+export async function contentOIDC(req,fetcher=fetch,now=Math.floor(Date.now()/1000),diagnose=()=>{}){
+ let stage='parse';
+ const fail=code=>{diagnose(code);return false};
  try{
   const auth=req.headers.get('Authorization')||'';
-  if(!auth.startsWith('Bearer ')||auth.length>8192)return false;
+  if(!auth.startsWith('Bearer ')||auth.length>8192)return fail('missing-or-size');
   const parts=auth.slice(7).split('.');
-  if(parts.length!==3||parts.some(x=>!x||!/^[A-Za-z0-9_-]+$/.test(x)))return false;
+  if(parts.length!==3||parts.some(x=>!x||!/^[A-Za-z0-9_-]+$/.test(x)))return fail('format');
   const [h,p,s]=parts,header=decode(h),claims=decode(p);
-  if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||header.kid.length>200||header.crit||header.jku||header.jwk||header.x5u)return false;
-  if(claims.iss!==ISSUER||claims.aud!==AUDIENCE||claims.repository!==REPO||claims.repository_id!=='1485292968'||claims.repository_owner_id!=='362168734'||claims.ref!=='refs/heads/main'||claims.workflow_ref!==WORKFLOW||claims.runner_environment!=='github-hosted'||!['push','schedule','workflow_dispatch'].includes(claims.event_name))return false;
-  if(!integer(claims.iat)||!integer(claims.nbf)||!integer(claims.exp)||claims.iat>now+30||claims.nbf>now+30||claims.exp<=now||claims.exp<=claims.iat||claims.exp-claims.iat>600||claims.iat<now-600)return false;
-  if(typeof claims.jti!=='string'||!claims.jti||typeof claims.sub!=='string'||!claims.sub)return false;
-  const matches=(await keys(fetcher,now)).filter(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
-  if(matches.length!==1)return false;
-  const key=await crypto.subtle.importKey('jwk',matches[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
-  return await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(s),new TextEncoder().encode(h+'.'+p));
- }catch{return false}
+  if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||header.kid.length>200||header.crit||header.jku||header.jwk||header.x5u)return fail('header');
+  if(claims.iss!==ISSUER||claims.aud!==AUDIENCE||claims.repository!==REPO||claims.repository_id!=='1485292968'||claims.repository_owner_id!=='362168734'||claims.ref!=='refs/heads/main'||claims.workflow_ref!==WORKFLOW||claims.runner_environment!=='github-hosted'||!['push','schedule','workflow_dispatch'].includes(claims.event_name))return fail('claims');
+  if(!integer(claims.iat)||!integer(claims.nbf)||!integer(claims.exp)||claims.iat>now+30||claims.nbf>now+30||claims.exp<=now||claims.exp<=claims.iat||claims.exp-claims.iat>600||claims.iat<now-600)return fail('lifetime');
+  if(typeof claims.jti!=='string'||!claims.jti||typeof claims.sub!=='string'||!claims.sub)return fail('subject');
+  stage='jwks';
+  const matching=rows=>rows.filter(k=>k.kid===header.kid&&k.kty==='RSA'&&(!k.alg||k.alg==='RS256')&&(!k.use||k.use==='sig'));
+  let matches=matching(await keys(fetcher,now));
+  if(!matches.length)matches=matching(await keys(fetcher,now,true));
+  if(matches.length!==1)return fail('key-not-found');
+  stage='key-import';
+  // Import only the RSA public parameters; issuer certificate metadata is not needed by WebCrypto.
+  const {n,e}=matches[0];
+  const key=await crypto.subtle.importKey('jwk',{kty:'RSA',n,e,alg:'RS256',ext:true,key_ops:['verify']},{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+  stage='signature';
+  const ok=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(s),new TextEncoder().encode(h+'.'+p));
+  return ok||fail('signature-invalid');
+ }catch{return fail(stage+'-error')}
 }

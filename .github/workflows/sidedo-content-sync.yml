@@ -6,6 +6,8 @@ on:
       - 'docs/ops-agent/inbox/**'
       - 'docs/ops-agent/material-inbox/**'
       - 'ops_agent/content_sync.py'
+      - 'cloudflare/content-oidc.mjs'
+      - 'cloudflare/research-ingest.mjs'
       - 'tests/test_content_sync.py'
       - '.github/workflows/sidedo-content-sync.yml'
   schedule:
@@ -13,13 +15,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: sidedo-direct-content-sync
   cancel-in-progress: false
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

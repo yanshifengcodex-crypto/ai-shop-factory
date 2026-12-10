@@ -26,7 +26,7 @@ export async function researchBody(req){const d=JSON.parse(await readResearchRaw
 // The existing importers perform validation, deduplication and database readback; no approval capability.
 export async function ingestResearchManifest(db,req,track,json,now=Date.now()){
  const raw=await readResearchRaw(req,65536),pack=JSON.parse(raw),day=pack?.day;
- if(typeof day!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)||!materialRecoveryDays(now).includes(day)||track==='editorial'&&!materialRecoveryDays(now).slice(0,2).includes(day))return json({error:'日期超出允许同步范围'},400);
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!materialRecoveryDays(now).includes(day)||track==='editorial'&&!materialRecoveryDays(now).slice(0,2).includes(day))return json({error:'日期超出允许同步范围'},400);
  const r=track==='editorial'?await importInbox(db,day,raw,now):await importMaterialInbox(db,day,raw,now);
  const ok=['stored-draft','no-qualified-content'].includes(r.state),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');
  const counts=Object.fromEntries((track==='editorial'?['editorial','benefits','materials','skipped']:['sources','materials','awaiting_files','skipped']).filter(k=>Number.isInteger(r[k])).map(k=>[k,r[k]]));

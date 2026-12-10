@@ -1,7 +1,7 @@
 // Operator-only exact-snapshot batch review. No research token or public write capability.
 import {initEditorial,validateEditorial} from './editorial.mjs';
 import {initGoods,validateKit} from './goods.mjs';
-import {adminBenefits,validateBenefit} from './benefits.mjs';
+import {adminBenefits,validateBenefit,publicBenefits} from './benefits.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const types=['editorial','material','benefit'];
 const noop=(v,status=200)=>Response.json(v,{status});
@@ -12,6 +12,7 @@ const validId=(kind,id)=>typeof id==='string'&&(kind==='benefit'?/^[a-z0-9][a-z0
 const materialGuard="NOT EXISTS(SELECT 1 FROM sf_goods_pdf WHERE gid=sf_goods.id AND version=sf_goods.version) AND NOT EXISTS(SELECT 1 FROM sf_goods_drive WHERE gid=sf_goods.id AND version=sf_goods.version)";
 async function init(db){
  await initEditorial(db);await initGoods(db);
+ await publicBenefits(db,noop);
  await adminBenefits(db,'/api/admin/benefits/drafts','GET',null,noop);
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_content_review_receipts(id TEXT PRIMARY KEY,kind TEXT NOT NULL,item_id TEXT NOT NULL,snapshot TEXT NOT NULL,note TEXT NOT NULL,checks TEXT NOT NULL,public_id TEXT NOT NULL,reviewed INTEGER NOT NULL,UNIQUE(kind,item_id,snapshot))").run();
 }

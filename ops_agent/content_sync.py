@@ -3,17 +3,37 @@ import argparse
 import hashlib
 import json
 import os
+import time
 from pathlib import Path
 from datetime import datetime,timedelta
 from zoneinfo import ZoneInfo
 from urllib.request import Request,build_opener
+from urllib.parse import urlsplit,urlunsplit,parse_qsl,urlencode
 from urllib.error import HTTPError
 from drive_loop.sync import NoRedirect
 
 ORIGIN="https://ai-shop-factory.yanshifengcodex.workers.dev"
 TRACKS={"editorial":("inbox","/api/research/inbox",("editorial","benefits","materials")),"material":("material-inbox","/api/research/material-inbox",("sources","materials","awaiting_files"))}
 
+AUDIENCE=ORIGIN+"/api/research/content-sync"
+
+def oidc_token():
+    raw=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL","")
+    credential=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN","")
+    if not raw or not credential:return ""
+    u=urlsplit(raw)
+    if u.scheme!="https" or not u.hostname or u.username or u.password or u.fragment:raise ValueError("invalid runtime identity endpoint")
+    query=[(k,v) for k,v in parse_qsl(u.query) if k!="audience"]+[("audience",AUDIENCE)]
+    req=Request(urlunsplit((u.scheme,u.netloc,u.path,urlencode(query),"")),headers={"Authorization":"Bearer "+credential})
+    with build_opener(NoRedirect()).open(req,timeout=20) as r:
+        obj=json.loads(r.read(16384))
+    token=obj.get("value","")
+    if not isinstance(token,str) or not 32<=len(token)<=8185 or token.count(".")!=2:raise ValueError("invalid runtime token")
+    return token
+
 def send(token,track,raw):
+    token=token or oidc_token()
+    if not token:raise RuntimeError('identity unavailable')
     _,endpoint,_=TRACKS[track]
     req=Request(ORIGIN+endpoint,data=raw,method="POST",headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
     try:
@@ -25,7 +45,7 @@ def send(token,track,raw):
         # Never log credential, response body, or request headers.
         raise RuntimeError("HTTP "+str(exc.code)) from None
 
-def sync(root,token,days,request=send):
+def sync(root,token,days,request=send,allow_oidc=False):
     records=[]
     for day in days:
         for track,(folder,_,fields) in TRACKS.items():
@@ -33,7 +53,7 @@ def sync(root,token,days,request=send):
             if not path.is_file():continue
             row={"day":day,"track":track,"state":"blocked-unconfigured"}
             try:
-                if not 32<=len(token)<=256:
+                if not 32<=len(token)<=256 and not allow_oidc:
                     records.append(row);continue
                 if path.stat().st_size>65536:raise ValueError("manifest too large")
                 raw=path.read_bytes();pack=json.loads(raw)
@@ -55,7 +75,17 @@ def main():
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
     today=datetime.now(ZoneInfo("Asia/Shanghai")).date()
-    rows=sync(a.root,os.environ.get("SHOP_RESEARCH_TOKEN",""),[(today-timedelta(days=i)).isoformat() for i in range(2)])
+    token=os.environ.get("SHOP_RESEARCH_TOKEN","")
+    allow_oidc=bool(os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL") and os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+    # Fresh GitHub-signed identity is acquired per request; only retry rejected/unavailable
+    # transport, not content conflicts. Deployment can lag behind the workflow.
+    def retry(token,track,raw):
+        for i in range(6):
+            try:return send(token,track,raw)
+            except (RuntimeError,OSError) as exc:
+                if i==5 or isinstance(exc,RuntimeError) and str(exc) not in ("HTTP 401","HTTP 503","HTTP 502","HTTP 504"):raise
+                time.sleep(10)
+    rows=sync(a.root,token,[(today-timedelta(days=i)).isoformat() for i in range(2)],retry,allow_oidc)
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps({"records":rows,"published":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"records":rows,"published":False},ensure_ascii=False))

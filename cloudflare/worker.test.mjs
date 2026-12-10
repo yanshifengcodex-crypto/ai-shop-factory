@@ -1550,3 +1550,21 @@ test('direct content manifests import without publishing; exact snapshot operato
   assert.equal((await (await approve({confirm:true,items})).json()).published,0);
  }finally{DB.close()}
 });
+
+import {contentOIDC,AUDIENCE} from './content-oidc.mjs';
+test('OIDC draft-only identity verifies signature and exact immutable repository/workflow claims',async()=>{
+ const now=1796865000;
+ const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
+ const jwk=await crypto.subtle.exportKey('jwk',pair.publicKey);jwk.kid='ci-key';jwk.alg='RS256';
+ const fake=async url=>{assert.equal(url,'https://token.actions.githubusercontent.com/.well-known/jwks');return Response.json({keys:[jwk]})};
+ const base={iss:'https://token.actions.githubusercontent.com',aud:AUDIENCE,repository:'yanshifengcodex-crypto/ai-shop-factory',repository_id:'1485292968',repository_owner_id:'362168734',ref:'refs/heads/main',workflow_ref:'yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-content-sync.yml@refs/heads/main',runner_environment:'github-hosted',event_name:'push',iat:now,nbf:now,exp:now+300,jti:'test-jti',sub:'test-sub'};
+ const b64=x=>Buffer.from(x).toString('base64url');
+ async function sign(patch={},header={}){const h=b64(JSON.stringify({alg:'RS256',kid:'ci-key',...header})),p=b64(JSON.stringify({...base,...patch})),sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(h+'.'+p));return h+'.'+p+'.'+b64(sig)}
+ const req=token=>new Request(url+'/api/research/inbox',{headers:{Authorization:'Bearer '+token}});
+ const good=await sign();assert.equal(await contentOIDC(req(good),fake,now),true);
+ for(const patch of [{aud:'wrong'},{repository_id:'1'},{repository_owner_id:'2'},{ref:'refs/heads/other'},{workflow_ref:'wrong'},{event_name:'pull_request'},{runner_environment:'self-hosted'},{exp:now},{iat:now+500}])assert.equal(await contentOIDC(req(await sign(patch)),fake,now),false);
+ assert.equal(await contentOIDC(req(await sign({}, {alg:'none'})),fake,now),false);
+ const parts=good.split('.');parts[2]=b64('not a signature');assert.equal(await contentOIDC(req(parts.join('.')),fake,now),false);
+ const DB=openDB(':memory:');
+ try{const env={DB,SHOP_PASSWORD:secret,SHOP_CONTENT_OIDC:'1'};for(const path of ['/api/research/feedback','/api/research/material-draft','/api/admin/content/review'])assert.equal((await worker.fetch(new Request(url+path,{method:'POST',headers:{Authorization:'Bearer '+good,'Content-Type':'application/json',Origin:url},body:'{}'}),env)).status,401)}finally{DB.close()}
+});

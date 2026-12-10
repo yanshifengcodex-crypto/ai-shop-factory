@@ -174,6 +174,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--require-direct",action="store_true",help="Fail if any manifest lacks direct API evidence, even if recovery succeeded")
     p.add_argument("--transport",choices=["urllib","playwright"],default="urllib")
     a=p.parse_args()
     today=datetime.now(ZoneInfo("Asia/Shanghai")).date()
@@ -193,6 +194,9 @@ def main():
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps({"records":rows,"published":False},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"records":rows,"published":False},ensure_ascii=False))
+    if a.require_direct and (not rows or any(r.get("evidence_path")!="direct-api" for r in rows)):
+        print("Direct API acceptance FAILED; recovery is not direct transport evidence",flush=True)
+        return 1
     return int(any(r["state"] not in ("stored-draft","no-qualified-content") for r in rows))
 
 if __name__=="__main__":raise SystemExit(main())

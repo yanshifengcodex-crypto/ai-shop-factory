@@ -6,6 +6,7 @@ on:
       - 'docs/ops-agent/inbox/**'
       - 'docs/ops-agent/material-inbox/**'
       - 'ops_agent/content_sync.py'
+      - 'cloudflare/worker.mjs'
       - 'cloudflare/content-oidc.mjs'
       - 'cloudflare/research-ingest.mjs'
       - 'tests/test_content_sync.py'
@@ -34,7 +35,7 @@ jobs:
       - name: Sync exact manifests to private D1 draft queue
         env:
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
-        run: python -m ops_agent.content_sync --transport playwright --output content-sync-evidence/receipts.json
+        run: python -m ops_agent.content_sync --transport playwright --require-direct --output content-sync-evidence/receipts.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

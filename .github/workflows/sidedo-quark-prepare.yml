@@ -1,0 +1,33 @@
+name: SideDo Quark original kit preparation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'drive_loop/quark_kit.py'
+      - 'drive_loop/prepare_kit.mjs'
+      - 'tests/test_quark_kit.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_quark_kit.py' -v
+      - name: Prepare actual approved published original kit
+        run: |
+          python -m ops_agent.independent_review docs/ops-agent/supplemental/2026-12-10/material-1/manifest.json docs/ops-agent/supplemental/2026-12-10/material-1/review.json material
+          python -m drive_loop.quark_kit prepare --manifest docs/ops-agent/supplemental/2026-12-10/material-1/manifest.json --review docs/ops-agent/supplemental/2026-12-10/material-1/review.json --id 6bc26cf4-5a71-4b5c-9568-74416b44e78f --folder quark-ready
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quark-ready-original-kit
+          path: quark-ready/
+          retention-days: 7

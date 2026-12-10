@@ -1669,3 +1669,12 @@ test('general editorial quality supports four categories and rejects incomplete 
   assert.throws(()=>validateEditorialQuality({category,detail},{editorial_quality:{...review.editorial_quality,title_match:false}}));
  }
 });
+
+test('production quality cutoff protects new daily and supplemental editorial archives, not history or empty days',async()=>{
+ const {enforceEditorialQualityVersion}=await import('./skill-inbox.mjs');
+ const old={editorial:[{title:'old'}]};
+ assert.doesNotThrow(()=>enforceEditorialQualityVersion(old,'2026-12-10',true));
+ assert.throws(()=>enforceEditorialQualityVersion(old,'2026-12-11',true));
+ assert.doesNotThrow(()=>enforceEditorialQualityVersion({...old,content_quality_version:2},'2026-12-11',true));
+ assert.doesNotThrow(()=>enforceEditorialQualityVersion({editorial:[]},'2026-12-11',true));
+});

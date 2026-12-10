@@ -329,6 +329,25 @@ with sync_playwright() as p:
                 if width==390:
                     page.screenshot(path=str(DEST/(path.strip('/') or 'home'))+'.png',timeout=8000)
             if width==390:
+                # Discover real rich articles from the catalog instead of hardcoding one article.
+                rich_checked=0
+                for article in published_editorial[:30]:
+                    response=page.request.get(BASE+'/api/editorial/detail/'+article['id'])
+                    assert response.ok, ('editorial detail endpoint',response.status)
+                    payload=response.json()
+                    if not payload.get('detail'):continue
+                    page.goto(BASE+'/insights?article=edition-'+article['id'],wait_until='domcontentloaded')
+                    card=page.locator('#edition-'+article['id'])
+                    expect(card).to_be_visible(timeout=12000)
+                    for section in payload['detail']['sections']:
+                        expect(card.locator('.sf-reading-section h3').get_by_text(section['heading'],exact=True)).to_be_visible(timeout=12000)
+                    expect(card.locator('.sf-reading-section p').first).to_contain_text(payload['detail']['sections'][0]['body'][:30])
+                    for attachment in payload['attachments']:
+                        expect(card.locator('.sf-reading-file a[href="/p/'+attachment['id']+'"]')).to_be_visible()
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    rich_checked+=1
+                    if rich_checked>=4:break
+                report['rich_editorial_browser_checked']=rich_checked
                 page.goto(BASE+'/',wait_until='domcontentloaded')
                 page.locator('#duoyuHello').click()
                 expect(page.locator('#duoyuMessage')).to_contain_text('我是多鱼')

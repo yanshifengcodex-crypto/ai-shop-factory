@@ -23,6 +23,9 @@ async function hash(s){return Array.from(new Uint8Array(await crypto.subtle.dige
 async function editorialId(x){const h=await hash(x.source+'\n'+x.title);return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-8'+h.slice(17,20)+'-'+h.slice(20,32)}
 function noSecrets(v){return !/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i.test(JSON.stringify(v))}
 function safeLink(v){const u=new URL(v);if(u.protocol!=='https:'||u.username||u.password||u.port||!u.hostname.includes('.')||/\/(?:invite|referral|refer|affiliate|ref|r)(?:\/|$)/i.test(u.pathname)||[...u.searchParams.keys()].some(k=>/token|secret|password|signature|api.?key|credential|auth|referral|affiliate|invite|promo|^ref$|^aff$|^via$|^coupon$/i.test(k)))throw Error('unsafe-link');return u.href}
+export function enforceEditorialQualityVersion(pack,day,enabled){
+ if(enabled&&day>='2026-12-11'&&Array.isArray(pack?.editorial)&&pack.editorial.length&&pack.content_quality_version!==2)throw Error('content-quality-version-required');
+}
 export function validateInbox(d,day,now=Date.now()){
  if(!d||d.schema_version!==1||d.day!==day||d.state!=='review-required'||d.published!==false||!noSecrets(d)||!Array.isArray(d.editorial)||d.editorial.length>15||!Array.isArray(d.benefits)||d.benefits.length>5||!(d.material===null||typeof d.material==='object'&&d.material!==null))throw Error('invalid-manifest');
  const editorial=d.editorial.map(x=>{
@@ -123,7 +126,7 @@ export async function pullSkillInbox(db,env,now=Date.now(),fetcher=fetch){
   try{
    const res=await fetchEditorial(day,fetcher);
    const raw=await bounded(res);
-   if(raw!==null){runs.push(await importInbox(db,day,raw,now));continue}
+   if(raw!==null){try{enforceEditorialQualityVersion(JSON.parse(raw),day,env.SHOP_CONTENT_QUALITY_V2==='1')}catch{runs.push({day,state:'content-quality-required'});continue}runs.push(await importInbox(db,day,raw,now));continue}
    await q(db,"INSERT INTO sf_skill_inbox_runs VALUES(?,'','missing',?,0,0,0,0) ON CONFLICT(day) DO UPDATE SET state=excluded.state,checked=excluded.checked WHERE sf_skill_inbox_runs.state IN ('missing','source-unavailable')",day,Math.floor(now/1000)).run();
    runs.push({day,state:'missing'});
   }catch{

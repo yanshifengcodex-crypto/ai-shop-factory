@@ -68,3 +68,5 @@
 .sf-reading-file a,.sf-read-more{font-weight:700;color:#0064d2}
 .sf-reading-file p{font-size:14px;margin:6px 0}
 @media(max-width:650px){.sf-reading-section p{font-size:15px}.sf-reading-card{padding:22px}}
+
+.sf-editorial-title{color:inherit!important;text-decoration:none;font-size:inherit!important;font-weight:inherit!important}.sf-editorial-title:hover{text-decoration:underline;text-underline-offset:4px}

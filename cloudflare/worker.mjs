@@ -156,7 +156,7 @@ export default {async fetch(req,env){
    try{
     if(file&&req.method==='PUT'){const target=new URL('/api/admin/library/file/'+file[1],req.url);return await adminLibrary(new Request(target,req),env,json,researchBody)}
     if(req.method!=='POST')return json({error:'仅支持研究入库'},405);
-    if(path==='/api/research/inbox'||path==='/api/research/material-inbox')return await ingestResearchManifest(env.DB,req,path.endsWith('/material-inbox')?'material':'editorial',json);
+    if(path==='/api/research/inbox'||path==='/api/research/material-inbox')return await ingestResearchManifest(env.DB,req,path.endsWith('/material-inbox')?'material':'editorial',json,Date.now(),env.SHOP_CONTENT_QUALITY_V2==='1');
     return await ingestResearch(env.DB,path,await researchBody(req),json);
    }catch{return json({error:'研究同步失败'},400)}
   }

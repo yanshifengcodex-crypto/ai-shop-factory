@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "day": "2026-12-10",
+  "batch_id": "material-1",
+  "state": "review-required",
+  "published": false,
+  "sources": [
+    {
+      "title": "Pro Git 官方在线教材：Git 基础与分支",
+      "url": "https://git-scm.com/book/en/v2",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "已阅读官方目录、Git 基础和分支章节入口；官方声明教材使用 CC BY-NC-SA 3.0，本站只提供链接和原创练习，不转载原书。"
+    }
+  ],
+  "materials": [
+    {
+      "id": "6bc26cf4-5a71-4b5c-9568-74416b44e78f",
+      "kind": "original-kit",
+      "state": "review-required",
+      "published": false,
+      "sources": [
+        "https://git-scm.com/book/en/v2"
+      ],
+      "kit": {
+        "title": "副业稿件修改不覆盖原稿：Git 分支交付实操包",
+        "summary": "给需要反复修改文案、网站说明或文本交付物的人：用一个本地 Git 仓库保留原稿和修改稿，先对比、确认再合并。附可复制命令、已实际运行的虚构样例和独立验收行动表，不依赖付费云服务。",
+        "sections": [
+          {
+            "heading": "为什么用分支而不是最终版2",
+            "body": "客户要求改一份文案时，直接覆盖原稿很难解释到底改了哪些地方。Git 的分支可以将修改记录与已确认版本分开。本练习仅针对文本文件和本地仓库，不要求注册 GitHub，也不上传客户数据。\n\n准备已安装 Git（支持 git switch）的电脑，在全新空目录内练习。先运行 git --version 确认工具可用。不要在已有真实项目目录或共享分支执行样例。"
+          },
+          {
+            "heading": "创建只包含一行文本的原稿",
+            "body": "以下命令使用 Bash 或兼容终端。新建空目录进入后运行：\n\ngit init -b main\ngit config user.name 'Local example'\ngit config user.email 'example@example.invalid'\nprintf 'Title: Demo\\n' > brief.txt\ngit add brief.txt\ngit commit -m 'base'\n\n配置只写入当前仓库；虚构身份用于练习，不是公开作者声明。原稿现在有独立提交。运行 git status，确认工作区没有未提交修改。"
+          },
+          {
+            "heading": "创建修改分支，逐行核对差异",
+            "body": "执行 git switch -c draft，再用 printf 'Title: Demo revised\\n' > brief.txt 改写练习文件。运行 git add brief.txt 和 git commit -m 'revise'。\n\n现在运行 git diff main..draft -- brief.txt。两行关键结果应为 -Title: Demo 和 +Title: Demo revised。执行 git switch main 后查看 brief.txt，仍然是 Title: Demo。它说明本地分支修改没有覆盖 main 中的已确认原稿。"
+          },
+          {
+            "heading": "确认后合并：实际实验记录",
+            "body": "本次已在临时本地仓库实际运行上述命令，并执行 git merge --ff-only draft。合并前 main 文件为 Title: Demo；合并后为 Title: Demo revised。git log -2 --format=%s 输出先 revise 再 base；git status --porcelain 无输出，表示本次样例工作区干净。\n\n若无法快进合并，不强行覆盖；先检查双方提交及差异，确认业务修改取舍。若未获客户确认，保留 draft 分支即可。"
+          },
+          {
+            "heading": "交付给客户时保留什么",
+            "body": "给每次修改单独记录：原稿提交 SHA、修改提交 SHA、差异说明、客户确认状态、最终交付版本。运行 git rev-parse HEAD 获取当前真实提交标识，不能抄示例值。\n\nGit 记录不是客户同意的证明，验收确认应另行留存。对外只分享有权交付的文件与差异说明，不默认发送整个 .git 目录；历史记录也可能含有已删除的敏感内容。"
+          },
+          {
+            "heading": "常见失败与进一步学习",
+            "body": "git switch 不支持时先查当前 Git 版本，选择适合版本的官方方法。提交提示身份缺失，检查本仓库配置；工作区有未保存修改时先停止并查明，不直接执行清理或强制重置。复杂冲突及多人协作超出本次范围。\n\nGit 官方 Pro Git 教材可免费在线阅读，基础与分支章节适合继续练习。教材为非商业共享许可，本包仅提供官方链接和原创实验，不把教材原件作为商业网盘附件。"
+          }
+        ],
+        "rows": [
+          [
+            "准备",
+            "在全新空目录检查 Git 版本",
+            "待执行",
+            "不使用真实客户目录"
+          ],
+          [
+            "原稿",
+            "创建 main 并提交 brief.txt",
+            "待执行",
+            "原始内容 Title: Demo"
+          ],
+          [
+            "修改",
+            "创建 draft 并提交修改",
+            "待执行",
+            "不覆盖 main"
+          ],
+          [
+            "对比",
+            "查看 main..draft 差异",
+            "待执行",
+            "记录实际差异"
+          ],
+          [
+            "确认",
+            "确认修改范围再快进合并",
+            "待执行",
+            "冲突停止，不强制覆盖"
+          ],
+          [
+            "交付",
+            "记录提交 SHA 和实际验收",
+            "待执行",
+            "不默认发送 .git 目录"
+          ]
+        ],
+        "limitations": "真实验证仅为本地 Bash 临时仓库及虚构文本样例，不含客户文件、不代表订单或收益。未实际验证 Windows PowerShell、多人冲突、云端仓库及网盘；第三方教材仅官方链接，原件不得擅自商业再分发。"
+      }
+    }
+  ],
+  "collections": []
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "material-1",
+  "track": "material",
+  "manifest_sha256": "02153c8c351080e207b73c902f47a297e9ed7b55ac97aaabc3af057b85fe7bcb",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "decision": "recommend-approve",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "unresolved": [],
+      "kind": "material",
+      "index": 0,
+      "item_sha256": "f549c44070db8ba9945f48870f5e26726a034fb64a27125fba8479baccada0db",
+      "note": "核对官方教材目录和许可；原创本地实验实际执行，差异、合并及工作区结果一致；不包含第三方原件。",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/book/en/v2",
+          "finding": "官方列出 Git 基础、提交记录、分支与合并及非商业共享许可；原创命令在临时仓库验证成功。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "resource_quality": {
+        "usable_example": true,
+        "task_specific": true,
+        "acceptance": true,
+        "rights_delivery": true
+      },
+      "editorial_assessment": {
+        "version": 1,
+        "dimensions": {
+          "research_depth": {
+            "score": 4,
+            "excerpt": "Git 的分支可以将修改记录与已确认版本分开",
+            "finding": "从官方教材目录定位版本控制知识，原创实验验证了分支隔离和合并，不以索引作为成品。"
+          },
+          "reader_value": {
+            "score": 4,
+            "excerpt": "直接覆盖原稿很难解释到底改了哪些地方",
+            "finding": "直接解决稿件返工与交付版本混乱的问题，并把客户确认与技术记录明确区分。"
+          },
+          "practicality": {
+            "score": 4,
+            "excerpt": "git status --porcelain 无输出",
+            "finding": "本地执行并核对原稿、差异、合并结果及状态，提供可复现命令与实际验收值。"
+          },
+          "readability": {
+            "score": 3,
+            "excerpt": "两行关键结果应为 -Title: Demo",
+            "finding": "操作依次按准备、提交、分支、验收、交付展开，短段清楚，但命令行仍需初学者熟悉。"
+          },
+          "expression": {
+            "score": 3,
+            "excerpt": "Git 记录不是客户同意的证明",
+            "finding": "用实际交付取舍说明工具边界，语言简明；还可在后续补上独立的图形化客户端练习。"
+          },
+          "evidence_delivery": {
+            "score": 4,
+            "excerpt": "本包仅提供官方链接和原创实验",
+            "finding": "来源授权明确为非商业共享，资料仅包含原创样例与行动表，未虚构网盘或成交。"
+          }
+        },
+        "improvement": "增加冲突分支的独立实测与图形化客户端例子，后续取得合法文件交付授权再验证网盘。"
+      }
+    },
+    {
+      "kind": "source",
+      "index": 0,
+      "item_sha256": "99ec5260ac2e8c2b3c6eb286ed404b05abd0bf0c57ecf4f410471166e6041cc8",
+      "decision": "hold",
+      "note": "来源只登记合法公开入口；不提升权利状态或自动分发。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": false,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://git-scm.com/book/en/v2",
+          "finding": "官方标明教材 CC BY-NC-SA 3.0；只做链接登记，不授权商业再分发。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "unresolved": [
+        "第三方原件商业再分发未授权"
+      ]
+    }
+  ]
+}

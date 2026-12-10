@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "benefit-1",
+  "track": "editorial",
+  "manifest_sha256": "336c1bf0e9ec5aff11b9dfe3401720873ba1df051b7909334e732ae66d9e182a",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "decision": "recommend-approve",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "unresolved": [],
+      "kind": "benefit",
+      "index": 0,
+      "item_sha256": "bd9e1886266c149e57d18e6b3372a6213a2c1f51a54c1e9ae7f3f93defa783fd",
+      "note": "核对官方免费阅读说明、中文目录及许可；仅公开阅读，无促销、绑卡、续费或推广链接，不替用户下载或注册。",
+      "evidence": [
+        {
+          "url": "https://git-scm.com/learn",
+          "finding": "官方学习页明确 Pro Git 可免费在线阅读。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://git-scm.com/book/en/v2",
+          "finding": "官方书籍目录标注非商业共享许可，并提供简体中文入口。",
+          "checked_day": "2026-12-10"
+        },
+        {
+          "url": "https://git-scm.com/book/zh/v2/",
+          "finding": "已读取官方简体中文目录，直接可访问，书籍许可清楚；不代表任何云服务免费。",
+          "checked_day": "2026-12-10"
+        }
+      ],
+      "resource_quality": {
+        "eligibility": true,
+        "claim_steps": true,
+        "billing": true,
+        "expiry_region": true,
+        "official_entry": true
+      },
+      "editorial_assessment": {
+        "version": 1,
+        "dimensions": {
+          "research_depth": {
+            "score": 4,
+            "excerpt": "Git 官方提供 Pro Git 全书在线阅读",
+            "finding": "官方学习页明确免费在线阅读，并核对教材目录及简体中文官方入口与许可说明。"
+          },
+          "reader_value": {
+            "score": 4,
+            "excerpt": "建议从提交记录、分支与合并三部分开始",
+            "finding": "为技术副业人群筛出直接有用的学习顺序，避免只提供一本书的标题或通用链接。"
+          },
+          "practicality": {
+            "score": 3,
+            "excerpt": "选择 Git 基础或 Git 分支章节直接阅读",
+            "finding": "领取步骤具体可执行，已经打开官方目录，但未要求或执行注册以及课程完成操作。"
+          },
+          "readability": {
+            "score": 3,
+            "excerpt": "纸质书、其他云端服务不属于本福利",
+            "finding": "按独立条件逐行解释范围和限制，读者可以快速判断是否与付费服务混淆。"
+          },
+          "expression": {
+            "score": 3,
+            "excerpt": "不涉及绑卡或订阅续费",
+            "finding": "明确是公开在线阅读而不是限额促销，表达准确克制，避免承诺额外免费服务。"
+          },
+          "evidence_delivery": {
+            "score": 4,
+            "excerpt": "教材使用 CC BY-NC-SA 3.0",
+            "finding": "依据官方版权声明仅提供原站阅读，不将教材作为商业引流附件，不夸大长期或地区可用性。"
+          }
+        },
+        "improvement": "后续按用户反馈增加原创 Git 练习索引；若官方链接改变重新核验，不复制教材或擅自网盘分发。"
+      }
+    }
+  ]
+}

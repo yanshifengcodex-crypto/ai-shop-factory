@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-10",
+  "batch_id": "benefit-1",
+  "state": "review-required",
+  "published": false,
+  "editorial": [],
+  "benefits": [
+    {
+      "id": "pro-git-chinese-reading-20261210",
+      "title": "Pro Git 简体中文免费在线教材：从提交到分支协作",
+      "provider": "Git 官方网站",
+      "category": "learning",
+      "summary": "适合独立开发、技术副业和需要管理文本交付版本的人。Git 官方提供 Pro Git 全书在线阅读，简体中文版可直接访问；建议从提交记录、分支与合并三部分开始，先在本地练习。",
+      "conditions": "领取步骤：打开官方简体中文目录，选择 Git 基础或 Git 分支章节直接阅读。\n适用资格：公开阅读页面无需提交申请，本次可直接读取官方目录。\n免费范围：在线阅读全书免费；纸质书、其他云端服务不属于本福利。\n绑卡与续费：本次只核验无需登录的公开阅读，不涉及绑卡或订阅续费。\n超额费用：阅读页面无调用额度计费；联网、打印和其他服务费用自理。\n期限与地区：官方未注明本次公开阅读的结束日期或地区范围，实际访问受网络环境影响；教材使用 CC BY-NC-SA 3.0，不代表商业再分发授权。",
+      "source": "https://git-scm.com/learn",
+      "claim": "https://git-scm.com/book/zh/v2/",
+      "expires": null,
+      "state": "review-required",
+      "published": false,
+      "reviewed": false,
+      "promoted": false,
+      "missing": [],
+      "evidence": [
+        "https://git-scm.com/book/en/v2",
+        "https://git-scm.com/book/zh/v2/"
+      ]
+    }
+  ],
+  "material": null
+}

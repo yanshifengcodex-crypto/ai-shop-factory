@@ -1,5 +1,8 @@
 # AI Shop Factory｜项目完整交接
 
+> **最新优先级：免费领 V9（2026-12-10 23:51 北京时间）** 用户确认先集中免费领，唯一 Freebie Radar 数据源，首次授权全量、每日08:17增量，通用字段映射、有啥展示啥，不做平台专用适配或AI补造。V7 已通过四项流水线；V9 代码提交 750638dab5f21737d7ced46668e067391f1e0e4c，实际验收见 [免费领专项文档](SIDEDO_FREEBIE_RADAR.md) 和 [公网流水线](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48585052019)。首次200条真实入库已证实；完整授权历史数据及跨日验证未完成。先拉最新main，其他栏目不扩展。
+
+
 > **2026-12-10 接管复核** 从最新 main 完成隔离接管。新增候选计划、发布回执对账和夸克只读状态，1 份视频验收资料首次公开，1 篇历史正文修订公开。详见 [生产验收与交接](audit/SIDEDO_HANDOFF_VERIFICATION_20261210.md)。
 
 

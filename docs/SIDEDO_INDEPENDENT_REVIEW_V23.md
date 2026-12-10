@@ -4,3 +4,7 @@
 审核员归档路径 docs/ops-agent/independent-reviews/YYYY-MM-DD-{editorial|material}.json；禁止覆盖已存在的成功记录，修订另存并记录原版本。JSON schema_version=1, day, track, manifest_sha256（原文件字节 SHA256）, reviewer_role=independent-reviewer, published=false, items。每条含 kind, index（各类数组从0开始）, item_sha256（Python json.dumps sort_keys=True ensure_ascii=False separators=(',',':') UTF-8 SHA256）, decision, note, checks（source/claims/rights/quality 各布尔）, evidence（url/finding/checked_day）, unresolved（未解决问题）。每条均需审阅；证据不足只能hold/reject。资料原件/来源权利不得用此门直接批准。运行 python -m ops_agent.independent_review MANIFEST REVIEW TRACK；输出只为 review-validated。
 
 后续发布桥：独立受限发布身份，按 D1 精确快照关联已审核内容，服务端验证证据和许可条件，不允许研究身份发布；事务复用 content-ops；公开读回；保留人工撤回及异常队列。本次不开放自动发布权限，不能把推荐批准当成上架。公网403诊断仅记录响应类型、CF challenge标识及ray存在与否，不记录原始body/凭据，不绕过WAF。
+
+## V2.4 实现增量（2026-12-10）
+新增 POST /api/review/content，默认禁用；仅在 SHOP_INDEPENDENT_REVIEW=1 且通过安全环境单独配置 SHOP_INDEPENDENT_REVIEW_TOKEN 后启用（不得与研究或管理员凭据相同，不存仓库）。不允许使用仅具有 GitHub 内容写入权限的研究员身份直接发布。请求 {manifest:原始UTF-8清单字符串,review:V2.3审核JSON}。服务端核对 D1 原始SHA、完整入库回执、逐项哈希和证据、当前草稿字段及事务快照；hold/reject 不发布。仅支持资讯及独立原创资料，福利、附件、第三方原件及来源登记保留专项审核。审批凭证含角色、原始清单与逐项哈希和核验依据。程序验证结构与对应关系，不证明证据事实；仍须真实独立核验。
+审核端 CLI：python -m ops_agent.review_release MANIFEST REVIEW TRACK --output receipts.json （默认 dry-run）；仅独立获授权安全运行环境使用 --apply。实际回执区分 database_published / public_verified，不重试不明写入，不使用管理员密码；公共列表不回显凭据。生产授权尚未连接，不自动启用，不宣称真实上架。当前真实认证日志 48448045708：OIDC 开关 true、字段 mismatches=[]、HTTP401；已提交官方 JWKS 更新与公钥导入诊断，待生产复验。

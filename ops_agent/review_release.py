@@ -1,0 +1,75 @@
+"""Send independently reviewed, exact archived manifests; verify public readback.
+Default is dry-run. The review credential must come from the independent review runtime.
+"""
+import argparse,json,os
+from pathlib import Path
+from urllib.request import Request,build_opener
+from drive_loop.sync import NoRedirect
+from ops_agent.independent_review import validate_review
+ORIGIN="https://ai-shop-factory.yanshifengcodex.workers.dev"
+
+def read_json(path,limit):
+    if path.stat().st_size>limit:raise ValueError("input too large")
+    return path.read_bytes()
+
+def http(path,token=None,payload=None):
+    if path not in ("/health","/api/review/content","/api/editorial","/api/customer/catalog"):raise ValueError("unknown route")
+    h={"Accept":"application/json"}
+    if token:
+        if path!="/api/review/content":raise ValueError("credential scope")
+        h.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+    req=Request(ORIGIN+path,data=payload,headers=h)
+    with build_opener(NoRedirect()).open(req,timeout=40) as res:
+        raw=res.read(2*1024*1024+1)
+        if len(raw)>2*1024*1024:raise ValueError("oversized response")
+        return json.loads(raw)
+
+def verify_public(pack,track,results,fetch):
+    listings={}
+    verified=[]
+    for row in results:
+        if row.get("state")!="published":continue
+        kind=row.get("kind");index=row.get("index");pid=row.get("public_id")
+        ok=False
+        try:
+            if kind=="editorial" and track=="editorial":
+                expected=pack["editorial"][index]
+                if kind not in listings:listings[kind]=fetch("/api/editorial")["items"]
+                ok=any(x.get("id")==pid and all(x.get(k)==expected[k].strip() for k in ("category","title","summary","action","risk","source")) and x.get("day")==pack["day"] for x in listings[kind])
+            elif kind=="material" and track=="material":
+                expected=pack["materials"][index]
+                if kind not in listings:listings[kind]=fetch("/api/customer/catalog")["goods"]
+                ok=pid==expected["id"] and any(x.get("id")==pid and x.get("title")==expected["kit"]["title"].strip() and x.get("summary")==expected["kit"]["summary"].strip() and x.get("version")==1 and x.get("state")=="published" for x in listings[kind])
+        except (OSError,ValueError,KeyError,TypeError,IndexError):pass
+        verified.append({"kind":kind,"index":index,"public_id":pid,"state":"public-readback-verified" if ok else "public-readback-unverified"})
+    return verified
+
+def release(raw,review,track,token="",apply=False,request=http):
+    validation=validate_review(raw,review,track)
+    if not apply:return {"state":"dry-run","validation":validation,"published":False}
+    if not 32<=len(token)<=256:return {"state":"blocked-unconfigured","published":False}
+    health=request("/health")
+    if health.get("independent_review_enabled") is not True:return {"state":"blocked-production-disabled","published":False}
+    body=json.dumps({"manifest":raw.decode("utf-8"),"review":review},ensure_ascii=False,separators=(",",":")).encode()
+    if len(body)>196608:raise ValueError("review request too large")
+    receipt=request("/api/review/content",token,body)
+    if receipt.get("state")!="review-processed" or not isinstance(receipt.get("results"),list):raise ValueError("unexpected receipt")
+    expected={(x["kind"],x["index"]) for x in review["items"]}
+    got=[(x.get("kind"),x.get("index")) for x in receipt["results"]]
+    if len(got)!=len(expected) or set(got)!=expected:raise ValueError("incomplete receipt")
+    approved={(x["kind"],x["index"]) for x in review["items"] if x["decision"]=="recommend-approve"}
+    published=[x for x in receipt["results"] if x.get("state")=="published"]
+    if receipt.get("published")!=len(published) or any((x["kind"],x["index"]) not in approved or not x.get("public_id") or not x.get("review_id") for x in published):raise ValueError("inconsistent publication receipt")
+    verified=verify_public(json.loads(raw),track,receipt["results"],request)
+    return {"state":"processed","database_published":len(published),"public_verified":sum(x["state"]=="public-readback-verified" for x in verified),"results":receipt["results"],"readback":verified}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("manifest",type=Path);p.add_argument("review",type=Path);p.add_argument("track",choices=["editorial","material"]);p.add_argument("--apply",action="store_true");p.add_argument("--output",type=Path,required=True);a=p.parse_args()
+    try:result=release(read_json(a.manifest,65536),json.loads(read_json(a.review,131072)),a.track,os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN",""),a.apply)
+    except Exception as exc:result={"state":"release-unverified","error_type":type(exc).__name__}
+    a.output.parent.mkdir(parents=True,exist_ok=True)
+    a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(result,ensure_ascii=False))
+    return int(result["state"] not in ("dry-run","processed") or result.get("database_published",0)!=result.get("public_verified",0))
+if __name__=="__main__":raise SystemExit(main())

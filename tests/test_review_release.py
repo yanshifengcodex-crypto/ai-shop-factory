@@ -1,0 +1,27 @@
+import unittest,json
+from ops_agent.independent_review import digest_item,sha
+from ops_agent.review_release import release
+
+class ReviewReleaseTests(unittest.TestCase):
+    def test_no_token_or_dry_run_never_requests_and_readback_checks_exact_content(self):
+        day="2026-12-10"
+        e=dict(category="guide",title="title",summary="summary",action="action",risk="risk",source="https://example.org/guide")
+        raw=json.dumps(dict(day=day,state="review-required",published=False,editorial=[e],benefits=[],material=None)).encode()
+        row=dict(kind="editorial",index=0,item_sha256=digest_item(e),decision="recommend-approve",note="Verified for local testing only",checks=dict.fromkeys(("source","claims","rights","quality"),True),evidence=[dict(url=e["source"],finding="Synthetic evidence for local test",checked_day=day)],unresolved=[])
+        review=dict(schema_version=1,track="editorial",day=day,manifest_sha256=sha(raw),reviewer_role="independent-reviewer",published=False,items=[row])
+        def never(*args):self.fail("unexpected request")
+        self.assertEqual(release(raw,review,"editorial",request=never)["state"],"dry-run")
+        self.assertEqual(release(raw,review,"editorial",apply=True,request=never)["state"],"blocked-unconfigured")
+        def fake(path,token=None,payload=None):
+            if path=="/health":return {"independent_review_enabled":True}
+            if path=="/api/review/content":
+                self.assertEqual(token,"x"*32);self.assertEqual(json.loads(payload)["manifest"].encode(),raw)
+                return {"state":"review-processed","published":1,"results":[dict(kind="editorial",index=0,state="published",public_id="id",review_id="receipt")]}
+            self.assertIsNone(token)
+            return {"items":[{**e,"day":day,"id":"id","summary":"different"}]}
+        result=release(raw,review,"editorial","x"*32,True,fake)
+        self.assertEqual(result["database_published"],1);self.assertEqual(result["public_verified"],0)
+        def exact(path,*args):
+            if path=="/api/editorial":return {"items":[{**e,"day":day,"id":"id"}]}
+            return fake(path,*args)
+        self.assertEqual(release(raw,review,"editorial","x"*32,True,exact)["public_verified"],1)

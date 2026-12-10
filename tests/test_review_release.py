@@ -26,6 +26,11 @@ class ReviewReleaseTests(unittest.TestCase):
             if path=="/api/editorial":return {"items":[{**e,"day":day,"id":"id"}]}
             return fake(path,*args)
         self.assertEqual(release(raw,review,"editorial","x"*32,True,exact)["public_verified"],1)
+        def replay(path,*args):
+            if path=="/api/review/content":return {"state":"review-processed","published":0,"results":[dict(kind="editorial",index=0,state="already-published",public_id="id",review_id="receipt")]}
+            return exact(path,*args)
+        rr=release(raw,review,"editorial","x"*32,True,replay)
+        self.assertEqual((rr["state"],rr["newly_published"],rr["public_verified"]),("processed",0,1))
         def blocked(path,*args):
             if path=="/api/review/content":return {"state":"review-processed","published":0,"results":[dict(kind="editorial",index=0,state="stale-or-ineligible")]}
             return fake(path,*args)

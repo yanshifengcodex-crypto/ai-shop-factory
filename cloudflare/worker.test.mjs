@@ -1613,7 +1613,8 @@ test('independent reviewer scoped release rejects research identity, mismatched 
   await DB.prepare("UPDATE sf_editorial SET summary=?").bind(e.summary).run();
   const result=await (await call()).json();assert.equal(result.published,1);assert.equal(result.public_readback_verified,false);
   assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,1);
-  assert.equal((await (await call()).json()).published,0);
+  const replay=await (await call()).json();assert.equal(replay.published,0);assert.equal(replay.results[0].state,'already-published');assert.equal(replay.results[0].review_id,result.results[0].review_id);
+  const different=await (await call(raw,{...review,items:[{...x,note:'不同审核说明，不允许冒用旧凭证。'}]})).json();assert.equal(different.results[0].state,'stale-or-ineligible');
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_content_review_receipts').first()).n,1);
  }finally{DB.close()}
 });

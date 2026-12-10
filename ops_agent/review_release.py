@@ -28,7 +28,7 @@ def verify_public(pack,track,results,fetch):
     listings={}
     verified=[]
     for row in results:
-        if row.get("state")!="published":continue
+        if row.get("state") not in ("published","already-published"):continue
         kind=row.get("kind");index=row.get("index");pid=row.get("public_id")
         ok=False
         try:
@@ -62,17 +62,18 @@ def release(raw,review,track,token="",apply=False,request=http):
     got=[(x.get("kind"),x.get("index")) for x in receipt["results"]]
     if len(got)!=len(expected) or set(got)!=expected:raise ValueError("incomplete receipt")
     approved={(x["kind"],x["index"]) for x in review["items"] if x["decision"]=="recommend-approve"}
-    published=[x for x in receipt["results"] if x.get("state")=="published"]
-    if receipt.get("published")!=len(published) or any((x["kind"],x["index"]) not in approved or not x.get("public_id") or not x.get("review_id") for x in published):raise ValueError("inconsistent publication receipt")
+    published=[x for x in receipt["results"] if x.get("state") in ("published","already-published")]
+    newly_published=sum(x["state"]=="published" for x in published)
+    if receipt.get("published")!=newly_published or any((x["kind"],x["index"]) not in approved or not x.get("public_id") or not x.get("review_id") for x in published):raise ValueError("inconsistent publication receipt")
     verified=verify_public(json.loads(raw),track,receipt["results"],request)
     public_count=sum(x["state"]=="public-readback-verified" for x in verified)
     # A valid hold/reject-only review is not a publication. An approved but blocked
     # item must never be counted as a successful release, even if zero == zero.
     decisions={(x["kind"],x["index"]):x["decision"] for x in review["items"]}
     if any(x.get("state")!=decisions[(x["kind"],x["index"])] for x in receipt["results"] if (x["kind"],x["index"]) not in approved):raise ValueError("unexpected nonapproval outcome")
-    blocked=[x for x in receipt["results"] if (x["kind"],x["index"]) in approved and x.get("state")!="published"]
+    blocked=[x for x in receipt["results"] if (x["kind"],x["index"]) in approved and x.get("state") not in ("published","already-published")]
     state="release-incomplete" if blocked or public_count!=len(published) else "review-only" if not approved else "processed"
-    return {"state":state,"approved":len(approved),"database_published":len(published),"public_verified":public_count,"blocked":blocked,"results":receipt["results"],"readback":verified}
+    return {"state":state,"approved":len(approved),"database_published":len(published),"newly_published":newly_published,"public_verified":public_count,"blocked":blocked,"results":receipt["results"],"readback":verified}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

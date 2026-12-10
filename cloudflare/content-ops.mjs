@@ -110,6 +110,11 @@ export async function independentReviewBatch(db,d,json,now=Date.now()){
   if(x.decision!=='recommend-approve'){results.push({...key,state:x.decision});continue}
   // Only official, fully resolved, non-promoted benefits qualify for this path.
   if(x.kind==='collection'||x.kind==='source'||track==='editorial'&&x.kind==='material'){results.push({...key,state:'special-review-required'});continue}
+  // Recover only the exact independent decision receipt. No repeat write, no
+  // implication that a withdrawn item is still public; clients must read back.
+  const decisionDigest=await shaText(stable(x));
+  const prior=await q(db,"SELECT id,item_id,public_id FROM sf_content_review_receipts WHERE kind=? AND json_extract(checks,'$.independent.manifest_sha256')=? AND json_extract(checks,'$.independent.item_sha256')=? AND json_extract(checks,'$.independent.decision_sha256')=? AND json_extract(checks,'$.independent.role')='independent-reviewer' LIMIT 1",x.kind,review.manifest_sha256,x.item_sha256,decisionDigest).first();
+  if(prior){results.push({...key,id:prior.item_id,state:'already-published',public_id:prior.public_id,review_id:prior.id});continue}
   let r,id;
   if(x.kind==='editorial'){
    const e=pack.editorial[x.index];if(!x.evidence.some(v=>v.url===e.source)){results.push({...key,state:'missing-original-source-evidence'});continue}
@@ -130,7 +135,7 @@ export async function independentReviewBatch(db,d,json,now=Date.now()){
    const er=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',id).first();
    if(!r||r.version!==1||r.basis!=='SideDo Skill 资料挖掘 · 原创待审'||r.payload!==JSON.stringify(m.kit)||r.title!==m.kit.title||r.summary!==m.kit.summary||er?.day!==day||er.source_urls!==JSON.stringify(m.sources)){results.push({...key,state:'stale-or-ineligible'});continue}
   }
-  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,day,evidence:x.evidence,role:'independent-reviewer'})})}catch{results.push({...key,state:'validation-or-db-error'})}
+  try{results.push({...key,...await approve(db,{kind:x.kind,id,snapshot:await snapshot(x.kind,r),note:x.note,checks:x.checks},t,{manifest_sha256:review.manifest_sha256,item_sha256:x.item_sha256,decision_sha256:decisionDigest,day,evidence:x.evidence,role:'independent-reviewer'})})}catch{results.push({...key,state:'validation-or-db-error'})}
  }
  return json({state:'review-processed',published:results.filter(x=>x.state==='published').length,results,public_readback_verified:false});
 }

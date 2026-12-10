@@ -17,6 +17,16 @@ TRACKS={"editorial":("inbox","/api/research/inbox",("editorial","benefits","mate
 
 AUDIENCE=ORIGIN+"/api/research/content-sync"
 
+class SyncHTTPError(RuntimeError):
+    """Sanitized diagnosis: never retain body, request headers or credentials."""
+    def __init__(self,status,headers):
+        super().__init__("HTTP "+str(status))
+        self.status=status
+        h={str(k).lower():str(v) for k,v in headers.items()}
+        self.diagnostic={"status":status,"response_type":"json" if "application/json" in h.get("content-type","").lower() else "non-json","cloudflare_ray_present":bool(h.get("cf-ray")),"challenge":h.get("cf-mitigated","").lower()=="challenge"}
+        self.diagnostic["layer_hint"]="edge-challenge" if self.diagnostic["challenge"] else "non-json-forbidden" if status==403 and self.diagnostic["response_type"]!="json" else "undetermined"
+
+
 def oidc_token():
     raw=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL","")
     credential=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN","")
@@ -41,10 +51,10 @@ def send_with_playwright(token,track,raw):
         ctx=p.request.new_context(base_url=ORIGIN,timeout=45000)
         try:
             health=ctx.get("/health",max_redirects=0)
-            if not health.ok:raise RuntimeError("HTTP "+str(health.status))
+            if not health.ok:raise SyncHTTPError(health.status,health.headers)
             if health.json().get("content_ingest_revision",0)<2:raise RuntimeError("HTTP 503")
             res=ctx.post(endpoint,data=raw,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},max_redirects=0)
-            if not res.ok:raise RuntimeError("HTTP "+str(res.status))
+            if not res.ok:raise SyncHTTPError(res.status,res.headers)
             data=res.body()
             if len(data)>16384:raise ValueError("oversized receipt")
             return json.loads(data)
@@ -62,7 +72,7 @@ def send(token,track,raw):
             return json.loads(data)
     except HTTPError as exc:
         # Never log credential, response body, or request headers.
-        raise RuntimeError("HTTP "+str(exc.code)) from None
+        raise SyncHTTPError(exc.code,exc.headers) from None
 
 def sync(root,token,days,request=send,allow_oidc=False):
     records=[]
@@ -85,6 +95,7 @@ def sync(root,token,days,request=send,allow_oidc=False):
                 row.update(state=r["state"],database_verified=True,published=False,request_sha256=digest,duplicate=r.get("duplicate") is True,counts=expected)
             except (OSError,RuntimeError,ValueError,KeyError,TypeError) as exc:
                 row.update(state="sync-failed",error=type(exc).__name__+(" "+str(exc) if isinstance(exc,RuntimeError) and str(exc).startswith("HTTP ") else ""))
+                if isinstance(exc,SyncHTTPError):row["diagnostic"]=exc.diagnostic
             records.append(row)
     return records
 

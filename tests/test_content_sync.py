@@ -16,3 +16,10 @@ class ContentSyncTests(unittest.TestCase):
                 return {"track":track,"day":day,"request_sha256":hashlib.sha256(data).hexdigest(),"database_verified":True,"published":False,"skipped":0,"editorial":0,"benefits":0,"materials":0,"state":"no-qualified-content"}
             self.assertEqual(sync(root,"x"*32,[day],send)[0]["state"],"no-qualified-content")
             self.assertEqual(sync(root,"x"*32,[day],lambda *args:{"state":"stored-draft"})[0]["state"],"sync-failed")
+
+    def test_sanitized_edge_diagnosis(self):
+        from ops_agent.content_sync import SyncHTTPError
+        e=SyncHTTPError(403,{"content-type":"text/html","cf-mitigated":"challenge","cf-ray":"private","authorization":"Bearer private"})
+        self.assertEqual(e.diagnostic["layer_hint"],"edge-challenge")
+        self.assertNotIn("private",str(e.diagnostic))
+        self.assertEqual(SyncHTTPError(403,{"content-type":"application/json"}).diagnostic["layer_hint"],"undetermined")

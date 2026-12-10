@@ -1914,5 +1914,18 @@ test('Radar discovery filters cover the whole catalog and return accurate totals
   const expiry=await response({period:'expiring'});assert.equal(expiry.total,4);assert.ok(expiry.items.every((x,i,a)=>i===0||a[i-1].expires<=x.expires));
   assert.equal((await response({kind:'free',period:'today'},0,'ai')).total,5);
   assert.equal((await response({kind:'invalid'})).error,'筛选参数无效');
+  const {recordBenefitClick}=await import('./benefits.mjs');
+  assert.equal((await response({sort:'popular'})).total,0);
+  const rows=(await response()).items;
+  const one=rows[0].id,two=rows[1].id,old=rows[2].id;
+  const json=(x,s=200)=>Response.json(x,{status:s});
+  await recordBenefitClick(DB,{id:one},json,tick);
+  await recordBenefitClick(DB,{id:two},json,tick);
+  await recordBenefitClick(DB,{id:two},json,tick);
+  await recordBenefitClick(DB,{id:old},json,tick-8*86400);
+  const ranked=await response({sort:'popular'});
+  assert.equal(ranked.total,2);
+  assert.deepEqual(ranked.items.map(x=>[x.id,x.clicks_7d]),[[two,2],[one,1]]);
+  assert.equal((await response({sort:'invalid'})).error,'筛选参数无效');
  }finally{DB.close()}
 });

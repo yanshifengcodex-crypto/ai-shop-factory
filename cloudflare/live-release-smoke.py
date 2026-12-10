@@ -36,7 +36,7 @@ with sync_playwright() as p:
             assert h.get('public_experience_revision') == 3, h
             assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_RADAR:
-                assert h.get('radar_benefits_revision', 0) >= 7 and h.get('radar_benefits_enabled') is True, h
+                assert h.get('radar_benefits_revision', 0) >= 8 and h.get('radar_benefits_enabled') is True, h
             if EXPECT_MATERIAL_INBOX:
                 assert h.get('material_inbox_revision') == 2, h
             if EXPECT_PDF_REVIEW:
@@ -127,6 +127,7 @@ with sync_playwright() as p:
         report['radar_benefits'] = radar
         (DEST/'radar-sync.json').write_text(json.dumps({'status':radar,'public_count':len(benefits.get('items',[])),'catalog_source':benefits.get('catalog_source')},ensure_ascii=False,indent=2),encoding='utf-8')
         assert radar.get('enabled') is True and radar.get('synced'), ('Freebie Radar sync', radar)
+        assert radar['platform_entries'] + radar['pending_entries'] == radar['available']
         assert radar.get('mode') == 'incremental' and radar['stored'] >= radar['available'] >= len(benefits['items']) > 0
         assert radar['imported'] <= radar['fetched'] <= radar['reported']
         assert benefits['catalog_source'] == radar['source']
@@ -368,7 +369,10 @@ with sync_playwright() as p:
                         href = details.get_attribute('href')
                         page.goto(BASE+href,wait_until='domcontentloaded',timeout=18000)
                         expect(page.locator('.benefit-detail-facts')).to_be_visible(timeout=12000)
-                        expect(page.locator('.benefit-claim-primary')).to_be_visible()
+                        direct = page.locator('.benefit-detail-card').get_by_text('前往平台领取',exact=True)
+                        reference = page.locator('.benefit-detail-card').get_by_text('查看原始信息（非直领）',exact=True)
+                        assert direct.count()+reference.count()==1
+                        expect(direct if direct.count() else reference).to_be_visible()
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), ('benefit detail',width)
                         page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
                         expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
@@ -378,7 +382,7 @@ with sync_playwright() as p:
                         expect(page.locator('#benefitList .benefit-detail-link').first).to_be_visible(timeout=12000)
                         page.evaluate("(id)=>localStorage.setItem('sf-benefits-saved',JSON.stringify([id]))",saved_sample)
                         page.goto(BASE+'/benefits?view=saved',wait_until='domcontentloaded',timeout=18000)
-                        expect(page.locator('body')).to_have_attribute('data-benefit-ui-revision','7',timeout=12000)
+                        expect(page.locator('body')).to_have_attribute('data-benefit-ui-revision','8',timeout=12000)
                         expect(page.locator('body')).to_have_attribute('data-benefit-view-state','ready',timeout=12000)
                         try:
                             expect(page.locator('#benefitList .benefit-detail-link')).to_have_count(1,timeout=12000)

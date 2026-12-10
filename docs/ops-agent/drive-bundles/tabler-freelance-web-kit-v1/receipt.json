@@ -1,0 +1,15 @@
+{
+  "state": "archive-readback-passed-review-required",
+  "id": "tabler-freelance-web-kit-v1",
+  "file": "tabler-freelance-web-kit-v1.zip",
+  "files": 24,
+  "bytes": 14783,
+  "sha256": "b5b68e53e4f5a0396eacb295599344c2d70398842a9e8c797c950a1f028da2ab",
+  "published": false,
+  "drive_uploaded": false,
+  "share_url": null,
+  "rights_approved": false,
+  "svg_count": 20,
+  "upstream_commit": "ee6275cfcf4b3b656d5615ec1f0916053fe626a5",
+  "offline_preview_references_verified": true
+}

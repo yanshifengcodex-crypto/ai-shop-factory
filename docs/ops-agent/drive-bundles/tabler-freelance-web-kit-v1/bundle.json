@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "id": "tabler-freelance-web-kit-v1",
+  "title": "网页接单常用20枚 SVG 图标与离线预览",
+  "state": "review-required",
+  "published": false,
+  "files": [
+    {
+      "path": "upstream/LICENSE",
+      "git_blob": "3e82379dab3fe93d9ee22251949604ed63ddea39",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/LICENSE",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/home.svg",
+      "git_blob": "185788d9ea4bedc5f604eff05ed64441ffb70074",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/home.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/search.svg",
+      "git_blob": "e894f96200eb75972169fc7c58be7df14ecb8645",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/search.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/menu-2.svg",
+      "git_blob": "227cadd95ba01e72665af7e2dcef0a41e9e23bc3",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/menu-2.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/arrow-right.svg",
+      "git_blob": "658e5c4d13a51221f38bc07f4ebf0dfcd4d55260",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/arrow-right.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/chevron-left.svg",
+      "git_blob": "9daf466945f4dd6d583aa9a007476e0f0d2df927",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/chevron-left.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/download.svg",
+      "git_blob": "2d108580a85f3a7e5bddffbef778434178b6349d",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/download.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/upload.svg",
+      "git_blob": "b20864d2e084b028d4b9a1b7238480d336a1e706",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/upload.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/file-text.svg",
+      "git_blob": "e1d777f26168c95becb6636300590733e73919be",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/file-text.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/folder.svg",
+      "git_blob": "354a3df83fa73a23432e5e85f4df9c346d140018",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/folder.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/bookmark.svg",
+      "git_blob": "c02918fcd57e5b194896f1cc117e33ea5b7ea7a6",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/bookmark.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/user.svg",
+      "git_blob": "6cdc9ac644e810aeed1b2d15df46aa6e0a0332fd",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/user.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/settings.svg",
+      "git_blob": "c94891403e451a07bf69053e98d1a57e424759fc",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/settings.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/check.svg",
+      "git_blob": "8457c556102d84eb91162fc04bd527eeb883fd62",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/check.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/alert-circle.svg",
+      "git_blob": "94d2396d63731c242650ad3adf2110b23f38484b",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/alert-circle.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/mail.svg",
+      "git_blob": "ba0355a71f969f147e1f6838c4a8de68789b4d02",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/mail.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/calendar.svg",
+      "git_blob": "d9e9fe94888f1f60f8caf55ce6fdd38a5bc8858d",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/calendar.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/clock.svg",
+      "git_blob": "9c31e876efddef0342f81a8799075b50d19c1d52",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/clock.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/chart-bar.svg",
+      "git_blob": "df44d129eb6dd8cad94103cc701f7a924dc8a367",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/chart-bar.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/shopping-cart.svg",
+      "git_blob": "451476799182f4d688370e4b3de5b913459bffef",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/shopping-cart.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "upstream/icons/outline/external-link.svg",
+      "git_blob": "c9bd21fd36f62a12b0e47ac0a6ff3faf19e4ba2b",
+      "origin": "https://github.com/tabler/tabler-icons/blob/ee6275cfcf4b3b656d5615ec1f0916053fe626a5/icons/outline/external-link.svg",
+      "license": "MIT",
+      "license_path": "upstream/LICENSE"
+    },
+    {
+      "path": "00-使用指南.md",
+      "git_blob": "518082c3fc46cea5bf4424d344bea97663151372",
+      "origin": "SideDo original",
+      "license": "SideDo original; distribution subject to operator review"
+    },
+    {
+      "path": "preview.html",
+      "git_blob": "51d67f4b5702106e48e53ea5b8638b6845f41a13",
+      "origin": "SideDo original",
+      "license": "SideDo original; distribution subject to operator review"
+    },
+    {
+      "path": "01-图标用途.csv",
+      "git_blob": "e572fe92738554f7d0732cf1b5c706f6ebd257e0",
+      "origin": "SideDo original",
+      "license": "SideDo original; distribution subject to operator review"
+    }
+  ],
+  "limitations": "固定版本原始Tabler线性SVG、完整MIT许可、原创中文指南与离线预览。仅静态文件及ZIP校验，未实际客户交付、网盘上传或正式上架；专项权利与实际交付审核仍必需。"
+}

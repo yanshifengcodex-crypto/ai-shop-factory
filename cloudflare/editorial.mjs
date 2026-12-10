@@ -42,18 +42,31 @@ export function validateEditorialQuality(item,review=null){
  return normalized;
 }
 export async function initEditorialDetail(db){await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_details(id TEXT PRIMARY KEY REFERENCES sf_editorial(id),content TEXT NOT NULL,review_id TEXT NOT NULL)").run()}
+export async function initEditorialRevisions(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial_revisions(id TEXT NOT NULL REFERENCES sf_editorial(id),version INTEGER NOT NULL,base_sha TEXT NOT NULL,digest TEXT NOT NULL,decision_sha TEXT NOT NULL,content TEXT NOT NULL,review TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version),UNIQUE(id,digest))").run()
+}
+export async function editorialRevisionBase(db,id){
+ await initEditorial(db);await initEditorialRevisions(db);
+ const article=await q(db,"SELECT id,category,title,summary,action,risk,day,source,source_label FROM sf_editorial WHERE id=? AND state='published'",id).first();
+ if(!article)return null;
+ const revision=await q(db,"SELECT version,digest,content FROM sf_editorial_revisions WHERE id=? ORDER BY version DESC LIMIT 1",id).first();
+ const fingerprint=JSON.stringify([article.id,article.category,article.title,article.summary,article.action,article.risk,article.day,article.source,article.source_label,revision?.version||0,revision?.digest||null]);
+ const base_sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprint))),x=>x.toString(16).padStart(2,'0')).join('');
+ return {article,revision,base_sha,version:revision?.version||0};
+}
 export async function publicEditorialDetail(db,id,json){
  await initEditorial(db);await initEditorialDetail(db);
- const article=await q(db,"SELECT id,title,summary,action,risk,day,source FROM sf_editorial WHERE id=? AND state='published'",id).first();
- if(!article)return json({error:'文章不存在或已撤回'},404);
- let detail=null;
- try{const receipt=await q(db,"SELECT checks FROM sf_content_review_receipts WHERE kind='editorial' AND item_id=? AND public_id=? ORDER BY reviewed DESC LIMIT 1",id,id).first();const body=receipt?JSON.parse(receipt.checks).detail:null;if(body)detail=validateEditorialDetail(body)}catch{}
+ const base=await editorialRevisionBase(db,id);
+ if(!base)return json({error:'文章不存在或已撤回'},404);
+ const {article}=base;
+ let detail=base.revision?validateEditorialDetail(JSON.parse(base.revision.content)):null;
+ if(!detail)try{const receipt=await q(db,"SELECT checks FROM sf_content_review_receipts WHERE kind='editorial' AND item_id=? AND public_id=? ORDER BY reviewed DESC LIMIT 1",id,id).first();const body=receipt?JSON.parse(receipt.checks).detail:null;if(body)detail=validateEditorialDetail(body)}catch{}
  if(!detail){const stored=await q(db,"SELECT content FROM sf_editorial_details WHERE id=?",id).first();if(stored)detail=validateEditorialDetail(JSON.parse(stored.content))}
 
  const attachments=[];
  // Resolve only actual currently published kits, preserving the existing claim and drive rules.
  if(detail)for(const kit of detail.related_kits){try{const g=await q(db,"SELECT id,title,summary FROM sf_goods WHERE id=? AND state='published'",kit).first();if(g)attachments.push({...g,...(detail.attachment_notes?{purpose:detail.attachment_notes.find(x=>x.id===kit)?.purpose||''}:{})})}catch{}}
- return json({article,detail:detail?{sections:detail.sections,...(detail.version===2?{version:2}:{})}:null,attachments});
+ return json({article,revision_version:base.version,revision_base:base.base_sha,detail:detail?{sections:detail.sections,...(detail.version===2?{version:2}:{})}:null,attachments});
 }
 export async function initEditorial(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial(id TEXT PRIMARY KEY,category TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,action TEXT NOT NULL,risk TEXT NOT NULL,source TEXT NOT NULL,source_label TEXT NOT NULL,day TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,published INTEGER,UNIQUE(source,title))").run();

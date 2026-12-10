@@ -1678,3 +1678,28 @@ test('production quality cutoff protects new daily and supplemental editorial ar
  assert.doesNotThrow(()=>enforceEditorialQualityVersion({...old,content_quality_version:2},'2026-12-11',true));
  assert.doesNotThrow(()=>enforceEditorialQualityVersion({editorial:[]},'2026-12-11',true));
 });
+
+test('generic editorial revision retains original ID, blocks stale and unreviewed edits, supports exact replay',async()=>{
+ const DB=openDB(':memory:'),research='test-research-token-for-content-1234567890',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW:'1'};
+ try{
+  const {initEditorial}=await import('./editorial.mjs');await initEditorial(DB);
+  const id='abcdefab-1234-4123-8123-abcdefabcdef',source='https://example.org/guide',day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+  await DB.prepare("INSERT INTO sf_editorial VALUES(?,?,?,?,?,?,?,?,?,'published',?,?)").bind(id,'guide','Synthetic revision test','Original summary','Original action','Original risk',source,'Test source',day,1,1).run();
+  const get=async()=> (await worker.fetch(new Request(url+'/api/editorial/detail/'+id),env)).json();
+  const base=await get();
+  const detail={version:2,sections:['context','steps','example','verification'].map(role=>({role,heading:'Synthetic '+role,body:('Synthetic '+role+' local test content, not an actual user article. ').repeat(5)})),related_kits:[],attachment_notes:[]};
+  const revision=JSON.stringify({schema_version:1,state:'review-required',published:false,id,day,base_version:0,base_sha:base.revision_base,reason:'Synthetic local regression test',detail});
+  const digest=async x=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x))),b=>b.toString(16).padStart(2,'0')).join('');
+  const review={schema_version:1,reviewer_role:'independent-reviewer',decision:'recommend-approve',published:false,day,revision_sha256:await digest(revision),note:'Synthetic local review regression',unresolved:[],checks:{source:true,claims:true,rights:true,quality:true},editorial_quality:{title_match:true,reader_value:true,actionability:true,evidence_boundary:true,attachment_fit:true},evidence:[{url:source,checked_day:day,finding:'Synthetic local evidence fixture'}]};
+  const send=(raw=revision,v=review,token=research)=>worker.fetch(new Request(url+'/api/review/editorial-revision',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({revision:raw,review:v})}),env);
+  assert.equal((await send(revision,review,'wrong')).status,401);
+  assert.equal((await send(revision,{...review,editorial_quality:{...review.editorial_quality,title_match:false}})).status,400);
+  const result=await (await send()).json();assert.equal(result.newly_updated,1);
+  const after=await get();assert.equal(after.article.id,id);assert.equal(after.article.title,'Synthetic revision test');assert.equal(after.revision_version,1);assert.deepEqual(after.detail.sections,detail.sections);
+  assert.equal((await (await send()).json()).state,'already-applied');
+  const stale=JSON.stringify({...JSON.parse(revision),reason:'Different synthetic revision'});
+  assert.equal((await send(stale,{...review,revision_sha256:await digest(stale)})).status,409);
+  await DB.prepare("UPDATE sf_editorial SET state='withdrawn' WHERE id=?").bind(id).run();
+  assert.equal((await worker.fetch(new Request(url+'/api/editorial/detail/'+id),env)).status,404);
+ }finally{DB.close()}
+});

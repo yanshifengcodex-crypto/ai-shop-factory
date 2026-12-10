@@ -9,6 +9,7 @@ import {runCold,adminCold,initCold,publicContent} from './cold.mjs';
 import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,publicEditorialDetail,adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
+import {applyEditorialRevision} from './editorial-revisions.mjs';
 import {adminLibrary} from './library.mjs';
 import {researchAuth,researchBody,ingestResearch,ingestResearchManifest,readResearchRaw} from './research-ingest.mjs';
 import {contentQueue,reviewContentBatch,independentReviewAuth,independentReviewReady,independentReviewBatch} from './content-ops.mjs';
@@ -138,6 +139,11 @@ export default {async fetch(req,env){
   if(path==='/api/editorial/daily-status'&&req.method==='GET'){if(!env.DB)return json({error:'运行记录暂不可用'},503);try{return await dailyIntelStatus(env.DB,env,json)}catch{return json({error:'运行记录暂不可用'},503)}}
   if(req.method==='GET'&&/^\/api\/editorial\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'文章暂不可用'},503);try{return await publicEditorialDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'文章暂不可用'},503)}}
   if(path==='/api/editorial'&&req.method==='GET'){if(!env.DB)return json({error:'资讯暂不可用'},503);try{return await publicEditorial(env.DB,json)}catch{return json({error:'资讯暂不可用'},503)}}
+  if(path==='/api/review/editorial-revision'){
+   if(!env.DB||!await independentReviewAuth(req,env))return json({error:'未授权独立审核发布'},401);
+   if(req.method!=='POST')return json({error:'仅支持审核提交'},405);
+   try{return await applyEditorialRevision(env.DB,JSON.parse(await readResearchRaw(req,196608)),json)}catch{return json({error:'修订提交失败'},400)}
+  }
   if(path==='/api/review/content'){
    if(!env.DB||!await independentReviewAuth(req,env))return json({error:'未授权独立审核发布'},401);
    if(req.method!=='POST')return json({error:'仅支持审核提交'},405);

@@ -23,6 +23,7 @@
   try{const r=await fetch('/api/editorial/detail/'+encodeURIComponent(row.id));if(!r.ok)throw Error('detail');const d=await r.json();
    if(d.article?.id!==row.id)throw Error('detail mismatch');
    host.replaceChildren();
+   if(d.revision_version>0)host.append(make('small','正文已审核更新 · 修订 '+d.revision_version,'sf-status'));
    if(d.detail?.sections?.length){for(const section of d.detail.sections){const part=make('section',undefined,'sf-reading-section');part.append(make('h3',section.heading),make('p',section.body));host.append(part)}}
    else{const part=make('section',undefined,'sf-reading-section');part.append(make('h3','实操与下一步'),make('p',row.action),make('small','本文为短手记，尚未扩充为长篇教程。','sf-status'));host.append(part)}
    const risk=make('section',undefined,'sf-reading-section sf-reading-risk');risk.append(make('h3','适用条件与风险'),make('p',row.risk));host.append(risk);

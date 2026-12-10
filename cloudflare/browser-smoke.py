@@ -180,7 +180,7 @@ def main():
         expect(page.locator('#opsPublishedIntel')).to_have_text('1')
         visitor.goto(BASE+'/')
         expect(visitor.locator('.intel-home-grid')).to_contain_text(draft['title'])
-        visitor.locator('#edition-'+article_id+' a').click()
+        visitor.locator('#edition-'+article_id+' .sf-editorial-title').click()
         expect(visitor.locator('#edition-'+article_id)).to_be_visible()
         visitor.locator('#edition-'+article_id+' [data-save]').click()
         visitor.reload()

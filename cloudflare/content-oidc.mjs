@@ -12,7 +12,7 @@ async function keys(fetcher,now,refresh=false){
  if(!refresh&&cached&&cached.fetcher===fetcher&&cached.until>now)return cached.keys;
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),8000);
- let r;try{r=await fetcher(ISSUER+'/.well-known/jwks',{redirect:'error',signal:controller.signal,headers:{Accept:'application/json'}})}catch(e){throw Error(e?.name==='AbortError'?'jwks-timeout':'jwks-transport')}finally{clearTimeout(timer)}
+ let r;try{r=await fetcher(ISSUER+'/.well-known/jwks',{redirect:'error',signal:controller.signal,headers:{Accept:'application/json'}})}catch(e){const msg=String(e?.message||'');const kind=/dns|resolve/i.test(msg)?'dns':/tls|ssl|certificate/i.test(msg)?'tls':/subrequest|limit/i.test(msg)?'limit':/redirect/i.test(msg)?'redirect':/network connection lost|connection reset/i.test(msg)?'connection':/fetch|network/i.test(msg)?'fetch':'other';throw Error(e?.name==='AbortError'?'jwks-timeout':'jwks-transport-'+kind)}finally{clearTimeout(timer)}
  if(!r.ok)throw Error('jwks-http-'+r.status);
  if(Number(r.headers.get('Content-Length')||0)>65536)throw Error('jwks-size');
  const body=await r.text();if(body.length>65536)throw Error('issuer response too large');
@@ -44,5 +44,5 @@ export async function contentOIDC(req,fetcher=fetch,now=Math.floor(Date.now()/10
   stage='signature';
   const ok=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(s),new TextEncoder().encode(h+'.'+p));
   return ok||fail('signature-invalid');
- }catch(e){if(stage==='jwks'&&/^jwks-(?:timeout|transport|size|http-[1-5][0-9]{2})$/.test(e?.message||''))return fail(e.message);return fail(stage+'-error')}
+ }catch(e){if(stage==='jwks'&&/^jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|size|http-[1-5][0-9]{2})$/.test(e?.message||''))return fail(e.message);return fail(stage+'-error')}
 }

@@ -77,7 +77,7 @@ def send_with_playwright(token,track,raw):
                     try:
                         body=res.body()
                         code=json.loads(body).get('diagnostic','') if len(body)<=2048 else ''
-                        if isinstance(code,str) and re.fullmatch(r'jwks-(?:timeout|transport|size|error|http-[1-5][0-9]{2})',code):
+                        if isinstance(code,str) and re.fullmatch(r'jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|size|error|http-[1-5][0-9]{2})',code):
                             err.diagnostic['issuer_failure']=code
                             print(json.dumps({'issuer_failure':code}),flush=True)
                     except (ValueError,TypeError,AttributeError):pass

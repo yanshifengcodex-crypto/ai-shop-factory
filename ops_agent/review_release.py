@@ -1,7 +1,7 @@
 """Send independently reviewed, exact archived manifests; verify public readback.
 Default is dry-run. The review credential must come from the independent review runtime.
 """
-import argparse,json,os
+import argparse,json,os,re
 from pathlib import Path
 from urllib.request import Request,build_opener
 from drive_loop.sync import NoRedirect
@@ -13,7 +13,7 @@ def read_json(path,limit):
     return path.read_bytes()
 
 def http(path,token=None,payload=None):
-    if path not in ("/health","/api/research/inbox","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits"):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     h={"Accept":"application/json"}
     if token:
         if path not in ("/api/review/content","/api/research/inbox"):raise ValueError("credential scope")
@@ -26,7 +26,7 @@ def http(path,token=None,payload=None):
 
 def playwright_http(path,token=None,payload=None):
     from playwright.sync_api import sync_playwright
-    if path not in ("/health","/api/research/inbox","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits"):raise ValueError("unknown route")
+    if path not in ("/health","/api/research/inbox","/api/review/content","/api/editorial","/api/customer/catalog","/api/benefits") and not re.fullmatch(r"/api/editorial/detail/[a-f0-9-]{36}",path):raise ValueError("unknown route")
     if token and path not in ("/api/review/content","/api/research/inbox"):raise ValueError("credential scope")
     headers={"Accept":"application/json"}
     if token:headers.update({"Authorization":"Bearer "+token,"Content-Type":"application/json"})
@@ -52,6 +52,9 @@ def verify_public(pack,track,results,fetch):
                 expected=pack["editorial"][index]
                 if kind not in listings:listings[kind]=fetch("/api/editorial")["items"]
                 ok=any(x.get("id")==pid and all(x.get(k)==expected[k].strip() for k in ("category","title","summary","action","risk","source")) and x.get("day")==pack["day"] for x in listings[kind])
+                if ok and expected.get("detail"):
+                    detail=fetch("/api/editorial/detail/"+pid)
+                    ok=detail.get("article",{}).get("id")==pid and detail.get("detail",{}).get("sections")==expected["detail"]["sections"] and set(expected["detail"]["related_kits"])=={a["id"] for a in detail.get("attachments",[])}
             elif kind=="benefit" and track=="editorial":
                 expected=pack["benefits"][index]
                 if kind not in listings:listings[kind]=fetch("/api/benefits")["items"]
@@ -60,7 +63,7 @@ def verify_public(pack,track,results,fetch):
                 expected=pack["materials"][index]
                 if kind not in listings:listings[kind]=fetch("/api/customer/catalog")["goods"]
                 ok=pid==expected["id"] and any(x.get("id")==pid and x.get("title")==expected["kit"]["title"].strip() and x.get("summary")==expected["kit"]["summary"].strip() and x.get("version")==1 and x.get("state")=="published" for x in listings[kind])
-        except (OSError,ValueError,KeyError,TypeError,IndexError):pass
+        except (OSError,RuntimeError,ValueError,KeyError,TypeError,IndexError,AttributeError):pass
         verified.append({"kind":kind,"index":index,"public_id":pid,"state":"public-readback-verified" if ok else "public-readback-unverified"})
     return verified
 

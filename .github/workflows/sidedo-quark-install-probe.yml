@@ -1,0 +1,45 @@
+name: SideDo Quark official CLI connectivity probe
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sidedo-quark-install-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: quark-clouddrive/quarkclouddrive_offical
+          ref: 3f156ae28c2a0552cef54bf9e1037d11a4ec4983
+          persist-credentials: false
+          path: official-quark
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Isolated install and help only, no account or credentials
+        shell: bash
+        run: |
+          set -eu
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          mkdir -p "$scratch/home" "$scratch/skill"
+          cp -a official-quark/skills/quarkclouddrive/. "$scratch/skill/"
+          for host in open-api-drive.quark.cn pdds.quark.cn pan.quark.cn; do
+            if getent ahosts "$host" >/dev/null; then echo "DNS $host OK"; else echo "DNS $host FAIL"; fi
+          done
+          export HOME="$scratch/home"
+          cd "$scratch/skill"
+          if ! timeout 150s bash install.sh > "$scratch/install.log" 2>&1; then
+            tail -n 30 "$scratch/install.log"
+            echo "Official installer failed; no authorization attempted"
+            exit 1
+          fi
+          test -f scripts/quark-drive.cjs
+          node scripts/quark-drive.cjs --help > "$scratch/help.log"
+          echo "Official CLI install and help verified; account authorization not attempted"
+          grep '"type":"install_result"' "$scratch/install.log" || true

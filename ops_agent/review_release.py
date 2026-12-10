@@ -64,6 +64,28 @@ def verify_public(pack,track,results,fetch):
         verified.append({"kind":kind,"index":index,"public_id":pid,"state":"public-readback-verified" if ok else "public-readback-unverified"})
     return verified
 
+def inspect_existing_public(pack,track,blocked,fetch):
+    """Read-only diagnostic, not a new release or an independent approval receipt."""
+    candidates=[];listings={}
+    for row in blocked:
+        if row.get("state")!="stale-or-ineligible":continue
+        kind,index=row["kind"],row["index"]
+        try:
+            if kind=="editorial" and track=="editorial":
+                item=pack["editorial"][index]
+                if kind not in listings:listings[kind]=fetch("/api/editorial")["items"]
+                matches=[x for x in listings[kind] if x.get("id") and x.get("day")==pack["day"] and all(x.get(k)==item[k].strip() for k in ("category","title","summary","action","risk","source"))]
+                scope="editorial-public-fields"
+            elif kind=="material" and track=="material":
+                item=pack["materials"][index]
+                if kind not in listings:listings[kind]=fetch("/api/customer/catalog")["goods"]
+                matches=[x for x in listings[kind] if x.get("id")==item["id"] and x.get("title")==item["kit"]["title"].strip() and x.get("summary")==item["kit"]["summary"].strip() and x.get("version")==1 and x.get("state")=="published"]
+                scope="catalog-metadata-only"
+            else:continue
+            if len(matches)==1:candidates.append({"kind":kind,"index":index,"public_id":matches[0]["id"],"scope":scope,"state":"existing-public-no-independent-receipt"})
+        except (OSError,RuntimeError,ValueError,KeyError,TypeError,IndexError):continue
+    return candidates
+
 def release(raw,review,track,token="",apply=False,request=http):
     validation=validate_review(raw,review,track)
     if not apply:return {"state":"dry-run","validation":validation,"published":False}
@@ -89,7 +111,7 @@ def release(raw,review,track,token="",apply=False,request=http):
     if any(x.get("state")!=decisions[(x["kind"],x["index"])] for x in receipt["results"] if (x["kind"],x["index"]) not in approved):raise ValueError("unexpected nonapproval outcome")
     blocked=[x for x in receipt["results"] if (x["kind"],x["index"]) in approved and x.get("state") not in ("published","already-published")]
     state="release-incomplete" if blocked or public_count!=len(published) else "review-only" if not approved else "processed"
-    return {"state":state,"approved":len(approved),"database_published":len(published),"newly_published":newly_published,"public_verified":public_count,"blocked":blocked,"results":receipt["results"],"readback":verified}
+    return {"state":state,"approved":len(approved),"database_published":len(published),"newly_published":newly_published,"public_verified":public_count,"blocked":blocked,"existing_public":inspect_existing_public(json.loads(raw),track,blocked,request),"results":receipt["results"],"readback":verified}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

@@ -38,6 +38,15 @@ class ReviewReleaseTests(unittest.TestCase):
         self.assertEqual(result["state"],"release-incomplete")
         self.assertEqual(result["approved"],1)
         self.assertEqual(len(result["blocked"]),1)
+        self.assertEqual(result["existing_public"],[])
+        def blocked_but_public(path,*args):
+            if path=="/api/editorial":return exact(path,*args)
+            return blocked(path,*args)
+        result=release(raw,review,"editorial","x"*32,True,blocked_but_public)
+        self.assertEqual(result["state"],"release-incomplete")
+        self.assertEqual(result["database_published"],0)
+        self.assertEqual(result["existing_public"][0]["state"],"existing-public-no-independent-receipt")
+
         row["decision"]="hold"
         def held(path,*args):
             if path=="/api/review/content":return {"state":"review-processed","published":0,"results":[dict(kind="editorial",index=0,state="hold")]}

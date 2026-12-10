@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'docs/ops-agent/independent-reviews/**'
+      - 'ops_agent/review_release.py'
+      - 'ops_agent/review_daily.py'
+      - 'tests/test_review_release.py'
       - 'ops_agent/review_daily.py'
       - 'ops_agent/review_release.py'
       - '.github/workflows/sidedo-reviewed-release.yml'

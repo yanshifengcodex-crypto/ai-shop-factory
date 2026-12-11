@@ -1,4 +1,4 @@
-import {handbookStatus,handbookDue,syncHandbook,publicHandbook,ingestHandbook,handbookVersions} from './handbook.mjs';
+import {handbookStatus,handbookDue,syncHandbook,publicHandbook} from './handbook.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus,syncRadar,radarDue} from './freebie-radar.mjs';
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
 import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
@@ -116,7 +116,7 @@ export default {async fetch(req,env,ctx){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,handbook_revision:3,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,handbook_revision:4,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -146,18 +146,6 @@ export default {async fetch(req,env,ctx){
    }catch{return json({error:'福利目录暂不可用'},503)}
   }
   if(req.method==='GET'&&path==='/orders'&&env.SHOP_PUBLIC_REFRESH==='1')return new Response(null,{status:302,headers:{...security,Location:'/account'}});
-  if(path==='/api/handbook/sync'||path==='/api/handbook/versions'){
-   if(!env.DB||env.SHOP_HANDBOOK!=='1')return json({error:'副业目录不可用'},503);
-   // Dedicated capability; never accept the general research credential for this public source index.
-   const scoped=env.SHOP_HANDBOOK_TOKEN,auth=req.headers.get('Authorization')||'';
-   const tokenOK=typeof scoped==='string'&&scoped.length>=32&&scoped!==env.SHOP_RESEARCH_TOKEN&&await researchAuth(req,{SHOP_RESEARCH_TOKEN:scoped});
-   if(!tokenOK&&!await contentOIDC(req,fetch,Math.floor(Date.now()/1000),()=>{},'handbook'))return json({error:'未授权副业目录同步'},401);
-   try{
-    if(path.endsWith('/versions')&&req.method==='GET')return json({items:await handbookVersions(env.DB)});
-    if(path.endsWith('/sync')&&req.method==='POST'){const r=await ingestHandbook(env.DB,JSON.parse(await readResearchRaw(req,1_500_000)));return json(r,r.state==='synced'?200:400)}
-    return json({error:'方法无效'},405)
-   }catch{return json({error:'副业目录同步失败'},400)}
-  }
   if(req.method==='GET'&&['/api/handbook','/api/handbook/status'].includes(path)){
    if(!env.DB||env.SHOP_HANDBOOK!=='1')return json({error:'副业来源目录暂不可用'},503);
    try{const state=await handbookStatus(env.DB);if(path.endsWith('/status'))return json(state);

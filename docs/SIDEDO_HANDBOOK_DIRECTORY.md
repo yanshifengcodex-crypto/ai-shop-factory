@@ -9,3 +9,6 @@ V2 实际公网 48686558694 仍为 upstream-transport、0 条，103/103 Worker �
 
 ## V4 用户要求恢复免费领同款架构（最高优先）
 免费领成功路径：Worker直接读取 Freebie Radar公开JSON API，D1事务写入，普通公开读取触发到期更新+每小时Cron，资源更新不提交代码。Handbook V2 的 GitHub API 生产请求 upstream-transport；V3独立采集工作流48687542839因部署未就绪失败。用户要求改回免费领同款，删除独立工作流及脚本、撤销专用写接口与OIDC扩展，保留原研究权限。V4 Worker直接读取Git Tree；仅在网络传输/超时/5xx时采用同一公开仓库的jsDelivr文件索引及CDN，核对索引SHA256或Git blob SHA，403/429不切换，CDN目录不据缺项删除旧资源，已读内容在替换成功前保留。CDN可能缓存，实际可用性和时效需生产回执证明；不是新内容源。每小时最多8章，保留原站内详情、筛选、来源链接。公网验收必须真实有数据且transport为github/jsdelivr，不能仅凭代码或合成测试宣布成功。免费领未改。
+
+### V4 实际验收及诊断补丁
+48688425661 Cloudflare通过（105/105 Worker），48688425654 国内、48688425622 MVP通过。48688425878 公网实际失败，available/indexed均0，attempt=1796951859，error=upstream-transport；旧错误可能在新尝试执行期间读取，不能断定GitHub或CDN具体失败阶段。补丁5942f32/b64f894将错误细分为GitHub目录/文件、CDN目录/文件及脱敏网络类型；保留403/429节流及原有Worker+D1机制，不增加写接口、不新增采集流水线。后续以diagnostic_revision=1及完成的真实同步回执为准；免费领未改。当前聊天环境直接访问公网DNS失败，仅使用生产流水线证据。

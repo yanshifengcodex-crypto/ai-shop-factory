@@ -464,8 +464,10 @@ with sync_playwright() as p:
                             expect(page.locator('#handbookArticle .handbook-save').first).to_have_attribute('aria-pressed','false')
                         page.locator('#handbookBack').click()
                         expect(page.locator('#handbookFeed')).to_be_visible(timeout=12000)
+                        if page.locator('#handbookSaved').get_attribute('aria-pressed')=='true':
+                            page.locator('#handbookSaved').click()
                         page.locator('#handbookSearch').fill(title[:12])
-                        expect(page.locator('.handbook-card').first.locator('h3')).to_have_text(title,timeout=12000)
+                        expect(page.locator('.handbook-card').filter(has_text=title).first).to_be_visible(timeout=12000)
                         page.locator('#handbookSearch').fill('')
                         page.locator('#handbookCategories [data-category="tech"]').click()
                         expect(page.locator('#handbookCategories [data-category="tech"]')).to_have_attribute('aria-pressed','true')

@@ -1991,3 +1991,21 @@ test('Handbook index reads real chapter structure, deduplicates versions and exc
   assert.equal((await syncHandbook(DB,async()=>new Response('blocked',{status:429}),tick+7200)).state,'failed');assert.equal((await handbookStatus(DB)).available,1);
  }finally{DB.close()}
 });
+
+test('Handbook collector accepts only the dedicated identity and validated source bytes',async()=>{
+ const {handbookStatus}=await import('./handbook.mjs');
+ const DB=openDB(':memory:'),token='test-handbook-only-secret-1234567890',research='test-research-only-secret-1234567890';
+ const env={DB,SHOP_HANDBOOK:'1',SHOP_HANDBOOK_TOKEN:token,SHOP_RESEARCH_TOKEN:research};
+ const md='# AI 图文创作工具\n\n面向创作者的工具。';
+ const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode('blob '+new TextEncoder().encode(md).length+'\0'+md))),x=>x.toString(16).padStart(2,'0')).join('');
+ const payload={source:'XiaomingX/ai-money-maker-handbook',files:[{name:'ch0001.md',sha,md}]};
+ const send=(d,k)=>worker.fetch(new Request(url+'/api/handbook/sync',{method:'POST',headers:{'Content-Type':'application/json',...(k?{Authorization:'Bearer '+k}:{})},body:JSON.stringify(d)}),env);
+ try{
+  assert.equal((await send(payload)).status,401);assert.equal((await send(payload,research)).status,401);
+  assert.equal((await send({...payload,source:'other/repo'},token)).status,400);
+  assert.equal((await send({...payload,files:[{...payload.files[0],md:md+'changed'}]},token)).status,400);
+  assert.equal((await send(payload,token)).status,200);
+  assert.equal((await handbookStatus(DB)).available,1);
+  assert.equal((await send(payload,token)).status,200);assert.equal((await handbookStatus(DB)).available,1);
+ }finally{DB.close()}
+});

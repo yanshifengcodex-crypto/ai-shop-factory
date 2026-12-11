@@ -142,11 +142,15 @@ export async function publicHandbook(db,p){
   const row=await q(db,"SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,s.sections,b.markdown FROM sf_handbook_index i LEFT JOIN sf_handbook_sections s ON s.name=i.name AND s.sha=i.read_sha LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha<>''",id).first();
   return {items:row?[{...row,sections:JSON.parse(row.sections||'[]')}]:[],source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE'};
  }
- const category=p.get('category')||'',query=(p.get('q')||'').trim().slice(0,100),offset=Number(p.get('offset')||0);
- if(!['','tech','content','commerce','service','other'].includes(category)||!Number.isSafeInteger(offset)||offset<0||offset>10000)return null;
- const args=[category,category,query,query,query,query],where="active=1 AND title<>'' AND read_sha=sha AND (?='' OR category=?) AND (?='' OR instr(lower(title),lower(?))>0 OR instr(lower(summary),lower(?))>0 OR instr(lower(audience),lower(?))>0)";
- const count=await q(db,'SELECT COUNT(*) AS total FROM sf_handbook_index WHERE '+where,...args).first();
- const rows=(await q(db,'SELECT name,title,summary,audience,risk,category,url,discovered,read_at FROM sf_handbook_index WHERE '+where+' ORDER BY name DESC LIMIT 25 OFFSET ?',...args,offset).all()).results;
- return {items:rows.slice(0,24),total:count.total,next_offset:rows.length>24?offset+24:null,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
+ const category=p.get('category')||'',query=(p.get('q')||'').trim().slice(0,100),offset=Number(p.get('offset')||0),sort=p.get('sort')||'latest',rawIds=p.get('ids');
+ const ids=rawIds===null?null:rawIds.split(',').filter(Boolean);
+ if(!['','tech','content','commerce','service','other'].includes(category)||!['latest','chapter'].includes(sort)||!Number.isSafeInteger(offset)||offset<0||offset>10000||(ids!==null&&(ids.length>200||ids.some(x=>!validName(x)))))return null;
+ const args=[category,category,query,query,query,query,query,ids===null?null:JSON.stringify(ids),ids===null?null:JSON.stringify(ids)];
+ const where="i.active=1 AND i.title<>'' AND i.read_sha<>'' AND (?='' OR i.category=?) AND (?='' OR instr(lower(i.title),lower(?))>0 OR instr(lower(i.summary),lower(?))>0 OR instr(lower(i.audience),lower(?))>0 OR instr(lower(COALESCE(b.markdown,'')),lower(?))>0) AND (? IS NULL OR i.name IN (SELECT value FROM json_each(?)))";
+ const from=' FROM sf_handbook_index i LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE '+where;
+ const count=await q(db,'SELECT COUNT(*) AS total'+from,...args).first();
+ const order=sort==='chapter'?'i.name ASC':'i.name DESC';
+ const rows=(await q(db,'SELECT i.name,i.title,i.summary,i.category,i.url,i.discovered,i.read_at'+from+' ORDER BY '+order+' LIMIT 25 OFFSET ?',...args,offset).all()).results;
+ const categories=(await db.prepare("SELECT category,COUNT(*) AS count FROM sf_handbook_index WHERE active=1 AND title<>'' AND read_sha<>'' GROUP BY category").all()).results;
+ return {items:rows.slice(0,24),total:count.total,next_offset:rows.length>24?offset+24:null,categories,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
 }
-

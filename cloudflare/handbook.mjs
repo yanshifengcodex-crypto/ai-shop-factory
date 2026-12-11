@@ -1,4 +1,5 @@
-// Public upstream reference index; no generated income, full-text mirror or content commits.
+// Licensed source articles; no model rewrite or content commits.
+import {downloadHandbookArchive} from './handbook-archive.mjs';
 export const HANDBOOK_REPO='XiaomingX/ai-money-maker-handbook';
 export const HANDBOOK_HOME='https://github.com/'+HANDBOOK_REPO;
 export const HANDBOOK_CRON='17 * * * *';
@@ -33,6 +34,8 @@ async function init(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_index(name TEXT PRIMARY KEY,sha TEXT NOT NULL,read_sha TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,discovered INTEGER NOT NULL,read_at INTEGER NOT NULL DEFAULT 0,title TEXT NOT NULL DEFAULT '',summary TEXT NOT NULL DEFAULT '',audience TEXT NOT NULL DEFAULT '',risk TEXT NOT NULL DEFAULT '',category TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '')").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sections(name TEXT PRIMARY KEY,sha TEXT NOT NULL,sections TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_transport(id INTEGER PRIMARY KEY,transport TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_body(name TEXT PRIMARY KEY,sha TEXT NOT NULL,markdown TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_rights(id INTEGER PRIMARY KEY,license TEXT NOT NULL,notice TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,error TEXT NOT NULL)").run();
 }
 async function request(fetcher,url,kind){
@@ -57,8 +60,8 @@ async function readIndex(fetcher){
   return {transport:'jsdelivr',files:data.files.filter(x=>typeof x?.name==='string'&&x.name.startsWith(prefix)&&validName(x.name.slice(prefix.length))&&typeof x.hash==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(x.hash)).map(x=>({name:x.name.slice(prefix.length),sha:'cdn:'+x.hash}))};
  }
 }
-export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha<>'' THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();const tr=await db.prepare('SELECT transport FROM sf_handbook_transport WHERE id=1').first();return {diagnostic_revision:1,transport:tr?.transport||'not-synced',source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
-export function handbookDue(s,t=Math.floor(Date.now()/1000)){const delay=s.error&&!/upstream-http-(?:403|429)/.test(s.error)?900:3600;return !s.attempt||t-s.attempt>=delay}
+export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha<>'' THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();const tr=await db.prepare('SELECT transport FROM sf_handbook_transport WHERE id=1').first();const full=await db.prepare('SELECT COUNT(*) AS full_articles FROM sf_handbook_body b JOIN sf_handbook_index i ON i.name=b.name AND i.read_sha=b.sha WHERE i.active=1').first();return {diagnostic_revision:1,full_articles:full.full_articles,transport:tr?.transport||'not-synced',source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
+export function handbookDue(s,t=Math.floor(Date.now()/1000)){const delay=s.error&&!/(?:upstream|archive)-http-(?:403|429)/.test(s.error)?900:3600;return !s.attempt||t-s.attempt>=delay}
 export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000)){
  await init(db);
  const lock=await q(db,"INSERT INTO sf_handbook_sync VALUES(1,?,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=? OR (attempt<=? AND error<>'' AND error NOT IN ('upstream-http-403','upstream-http-429'))",t,t-3600,t-900).run();
@@ -87,12 +90,49 @@ export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000
   return {state:'synced',indexed:files.length,imported};
  }catch(e){const error=/^upstream-[a-z0-9-]+$/.test(e?.message)?e.message:'handbook-'+stage+'-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}
 }
+// Whole-repository snapshot: parse directly, preserve Markdown unchanged, update D1 in one transaction.
+export async function syncHandbookArchive(db,fetcher=fetch,t=Math.floor(Date.now()/1000)){
+ await init(db);
+ const lock=await q(db,"INSERT INTO sf_handbook_sync VALUES(1,?,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=? OR (attempt<=? AND error<>'' AND error NOT IN ('upstream-http-403','upstream-http-429','archive-http-403','archive-http-429'))",t,t-3600,t-900).run();
+ if(!lock.meta.changes)return {state:'busy'};
+ try{
+  const pack=await downloadHandbookArchive(fetcher);
+  const previous=(await db.prepare('SELECT name,sha FROM sf_handbook_body').all()).results;
+  const versions=new Map(previous.map(x=>[x.name,x.sha]));
+  const rows=[];
+  for(const f of pack.files){
+   // Preserve original text only for eligible articles, without executing embedded markup or links.
+   // Conservative rule-based exclusion, not a claim of comprehensive independent review.
+   const r=parseHandbookChapter(f.md,f.name);
+   if(r&&safeText(f.md)&&!/(?:绕过风控|批量注册账号|盗取|色情|钓鱼网站|窃取|恶意软件|伪造证件|洗稿|规避封号|验证码平台)/.test(f.md))rows.push({name:f.name,sha:f.sha,md:f.md,...r});
+  }
+  if(!rows.length)throw Error('archive-no-eligible-articles');
+  const ids=JSON.stringify(rows.map(x=>x.name));
+  const changed=rows.filter(x=>versions.get(x.name)!==x.sha);
+  const tasks=[q(db,"UPDATE sf_handbook_index SET active=0 WHERE name NOT IN (SELECT value FROM json_each(?))",ids),q(db,"DELETE FROM sf_handbook_body WHERE name NOT IN (SELECT value FROM json_each(?))",ids)];
+  // Bound individual D1 SQL parameters. No content is committed or included in deployed source.
+  for(const x of changed){
+   tasks.push(q(db,"INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,audience,risk,category,url) VALUES(?,?,?,1,?,?,?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,read_sha=excluded.read_sha,active=1,read_at=excluded.read_at,title=excluded.title,summary=excluded.summary,audience=excluded.audience,risk=excluded.risk,category=excluded.category,url=excluded.url",x.name,x.sha,x.sha,t,t,x.title,x.summary,x.audience,x.risk,x.category,x.url));
+   tasks.push(q(db,"INSERT INTO sf_handbook_body VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,markdown=excluded.markdown",x.name,x.sha,x.md));
+  }
+  tasks.push(q(db,"UPDATE sf_handbook_index SET active=1 WHERE name IN (SELECT value FROM json_each(?))",ids));
+  tasks.push(q(db,"INSERT INTO sf_handbook_rights VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET license=excluded.license,notice=excluded.notice",pack.license,pack.notice));
+  tasks.push(q(db,"UPDATE sf_handbook_sync SET synced=?,reported=?,error='' WHERE id=1",t,pack.files.length));
+  tasks.push(q(db,"INSERT INTO sf_handbook_transport VALUES(1,'archive') ON CONFLICT(id) DO UPDATE SET transport=excluded.transport"));
+  // D1 batch is atomic, but large initial snapshots are split into bounded staging batches.
+  // Keep previous public inventory intact if a batch fails: avoid partially replacing it.
+  if(tasks.length>1000)throw Error('archive-batch-limit');
+  await db.batch(tasks);
+  return {state:'synced',indexed:pack.files.length,imported:changed.length,available:rows.length};
+ }catch(e){const error=/^archive-[a-z0-9-]+$/.test(e?.message||'')?e.message:'archive-db-write-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}
+}
 export async function publicHandbook(db,p){
  await init(db);
+ if(p.get('license')==='1'){const rights=await db.prepare('SELECT license,notice FROM sf_handbook_rights WHERE id=1').first();return {source:HANDBOOK_HOME,...(rights||{license:'',notice:''})};}
  const id=p.get('id');
  if(id!==null){
   if(!validName(id))return null;
-  const row=await q(db,"SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,s.sections FROM sf_handbook_index i LEFT JOIN sf_handbook_sections s ON s.name=i.name AND s.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha<>''",id).first();
+  const row=await q(db,"SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,s.sections,b.markdown FROM sf_handbook_index i LEFT JOIN sf_handbook_sections s ON s.name=i.name AND s.sha=i.read_sha LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha<>''",id).first();
   return {items:row?[{...row,sections:JSON.parse(row.sections||'[]')}]:[],source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE'};
  }
  const category=p.get('category')||'',query=(p.get('q')||'').trim().slice(0,100),offset=Number(p.get('offset')||0);

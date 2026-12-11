@@ -207,17 +207,18 @@ with sync_playwright() as p:
             response=req.get('/api/learn')
             if response.ok:
                 learned=response.json()
-                if len(learned.get('lessons',[]))>=6 and sum(len(x.get('templates',[])) for x in learned['lessons'])>=9 and all(x.get('synced',0)>0 and x.get('manifest_current') for x in learned.get('status',{}).get('sources',[])):
+                if len(learned.get('lessons',[]))>=11 and sum(len(x.get('templates',[])) for x in learned['lessons'])>=21 and all(x.get('synced',0)>0 and x.get('manifest_current') for x in learned.get('status',{}).get('sources',[])):
                     break
             time.sleep(3)
         (DEST/'learn-source-sync.json').write_text(json.dumps(learned.get('status',{}),ensure_ascii=False,indent=2),encoding='utf-8')
         print('Learn real source receipt',json.dumps(learned.get('status',{}),ensure_ascii=False),flush=True)
-        assert len(learned.get('lessons',[]))>=6, learned.get('status')
+        assert len(learned.get('lessons',[]))>=11, learned.get('status')
         assert all(x.get('markdown') and x.get('author') and x.get('license') for x in learned['lessons'])
-        assert {x['id'] for x in learned['lessons']}>={'first-order-start','content-package','virtual-selection','video-storyboard','video-edit','xhs-30days'}
-        assert sum(len(x.get('templates',[])) for x in learned['lessons'])>=9, learned.get('status')
+        assert {x['id'] for x in learned['lessons']}>={'first-order-start','content-package','virtual-selection','video-storyboard','video-edit','xhs-30days','first-client','pricing','workflow-service','ppt-service','digital-tool'}
+        assert sum(len(x.get('templates',[])) for x in learned['lessons'])>=21, learned.get('status')
         assert all(x.get('synced',0)>0 and x.get('manifest_current') and not x.get('error') and x.get('pending')==0 for x in learned['status']['sources']), learned.get('status')
-        print('Six licensed original Chinese side-business articles and nine companion templates read back from D1',flush=True)
+        assert learned['status']['templates']==19, learned['status']
+        print('Eleven licensed original Chinese side-business articles and twenty-one companion references read back from D1',flush=True)
     if h.get('awesome_enabled'):
         assert h.get('awesome_revision',0)>=1,h
         awesome={}
@@ -559,7 +560,7 @@ with sync_playwright() as p:
                     if h.get('learn_revision',0)>=2:
                         expect(page.locator('#learnLibrary')).to_be_visible()
                         expect(page.locator('#awesomeCatalog')).to_be_hidden()
-                        expect(page.locator('.learn-card')).to_have_count(10 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
+                        expect(page.locator('.learn-card')).to_have_count(15 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
                         first=page.locator('.learn-card').first
                         assert first.locator('.learn-open').get_attribute('href').startswith('/insights?')
                         assert first.locator('.learn-open').evaluate('(x)=>getComputedStyle(x).color')=='rgb(255, 255, 255)'
@@ -596,8 +597,8 @@ with sync_playwright() as p:
                             page.locator('.learn-back').click()
                             expect(page.locator('.learn-card')).to_have_count(2)
                         page.locator('#learnCategories [data-learn-category="code"]').click()
-                        expect(page.locator('.learn-card')).to_have_count(1)
-                        page.locator('#learnSearch').fill('订单')
+                        expect(page.locator('.learn-card')).to_have_count(2 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 1)
+                        page.locator('#learnSearch').fill('自动汇总订单表')
                         expect(page.locator('.learn-card')).to_have_count(1)
                         page.locator('.learn-open').click()
                         expect(page.locator('#learnReader')).to_be_visible()
@@ -613,7 +614,7 @@ with sync_playwright() as p:
                         page.reload(wait_until='domcontentloaded')
                         expect(page.locator('#learnReader h1')).to_contain_text('Python',timeout=12000)
                         page.locator('.learn-back').click()
-                        expect(page.locator('.learn-card')).to_have_count(10 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
+                        expect(page.locator('.learn-card')).to_have_count(15 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
                     elif h.get('awesome_enabled'):
                         expect(page.locator('#awesomeCatalog')).to_be_visible()
 

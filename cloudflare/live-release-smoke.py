@@ -192,6 +192,30 @@ with sync_playwright() as p:
         assert 'Apache License' in rights['license'] and 'Version 2.0' in rights['license']
         print('Handbook real sync receipt',json.dumps(hs,ensure_ascii=False),flush=True)
         record('Handbook real database-backed source directory')
+    if h.get('awesome_enabled'):
+        assert h.get('awesome_revision',0)>=1,h
+        awesome={}
+        for _ in range(35):
+            response=req.get('/api/awesome')
+            if response.ok:
+                awesome=response.json()
+                sources=awesome.get('status',{}).get('sources',[])
+                if any(s['id']=='root' and s['count']>0 for s in sources) and any(s['id']!='root' and s['count']>0 for s in sources):
+                    break
+            time.sleep(3)
+        (DEST/'awesome-sync.json').write_text(json.dumps(awesome,ensure_ascii=False,indent=2),encoding='utf-8')
+        sources=awesome.get('status',{}).get('sources',[])
+        assert any(s['id']=='root' and s['count']>0 for s in sources), ('Awesome root not synced',sources)
+        assert any(s['id']!='root' and s['count']>0 for s in sources), ('Awesome child not synced',sources)
+        assert awesome['items'] and awesome['total']>0
+        assert all(x['url'].startswith('https://') for x in awesome['items'])
+        child=next(s for s in sources if s['id']!='root' and s['count']>0)
+        selected=req.get('/api/awesome?source='+child['id']).json()
+        assert selected['total']==child['count'] and all(x['source']==child['id'] for x in selected['items'])
+        rights=req.get('/api/awesome?source='+child['id']+'&license=1').json()
+        assert rights.get('license')
+        print('Awesome real sync receipt',json.dumps(awesome['status'],ensure_ascii=False),flush=True)
+        record('Awesome real source directory and child resources')
     benefit_items = benefits['items']
     goods_items = cat['goods']
     skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}
@@ -506,6 +530,31 @@ with sync_playwright() as p:
                         expect(page.locator('.handbook-card .handbook-meta span').first).to_have_text('技术开发')
                 elif path=='/insights':
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
+                    if h.get('awesome_enabled'):
+                        expect(page.locator('#awesomeCatalog')).to_be_visible()
+                        first=page.locator('.awesome-card').first
+                        expect(first).to_be_visible(timeout=12000)
+                        assert first.locator('.awesome-open').get_attribute('href').startswith('https://')
+                        assert first.locator('.awesome-open').evaluate('(x)=>getComputedStyle(x).color')=='rgb(255, 255, 255)'
+                        if width==390:
+                            first.locator('.awesome-save').click()
+                            expect(first.locator('.awesome-save')).to_have_attribute('aria-pressed','true')
+                            page.locator('#awesomeSaved').click()
+                            expect(page.locator('.awesome-card')).to_have_count(1)
+                            page.reload(wait_until='domcontentloaded')
+                            page.locator('#awesomeSaved').click()
+                            expect(page.locator('.awesome-card')).to_have_count(1)
+                            page.locator('.awesome-card .awesome-save').click()
+                            expect(page.locator('.awesome-empty')).to_be_visible(timeout=12000)
+                            page.locator('#awesomeSaved').click()
+                            expect(page.locator('.awesome-card').first).to_be_visible(timeout=12000)
+                        page.locator('#awesomeCategories [data-awesome-category="ai"]').click()
+                        expect(page.locator('.awesome-card').first.locator('.awesome-meta span').first).to_have_text('AI学习',timeout=12000)
+                        page.locator('#awesomeCategories [data-awesome-category=""]').click()
+                        expect(page.locator('.awesome-card').first).to_be_visible(timeout=12000)
+                        if width==390:
+                            page.screenshot(path=str(DEST/'awesome-mobile.png'),timeout=8000)
+
                 else:
                     expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)
                     expect(page.locator('#exploreStatus')).not_to_contain_text('正在连接目录',timeout=12000)

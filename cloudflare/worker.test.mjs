@@ -1976,7 +1976,7 @@ test('Radar claim entrances distinguish platform pages from reference links',()=
 test('Handbook index reads real chapter structure, deduplicates versions and excludes simulated returns',async()=>{
  const {syncHandbook,handbookStatus,publicHandbook,parseHandbookChapter}=await import('./handbook.mjs');
  const DB=openDB(':memory:'),tick=1796947200;
- const md='# 第001章：AI 图文工具\n\n用于整理图文的辅助工具。\n\n### 需求验证\n- **目标人群**：创作者\n### 模拟实战\n每月收入999999元';
+ const md='# 第001章：AI 图文工具\n\n用于整理图文的辅助工具。\n\n### 需求验证\n- **目标人群**：创作者\n- **痛点**：重复整理素材\n- **验证手段**：访谈创作者\n### 模拟实战\n每月收入999999元';
  const bytes=new TextEncoder().encode('blob '+new TextEncoder().encode(md).length+'\0'+md);
  const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
  let reads=0;const fetcher=async u=>{if(String(u).startsWith('https://api.github.com/'))return Response.json({truncated:false,tree:[{path:'程序员的副业赚钱宝典/ch0001.md',sha,type:'blob'},{path:'README.md',sha,type:'blob'}]});reads++;return new Response(md)};
@@ -1984,6 +1984,7 @@ test('Handbook index reads real chapter structure, deduplicates versions and exc
   const result=await syncHandbook(DB,fetcher,tick);assert.equal(result.state,'synced');assert.equal(result.imported,1);
   const s=await handbookStatus(DB);assert.equal(s.indexed,1);assert.equal(s.available,1);assert.equal(s.pending,0);
   const d=await publicHandbook(DB,new URLSearchParams({category:'content',q:'图文'}));assert.equal(d.total,1);assert.equal(d.items[0].title,'第001章：AI 图文工具');assert.ok(!JSON.stringify(d.items).includes('999999'));
+  const detail=await publicHandbook(DB,new URLSearchParams({id:'ch0001.md'}));assert.equal(detail.items.length,1);assert.ok(Array.isArray(detail.items[0].sections));assert.ok(!JSON.stringify(detail).includes('999999'));
   assert.equal(parseHandbookChapter('# 论文代写','ch0002.md'),null);
   assert.equal((await syncHandbook(DB,fetcher,tick+1)).state,'busy');
   assert.equal((await syncHandbook(DB,fetcher,tick+3600)).imported,0);assert.equal(reads,1);

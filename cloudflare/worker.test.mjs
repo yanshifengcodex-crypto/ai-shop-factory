@@ -2038,3 +2038,5 @@ test('Whole Handbook archive preserves eligible original Markdown and license, d
   assert.equal((await handbookStatus(DB)).full_articles,1);
  }finally{DB.close()}
 });
+
+test('Handbook guest assets are served without authentication',async()=>{for(const path of ['/handbook.js','/handbook.css']){const env={ASSETS:{fetch(req){assert.equal(new URL(req.url).pathname,path);return new Response('public asset')}}};const r=await worker.fetch(new Request(url+path),env);assert.equal(r.status,200);assert.equal(await r.text(),'public asset')}});

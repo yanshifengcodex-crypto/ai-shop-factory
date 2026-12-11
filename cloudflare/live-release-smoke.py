@@ -438,7 +438,7 @@ with sync_playwright() as p:
                         expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
                 elif path=='/source-links':
                     if h.get('handbook_enabled'):
-                        expect(page.locator('body')).to_have_attribute('data-handbook-ui-revision','6')
+                        expect(page.locator('body')).to_have_attribute('data-handbook-ui-revision','7')
                         article=page.locator('.handbook-card').first
                         expect(article).to_be_visible(timeout=12000)
                         title=article.locator('h3').inner_text()
@@ -455,6 +455,13 @@ with sync_playwright() as p:
                         expect(page.locator('#handbookReader')).to_be_visible(timeout=12000)
                         expect(page.locator('#handbookArticle h1')).to_have_text(title)
                         expect(page.locator('.handbook-markdown')).to_be_visible(timeout=12000)
+                        expect(page.locator('.handbook-toc')).to_be_visible(timeout=12000)
+                        assert page.locator('.handbook-markdown').evaluate('(x)=>parseFloat(getComputedStyle(x).fontSize)')>=16
+                        toc=page.locator('.handbook-toc a').first
+                        target=toc.get_attribute('href')
+                        toc.click()
+                        expect(page.locator(target)).to_be_focused()
+                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                         expect(page.locator('.handbook-raw summary')).to_have_text('查看原始 Markdown')
                         assert 'article='+article_id in page.url
                         page.reload(wait_until='domcontentloaded')

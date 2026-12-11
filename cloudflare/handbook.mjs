@@ -37,10 +37,11 @@ async function init(db){
 }
 async function request(fetcher,url,kind){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
- try{const r=await fetcher(url,{headers:{Accept:kind==='json'?'application/json':'text/plain','User-Agent':'SideDo-handbook-index/1.0 (+https://ai-shop-factory.yanshifengcodex.workers.dev/source-links)'},redirect:'error',signal:controller.signal});if(!r.ok)throw Error('upstream-http-'+r.status);const body=await r.text();if(new TextEncoder().encode(body).length>1_000_000)throw Error('upstream-too-large');if(kind==='json'){try{return JSON.parse(body)}catch{throw Error('upstream-invalid-json')}}return body}catch(e){if(/^upstream-[a-z0-9-]+$/.test(e?.message))throw e;throw Error(controller.signal.aborted?'upstream-timeout':'upstream-transport')}finally{clearTimeout(timer)}
+ const host=new URL(url).hostname,endpoint=host==='api.github.com'?'github-index':host==='raw.githubusercontent.com'?'github-file':host==='data.jsdelivr.com'?'cdn-index':'cdn-file';
+ try{const r=await fetcher(url,{headers:{Accept:kind==='json'?'application/json':'text/plain','User-Agent':'SideDo-handbook-index/1.0 (+https://ai-shop-factory.yanshifengcodex.workers.dev/source-links)'},redirect:'error',signal:controller.signal});if(!r.ok)throw Error('upstream-http-'+r.status);const body=await r.text();if(new TextEncoder().encode(body).length>1_000_000)throw Error('upstream-too-large');if(kind==='json'){try{return JSON.parse(body)}catch{throw Error('upstream-invalid-json')}}return body}catch(e){if(/^upstream-[a-z0-9-]+$/.test(e?.message))throw e;const msg=String(e?.message||'');const kind=/dns|resolve|ENOTFOUND/i.test(msg)?'dns':/tls|ssl|certificate/i.test(msg)?'tls':/subrequest|limit/i.test(msg)?'limit':/redirect/i.test(msg)?'redirect':/connection|reset/i.test(msg)?'connection':'network';throw Error('upstream-'+endpoint+'-'+(controller.signal.aborted?'timeout':'transport-'+kind))}finally{clearTimeout(timer)}
 }
 async function blobMatches(md,sha){const bytes=new TextEncoder().encode(md),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),x=>x.toString(16).padStart(2,'0')).join('');return hash===sha}
-const transportError=e=>/^upstream-(?:transport|timeout|http-5[0-9]{2})$/.test(e?.message||'');
+const transportError=e=>/^upstream-(?:(?:github-index|github-file|cdn-index|cdn-file)-(?:timeout|transport-(?:dns|tls|limit|redirect|connection|network))|http-5[0-9]{2})$/.test(e?.message||'');
 async function cdnMatches(md,sha){const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(md)));return 'cdn:'+btoa(String.fromCharCode(...bytes))===sha}
 async function readIndex(fetcher){
  try{
@@ -50,13 +51,13 @@ async function readIndex(fetcher){
  }catch(e){
   // Public CDN fallback for transport outages, never for 403/429 or other access denials.
   if(!transportError(e))throw e;
-  const data=await request(fetcher,cdnIndex,'json');
+  let data;try{data=await request(fetcher,cdnIndex,'json')}catch(f){if(/^upstream-http-(?:403|429)$/.test(f?.message||''))throw f;throw Error('upstream-fallback-'+String(e?.message||'unknown').replace(/^upstream-/,'')+'--'+String(f?.message||'unknown').replace(/^upstream-/,''))}
   if(!Array.isArray(data?.files)||data.files.length>15000)throw Error('upstream-cdn-index-invalid');
   const prefix='/'+DIR+'/';
   return {transport:'jsdelivr',files:data.files.filter(x=>typeof x?.name==='string'&&x.name.startsWith(prefix)&&validName(x.name.slice(prefix.length))&&typeof x.hash==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(x.hash)).map(x=>({name:x.name.slice(prefix.length),sha:'cdn:'+x.hash}))};
  }
 }
-export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha<>'' THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();const tr=await db.prepare('SELECT transport FROM sf_handbook_transport WHERE id=1').first();return {transport:tr?.transport||'not-synced',source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
+export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha<>'' THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();const tr=await db.prepare('SELECT transport FROM sf_handbook_transport WHERE id=1').first();return {diagnostic_revision:1,transport:tr?.transport||'not-synced',source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
 export function handbookDue(s,t=Math.floor(Date.now()/1000)){const delay=s.error&&!/upstream-http-(?:403|429)/.test(s.error)?900:3600;return !s.attempt||t-s.attempt>=delay}
 export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000)){
  await init(db);

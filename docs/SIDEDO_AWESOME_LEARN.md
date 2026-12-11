@@ -10,3 +10,16 @@
 
 ## V3.1 AI副业实战（用户确认，2026-12-11）
 用户明确：不要通用官方AI课程，真正指导AI副业制作、获客、交付与变现。四个固定来源已真实读取README、LICENSE和指定正文：AIPMAndy/one-person-ai-income-guide（内容CC BY4.0，代码MIT，保留LICENSE-CONTENT.md）、chenjin-cmd/xhs-virtual-product（MIT及THIRD_PARTY_NOTICES）、EasonTangYH/short-video-workflow（文档MIT）、AIPMAndy/xiaohongshu-income-handbook（原创文档MIT）。首批6篇指定原文及9份模板/提示词/CSV，明确作者、原始路径、内容许可，站内完整安全DOM排版，表格、目录、代码、可复制模板；不将模板计为教程。6篇正文的Git blob SHA1已独立按读取字节复算并匹配；不执行上游脚本，不复制第三方图片、视频或未经核实的外部资料。固定codeload归档，独立D1，四源轮转，每小时检查到期，访客读取触发补采；仅已审SHA正文自动入库，变化或缺失记pending并保留既有已审正文，需要复核后才更新白名单。无模型重写。保留4篇多鱼原创，分类改成AI接单、自动化与开发、AI设计、接单与经营、自媒体、虚拟资料、短视频。暂不采集有过时准入、绝对退款或营销误导风险的文档；选品经验及历史平台条件仍需读者核查，不保证收益。真实D1入库和公网交互测试新增，当前未完成实际验收；未对作者商业经营结果进行独立审计。免费领及副业库不改。后续补足每个实战方向的完整系列、配套材料以及动态原创guide合并。
+
+## V3.2 扩充候选复核（2026-12-11 18:48 北京时间）
+已逐篇读取 AIPMAndy/one-person-ai-income-guide 以下完整中文正文，文档 CC BY 4.0；尚未进入生产白名单，先完成 V3.1 真实验收，避免频繁取消验收任务和用旧采集锁推断新增已入库。下批建议优先：
+
+| 原始路径 | Git blob SHA | 方向与用户交付 | 复核要求 |
+|---|---|---|---|
+| guides/13-first-client-funnel.md | 5eb1b461645e8995edad32edee935fae2364a5c0 | AI接单，15分钟需求访谈、书面试单、验收与复购 | 同步报价、SOW、验收及QA模板；拒绝批量骚扰 |
+| guides/14-pricing-unit-economics.md | e8a781d039ca7971c7b544bad8e12d816ef337fe | 报价、现金贡献与工时成本 | 示例非实际收入；涉税规则以现行官方文件为准，避免未复核税务段落误导 |
+| playbooks/05-workflow-automation.md | 297508fc91fe608e0a3d84e26f0a53411a16acbb | AI自动化接单，模拟售后工单分类及审核表 | 补齐离线演示文件并审核代码，不运行上游陌生脚本；明确人工审批和无真实账户操作 |
+| playbooks/06-decks-and-training.md | ea18ee016c3cfa80d9bd12fdea80badeed1110d3 | AI PPT接单，十页可编辑汇报与验收 | 提供真实可编辑样例或自制大纲，不能把示例当真实客户 |
+| playbooks/07-digital-products.md | 02037ea4343f839e67e3a75a83f274f2f4ea56ff | AI模板和微工具变现，从重复需求到小产品 | 补齐试用、许可、定价与维护边界，避免过早开发 SaaS |
+
+本轮 V3.1 基础 CI：48766859124 Cloudflare 110/110、48766858971 国内、48766859036 MVP 均通过；48766859083 公网仍运行中，不能预判结果。后续重点补足首单、报价、自动化、PPT、虚拟资料全链路，并拓展真正的AI图像与短剧制作实操来源，不用链接数凑库存。当前不改产品代码、冻结栏目不动。

@@ -7,7 +7,7 @@ const dirURL='https://api.github.com/repos/'+HANDBOOK_REPO+'/git/trees/main?recu
 const fileURL=(name,raw=false)=>(raw?'https://raw.githubusercontent.com/'+HANDBOOK_REPO+'/main/':HANDBOOK_HOME+'/blob/main/')+encodeURIComponent(DIR)+'/'+name;
 const validName=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
 const clean=(s,n)=>String(s||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/<[^>]*>/g,'').replace(/[*`_#]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
-const safeText=s=>!/(?:代写论文|论文代写|盗版|盗号|洗钱|刷单|刷量|薅羊毛|账号买卖|出售账号|破解付费|赌博|博彩|外挂|绕过验证)/.test(s);
+const safeText=s=>!/(?:代写论文|论文代写|盗版|盗号|洗钱|刷单|刷量|薅羊毛|账号买卖|出售账号|破解付费|赌博|博彩|外挂|绕过验证|API\s*(?:Key|额度)\s*(?:代购|倒卖)|倒卖账号|伪造|盗用)/i.test(s);
 export function parseHandbookChapter(md,name){
  if(!validName(name)||typeof md!=='string'||md.length>100000)return null;
  const lines=md.replace(/\r/g,'').split('\n'),title=clean(lines.find(x=>/^#\s+/.test(x)),120);
@@ -18,10 +18,18 @@ export function parseHandbookChapter(md,name){
  const risk=clean(lines.find(x=>/^\s*[-*]\s*\*\*(?:版权合规|合规风险|安全性问题|API 成本失控)\*\*[:：]/.test(x)),110);
  if(!safeText([intro,validation,risk].join(' ')))return null;
  const category=/视频|图文|内容|图片|音乐|绘本|直播|自媒体|文案/.test(title)?'content':/电商|跨境|出海|营销|选品|流量/.test(title)?'commerce':/服务|培训|顾问|咨询|安装|接单/.test(title)?'service':/AI|Agent|自动化|SaaS|工具|软件|开发|API|编程/i.test(title)?'tech':'other';
- return {title,summary:intro,audience:validation,risk,category,url:fileURL(name)};
+ // Excerpt only explicitly labelled factual proposal fields. Never copy simulation or income projections.
+ const fields=[['pain','需求痛点',/^(?:痛点|核心痛点|用户痛点)[:：]/],['verify','需求验证',/^(?:验证手段|验证方法|验证方式)[:：]/],['stack','技术方案',/^(?:技术栈|推荐技术栈|交付方式)[:：]/]];
+ const sections=[];
+ for(const [key,label,pattern] of fields){
+  const line=lines.map(x=>clean(x.replace(/^\s*[-*]\s*/,''),260)).find(x=>pattern.test(x));
+  if(line&&safeText(line)&&!/(?:月入|净利润|稳赚|保证收益|回本周期)/.test(line))sections.push({key,label,text:line.replace(pattern,'').trim().slice(0,180)});
+ }
+ return {title,summary:intro,audience:validation,risk,category,url:fileURL(name),sections};
 }
 async function init(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_index(name TEXT PRIMARY KEY,sha TEXT NOT NULL,read_sha TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,discovered INTEGER NOT NULL,read_at INTEGER NOT NULL DEFAULT 0,title TEXT NOT NULL DEFAULT '',summary TEXT NOT NULL DEFAULT '',audience TEXT NOT NULL DEFAULT '',risk TEXT NOT NULL DEFAULT '',category TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '')").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sections(name TEXT PRIMARY KEY,sha TEXT NOT NULL,sections TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,error TEXT NOT NULL)").run();
 }
 async function request(fetcher,url,kind){
@@ -44,7 +52,7 @@ export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000
   stage='index-write';
   await db.batch([q(db,'UPDATE sf_handbook_index SET active=0'),q(db,"INSERT INTO sf_handbook_index(name,sha,discovered) SELECT json_extract(value,'$.name'),json_extract(value,'$.sha'),? FROM json_each(?) WHERE 1 ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,active=1",t,JSON.stringify(files))]);
   stage='chapter-query';
-  const todo=(await q(db,'SELECT name,sha FROM sf_handbook_index WHERE active=1 AND read_sha<>sha ORDER BY name DESC LIMIT ?',LIMIT).all()).results;
+  const todo=(await q(db,'SELECT name,sha FROM sf_handbook_index i WHERE active=1 AND (read_sha<>sha OR NOT EXISTS (SELECT 1 FROM sf_handbook_sections s WHERE s.name=i.name AND s.sha=i.sha)) ORDER BY name DESC LIMIT ?',LIMIT).all()).results;
   let imported=0;
   for(const item of todo){
    stage='chapter-read';
@@ -52,7 +60,7 @@ export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000
    if(!await blobMatches(md,item.sha))throw Error('upstream-changed-during-read');
    stage='chapter-write';
    const r=parseHandbookChapter(md,item.name);
-   await q(db,'UPDATE sf_handbook_index SET read_sha=?,read_at=?,title=?,summary=?,audience=?,risk=?,category=?,url=? WHERE name=? AND sha=?',item.sha,t,r?.title||'',r?.summary||'',r?.audience||'',r?.risk||'',r?.category||'',r?.url||'',item.name,item.sha).run();
+   await db.batch([q(db,'UPDATE sf_handbook_index SET read_sha=?,read_at=?,title=?,summary=?,audience=?,risk=?,category=?,url=? WHERE name=? AND sha=?',item.sha,t,r?.title||'',r?.summary||'',r?.audience||'',r?.risk||'',r?.category||'',r?.url||'',item.name,item.sha),q(db,'INSERT INTO sf_handbook_sections VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,sections=excluded.sections',item.name,item.sha,JSON.stringify(r?.sections||[]))]);
    if(r)imported++;
   }
   stage='receipt';
@@ -62,6 +70,12 @@ export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000
 }
 export async function publicHandbook(db,p){
  await init(db);
+ const id=p.get('id');
+ if(id!==null){
+  if(!validName(id))return null;
+  const row=await q(db,"SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,s.sections FROM sf_handbook_index i LEFT JOIN sf_handbook_sections s ON s.name=i.name AND s.sha=i.sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha",id).first();
+  return {items:row?[{...row,sections:JSON.parse(row.sections||'[]')}]:[],source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE'};
+ }
  const category=p.get('category')||'',query=(p.get('q')||'').trim().slice(0,100),offset=Number(p.get('offset')||0);
  if(!['','tech','content','commerce','service','other'].includes(category)||!Number.isSafeInteger(offset)||offset<0||offset>10000)return null;
  const args=[category,category,query,query,query,query],where="active=1 AND title<>'' AND read_sha=sha AND (?='' OR category=?) AND (?='' OR instr(lower(title),lower(?))>0 OR instr(lower(summary),lower(?))>0 OR instr(lower(audience),lower(?))>0)";

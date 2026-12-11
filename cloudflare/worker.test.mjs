@@ -2017,3 +2017,24 @@ test('Handbook transport diagnostics distinguish original and CDN failures witho
   const status=await handbookStatus(DB);assert.equal(status.diagnostic_revision,1);assert.equal(status.error,result.error);assert.equal(status.available,0);
  }finally{DB.close()}
 });
+
+test('Whole Handbook archive preserves eligible original Markdown and license, deduplicates and retains last good data',async()=>{
+ const {syncHandbookArchive,handbookStatus,publicHandbook}=await import('./handbook.mjs');
+ const {ARCHIVE_URL}=await import('./handbook-archive.mjs');
+ const {gzipSync}=await import('node:zlib');
+ const DB=openDB(':memory:'),tick=1796950800,md='# AI 图文创作\n\n原始内容 **重点**\n\n### 模拟实战\n假设收入 999999 元。\n';
+ const license='Apache License\nVersion 2.0\n';
+ const tar=(rows)=>{const parts=[];for(const [name,body] of rows){const bytes=Buffer.from(body),h=Buffer.alloc(512);h.write('ai-money-maker-handbook-main/'+name,0,100,'utf8');h.write('0000644\0',100);h.write('0000000\0',108);h.write('0000000\0',116);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h.write('00000000000\0',136);h.fill(32,148,156);h[156]=48;h.write('ustar\0',257);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);parts.push(h,bytes,Buffer.alloc((512-bytes.length%512)%512))}return gzipSync(Buffer.concat([...parts,Buffer.alloc(1024)]))};
+ const payload=tar([['LICENSE',license],['程序员的副业赚钱宝典/ch0001.md',md],['程序员的副业赚钱宝典/ch0002.md','# 论文代写\n不合格']]);
+ const fetcher=async u=>{assert.equal(u,ARCHIVE_URL);return new Response(payload)};
+ try{
+  const first=await syncHandbookArchive(DB,fetcher,tick);assert.equal(first.state,'synced');assert.equal(first.indexed,2);assert.equal(first.imported,1);
+  const s=await handbookStatus(DB);assert.equal(s.full_articles,1);assert.equal(s.transport,'archive');
+  const detail=await publicHandbook(DB,new URLSearchParams({id:'ch0001.md'}));assert.equal(detail.items[0].markdown,md);
+  assert.equal((await publicHandbook(DB,new URLSearchParams({license:'1'}))).license,license);
+  assert.equal((await publicHandbook(DB,new URLSearchParams({id:'ch0002.md'}))).items.length,0);
+  assert.equal((await syncHandbookArchive(DB,fetcher,tick+3600)).imported,0);
+  assert.equal((await syncHandbookArchive(DB,async()=>new Response('rate limited',{status:429}),tick+7200)).error,'archive-http-429');
+  assert.equal((await handbookStatus(DB)).full_articles,1);
+ }finally{DB.close()}
+});

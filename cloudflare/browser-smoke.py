@@ -334,6 +334,9 @@ def main():
         a.locator('.sf-home-quicklinks a[href="/source-links"]').click()
         expect(a).to_have_url(BASE+'/source-links')
         expect(a.get_by_role('heading',name='副业库',exact=True)).to_be_visible()
+        for path in ('/handbook.js','/handbook.css'):
+            assert a.request.get(BASE+path).ok, ('public handbook asset',path)
+        expect(a.locator('#handbookStatus')).not_to_have_text('正在读取来源目录…',timeout=12000)
         a.goto(BASE+'/insights')
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.locator('#intelSort').select_option('title')

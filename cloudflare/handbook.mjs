@@ -83,3 +83,23 @@ export async function publicHandbook(db,p){
  const rows=(await q(db,'SELECT name,title,summary,audience,risk,category,url,discovered,read_at FROM sf_handbook_index WHERE '+where+' ORDER BY name DESC LIMIT 25 OFFSET ?',...args,offset).all()).results;
  return {items:rows.slice(0,24),total:count.total,next_offset:rows.length>24?offset+24:null,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
 }
+
+ // Trusted collector import: fixed source, bounded raw chapter bytes, SHA validation, no arbitrary URLs.
+ export async function ingestHandbook(db,pack,t=Math.floor(Date.now()/1000)){
+  if(pack?.source!==HANDBOOK_REPO||!Array.isArray(pack.files)||!pack.files.length||pack.files.length>60)return {state:'invalid'};
+  const rows=[],seen=new Set();
+  for(const f of pack.files){
+   if(!validName(f?.name)||seen.has(f.name)||typeof f.sha!=='string'||!/^[a-f0-9]{40}$/.test(f.sha)||typeof f.md!=='string'||f.md.length>50000||!await blobMatches(f.md,f.sha))return {state:'invalid'};
+   seen.add(f.name);rows.push({name:f.name,sha:f.sha,r:parseHandbookChapter(f.md,f.name)});
+  }
+  await init(db);
+  const tasks=[];
+  for(const {name,sha,r} of rows){
+   tasks.push(q(db,"INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,audience,risk,category,url) VALUES(?,?,?,1,?,?,?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,read_sha=excluded.read_sha,active=1,read_at=excluded.read_at,title=excluded.title,summary=excluded.summary,audience=excluded.audience,risk=excluded.risk,category=excluded.category,url=excluded.url",name,sha,sha,t,t,r?.title||'',r?.summary||'',r?.audience||'',r?.risk||'',r?.category||'',r?.url||''));
+   tasks.push(q(db,"INSERT INTO sf_handbook_sections VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,sections=excluded.sections",name,sha,JSON.stringify(r?.sections||[])));
+  }
+  tasks.push(q(db,"INSERT INTO sf_handbook_sync VALUES(1,?,?,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt,synced=excluded.synced,error=''",t,t));
+  await db.batch(tasks);
+  return {state:'synced',processed:rows.length,available:rows.filter(x=>x.r).length,...await handbookStatus(db)};
+ }
+ export async function handbookVersions(db){await init(db);return (await db.prepare('SELECT name,sha,read_sha FROM sf_handbook_index WHERE active=1 ORDER BY name').all()).results}

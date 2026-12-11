@@ -6,3 +6,6 @@ V1 真实公网 run 48682319538 首次采集 0 条，upstream-read-failed；国�
 
 ## V3 独立直传通道（2026-12-11）
 V2 实际公网 48686558694 仍为 upstream-transport、0 条，103/103 Worker 单测通过，国内与 MVP 通过，浏览器旧标题断言已修。新增固定公开源 GitHub Actions 工作流 sidedo-handbook-sync.yml（每小时27分）读取真实 git tree/blob，按版本差异每轮最多160章，分20章提交；不提交源内容、不保存原文快照、不部署内容。受保护的 /api/handbook/versions 与 /api/handbook/sync 只接受专用工作流的 OIDC audience/identity 或独立 SHOP_HANDBOOK_TOKEN（不同于旧研究凭据）；不扩大原研究接口授权。SHA校验是字节一致性，来源信任来自受限采集工作流，非单独证明官方签名。数据库事务入库、重放不重复，保持原方案筛选；无匿名写入。备用通道仅更新/新增章节，不自动删除上游已移除章节；完整索引和撤回对账仍待验证。首次工作流 48687542839 已触发，需确认真实源读取、授权（OIDC JWKS可能受相同网络影响；独立密钥未确认配置）及数据库公开读回。免费领不修改。
+
+## V4 用户要求恢复免费领同款架构（最高优先）
+免费领成功路径：Worker直接读取 Freebie Radar公开JSON API，D1事务写入，普通公开读取触发到期更新+每小时Cron，资源更新不提交代码。Handbook V2 的 GitHub API 生产请求 upstream-transport；V3独立采集工作流48687542839因部署未就绪失败。用户要求改回免费领同款，删除独立工作流及脚本、撤销专用写接口与OIDC扩展，保留原研究权限。V4 Worker直接读取Git Tree；仅在网络传输/超时/5xx时采用同一公开仓库的jsDelivr文件索引及CDN，核对索引SHA256或Git blob SHA，403/429不切换，CDN目录不据缺项删除旧资源，已读内容在替换成功前保留。CDN可能缓存，实际可用性和时效需生产回执证明；不是新内容源。每小时最多8章，保留原站内详情、筛选、来源链接。公网验收必须真实有数据且transport为github/jsdelivr，不能仅凭代码或合成测试宣布成功。免费领未改。

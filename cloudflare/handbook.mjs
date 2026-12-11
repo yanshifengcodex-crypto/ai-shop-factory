@@ -111,17 +111,24 @@ export async function syncHandbookArchive(db,fetcher=fetch,t=Math.floor(Date.now
   const changed=rows.filter(x=>versions.get(x.name)!==x.sha);
   const tasks=[q(db,"UPDATE sf_handbook_index SET active=0 WHERE name NOT IN (SELECT value FROM json_each(?))",ids),q(db,"DELETE FROM sf_handbook_body WHERE name NOT IN (SELECT value FROM json_each(?))",ids)];
   // Bound individual D1 SQL parameters. No content is committed or included in deployed source.
+  const chunks=[];let group=[],size=0;
   for(const x of changed){
-   tasks.push(q(db,"INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,audience,risk,category,url) VALUES(?,?,?,1,?,?,?,?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,read_sha=excluded.read_sha,active=1,read_at=excluded.read_at,title=excluded.title,summary=excluded.summary,audience=excluded.audience,risk=excluded.risk,category=excluded.category,url=excluded.url",x.name,x.sha,x.sha,t,t,x.title,x.summary,x.audience,x.risk,x.category,x.url));
-   tasks.push(q(db,"INSERT INTO sf_handbook_body VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,markdown=excluded.markdown",x.name,x.sha,x.md));
+   const n=new TextEncoder().encode(JSON.stringify(x)).length;
+   if(group.length&&size+n>250000){chunks.push(group);group=[];size=0}
+   group.push(x);size+=n;
+  }
+  if(group.length)chunks.push(group);
+  for(const chunk of chunks){
+   const raw=JSON.stringify(chunk);
+   tasks.push(q(db,"INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,audience,risk,category,url) SELECT json_extract(value,'$.name'),json_extract(value,'$.sha'),json_extract(value,'$.sha'),1,?,?,json_extract(value,'$.title'),json_extract(value,'$.summary'),json_extract(value,'$.audience'),json_extract(value,'$.risk'),json_extract(value,'$.category'),json_extract(value,'$.url') FROM json_each(?) WHERE 1 ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,read_sha=excluded.read_sha,active=1,read_at=excluded.read_at,title=excluded.title,summary=excluded.summary,audience=excluded.audience,risk=excluded.risk,category=excluded.category,url=excluded.url",t,t,raw));
+   tasks.push(q(db,"INSERT INTO sf_handbook_body(name,sha,markdown) SELECT json_extract(value,'$.name'),json_extract(value,'$.sha'),json_extract(value,'$.md') FROM json_each(?) WHERE 1 ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,markdown=excluded.markdown",raw));
   }
   tasks.push(q(db,"UPDATE sf_handbook_index SET active=1 WHERE name IN (SELECT value FROM json_each(?))",ids));
   tasks.push(q(db,"INSERT INTO sf_handbook_rights VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET license=excluded.license,notice=excluded.notice",pack.license,pack.notice));
   tasks.push(q(db,"UPDATE sf_handbook_sync SET synced=?,reported=?,error='' WHERE id=1",t,pack.files.length));
   tasks.push(q(db,"INSERT INTO sf_handbook_transport VALUES(1,'archive') ON CONFLICT(id) DO UPDATE SET transport=excluded.transport"));
-  // D1 batch is atomic, but large initial snapshots are split into bounded staging batches.
-  // Keep previous public inventory intact if a batch fails: avoid partially replacing it.
-  if(tasks.length>1000)throw Error('archive-batch-limit');
+  // Keep previous public inventory intact if a batch fails; group records below D1 query limits.
+  if(tasks.length>80)throw Error('archive-batch-limit');
   await db.batch(tasks);
   return {state:'synced',indexed:pack.files.length,imported:changed.length,available:rows.length};
  }catch(e){const error=/^archive-[a-z0-9-]+$/.test(e?.message||'')?e.message:'archive-db-write-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}

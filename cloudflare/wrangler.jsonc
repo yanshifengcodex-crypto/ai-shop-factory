@@ -31,6 +31,7 @@
   },
   "vars": {
     "SHOP_RADAR_BENEFITS": "1",
+    "SHOP_HANDBOOK": "1",
     "SHOP_SUPABASE_FILES_BUCKET": "sidedo-private-materials",
     "SHOP_PUBLIC_REFRESH": "1",
     "SHOP_AUTH_MODE": "email",

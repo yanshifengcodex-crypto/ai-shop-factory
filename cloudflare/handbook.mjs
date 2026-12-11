@@ -1,8 +1,8 @@
 // Public upstream reference index; no generated income, full-text mirror or content commits.
 export const HANDBOOK_REPO='XiaomingX/ai-money-maker-handbook';
 export const HANDBOOK_HOME='https://github.com/'+HANDBOOK_REPO;
-export const HANDBOOK_CRON='27 * * * *';
-const DIR='程序员的副业赚钱宝典', LIMIT=12, q=(db,s,...v)=>db.prepare(s).bind(...v);
+export const HANDBOOK_CRON='17 * * * *';
+const DIR='程序员的副业赚钱宝典', LIMIT=8, q=(db,s,...v)=>db.prepare(s).bind(...v);
 const dirURL='https://api.github.com/repos/'+HANDBOOK_REPO+'/contents/'+encodeURIComponent(DIR)+'?ref=main';
 const fileURL=(name,raw=false)=>(raw?'https://raw.githubusercontent.com/'+HANDBOOK_REPO+'/main/':HANDBOOK_HOME+'/blob/main/')+encodeURIComponent(DIR)+'/'+name;
 const validName=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);

@@ -2007,3 +2007,13 @@ test('Handbook uses public CDN only on transport failure and checks SHA-256 befo
   assert.equal((await handbookStatus(DB)).available,1);
  }finally{DB.close()}
 });
+
+test('Handbook transport diagnostics distinguish original and CDN failures without bypassing denied access',async()=>{
+ const {syncHandbook,handbookStatus}=await import('./handbook.mjs');
+ const DB=openDB(':memory:'),tick=1796950800;
+ try{
+  const result=await syncHandbook(DB,async u=>{throw Error(new URL(u).hostname==='api.github.com'?'DNS resolve failed':'connection reset')},tick);
+  assert.equal(result.error,'upstream-fallback-github-index-transport-dns--cdn-index-transport-connection');
+  const status=await handbookStatus(DB);assert.equal(status.diagnostic_revision,1);assert.equal(status.error,result.error);assert.equal(status.available,0);
+ }finally{DB.close()}
+});

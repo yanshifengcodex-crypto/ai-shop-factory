@@ -1,0 +1,65 @@
+// Public upstream reference index; no generated income, full-text mirror or content commits.
+export const HANDBOOK_REPO='XiaomingX/ai-money-maker-handbook';
+export const HANDBOOK_HOME='https://github.com/'+HANDBOOK_REPO;
+export const HANDBOOK_CRON='27 * * * *';
+const DIR='程序员的副业赚钱宝典', LIMIT=12, q=(db,s,...v)=>db.prepare(s).bind(...v);
+const dirURL='https://api.github.com/repos/'+HANDBOOK_REPO+'/contents/'+encodeURIComponent(DIR)+'?ref=main';
+const fileURL=(name,raw=false)=>(raw?'https://raw.githubusercontent.com/'+HANDBOOK_REPO+'/main/':HANDBOOK_HOME+'/blob/main/')+encodeURIComponent(DIR)+'/'+name;
+const validName=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
+const clean=(s,n)=>String(s||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/<[^>]*>/g,'').replace(/[*`_#]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
+const safeText=s=>!/(?:代写论文|论文代写|盗版|盗号|洗钱|刷单|刷量|薅羊毛|账号买卖|出售账号|破解付费|赌博|博彩|外挂|绕过验证)/.test(s);
+export function parseHandbookChapter(md,name){
+ if(!validName(name)||typeof md!=='string'||md.length>100000)return null;
+ const lines=md.replace(/\r/g,'').split('\n'),title=clean(lines.find(x=>/^#\s+/.test(x)),120);
+ if(!title||!safeText(title))return null;
+ const intro=clean(lines.slice(lines.findIndex(x=>/^#\s+/.test(x))+1).find(x=>x.trim()&&!/^#|^[-*]|^>/.test(x.trim())),170);
+ // Only short source excerpts; simulation, revenue figures and financial projections are not imported.
+ const validation=clean(lines.find(x=>/^\s*[-*]\s*\*\*(?:目标人群|目标客户|目标用户)\*\*[:：]/.test(x)),130);
+ const risk=clean(lines.find(x=>/^\s*[-*]\s*\*\*(?:版权合规|合规风险|安全性问题|API 成本失控)\*\*[:：]/.test(x)),110);
+ if(!safeText([intro,validation,risk].join(' ')))return null;
+ const category=/视频|图文|内容|图片|音乐|绘本|直播|自媒体|文案/.test(title)?'content':/电商|跨境|出海|营销|选品|流量/.test(title)?'commerce':/服务|培训|顾问|咨询|安装|接单/.test(title)?'service':/AI|Agent|自动化|SaaS|工具|软件|开发|API|编程/i.test(title)?'tech':'other';
+ return {title,summary:intro,audience:validation,risk,category,url:fileURL(name)};
+}
+async function init(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_index(name TEXT PRIMARY KEY,sha TEXT NOT NULL,read_sha TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,discovered INTEGER NOT NULL,read_at INTEGER NOT NULL DEFAULT 0,title TEXT NOT NULL DEFAULT '',summary TEXT NOT NULL DEFAULT '',audience TEXT NOT NULL DEFAULT '',risk TEXT NOT NULL DEFAULT '',category TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '')").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,error TEXT NOT NULL)").run();
+}
+async function request(fetcher,url,kind){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+ try{const r=await fetcher(url,{headers:{Accept:kind==='json'?'application/vnd.github+json':'text/plain','User-Agent':'SideDo-handbook-index/1.0'},redirect:'error',signal:controller.signal});if(!r.ok)throw Error('upstream-http-'+r.status);const body=await r.text();if(new TextEncoder().encode(body).length>1_000_000)throw Error('upstream-too-large');return kind==='json'?JSON.parse(body):body}finally{clearTimeout(timer)}
+}
+async function blobMatches(md,sha){const bytes=new TextEncoder().encode(md),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),x=>x.toString(16).padStart(2,'0')).join('');return hash===sha}
+export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha=sha THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();return {source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
+export function handbookDue(s,t=Math.floor(Date.now()/1000)){return !s.attempt||t-s.attempt>=3600}
+export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000)){
+ await init(db);
+ const lock=await q(db,"INSERT INTO sf_handbook_sync VALUES(1,?,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=?",t,t-3600).run();
+ if(!lock.meta.changes)return {state:'busy'};
+ try{
+  const entries=await request(fetcher,dirURL,'json');
+  if(!Array.isArray(entries)||entries.length>=1000)throw Error('upstream-index-incomplete');
+  const files=entries.filter(x=>x?.type==='file'&&validName(x.name)&&typeof x.sha==='string'&&/^[a-f0-9]{40}$/.test(x.sha)).map(x=>({name:x.name,sha:x.sha}));
+  if(!files.length||new Set(files.map(x=>x.name)).size!==files.length)throw Error('upstream-index-invalid');
+  await db.batch([q(db,'UPDATE sf_handbook_index SET active=0'),q(db,"INSERT INTO sf_handbook_index(name,sha,discovered) SELECT json_extract(value,'$.name'),json_extract(value,'$.sha'),? FROM json_each(?) WHERE 1 ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,active=1",t,JSON.stringify(files))]);
+  const todo=(await q(db,'SELECT name,sha FROM sf_handbook_index WHERE active=1 AND read_sha<>sha ORDER BY name DESC LIMIT ?',LIMIT).all()).results;
+  let imported=0;
+  for(const item of todo){
+   const md=await request(fetcher,fileURL(item.name,true),'text');
+   if(!await blobMatches(md,item.sha))throw Error('upstream-changed-during-read');
+   const r=parseHandbookChapter(md,item.name);
+   await q(db,'UPDATE sf_handbook_index SET read_sha=?,read_at=?,title=?,summary=?,audience=?,risk=?,category=?,url=? WHERE name=? AND sha=?',item.sha,t,r?.title||'',r?.summary||'',r?.audience||'',r?.risk||'',r?.category||'',r?.url||'',item.name,item.sha).run();
+   if(r)imported++;
+  }
+  await q(db,"UPDATE sf_handbook_sync SET synced=?,reported=?,error='' WHERE id=1",t,files.length).run();
+  return {state:'synced',indexed:files.length,imported};
+ }catch(e){const error=/^upstream-[a-z0-9-]+$/.test(e?.message)?e.message:'upstream-read-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}
+}
+export async function publicHandbook(db,p){
+ await init(db);
+ const category=p.get('category')||'',query=(p.get('q')||'').trim().slice(0,100),offset=Number(p.get('offset')||0);
+ if(!['','tech','content','commerce','service','other'].includes(category)||!Number.isSafeInteger(offset)||offset<0||offset>10000)return null;
+ const args=[category,category,query,query,query,query],where="active=1 AND title<>'' AND read_sha=sha AND (?='' OR category=?) AND (?='' OR instr(lower(title),lower(?))>0 OR instr(lower(summary),lower(?))>0 OR instr(lower(audience),lower(?))>0)";
+ const count=await q(db,'SELECT COUNT(*) AS total FROM sf_handbook_index WHERE '+where,...args).first();
+ const rows=(await q(db,'SELECT name,title,summary,audience,risk,category,url,discovered,read_at FROM sf_handbook_index WHERE '+where+' ORDER BY name DESC LIMIT 25 OFFSET ?',...args,offset).all()).results;
+ return {items:rows.slice(0,24),total:count.total,next_offset:rows.length>24?offset+24:null,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
+}

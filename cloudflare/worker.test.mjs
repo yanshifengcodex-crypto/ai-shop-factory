@@ -2040,6 +2040,7 @@ test('Whole Handbook archive preserves eligible original Markdown and license, d
   assert.equal((await publicHandbook(DB,new URLSearchParams({license:'1'}))).license,license);
   assert.equal((await publicHandbook(DB,new URLSearchParams({id:'ch0002.md'}))).items.length,0);
   assert.equal((await syncHandbookArchive(DB,fetcher,tick+3600)).imported,0);
+  const receipts=(await handbookStatus(DB)).receipts;assert.equal(receipts.length,2);assert.equal(receipts[0].changed,0);assert.equal(receipts[1].changed,1);assert.equal(receipts[0].eligible,1);assert.equal(receipts[0].removed,0);
   assert.equal((await syncHandbookArchive(DB,async()=>new Response('rate limited',{status:429}),tick+7200)).error,'archive-http-429');
   assert.equal((await handbookStatus(DB)).full_articles,1);
  }finally{DB.close()}

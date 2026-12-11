@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- const $=id=>document.getElementById(id),root=$('awesomeCatalog');if(!root)return;
+ const $=id=>document.getElementById(id),root=$('awesomeCatalog');if(!root||root.hidden)return;
  const initial=new URLSearchParams(location.search);if(location.hash&&/^#(?:intel-|edition-)/.test(location.hash)||initial.has('article')||initial.has('category')&&!['guide','all'].includes(initial.get('category'))){root.hidden=true;return}
  document.body.classList.add('awesome-learning-view');
  const hero=document.querySelector('.intel-hero'),heading=hero?.querySelector('h1');

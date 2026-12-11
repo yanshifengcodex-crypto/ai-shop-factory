@@ -443,7 +443,22 @@ with sync_playwright() as p:
                         expect(article).to_be_visible(timeout=12000)
                         title=article.locator('h3').inner_text()
                         article_id=article.get_attribute('data-article')
+                        assert article.evaluate('(x)=>parseFloat(getComputedStyle(x).paddingLeft)')>=14
+                        assert article.locator('.handbook-detail-button').evaluate("(x)=>getComputedStyle(x).color")=='rgb(255, 255, 255)'
                         if width==390:
+                            page.screenshot(path=str(DEST/'handbook-list-mobile.png'),timeout=8000)
+                            if handbook['total']>=48:
+                                expect(page.locator('.handbook-card')).to_have_count(24)
+                                page.locator('#handbookMore').click()
+                                expect(page.locator('.handbook-card')).to_have_count(48)
+                                last=page.locator('.handbook-card').last
+                                last_id=last.get_attribute('data-article')
+                                last.locator('.handbook-detail-button').click()
+                                expect(page.locator('.handbook-markdown')).to_be_visible(timeout=12000)
+                                assert 'article='+last_id in page.url
+                                page.locator('#handbookBack').click()
+                                expect(page.locator('.handbook-card')).to_have_count(48)
+                                expect(page.locator('.handbook-card').last).to_have_attribute('data-article',last_id)
                             article.locator('.handbook-save').click()
                             expect(article.locator('.handbook-save')).to_have_attribute('aria-pressed','true')
                             page.locator('#handbookSaved').click()
@@ -457,6 +472,15 @@ with sync_playwright() as p:
                         expect(page.locator('.handbook-markdown')).to_be_visible(timeout=12000)
                         expect(page.locator('.handbook-toc')).to_be_visible(timeout=12000)
                         assert page.locator('.handbook-markdown').evaluate('(x)=>parseFloat(getComputedStyle(x).fontSize)')>=16
+                        if width==390:
+                            page.screenshot(path=str(DEST/'handbook-reader-mobile.png'),timeout=8000)
+                            share=page.get_by_role('button',name='分享链接')
+                            share.click()
+                            expect(page.locator('#handbookArticle .handbook-reader-actions')).to_contain_text('链接',timeout=5000)
+                            if page.get_by_role('textbox',name='文章分享链接').count():
+                                expect(page.get_by_role('textbox',name='文章分享链接')).to_have_value(page.url)
+                            else:
+                                expect(page.get_by_role('button',name='已复制链接')).to_be_visible(timeout=1500)
                         toc=page.locator('.handbook-toc a').first
                         target=toc.get_attribute('href')
                         toc.click()

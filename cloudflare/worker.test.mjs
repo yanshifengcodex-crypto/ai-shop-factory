@@ -2031,6 +2031,12 @@ test('Whole Handbook archive preserves eligible original Markdown and license, d
   const first=await syncHandbookArchive(DB,fetcher,tick);assert.equal(first.state,'synced');assert.equal(first.indexed,2);assert.equal(first.imported,1);
   const s=await handbookStatus(DB);assert.equal(s.full_articles,1);assert.equal(s.transport,'archive');
   const detail=await publicHandbook(DB,new URLSearchParams({id:'ch0001.md'}));assert.equal(detail.items[0].markdown,md);
+  const fullSearch=await publicHandbook(DB,new URLSearchParams({q:'999999'}));assert.equal(fullSearch.total,1);assert.equal(fullSearch.items[0].name,'ch0001.md');assert.ok(!Object.hasOwn(fullSearch.items[0],'markdown'));
+  const saved=await publicHandbook(DB,new URLSearchParams({ids:'ch0001.md,ch9999.md'}));assert.equal(saved.total,1);
+  assert.equal((await publicHandbook(DB,new URLSearchParams({ids:''}))).total,0);
+  assert.equal(await publicHandbook(DB,new URLSearchParams({ids:'invalid'})),null);
+  assert.equal(await publicHandbook(DB,new URLSearchParams({sort:'invalid'})),null);
+  assert.ok(fullSearch.categories.some(x=>x.category==='content'&&x.count===1));
   assert.equal((await publicHandbook(DB,new URLSearchParams({license:'1'}))).license,license);
   assert.equal((await publicHandbook(DB,new URLSearchParams({id:'ch0002.md'}))).items.length,0);
   assert.equal((await syncHandbookArchive(DB,fetcher,tick+3600)).imported,0);

@@ -168,13 +168,13 @@ with sync_playwright() as p:
         assert radar['schedule_utc']=='17 * * * *'
         record('Focused AI and side-business channels and hourly schedule configuration')
     if h.get('handbook_enabled'):
-        assert h.get('handbook_revision',0)>=4, h
+        assert h.get('handbook_revision',0)>=5, h
         handbook = {}
         for _ in range(30):
             resp = req.get('/api/handbook')
             if resp.ok:
                 handbook = resp.json()
-                if handbook.get('items'):
+                if handbook.get('items') and handbook.get('status',{}).get('transport')=='archive':
                     break
             time.sleep(3)
         (DEST/'handbook-sync.json').write_text(json.dumps(handbook,ensure_ascii=False,indent=2),encoding='utf-8')
@@ -185,7 +185,11 @@ with sync_playwright() as p:
         first=handbook['items'][0]
         filtered=req.get('/api/handbook?category='+first['category']).json()
         assert filtered['total']>0 and all(x['category']==first['category'] for x in filtered['items'])
-        assert hs.get('transport') in ('github','jsdelivr'), hs
+        assert hs.get('transport')=='archive' and hs.get('full_articles',0)>0, hs
+        detail=req.get('/api/handbook?id='+first['name']).json()['items'][0]
+        assert isinstance(detail.get('markdown'),str) and len(detail['markdown'])>len(first['summary'])
+        rights=req.get('/api/handbook?license=1').json()
+        assert 'Apache License' in rights['license'] and 'Version 2.0' in rights['license']
         print('Handbook real sync receipt',json.dumps(hs,ensure_ascii=False),flush=True)
         record('Handbook real database-backed source directory')
     benefit_items = benefits['items']
@@ -385,7 +389,7 @@ with sync_playwright() as p:
             page = ctx.new_page()
             errors = []
             page.on('pageerror',lambda e:errors.append(str(e)[:180]))
-            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#toolSearch'),('/account','#my'),('/request','#demand'),('/benefits','#benefitStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreStatus')]:
+            for path,selector in [('/','.intel-hero h1'),('/resources','#goods'),('/tools','#toolSearch'),('/account','#my'),('/request','#demand'),('/benefits','#benefitStatus'),('/source-links','#handbookStatus'),('/insights','#intelStorage'),('/search','#exploreQuery'),('/favorites','#exploreStatus')]:
                 errors.clear()
                 r = page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
                 assert r and r.ok, (path,r.status if r else None)
@@ -432,6 +436,13 @@ with sync_playwright() as p:
                         page.evaluate("localStorage.removeItem('sf-benefits-saved')")
                         page.goto(BASE+path,wait_until='domcontentloaded',timeout=18000)
                         expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
+                elif path=='/source-links':
+                    if h.get('handbook_enabled'):
+                        article=page.locator('.handbook-card').first
+                        expect(article).to_be_visible(timeout=12000)
+                        article.locator('.handbook-detail-button').click()
+                        expect(article.locator('.handbook-markdown')).to_be_visible(timeout=12000)
+                        expect(article.locator('.handbook-details details summary')).to_have_text('查看原始 Markdown')
                 elif path=='/insights':
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
                 else:

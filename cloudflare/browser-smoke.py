@@ -333,7 +333,7 @@ def main():
         a.goto(BASE+'/')
         a.locator('.sf-home-quicklinks a[href="/source-links"]').click()
         expect(a).to_have_url(BASE+'/source-links')
-        expect(a.get_by_role('heading',name='副业项目',exact=True)).to_be_visible()
+        expect(a.get_by_role('heading',name='副业库',exact=True)).to_be_visible()
         a.goto(BASE+'/insights')
         expect(a.locator('.intel-card:visible')).to_have_count(6)
         a.locator('#intelSort').select_option('title')

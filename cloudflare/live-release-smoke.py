@@ -207,7 +207,7 @@ with sync_playwright() as p:
             response=req.get('/api/learn')
             if response.ok:
                 learned=response.json()
-                if len(learned.get('lessons',[]))>=6:
+                if len(learned.get('lessons',[]))>=6 and sum(len(x.get('templates',[])) for x in learned['lessons'])>=9:
                     break
             time.sleep(3)
         (DEST/'learn-source-sync.json').write_text(json.dumps(learned.get('status',{}),ensure_ascii=False,indent=2),encoding='utf-8')
@@ -215,7 +215,8 @@ with sync_playwright() as p:
         assert len(learned.get('lessons',[]))>=6, learned.get('status')
         assert all(x.get('markdown') and x.get('author') and x.get('license') for x in learned['lessons'])
         assert {x['id'] for x in learned['lessons']}>={'first-order-start','content-package','virtual-selection','video-storyboard','video-edit','xhs-30days'}
-        print('Six licensed original Chinese side-business articles read back from D1',flush=True)
+        assert sum(len(x.get('templates',[])) for x in learned['lessons'])>=9, learned.get('status')
+        print('Six licensed original Chinese side-business articles and nine companion templates read back from D1',flush=True)
     if h.get('awesome_enabled'):
         assert h.get('awesome_revision',0)>=1,h
         awesome={}

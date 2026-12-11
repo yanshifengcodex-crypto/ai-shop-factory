@@ -19,19 +19,17 @@ async function keys(fetcher,now,refresh=false){
  const j=JSON.parse(body);if(!Array.isArray(j.keys)||j.keys.length>40)throw Error('issuer keys invalid');
  cached={fetcher,until:now+300,keys:j.keys};return j.keys;
 }
-export async function contentOIDC(req,fetcher=fetch,now=Math.floor(Date.now()/1000),diagnose=()=>{},scope='content'){
+export async function contentOIDC(req,fetcher=fetch,now=Math.floor(Date.now()/1000),diagnose=()=>{}){
  let stage='parse';
  const fail=code=>{diagnose(code);return false};
  try{
-  const expectedWorkflow=scope==='handbook'?REPO+'/.github/workflows/sidedo-handbook-sync.yml@refs/heads/main':WORKFLOW;
-  const expectedAudience=scope==='handbook'?'https://ai-shop-factory.yanshifengcodex.workers.dev/api/handbook/sync':AUDIENCE;
   const auth=req.headers.get('Authorization')||'';
   if(!auth.startsWith('Bearer ')||auth.length>8192)return fail('missing-or-size');
   const parts=auth.slice(7).split('.');
   if(parts.length!==3||parts.some(x=>!x||!/^[A-Za-z0-9_-]+$/.test(x)))return fail('format');
   const [h,p,s]=parts,header=decode(h),claims=decode(p);
   if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||header.kid.length>200||header.crit||header.jku||header.jwk||header.x5u)return fail('header');
-  if(claims.iss!==ISSUER||claims.aud!==expectedAudience||claims.repository!==REPO||claims.repository_id!=='1485292968'||claims.repository_owner_id!=='362168734'||claims.ref!=='refs/heads/main'||claims.workflow_ref!==expectedWorkflow||claims.runner_environment!=='github-hosted'||!['push','schedule','workflow_dispatch'].includes(claims.event_name))return fail('claims');
+  if(claims.iss!==ISSUER||claims.aud!==AUDIENCE||claims.repository!==REPO||claims.repository_id!=='1485292968'||claims.repository_owner_id!=='362168734'||claims.ref!=='refs/heads/main'||claims.workflow_ref!==WORKFLOW||claims.runner_environment!=='github-hosted'||!['push','schedule','workflow_dispatch'].includes(claims.event_name))return fail('claims');
   if(!integer(claims.iat)||!integer(claims.nbf)||!integer(claims.exp)||claims.iat>now+30||claims.nbf>now+30||claims.exp<=now||claims.exp<=claims.iat||claims.exp-claims.iat>600||claims.iat<now-600)return fail('lifetime');
   if(typeof claims.jti!=='string'||!claims.jti||typeof claims.sub!=='string'||!claims.sub)return fail('subject');
   stage='jwks';

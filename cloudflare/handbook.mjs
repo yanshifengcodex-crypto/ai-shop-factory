@@ -36,6 +36,7 @@ async function init(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_transport(id INTEGER PRIMARY KEY,transport TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_body(name TEXT PRIMARY KEY,sha TEXT NOT NULL,markdown TEXT NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_rights(id INTEGER PRIMARY KEY,license TEXT NOT NULL,notice TEXT NOT NULL)").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_receipts(t INTEGER PRIMARY KEY,source_count INTEGER NOT NULL,eligible INTEGER NOT NULL,changed INTEGER NOT NULL,removed INTEGER NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sync(id INTEGER PRIMARY KEY,attempt INTEGER NOT NULL,synced INTEGER NOT NULL,reported INTEGER NOT NULL,error TEXT NOT NULL)").run();
 }
 async function request(fetcher,url,kind){
@@ -60,7 +61,7 @@ async function readIndex(fetcher){
   return {transport:'jsdelivr',files:data.files.filter(x=>typeof x?.name==='string'&&x.name.startsWith(prefix)&&validName(x.name.slice(prefix.length))&&typeof x.hash==='string'&&/^[A-Za-z0-9+/]{43}=$/.test(x.hash)).map(x=>({name:x.name.slice(prefix.length),sha:'cdn:'+x.hash}))};
  }
 }
-export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha<>'' THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();const tr=await db.prepare('SELECT transport FROM sf_handbook_transport WHERE id=1').first();const full=await db.prepare('SELECT COUNT(*) AS full_articles FROM sf_handbook_body b JOIN sf_handbook_index i ON i.name=b.name AND i.read_sha=b.sha WHERE i.active=1').first();return {diagnostic_revision:1,full_articles:full.full_articles,transport:tr?.transport||'not-synced',source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
+export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha<>'' THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();const tr=await db.prepare('SELECT transport FROM sf_handbook_transport WHERE id=1').first();const full=await db.prepare('SELECT COUNT(*) AS full_articles FROM sf_handbook_body b JOIN sf_handbook_index i ON i.name=b.name AND i.read_sha=b.sha WHERE i.active=1').first();const receipts=(await db.prepare('SELECT t,source_count,eligible,changed,removed FROM sf_handbook_receipts ORDER BY t DESC LIMIT 5').all()).results;return {diagnostic_revision:1,receipts,full_articles:full.full_articles,transport:tr?.transport||'not-synced',source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
 export function handbookDue(s,t=Math.floor(Date.now()/1000)){const delay=s.error&&!/(?:upstream|archive)-http-(?:403|429)/.test(s.error)?900:3600;return !s.attempt||t-s.attempt>=delay}
 export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000)){
  await init(db);
@@ -97,6 +98,9 @@ export async function syncHandbookArchive(db,fetcher=fetch,t=Math.floor(Date.now
  if(!lock.meta.changes)return {state:'busy'};
  try{
   const pack=await downloadHandbookArchive(fetcher);
+  const last=await db.prepare('SELECT reported FROM sf_handbook_sync WHERE id=1').first();
+  // Reject drastic unexplained inventory shrink rather than publish a potentially incomplete snapshot.
+  if(last?.reported>=50&&pack.files.length<last.reported*0.8)throw Error('archive-inventory-shrink');
   const previous=(await db.prepare('SELECT name,sha FROM sf_handbook_body').all()).results;
   const versions=new Map(previous.map(x=>[x.name,x.sha]));
   const rows=[];
@@ -108,7 +112,8 @@ export async function syncHandbookArchive(db,fetcher=fetch,t=Math.floor(Date.now
   }
   if(!rows.length)throw Error('archive-no-eligible-articles');
   const ids=JSON.stringify(rows.map(x=>x.name));
-  const changed=rows.filter(x=>versions.get(x.name)!==x.sha);
+  const changed=rows.filter(x=>versions.get(x.name)!==x.sha),eligibleNames=new Set(rows.map(x=>x.name)),removed=previous.filter(x=>!eligibleNames.has(x.name)).length;
+  if(previous.length>=50&&rows.length<previous.length*0.8)throw Error('archive-eligible-shrink');
   const tasks=[q(db,"UPDATE sf_handbook_index SET active=0 WHERE name NOT IN (SELECT value FROM json_each(?))",ids),q(db,"DELETE FROM sf_handbook_body WHERE name NOT IN (SELECT value FROM json_each(?))",ids)];
   // Bound individual D1 SQL parameters. No content is committed or included in deployed source.
   const chunks=[];let group=[],size=0;
@@ -127,6 +132,8 @@ export async function syncHandbookArchive(db,fetcher=fetch,t=Math.floor(Date.now
   tasks.push(q(db,"INSERT INTO sf_handbook_rights VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET license=excluded.license,notice=excluded.notice",pack.license,pack.notice));
   tasks.push(q(db,"UPDATE sf_handbook_sync SET synced=?,reported=?,error='' WHERE id=1",t,pack.files.length));
   tasks.push(q(db,"INSERT INTO sf_handbook_transport VALUES(1,'archive') ON CONFLICT(id) DO UPDATE SET transport=excluded.transport"));
+  tasks.push(q(db,'INSERT INTO sf_handbook_receipts VALUES(?,?,?,?,?) ON CONFLICT(t) DO NOTHING',t,pack.files.length,rows.length,changed.length,removed));
+  tasks.push(q(db,'DELETE FROM sf_handbook_receipts WHERE t < ?',t-30*86400));
   // Keep previous public inventory intact if a batch fails; group records below D1 query limits.
   if(tasks.length>80)throw Error('archive-batch-limit');
   await db.batch(tasks);

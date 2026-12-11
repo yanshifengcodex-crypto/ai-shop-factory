@@ -2075,6 +2075,7 @@ test('Learning manifest update backfills reviewed templates immediately, keeps p
  function pack(files){const parts=[];for(const [name,body] of Object.entries(files)){const bytes=Buffer.from(body),h=Buffer.alloc(512);h.write(source.repo.split('/')[1]+'-main/'+name,0,100);h.write('0000644\0',100);h.write('0000000\0',108);h.write('0000000\0',116);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h.write('00000000000\0',136);h.fill(32,148,156);h[156]=48;h.write('ustar\0',257);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);parts.push(h,bytes,Buffer.alloc((512-bytes.length%512)%512))}return gzipSync(Buffer.concat([...parts,Buffer.alloc(1024)]))}
  try{await learnStatus(db);
  await db.prepare('INSERT INTO sf_learn_source_state(source,attempt,synced,count) VALUES(?,?,?,?)').bind(source.id,tick-10,tick-10,1).run();
+ for(const other of SOURCES.slice(1))await db.prepare("INSERT INTO sf_learn_source_state(source,attempt,error) VALUES(?,?,'http-429')").bind(other.id,tick-10).run();
  await db.prepare('INSERT INTO sf_learn_documents VALUES(?,?,?,?,?,?)').bind(doc[2],source.id,doc[1],'previous approved body','CC BY 4.0',tick-10).run();
  let before=await learnStatus(db);assert.equal(before.total,1);assert.equal(before.templates,0);assert.ok(learnDue(before,tick));assert.equal(before.sources[0].manifest_current,false);
  let hits=0;const fetcher=async u=>{hits++;assert.match(u,/one-person-ai-income-guide/);return new Response(pack({'LICENSE':'MIT License','LICENSE-CONTENT.md':'CC BY 4.0','templates/offer.md':offer}))};
@@ -2082,9 +2083,10 @@ test('Learning manifest update backfills reviewed templates immediately, keeps p
  let after=await learnStatus(db);assert.equal(after.total,1);assert.equal(after.templates,1);assert.equal(after.sources[0].expected_templates,6);assert.equal(after.sources[0].manifest_current,true);
  const d=await publicLearn(db);assert.equal(d.lessons[0].markdown,'previous approved body');assert.equal(d.lessons[0].templates[0].text,offer);
  // Other sources may rotate, but no source gets a repeated request inside its lock.
- const failed=[];for(let i=0;i<3;i++)failed.push(await syncLearn(db,async()=>new Response('limited',{status:429}),tick+1));assert.ok(failed.every(x=>x.error==='http-429'));assert.equal(await syncLearn(db,async()=>{throw Error('must not fetch')},tick+2),null);
+ assert.equal(await syncLearn(db,async()=>{throw Error('must not fetch')},tick+2),null);
  // Simulate a changed allowlist signature, preserving a rate-limited source's backoff.
  await db.prepare("UPDATE sf_learn_source_state_v2 SET manifest='old-plan' WHERE source=?").bind(source.id).run();
  const migrated=await syncLearn(db,fetcher,tick+3);assert.equal(migrated.source,source.id);assert.equal(hits,2);assert.equal((await learnStatus(db)).templates,1);
+ await db.prepare("UPDATE sf_learn_source_state_v2 SET manifest='old-plan',error='http-429' WHERE source=?").bind(source.id).run();assert.equal(await syncLearn(db,async()=>{throw Error('must honor 429')},tick+4),null);
  }finally{db.close()}
 });

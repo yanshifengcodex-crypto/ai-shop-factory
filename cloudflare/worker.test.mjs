@@ -1993,3 +1993,17 @@ test('Handbook index reads real chapter structure, deduplicates versions and exc
 });
 
 test('Handbook public catalog does not expose a write endpoint',async()=>{const DB=openDB(':memory:');try{const r=await worker.fetch(new Request(url+'/api/handbook/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),{DB,SHOP_HANDBOOK:'1'});assert.ok(r.status>=400)}finally{DB.close()}});
+
+test('Handbook uses public CDN only on transport failure and checks SHA-256 before publishing',async()=>{
+ const {syncHandbook,handbookStatus,publicHandbook}=await import('./handbook.mjs');
+ const DB=openDB(':memory:'),tick=1796950800,md='# AI 图文工具\n\n帮助创作者整理素材。';
+ const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(md)))));
+ let cdnReads=0;
+ const fetcher=async u=>{const host=new URL(u).hostname;if(host==='api.github.com')throw Error('network unavailable');cdnReads++;if(host==='data.jsdelivr.com')return Response.json({files:[{name:'/程序员的副业赚钱宝典/ch0001.md',hash}]});return new Response(md)};
+ try{
+  assert.equal((await syncHandbook(DB,fetcher,tick)).state,'synced');assert.equal((await handbookStatus(DB)).transport,'jsdelivr');assert.equal((await publicHandbook(DB,new URLSearchParams())).total,1);
+  assert.equal(cdnReads,2);
+  assert.equal((await syncHandbook(DB,async u=>{if(new URL(u).hostname!=='api.github.com')throw Error('must not use CDN');return new Response('rate limited',{status:429})},tick+3600)).error,'upstream-http-429');
+  assert.equal((await handbookStatus(DB)).available,1);
+ }finally{DB.close()}
+});

@@ -2067,3 +2067,24 @@ test('Awesome catalog parses licensed root and child archives, keeps original me
  }finally{db.close()}
 });
 test('Awesome catalog assets are public and no unauthenticated write endpoint exists',async()=>{for(const path of ['/awesome.js','/awesome.css']){const r=await worker.fetch(new Request(url+path),{ASSETS:{fetch(){return new Response('public asset')}}});assert.equal(r.status,200)}const r=await worker.fetch(new Request(url+'/api/awesome/sync',{method:'POST',body:'{}'}),{});assert.ok(r.status>=400)});
+
+test('Learning manifest update backfills reviewed templates immediately, keeps prior documents, and respects hourly and HTTP limits',async()=>{
+ const {SOURCES,learnStatus,learnDue,syncLearn,publicLearn}=await import('./learn-sources.mjs');
+ const {gzipSync}=await import('node:zlib');
+ const db=openDB(':memory:'),tick=1796988000,source=SOURCES[0],doc=source.docs[0],offer="# 一页服务说明（填空）\n\n- **服务名称：** [准确说明结果，避免万能AI]\n- **目标客户：** [行业/岗位/规模/具体阶段]\n- **客户正在碰到的问题：** [现场事实或匿名访谈来源]\n- **我交付：** [交付物A文件格式、B文件格式、C使用说明]\n- **输入材料：** [客户需要提供且有权使用的内容]\n- **交付时间：** [自资料齐备/确认付款日起X工作日]\n- **验收条件：** [客观可验证的最低标准]\n- **修改次数：** [按原需求X轮；变更另报价]\n- **不包含：** [播放量、录取、投流回报、商业结果等不保证项]\n- **试单价格：** [待确定，不标行业均价]\n- **付款节点：** [双方确认]\n- **数据授权与删除：** [明确范围、期限、方式]\n- **样稿链接：** [公开授权或虚构演示，清楚标识]\n- **失败退路：** [按约定修改、暂停、退款或转人工]\n";
+ function pack(files){const parts=[];for(const [name,body] of Object.entries(files)){const bytes=Buffer.from(body),h=Buffer.alloc(512);h.write(source.repo.split('/')[1]+'-main/'+name,0,100);h.write('0000644\0',100);h.write('0000000\0',108);h.write('0000000\0',116);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h.write('00000000000\0',136);h.fill(32,148,156);h[156]=48;h.write('ustar\0',257);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);parts.push(h,bytes,Buffer.alloc((512-bytes.length%512)%512))}return gzipSync(Buffer.concat([...parts,Buffer.alloc(1024)]))}
+ try{await learnStatus(db);
+ await db.prepare('INSERT INTO sf_learn_source_state(source,attempt,synced,count) VALUES(?,?,?,?)').bind(source.id,tick-10,tick-10,1).run();
+ await db.prepare('INSERT INTO sf_learn_documents VALUES(?,?,?,?,?,?)').bind(doc[2],source.id,doc[1],'previous approved body','CC BY 4.0',tick-10).run();
+ let before=await learnStatus(db);assert.equal(before.total,1);assert.equal(before.templates,0);assert.ok(learnDue(before,tick));assert.equal(before.sources[0].manifest_current,false);
+ let hits=0;const fetcher=async u=>{hits++;assert.match(u,/one-person-ai-income-guide/);return new Response(pack({'LICENSE':'MIT License','LICENSE-CONTENT.md':'CC BY 4.0','templates/offer.md':offer}))};
+ const result=await syncLearn(db,fetcher,tick);assert.equal(result.source,source.id);assert.equal(hits,1);
+ let after=await learnStatus(db);assert.equal(after.total,1);assert.equal(after.templates,1);assert.equal(after.sources[0].expected_templates,6);assert.equal(after.sources[0].manifest_current,true);
+ const d=await publicLearn(db);assert.equal(d.lessons[0].markdown,'previous approved body');assert.equal(d.lessons[0].templates[0].text,offer);
+ // Other sources may rotate, but no source gets a repeated request inside its lock.
+ const failed=[];for(let i=0;i<3;i++)failed.push(await syncLearn(db,async()=>new Response('limited',{status:429}),tick+1));assert.ok(failed.every(x=>x.error==='http-429'));assert.equal(await syncLearn(db,async()=>{throw Error('must not fetch')},tick+2),null);
+ // Simulate a changed allowlist signature, preserving a rate-limited source's backoff.
+ await db.prepare("UPDATE sf_learn_source_state_v2 SET manifest='old-plan' WHERE source=?").bind(source.id).run();
+ const migrated=await syncLearn(db,fetcher,tick+3);assert.equal(migrated.source,source.id);assert.equal(hits,2);assert.equal((await learnStatus(db)).templates,1);
+ }finally{db.close()}
+});

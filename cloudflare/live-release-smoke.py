@@ -438,11 +438,39 @@ with sync_playwright() as p:
                         expect(page.locator('#benefitDiscover')).to_be_visible(timeout=12000)
                 elif path=='/source-links':
                     if h.get('handbook_enabled'):
+                        expect(page.locator('body')).to_have_attribute('data-handbook-ui-revision','6')
                         article=page.locator('.handbook-card').first
                         expect(article).to_be_visible(timeout=12000)
-                        article.locator('.handbook-detail-button').click()
-                        expect(article.locator('.handbook-markdown')).to_be_visible(timeout=12000)
-                        expect(article.locator('.handbook-details details summary')).to_have_text('查看原始 Markdown')
+                        title=article.locator('h3').inner_text()
+                        article_id=article.get_attribute('data-article')
+                        if width==390:
+                            article.locator('.handbook-save').click()
+                            expect(article.locator('.handbook-save')).to_have_attribute('aria-pressed','true')
+                            page.locator('#handbookSaved').click()
+                            expect(page.locator('.handbook-card')).to_have_count(1)
+                            page.reload(wait_until='domcontentloaded')
+                            expect(page.locator('.handbook-card')).to_have_count(1)
+                            expect(page.locator('.handbook-card .handbook-save')).to_have_attribute('aria-pressed','true')
+                        page.locator('.handbook-card').first.locator('.handbook-detail-button').click()
+                        expect(page.locator('#handbookReader')).to_be_visible(timeout=12000)
+                        expect(page.locator('#handbookArticle h1')).to_have_text(title)
+                        expect(page.locator('.handbook-markdown')).to_be_visible(timeout=12000)
+                        expect(page.locator('.handbook-raw summary')).to_have_text('查看原始 Markdown')
+                        assert 'article='+article_id in page.url
+                        page.reload(wait_until='domcontentloaded')
+                        expect(page.locator('#handbookArticle h1')).to_have_text(title,timeout=12000)
+                        if width==390:
+                            page.locator('#handbookArticle .handbook-save').first.click()
+                            expect(page.locator('#handbookArticle .handbook-save').first).to_have_attribute('aria-pressed','false')
+                        page.locator('#handbookBack').click()
+                        expect(page.locator('#handbookFeed')).to_be_visible(timeout=12000)
+                        page.locator('#handbookSearch').fill(title[:12])
+                        expect(page.locator('.handbook-card').first.locator('h3')).to_have_text(title,timeout=12000)
+                        page.locator('#handbookSearch').fill('')
+                        page.locator('#handbookCategories [data-category="tech"]').click()
+                        expect(page.locator('#handbookCategories [data-category="tech"]')).to_have_attribute('aria-pressed','true')
+                        expect(page.locator('.handbook-card').first).to_be_visible(timeout=12000)
+                        expect(page.locator('.handbook-card .handbook-meta span').first).to_have_text('技术开发')
                 elif path=='/insights':
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
                 else:

@@ -167,6 +167,24 @@ with sync_playwright() as p:
             assert all(x['category'] in cats for x in scoped['items'])
         assert radar['schedule_utc']=='17 * * * *'
         record('Focused AI and side-business channels and hourly schedule configuration')
+    if h.get('handbook_enabled'):
+        handbook = {}
+        for _ in range(30):
+            resp = req.get('/api/handbook')
+            if resp.ok:
+                handbook = resp.json()
+                if handbook.get('items'):
+                    break
+            time.sleep(3)
+        (DEST/'handbook-sync.json').write_text(json.dumps(handbook,ensure_ascii=False,indent=2),encoding='utf-8')
+        assert handbook.get('items'), ('Handbook real source catalog not yet populated', handbook.get('status'))
+        hs=handbook['status']
+        assert hs['indexed'] >= hs['available'] >= len(handbook['items']) > 0
+        assert all(x['url'].startswith('https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/') for x in handbook['items'])
+        first=handbook['items'][0]
+        filtered=req.get('/api/handbook?category='+first['category']).json()
+        assert filtered['total']>0 and all(x['category']==first['category'] for x in filtered['items'])
+        record('Handbook real database-backed source directory')
     benefit_items = benefits['items']
     goods_items = cat['goods']
     skill['public_counts'] = {'editorial':len(editorial_items),'benefits':len(benefit_items),'materials':len(goods_items)}

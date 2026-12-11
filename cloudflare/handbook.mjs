@@ -3,7 +3,7 @@ export const HANDBOOK_REPO='XiaomingX/ai-money-maker-handbook';
 export const HANDBOOK_HOME='https://github.com/'+HANDBOOK_REPO;
 export const HANDBOOK_CRON='17 * * * *';
 const DIR='程序员的副业赚钱宝典', LIMIT=8, q=(db,s,...v)=>db.prepare(s).bind(...v);
-const dirURL='https://api.github.com/repos/'+HANDBOOK_REPO+'/contents/'+encodeURIComponent(DIR)+'?ref=main';
+const dirURL='https://api.github.com/repos/'+HANDBOOK_REPO+'/git/trees/main?recursive=1';
 const fileURL=(name,raw=false)=>(raw?'https://raw.githubusercontent.com/'+HANDBOOK_REPO+'/main/':HANDBOOK_HOME+'/blob/main/')+encodeURIComponent(DIR)+'/'+name;
 const validName=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
 const clean=(s,n)=>String(s||'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/<[^>]*>/g,'').replace(/[*`_#]/g,'').replace(/\s+/g,' ').trim().slice(0,n);
@@ -26,7 +26,7 @@ async function init(db){
 }
 async function request(fetcher,url,kind){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
- try{const r=await fetcher(url,{headers:{Accept:kind==='json'?'application/vnd.github+json':'text/plain','User-Agent':'SideDo-handbook-index/1.0'},redirect:'error',signal:controller.signal});if(!r.ok)throw Error('upstream-http-'+r.status);const body=await r.text();if(new TextEncoder().encode(body).length>1_000_000)throw Error('upstream-too-large');return kind==='json'?JSON.parse(body):body}finally{clearTimeout(timer)}
+ try{const r=await fetcher(url,{headers:{Accept:kind==='json'?'application/vnd.github+json':'text/plain','User-Agent':'SideDo-handbook-index/1.0'},redirect:'error',signal:controller.signal});if(!r.ok)throw Error('upstream-http-'+r.status);const body=await r.text();if(new TextEncoder().encode(body).length>1_000_000)throw Error('upstream-too-large');if(kind==='json'){try{return JSON.parse(body)}catch{throw Error('upstream-invalid-json')}}return body}catch(e){if(/^upstream-[a-z0-9-]+$/.test(e?.message))throw e;throw Error(controller.signal.aborted?'upstream-timeout':'upstream-transport')}finally{clearTimeout(timer)}
 }
 async function blobMatches(md,sha){const bytes=new TextEncoder().encode(md),prefix=new TextEncoder().encode('blob '+bytes.length+'\0'),all=new Uint8Array(prefix.length+bytes.length);all.set(prefix);all.set(bytes,prefix.length);const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',all)),x=>x.toString(16).padStart(2,'0')).join('');return hash===sha}
 export async function handbookStatus(db){await init(db);const s=await db.prepare('SELECT attempt,synced,reported,error FROM sf_handbook_sync WHERE id=1').first();const counts=await db.prepare("SELECT COUNT(*) AS indexed,COALESCE(SUM(CASE WHEN title<>'' AND read_sha=sha THEN 1 ELSE 0 END),0) AS available,COALESCE(SUM(CASE WHEN read_sha<>sha THEN 1 ELSE 0 END),0) AS pending FROM sf_handbook_index WHERE active=1").first();return {source:HANDBOOK_HOME,...(s||{attempt:0,synced:0,reported:0,error:''}),...counts,schedule_utc:HANDBOOK_CRON}}
@@ -35,24 +35,30 @@ export async function syncHandbook(db,fetcher=fetch,t=Math.floor(Date.now()/1000
  await init(db);
  const lock=await q(db,"INSERT INTO sf_handbook_sync VALUES(1,?,0,0,'') ON CONFLICT(id) DO UPDATE SET attempt=excluded.attempt WHERE attempt<=?",t,t-3600).run();
  if(!lock.meta.changes)return {state:'busy'};
+ let stage='index';
  try{
-  const entries=await request(fetcher,dirURL,'json');
-  if(!Array.isArray(entries)||entries.length>=1000)throw Error('upstream-index-incomplete');
-  const files=entries.filter(x=>x?.type==='file'&&validName(x.name)&&typeof x.sha==='string'&&/^[a-f0-9]{40}$/.test(x.sha)).map(x=>({name:x.name,sha:x.sha}));
+  const tree=await request(fetcher,dirURL,'json');
+  if(tree?.truncated!==false||!Array.isArray(tree.tree)||tree.tree.length>15000)throw Error('upstream-index-incomplete');
+  const files=tree.tree.filter(x=>x?.type==='blob'&&typeof x.path==='string'&&x.path.startsWith(DIR+'/')&&validName(x.path.slice(DIR.length+1))&&typeof x.sha==='string'&&/^[a-f0-9]{40}$/.test(x.sha)).map(x=>({name:x.path.slice(DIR.length+1),sha:x.sha}));
   if(!files.length||new Set(files.map(x=>x.name)).size!==files.length)throw Error('upstream-index-invalid');
+  stage='index-write';
   await db.batch([q(db,'UPDATE sf_handbook_index SET active=0'),q(db,"INSERT INTO sf_handbook_index(name,sha,discovered) SELECT json_extract(value,'$.name'),json_extract(value,'$.sha'),? FROM json_each(?) WHERE 1 ON CONFLICT(name) DO UPDATE SET sha=excluded.sha,active=1",t,JSON.stringify(files))]);
+  stage='chapter-query';
   const todo=(await q(db,'SELECT name,sha FROM sf_handbook_index WHERE active=1 AND read_sha<>sha ORDER BY name DESC LIMIT ?',LIMIT).all()).results;
   let imported=0;
   for(const item of todo){
+   stage='chapter-read';
    const md=await request(fetcher,fileURL(item.name,true),'text');
    if(!await blobMatches(md,item.sha))throw Error('upstream-changed-during-read');
+   stage='chapter-write';
    const r=parseHandbookChapter(md,item.name);
    await q(db,'UPDATE sf_handbook_index SET read_sha=?,read_at=?,title=?,summary=?,audience=?,risk=?,category=?,url=? WHERE name=? AND sha=?',item.sha,t,r?.title||'',r?.summary||'',r?.audience||'',r?.risk||'',r?.category||'',r?.url||'',item.name,item.sha).run();
    if(r)imported++;
   }
+  stage='receipt';
   await q(db,"UPDATE sf_handbook_sync SET synced=?,reported=?,error='' WHERE id=1",t,files.length).run();
   return {state:'synced',indexed:files.length,imported};
- }catch(e){const error=/^upstream-[a-z0-9-]+$/.test(e?.message)?e.message:'upstream-read-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}
+ }catch(e){const error=/^upstream-[a-z0-9-]+$/.test(e?.message)?e.message:'handbook-'+stage+'-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}
 }
 export async function publicHandbook(db,p){
  await init(db);

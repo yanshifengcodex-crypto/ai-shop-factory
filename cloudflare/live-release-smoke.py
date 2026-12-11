@@ -192,6 +192,15 @@ with sync_playwright() as p:
         assert 'Apache License' in rights['license'] and 'Version 2.0' in rights['license']
         print('Handbook real sync receipt',json.dumps(hs,ensure_ascii=False),flush=True)
         record('Handbook real database-backed source directory')
+    if h.get('learn_revision',0)>=2:
+        lesson_response=req.get('/learn-lessons-v1.json')
+        assert lesson_response.ok
+        lessons=lesson_response.json()
+        assert lessons['language']=='zh-CN' and len(lessons['lessons'])==4
+        for lesson in lessons['lessons']:
+            assert len(lesson['sections'])>=5 and sum(len(s['body']) for s in lesson['sections'])>=650
+            assert len(lesson['sources'])>=2 and lesson['output']
+        print('Four complete Chinese tutorial bodies read back from production',flush=True)
     if h.get('awesome_enabled'):
         assert h.get('awesome_revision',0)>=1,h
         awesome={}
@@ -530,30 +539,46 @@ with sync_playwright() as p:
                         expect(page.locator('.handbook-card .handbook-meta span').first).to_have_text('技术开发')
                 elif path=='/insights':
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
-                    if h.get('awesome_enabled'):
-                        expect(page.locator('#awesomeCatalog')).to_be_visible()
-                        first=page.locator('.awesome-card').first
-                        expect(first).to_be_visible(timeout=12000)
-                        assert first.locator('.awesome-open').get_attribute('href').startswith('https://')
-                        assert first.locator('.awesome-open').evaluate('(x)=>getComputedStyle(x).color')=='rgb(255, 255, 255)'
+                    if h.get('learn_revision',0)>=2:
+                        expect(page.locator('#learnLibrary')).to_be_visible()
+                        expect(page.locator('#awesomeCatalog')).to_be_hidden()
+                        expect(page.locator('.learn-card')).to_have_count(4,timeout=12000)
+                        first=page.locator('.learn-card').first
+                        assert first.locator('.learn-open').get_attribute('href').startswith('/insights?')
+                        assert first.locator('.learn-open').evaluate('(x)=>getComputedStyle(x).color')=='rgb(255, 255, 255)'
                         if width==390:
-                            first.locator('.awesome-save').click()
-                            expect(first.locator('.awesome-save')).to_have_attribute('aria-pressed','true')
-                            page.locator('#awesomeSaved').click()
-                            expect(page.locator('.awesome-card')).to_have_count(1)
+                            page.screenshot(path=str(DEST/'learn-list-mobile.png'),timeout=8000)
+                            first.locator('button').click()
+                            expect(first.locator('button')).to_have_attribute('aria-pressed','true')
+                            page.locator('#learnSaved').click()
+                            expect(page.locator('.learn-card')).to_have_count(1)
                             page.reload(wait_until='domcontentloaded')
-                            page.locator('#awesomeSaved').click()
-                            expect(page.locator('.awesome-card')).to_have_count(1)
-                            page.locator('.awesome-card .awesome-save').click()
-                            expect(page.locator('.awesome-empty')).to_be_visible(timeout=12000)
-                            page.locator('#awesomeSaved').click()
-                            expect(page.locator('.awesome-card').first).to_be_visible(timeout=12000)
-                        page.locator('#awesomeCategories [data-awesome-category="ai"]').click()
-                        expect(page.locator('.awesome-card').first.locator('.awesome-meta span').first).to_have_text('AI学习',timeout=12000)
-                        page.locator('#awesomeCategories [data-awesome-category=""]').click()
-                        expect(page.locator('.awesome-card').first).to_be_visible(timeout=12000)
+                            page.locator('#learnSaved').click()
+                            expect(page.locator('.learn-card')).to_have_count(1)
+                            page.locator('.learn-card button').click()
+                            expect(page.locator('.learn-card')).to_have_count(0)
+                            page.locator('#learnSaved').click()
+                        page.locator('#learnCategories [data-learn-category="code"]').click()
+                        expect(page.locator('.learn-card')).to_have_count(1)
+                        page.locator('#learnSearch').fill('订单')
+                        expect(page.locator('.learn-card')).to_have_count(1)
+                        page.locator('.learn-open').click()
+                        expect(page.locator('#learnReader')).to_be_visible()
+                        expect(page.locator('#learnReader h1')).to_contain_text('Python')
+                        expect(page.locator('.learn-section')).to_have_count(6)
+                        assert page.locator('.learn-section p').first.evaluate('(x)=>parseFloat(getComputedStyle(x).fontSize)')>=16
+                        assert page.locator('.learn-section pre').count()>=2
+                        page.locator('.learn-jump').first.click()
+                        expect(page.locator('#learn-step-0')).to_be_focused()
+                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                         if width==390:
-                            page.screenshot(path=str(DEST/'awesome-mobile.png'),timeout=8000)
+                            page.screenshot(path=str(DEST/'learn-reader-mobile.png'),timeout=8000)
+                        page.reload(wait_until='domcontentloaded')
+                        expect(page.locator('#learnReader h1')).to_contain_text('Python',timeout=12000)
+                        page.locator('.learn-back').click()
+                        expect(page.locator('.learn-card')).to_have_count(4,timeout=12000)
+                    elif h.get('awesome_enabled'):
+                        expect(page.locator('#awesomeCatalog')).to_be_visible()
 
                 else:
                     expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)

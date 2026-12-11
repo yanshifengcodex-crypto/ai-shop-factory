@@ -1804,7 +1804,8 @@ test('public project route serves on-site project analysis without a database',a
  const res=await worker.fetch(new Request(url+'/source-links'),env);
  assert.equal(res.status,200);
  const body=await res.text();
- assert.match(body,/<h1>副业项目<\/h1>/);
+ assert.match(body,/<h1>副业库<\/h1>/);
+ assert.match(body,/id="handbookDirectory"/);
  assert.equal((body.match(/<nav\b/g)||[]).length,1);
  assert.match(body,/<h2>项目案例<\/h2>/);
  assert.match(body,/<h2>可试做方向<\/h2>/);

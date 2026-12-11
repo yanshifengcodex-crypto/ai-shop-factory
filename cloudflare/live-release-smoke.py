@@ -168,6 +168,7 @@ with sync_playwright() as p:
         assert radar['schedule_utc']=='17 * * * *'
         record('Focused AI and side-business channels and hourly schedule configuration')
     if h.get('handbook_enabled'):
+        assert h.get('handbook_revision',0)>=4, h
         handbook = {}
         for _ in range(30):
             resp = req.get('/api/handbook')
@@ -184,6 +185,8 @@ with sync_playwright() as p:
         first=handbook['items'][0]
         filtered=req.get('/api/handbook?category='+first['category']).json()
         assert filtered['total']>0 and all(x['category']==first['category'] for x in filtered['items'])
+        assert hs.get('transport') in ('github','jsdelivr'), hs
+        print('Handbook real sync receipt',json.dumps(hs,ensure_ascii=False),flush=True)
         record('Handbook real database-backed source directory')
     benefit_items = benefits['items']
     goods_items = cat['goods']

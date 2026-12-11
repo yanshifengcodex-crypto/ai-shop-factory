@@ -2047,3 +2047,23 @@ test('Whole Handbook archive preserves eligible original Markdown and license, d
 });
 
 test('Handbook guest assets are served without authentication',async()=>{for(const path of ['/handbook.js','/handbook.css']){const env={ASSETS:{fetch(req){assert.equal(new URL(req.url).pathname,path);return new Response('public asset')}}};const r=await worker.fetch(new Request(url+path),env);assert.equal(r.status,200);assert.equal(await r.text(),'public asset')}});
+
+test('Awesome catalog parses licensed root and child archives, keeps original metadata and isolates source failures',async()=>{
+ const {parseAwesome,AWESOME_SOURCES,syncAwesome,awesomeStatus,publicAwesome}=await import('./awesome.mjs');
+ const {gzipSync}=await import('node:zlib');
+ const db=openDB(':memory:'),tick=1796976000;
+ const root='# Awesome\n## Contents\n- [Fake](#fake)\n## Programming Languages\n- [Python](https://github.com/vinta/awesome-python#readme) - Learn Python.\n## Security\n- [Exploit](https://github.com/a/b#readme)\n## Miscellaneous\n- [ChatGPT](https://github.com/sindresorhus/awesome-chatgpt#readme) - AI chatbot.\n';
+ const child='# Awesome GenAI\n## Learning resources\n- [Course](https://example.org/course) - An original description.\n- [Duplicate](https://example.org/course) - Duplicate.\n- [Phishing](https://example.org/phishing)\n- [Unsafe](javascript:alert(1))\n';
+ function pack(source,md,license='CC0 1.0 Universal'){const parts=[];for(const [name,body] of [['README.md',md],['LICENSE',license]]){const bytes=Buffer.from(body),h=Buffer.alloc(512);h.write(source.repo.split('/')[1]+'-'+source.branch+'/'+name,0,100);h.write('0000644\0',100);h.write('0000000\0',108);h.write('0000000\0',116);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h.write('00000000000\0',136);h.fill(32,148,156);h[156]=48;h.write('ustar\0',257);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);parts.push(h,bytes,Buffer.alloc((512-bytes.length%512)%512))}return gzipSync(Buffer.concat([...parts,Buffer.alloc(1024)]))}
+ assert.equal(parseAwesome(root,AWESOME_SOURCES[0]).length,2);assert.equal(parseAwesome(child,AWESOME_SOURCES[1]).length,1);
+ const fetcher=async url=>{const source=AWESOME_SOURCES.find(s=>url.includes('/'+s.repo+'/'));assert.ok(source);if(source.id==='root')return new Response(pack(source,root));if(source.id==='genai')return new Response(pack(source,child));return new Response('unavailable',{status:503})};
+ try{const first=await syncAwesome(db,fetcher,tick);assert.equal(first.length,2);assert.ok(first.every(x=>x.state==='synced'));assert.equal((await awesomeStatus(db)).total,3);
+  const d=await publicAwesome(db,new URLSearchParams({source:'genai',q:'original'}));assert.equal(d.total,1);assert.equal(d.items[0].summary,'An original description.');
+  assert.equal((await publicAwesome(db,new URLSearchParams({ids:d.items[0].id}))).total,1);assert.equal((await publicAwesome(db,new URLSearchParams({ids:''}))).total,0);
+  assert.equal((await publicAwesome(db,new URLSearchParams({category:'code'}))).total,1);assert.equal(await publicAwesome(db,new URLSearchParams({category:'invalid'})),null);
+  assert.match((await publicAwesome(db,new URLSearchParams({source:'genai',license:'1'}))).license,/CC0/);
+  const second=await syncAwesome(db,fetcher,tick+3600);assert.equal(second.find(x=>x.source==='root').changed,0);assert.equal((await awesomeStatus(db)).total,3);
+  const failed=await syncAwesome(db,async()=>new Response('rate limited',{status:429}),tick+7200);assert.ok(failed.some(x=>x.error==='awesome-http-429'));assert.equal((await awesomeStatus(db)).total,3);
+ }finally{db.close()}
+});
+test('Awesome catalog assets are public and no unauthenticated write endpoint exists',async()=>{for(const path of ['/awesome.js','/awesome.css']){const r=await worker.fetch(new Request(url+path),{ASSETS:{fetch(){return new Response('public asset')}}});assert.equal(r.status,200)}const r=await worker.fetch(new Request(url+'/api/awesome/sync',{method:'POST',body:'{}'}),{});assert.ok(r.status>=400)});

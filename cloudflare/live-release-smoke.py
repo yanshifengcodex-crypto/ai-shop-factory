@@ -201,6 +201,21 @@ with sync_playwright() as p:
             assert len(lesson['sections'])>=5 and sum(len(s['body']) for s in lesson['sections'])>=650
             assert len(lesson['sources'])>=2 and lesson['output']
         print('Four complete Chinese tutorial bodies read back from production',flush=True)
+    if h.get('learn_revision',0)>=3 and h.get('awesome_enabled'):
+        learned={}
+        for _ in range(45):
+            response=req.get('/api/learn')
+            if response.ok:
+                learned=response.json()
+                if len(learned.get('lessons',[]))>=6:
+                    break
+            time.sleep(3)
+        (DEST/'learn-source-sync.json').write_text(json.dumps(learned.get('status',{}),ensure_ascii=False,indent=2),encoding='utf-8')
+        print('Learn real source receipt',json.dumps(learned.get('status',{}),ensure_ascii=False),flush=True)
+        assert len(learned.get('lessons',[]))>=6, learned.get('status')
+        assert all(x.get('markdown') and x.get('author') and x.get('license') for x in learned['lessons'])
+        assert {x['id'] for x in learned['lessons']}>={'first-order-start','content-package','virtual-selection','video-storyboard','video-edit','xhs-30days'}
+        print('Six licensed original Chinese side-business articles read back from D1',flush=True)
     if h.get('awesome_enabled'):
         assert h.get('awesome_revision',0)>=1,h
         awesome={}
@@ -542,7 +557,7 @@ with sync_playwright() as p:
                     if h.get('learn_revision',0)>=2:
                         expect(page.locator('#learnLibrary')).to_be_visible()
                         expect(page.locator('#awesomeCatalog')).to_be_hidden()
-                        expect(page.locator('.learn-card')).to_have_count(4,timeout=12000)
+                        expect(page.locator('.learn-card')).to_have_count(10 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
                         first=page.locator('.learn-card').first
                         assert first.locator('.learn-open').get_attribute('href').startswith('/insights?')
                         assert first.locator('.learn-open').evaluate('(x)=>getComputedStyle(x).color')=='rgb(255, 255, 255)'
@@ -558,6 +573,19 @@ with sync_playwright() as p:
                             page.locator('.learn-card button').click()
                             expect(page.locator('.learn-card')).to_have_count(0)
                             page.locator('#learnSaved').click()
+                        if h.get('learn_revision',0)>=3 and h.get('awesome_enabled'):
+                            page.locator('#learnCategories [data-learn-category="video"]').click()
+                            expect(page.locator('.learn-card')).to_have_count(2)
+                            page.locator('.learn-open').first.click()
+                            expect(page.locator('.learn-md-markdown')).to_be_visible()
+                            expect(page.locator('.learn-md-markdown')).to_contain_text('素材分镜表')
+                            assert page.locator('.learn-md-markdown table').count()>=1
+                            expect(page.locator('#learnReader')).to_contain_text('原作者：Catherine')
+                            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                            if width==390:
+                                page.screenshot(path=str(DEST/'learn-sidebusiness-reader-mobile.png'),timeout=8000)
+                            page.locator('.learn-back').click()
+                            expect(page.locator('.learn-card')).to_have_count(2)
                         page.locator('#learnCategories [data-learn-category="code"]').click()
                         expect(page.locator('.learn-card')).to_have_count(1)
                         page.locator('#learnSearch').fill('订单')

@@ -207,7 +207,7 @@ with sync_playwright() as p:
             response=req.get('/api/learn')
             if response.ok:
                 learned=response.json()
-                if len(learned.get('lessons',[]))>=6 and sum(len(x.get('templates',[])) for x in learned['lessons'])>=9:
+                if len(learned.get('lessons',[]))>=6 and sum(len(x.get('templates',[])) for x in learned['lessons'])>=9 and all(x.get('synced',0)>0 and x.get('manifest_current') for x in learned.get('status',{}).get('sources',[])):
                     break
             time.sleep(3)
         (DEST/'learn-source-sync.json').write_text(json.dumps(learned.get('status',{}),ensure_ascii=False,indent=2),encoding='utf-8')
@@ -216,6 +216,7 @@ with sync_playwright() as p:
         assert all(x.get('markdown') and x.get('author') and x.get('license') for x in learned['lessons'])
         assert {x['id'] for x in learned['lessons']}>={'first-order-start','content-package','virtual-selection','video-storyboard','video-edit','xhs-30days'}
         assert sum(len(x.get('templates',[])) for x in learned['lessons'])>=9, learned.get('status')
+        assert all(x.get('synced',0)>0 and x.get('manifest_current') and not x.get('error') and x.get('pending')==0 for x in learned['status']['sources']), learned.get('status')
         print('Six licensed original Chinese side-business articles and nine companion templates read back from D1',flush=True)
     if h.get('awesome_enabled'):
         assert h.get('awesome_revision',0)>=1,h
@@ -582,6 +583,13 @@ with sync_playwright() as p:
                             expect(page.locator('.learn-md-markdown')).to_contain_text('素材分镜表')
                             assert page.locator('.learn-md-markdown table').count()>=1
                             expect(page.locator('#learnReader')).to_contain_text('原作者：Catherine')
+                            template=page.locator('.learn-templates details').first
+                            expect(template.locator('summary')).to_have_text('素材分镜模板')
+                            template.locator('summary').click()
+                            expect(template.locator('pre')).to_be_visible()
+                            expect(template.locator('pre')).to_contain_text('分镜表')
+                            template.get_by_role('button',name='复制模板').click()
+                            expect(template.locator('button')).to_contain_text('已')
                             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                             if width==390:
                                 page.screenshot(path=str(DEST/'learn-sidebusiness-reader-mobile.png'),timeout=8000)
@@ -605,7 +613,7 @@ with sync_playwright() as p:
                         page.reload(wait_until='domcontentloaded')
                         expect(page.locator('#learnReader h1')).to_contain_text('Python',timeout=12000)
                         page.locator('.learn-back').click()
-                        expect(page.locator('.learn-card')).to_have_count(4,timeout=12000)
+                        expect(page.locator('.learn-card')).to_have_count(10 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
                     elif h.get('awesome_enabled'):
                         expect(page.locator('#awesomeCatalog')).to_be_visible()
 

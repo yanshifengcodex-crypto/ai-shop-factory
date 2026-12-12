@@ -171,3 +171,22 @@
 }
 @media(max-width:1099px){.sf-public .sd-material-index{display:none!important}}
 @media(max-width:720px){.sf-public .sd-preview{padding:14px}.sf-public .sd-preview h2{font-size:19px}}
+
+/* V5.2 account workspace and consistent navigation. */
+.sf-public .sd-account-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:#f5f9fa;border:1px solid var(--sd-line);border-radius:10px;margin:0 0 18px;align-items:center}
+.sf-public .sd-account-nav button,.sf-public .sd-account-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border-radius:7px;border:1px solid var(--sd-line);background:white;color:var(--sd-accent-dark);font:inherit;text-decoration:none;font-weight:600}
+.sf-public .sd-account-nav :is(button,a):hover{background:var(--sd-selected)}
+.sf-public #my :is(#sd-account-overview,#sd-account-history,#sd-account-tools,#sd-account-settings){scroll-margin-top:150px}
+.sf-public #my .member-head{padding:18px;border:1px solid var(--sd-line);border-radius:10px;background:white;margin-bottom:14px}
+.sf-public #my .sf-member-links a{border:1px solid var(--sd-line);border-radius:10px;background:#f7fbfb;box-shadow:none;color:var(--sd-ink)}
+.sf-public #my .sf-member-links a strong{color:var(--sd-accent)}
+.sf-public #my .sf-member-links a small{line-height:1.5;overflow-wrap:anywhere}
+.sf-public #my :is(.sf-personal-history,.v2-account-settings,.v2-email-settings){border:1px solid var(--sd-line);background:white;border-radius:10px;padding:18px;margin:18px 0}
+.sf-public #my .v2-email-auth{border-color:var(--sd-line);box-shadow:none;border-radius:12px}
+.sf-public #my .v2-auth-tabs button[aria-pressed=true]{background:var(--sd-selected);color:var(--sd-accent-dark);border-color:#a7d8d1}
+.sf-public #my :is(input,select,textarea):focus-visible{outline-color:var(--sd-accent)}
+.sf-public #my .sf-account-intro{margin-bottom:16px}
+.sf-public #my .sf-account-benefits span{background:#eaf5f3;color:var(--sd-accent-dark)}
+.sf-public .sf-product-section,.sf-public #guide-table,.sf-public #guide-limits{scroll-margin-top:145px}
+@media(min-width:1100px){.sf-public #my .sf-account-intro{max-width:100%}.sf-public #my .sf-member-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.sf-public .sd-account-nav{padding:8px;gap:6px}.sf-public .sd-account-nav button,.sf-public .sd-account-nav a{flex:1 1 29%;font-size:13px;padding:7px 8px}.sf-public #my :is(.sf-personal-history,.v2-account-settings,.v2-email-settings){padding:12px}.sf-public #my .member-head{padding:12px}}

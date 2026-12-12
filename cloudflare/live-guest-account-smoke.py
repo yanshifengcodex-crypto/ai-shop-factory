@@ -44,7 +44,7 @@ with sync_playwright() as p:
             assert r.status==401,(fmt,r.status)
         return 'four private file formats rejected'
     check('guest download permission',guest_download)
-    routes=[('/account','#my'),('/favorites','#exploreResults'),('/search','#exploreQuery'),('/resources','#goods'),('/tools','#toolSearch'),('/request','#demand'),('/benefits','#benefitStatus'),('/source-links','#handbookStatus'),('/insights','#learnLibrary'),('/','.intel-hero h1')]
+    routes=[('/account','#my'),('/favorites','#exploreStatus'),('/search','#exploreQuery'),('/resources','#goods'),('/tools','#toolSearch'),('/request','#demand'),('/benefits','#benefitStatus'),('/source-links','#handbookStatus'),('/insights','#learnLibrary'),('/','.intel-hero h1')]
     for width in (320,390,1440):
         for path,selector in routes:
             ctx=browser.new_context(viewport={'width':width,'height':844},locale='zh-CN')
@@ -77,6 +77,7 @@ with sync_playwright() as p:
                 elif path=='/favorites':
                     expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)
                     expect(page.locator('#exploreStatus')).to_contain_text('还没有收藏',timeout=12000)
+                    expect(page.locator('#exploreResults article')).to_have_count(0)
                 elif path=='/search':
                     page.locator('#exploreQuery').fill('副业成本预算表')
                     expect(page.locator('#exploreResults')).to_contain_text('副业成本预算表',timeout=12000)

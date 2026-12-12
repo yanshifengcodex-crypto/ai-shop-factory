@@ -242,3 +242,12 @@
 详见 docs/LOOP_INTEGRATION_20261207.md。0cd36df 的 Cloudflare 47738330480、容器 47738330434、MVP 47738330415 均 success；Worker 26/26，真实 Chromium 注册、反馈去重、资讯发布撤回、原业务回归通过，截图16024584302。研究侧5ec427d的47738366011 success，20/20测试，含三种原型与模拟夸克执行器。生产同步、私有R2、实际夸克授权和读回、小红书发布、商业收益、最终视觉及公网部署仍待真实验收。真实PDF和原型产物已记录，不能将合成测试或模拟回执当作经营成果。
 
 2026-12-10 V2.2：首次V2.1回归发现日期正则转义及Actions缺长期凭据，修复并新增指定工作流OIDC仅待审认证、原始清单回执、签名/权限测试。生产部署及实际短期身份同步待核；不涉及新内容发布。
+
+
+## 2026-12-12 14:02 北京时间｜最新主线交接（覆盖旧章节的过时状态）
+- 唯一正式分支为 main，仓库没有 master；公网 https://ai-shop-factory.yanshifengcodex.workers.dev/。以最新 main 为准，不从旧分支恢复旧产品或旧调度。交接前主线 1b1b08a4370e9dfd38e1a29b37d6f4cbdc25805c。
+- V5.1 已真实生产接管：48925639073 公网返回 chatgpt-only / legacy_autonomous_enabled=false；48925393255/job/150496208717 北京12:40:35 同一真实slot49917 all_targets_verified=true，6/6 synced/activated；见 docs/ops-agent/research-progress/2026-12-12-catalog-cutover-receipt.md。唯一 ChatGPT 任务 6b1c9607ddbc81919085f611f47c35db 每10h，下一轮北京19:00。无新指令不自主采集；Cron只消费真实指令；保留D1、权限及限频。首轮为手动触发，三轮自动定时尚待验证。
+- 真实内容链路：今日原创资料9源1篇，48917787025/job/150451740107 发布并公网完整读回，ID f0746a12-288f-4d37-a2d1-ace2769a6ced；48932004061 320px资料页实际渲染通过。禁止虚报收益或把草稿算公开。副业库330完整原文；学点啥当前4原创+6原文、9模板；082bf816新增9篇、11份配套白名单，目标19篇20模板，生产仍待新slot同步（旧slot不重写）。免费领单页200条不是全库，精确总数须重新从公开API total读取；资讯20条、资料10份为12:41回执返回列表数，须核对分页再称全量。后台Awesome索引1105不算公开教程。学点啥50→100目标，先暂停新增功能，完成用户体验验收。
+- 个人中心专项：59a8ee9 修复国内容器漏两个新模块；1b1b08a 的 Cloudflare 48938037025、China 48938037059、MVP 48938037074 均success。公网独立验收48938037016/job/150516844163 27/30路由，9个路由在320/390/1440均通过，3个失败均为游客空收藏页 #exploreResults 被隐藏的断言，需核对真实空态（不要要求空列表可见）；3项独立权限和供应商配置检查通过。真实个人中心三尺寸、注册/登录/找回/重置表单通过，不等于本轮实际收信或登录后全链路。12月8日已实际收信、验证、密码恢复、登录、退出、注销；见 docs/SIDEDO_EMAIL_ACCEPTANCE.md。最新真实邮件、密码、账号收藏跨设备、私有资料领取下载需可控专用测试邮箱；不使用用户常用账号、不随意发信。真实支付未配置 checkout_configured=false；不发起实付。全站严格闸门仍因19篇目标待同步失败；另需修正学点啥默认过滤隐藏旧资讯的过时断言，使用详情深链接验收。
+- 分支处理：fix-email-check-interaction/r6-user-experience/r7-email-acceptance/sidedo-v4-redesign/v2-product-redesign/v2-welfare-center 均为main祖先（ahead=0）；learn-v3.2-practical PR#8分叉6提交，5篇正文SHA全部在最新V3.3中，旧附件ID/旧断言不直接覆盖；本次仅吸收已许可md/csv原文件名和下载按钮。外部Python演示与说明仍待独立代码及许可审核，不自动执行。audit-r5-20261208为历史审计5提交，保留分支，不恢复旧CI；codex/x-auth-acceptance-20261209为一次性X授权探测4提交，不并入持续生产任务；v2-email-only PR#2为252提交旧产品候选，落后849提交，与现有主线冲突，未整体合并，需按功能差异复核，不能把未验证候选说成已实现。保留历史分支和PR，不删除，不强制合并/回退。
+- 下一对话必须先读本段与 docs/BACKLOG.md 最新段、docs/SIDEDO_FULL_USER_ACCEPTANCE_20261212.md、docs/SIDEDO_CHATGPT_COLLECTION_V49.md、docs/SIDEDO_AWESOME_LEARN.md。先复查最新CI和公开读回，完成收藏空态、三尺寸全部路由、邮箱账号与登录后真实链路、19篇新slot验收。无需新Agent/Key/前端上新任务。所有成功数量及真实收益以证据为准。

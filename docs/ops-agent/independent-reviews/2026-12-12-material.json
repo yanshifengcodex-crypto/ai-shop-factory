@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-12",
+  "track": "material",
+  "manifest_sha256": "530a8389816146427484ac62a039c02d6acb2c68d7cebe4e108379aa2dd5013b",
+  "reviewer_role": "independent-reviewer",
+  "published": false,
+  "items": [
+    {
+      "kind": "material",
+      "index": 0,
+      "item_sha256": "ee36d1fc5cfbb5bac1348be44aaaebfb3c7eb805be9607791761c7f371c3d3dc",
+      "decision": "recommend-approve",
+      "note": "独立重读九个固定版本文件并重新计算三个示例。原创文案、范围、验收与计算可直接阅读使用。仅批准原创站内资料，不批准第三方模板文件或授权外部账号。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/13-first-client-funnel.md",
+          "finding": "原始首单漏斗强调购买窗口、真实付款者、范围书面确认和拒绝批量骚扰；本稿是虚构演练，不声称客户真实存在。",
+          "checked_day": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/14-pricing-unit-economics.md",
+          "finding": "原始定价章节将实际收款与合同金额分开，直接贡献并非税后净利；本稿算例分别复算无误。",
+          "checked_day": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/quote.md",
+          "finding": "报价模板要求明确交付物、输入、范围及不包含项目，和本稿的已填写示例相符。",
+          "checked_day": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/scope-of-work.md",
+          "finding": "SOW明确排除未确认范围、区分数据与第三方AI授权，本稿仅保留独立写作示例。",
+          "checked_day": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/acceptance-form.md",
+          "finding": "验收单要求事实可追溯、范围及权属核验，并明确客户沉默不等于自动验收。",
+          "checked_day": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/pre-sale-profit-check.md",
+          "finding": "试单利润审查要求全部工时和直接支出，并单列税费及风险，稿件未承诺实际净利润。",
+          "checked_day": "2026-12-12"
+        },
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/LICENSE-CONTENT.md",
+          "finding": "内容许可证明确作者署名、仓库链接、修改标注和第三方权利例外；本稿没有再分发原模板。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [],
+      "resource_quality": {
+        "usable_example": true,
+        "task_specific": true,
+        "acceptance": true,
+        "rights_delivery": true
+      },
+      "editorial_assessment": {
+        "version": 1,
+        "dimensions": {
+          "research_depth": {
+            "score": 3,
+            "excerpt": "原作者文档为 CC BY 4.0，本页为多鱼独立编写的合成案例",
+            "finding": "重新读取固定提交的两篇正文与六份模板、许可证，明确原作者方法与新增教学实例的区别；没有声称市场成交证据。"
+          },
+          "reader_value": {
+            "score": 4,
+            "excerpt": "输出为1个标题、3条卖点、1段详情介绍及事实核对表",
+            "finding": "正文确实提供完整商品文案与已填写的范围卡，读者不必自行从空白模板起步，标题所承诺的实战包有具体结果。"
+          },
+          "practicality": {
+            "score": 4,
+            "excerpt": "示例B多返工3小时，总7小时：贡献仍364元，52元/小时。",
+            "finding": "可复制交付内容及验收表齐全，三个计算情境明确区分到账、返工和未收款，复算399减35、除4或7结果正确。"
+          },
+          "readability": {
+            "score": 3,
+            "excerpt": "不要添加无证据的抗菌、环保认证、食品级、耐热或保证销量等描述。",
+            "finding": "六节按访谈、报价、输入输出、验收、核算和接单决策组织，风险放在具体写作操作附近；段落可再拆短。"
+          },
+          "expression": {
+            "score": 3,
+            "excerpt": "范围或交期变化先书面确认，不把本示例当正式合同。",
+            "finding": "表述使用具体产品参数和交付物，区分范围、书面确认、真实授权与教学假设，没有营销保证或虚构成功案例。"
+          },
+          "evidence_delivery": {
+            "score": 4,
+            "excerpt": "全部客户、商品、报价和支付均为合成教学样例",
+            "finding": "实际源链接绑定固定提交，内容许可证明确第三方例外，站内示例不依赖外部附件；清楚披露未使用真实客户与AI服务。"
+          }
+        },
+        "improvement": "后续可增加真实获授权客户的反馈与实际交付工时；未获得证据前持续保留合成案例标注。"
+      }
+    },
+    {
+      "kind": "source",
+      "index": 0,
+      "item_sha256": "6b52777ef25aac544e9b0cba3d3c802798150a029d9bedb237df88f5ea39a601",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/13-first-client-funnel.md",
+          "finding": "原始首单漏斗强调购买窗口、真实付款者、范围书面确认和拒绝批量骚扰；本稿是虚构演练，不声称客户真实存在。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 1,
+      "item_sha256": "de390bb3cc281cd3eaeca777eb9e06bb13d7ca10d1fefc2f4808ab39ae021e08",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/14-pricing-unit-economics.md",
+          "finding": "原始定价章节将实际收款与合同金额分开，直接贡献并非税后净利；本稿算例分别复算无误。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 2,
+      "item_sha256": "f8629eb85c568413191fc9a620247e74aeb55c6b575f10d1c4674d46f4dc6d6f",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/quote.md",
+          "finding": "报价模板要求明确交付物、输入、范围及不包含项目，和本稿的已填写示例相符。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 3,
+      "item_sha256": "eeb2940f97dbfc162f17ef53e1ccb4855b491b94b4520e23ed9cca6e36299abc",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/scope-of-work.md",
+          "finding": "SOW明确排除未确认范围、区分数据与第三方AI授权，本稿仅保留独立写作示例。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 4,
+      "item_sha256": "f79b9052dd33003cada7f74a5afc8f3ab5d260611a68f3df611ec1feb31f3f49",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/acceptance-form.md",
+          "finding": "验收单要求事实可追溯、范围及权属核验，并明确客户沉默不等于自动验收。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 5,
+      "item_sha256": "596d032b6e6926e202c1eeae9256c0cc0e086e235b80d787baa4b99131263753",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/delivery-qa.csv",
+          "finding": "交付QA CSV实际仅表头，不将其冒称完整交付附件。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 6,
+      "item_sha256": "a8e5ce54100907d34df1f4fd1fafc9616d777834a13839ec8c39136ffce835d4",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/unit-economics.csv",
+          "finding": "单位经济CSV实际为字段模板，不将原始空表冒充已填成本账单。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 7,
+      "item_sha256": "066bf3fd759c444e027db3b529e98b75cfb6ec436c24f571ad7e5f86d8b4d93b",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/pre-sale-profit-check.md",
+          "finding": "试单利润审查要求全部工时和直接支出，并单列税费及风险，稿件未承诺实际净利润。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    },
+    {
+      "kind": "source",
+      "index": 8,
+      "item_sha256": "460105b36b121762dd1d951baad599591f92fd7f2de25899cf726035c7fd54df",
+      "decision": "hold",
+      "note": "已核对该固定版本链接与内容；来源登记属于专项审核范围，本次不批准其文件再分发或独立公开发布。",
+      "checks": {
+        "source": true,
+        "claims": true,
+        "rights": true,
+        "quality": true
+      },
+      "evidence": [
+        {
+          "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/LICENSE-CONTENT.md",
+          "finding": "内容许可证明确作者署名、仓库链接、修改标注和第三方权利例外；本稿没有再分发原模板。",
+          "checked_day": "2026-12-12"
+        }
+      ],
+      "unresolved": [
+        "来源登记和第三方文件公开分发需走专项授权审核；当前仅引用链接。"
+      ]
+    }
+  ]
+}

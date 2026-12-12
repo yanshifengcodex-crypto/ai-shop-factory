@@ -434,7 +434,7 @@ def main():
         assert a.locator('.sf-product-section').count() >= 4
         assert a.locator('.sf-product-limits tbody tr').count() >= 4
         expect(a.get_by_role('heading',name='可直接使用的行动表')).to_be_visible()
-        expect(a.locator('.nav nav a')).to_have_count(4)
+        expect(a.locator('.nav nav a')).to_have_count(5)
         expect(a.locator('.nav nav a[href="/resources"]')).to_be_visible()
         expect(a.locator('.nav a[href="/search"]')).to_be_visible()
         expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
@@ -771,7 +771,7 @@ def main():
         expect(a.locator('#exploreRetry')).to_be_enabled()
         a.unroute(fail_bookmarks)
         a.locator('#exploreRetry').click()
-        expect(a.locator('#exploreAccount')).to_have_text('当前账号收藏已同步')
+        expect(a.locator('#exploreAccount')).to_have_text('账号福利与手记已同步；副业原文和教程为本机收藏')
         print('PASS partial favorites outage retains working account category and recovers')
         guest=browser.new_page()
         guest.goto(BASE+'/favorites')

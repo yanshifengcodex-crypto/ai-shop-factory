@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-12",
+  "state": "review-required",
+  "published": false,
+  "results": [
+    {
+      "id": "radar-handoff",
+      "state": "blocked",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143049",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143061",
+        "https://ai-shop-factory.yanshifengcodex.workers.dev/api/benefits/sync-status"
+      ],
+      "observed": "112项测试通过含接管授权和去重；本轮公网状态接口不可读；历史公网福利同步通过但无新版chatgpt_collection回执。未提交触发指令，保留旧采集。",
+      "next_action": "确认生产新版状态后提交真实slot并核对synced+activated。"
+    },
+    {
+      "id": "learn-first-client",
+      "state": "completed",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/material-inbox/2026-12-12.json",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/tree/75da1e4156fc6d76077032d14980ddd963895350"
+      ],
+      "observed": "同一固定版本读回2篇教程、6份模板、1份内容许可证，9个文件blob与初读一致；原创合成试单资料1份、三种现金贡献与工时计算实际复核；提交792899a并读回。仅待审，未发布原文或模板。",
+      "next_action": "完成精确清单哈希和独立审核，核对生产入库及详情；授权教程白名单扩充另验收。"
+    },
+    {
+      "id": "review-reconcile",
+      "state": "partial",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143061",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143075",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/ops-agent/material-inbox/2026-12-12.json"
+      ],
+      "observed": "已读取三份旧进度，FFmpeg已公开、n8n仍暂缓；12月9/10旧稿历史回执通过，12月11/12缺失记录。当前新增资料未取得独立审核及生产读回，未猜哈希。",
+      "next_action": "补真实审核和发布回执，重试生产状态读取，继续库存具体候选。"
+    }
+  ],
+  "metrics": {
+    "benefit_confirmed_new_users": null,
+    "drive_confirmed_new_users": null,
+    "settled_revenue_fen": null
+  },
+  "verified_receipt_refs": [
+    "https://github.com/yanshifengcodex-crypto/ai-shop-factory/commit/792899a0ba85732a0dbc259ee35e97d8ee110b7f",
+    "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143049"
+  ],
+  "next_plan_inputs": [
+    "先核对V4.9真实生产状态；没有新版状态不切旧采集。",
+    "继续首单报价及实战模板的固定版本审核，补齐今日资料独立审核和详情读回。",
+    "历史库存4225条仅为索引；本轮未推进其候选ID，不冒充初筛或新增库存。",
+    "读取近期真实失败日志并保留缺失回执，不重复提交成功清单。"
+  ]
+}

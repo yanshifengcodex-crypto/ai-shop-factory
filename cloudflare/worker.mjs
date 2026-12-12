@@ -3,6 +3,8 @@ import {awesomeStatus,awesomeDue,syncAwesome,publicAwesome} from './awesome.mjs'
 import {handbookStatus,handbookDue,syncHandbookArchive,publicHandbook} from './handbook.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus,syncRadar,radarDue} from './freebie-radar.mjs';
 import {collectionStatus,requestCollection,pullCollectionRequest} from './chatgpt-collection.mjs';
+import {catalogStatus,requestCatalogs,CATALOG_REVISION} from './chatgpt-catalogs.mjs';
+const catalogFlags=env=>({radar:env.SHOP_RADAR_BENEFITS==='1',handbook:env.SHOP_HANDBOOK==='1',learn:env.SHOP_AWESOME==='1'});
 // Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
 import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
 import {customer,initCustomers,retryEmailDeletions} from './customer.mjs';
@@ -119,7 +121,7 @@ export default {async fetch(req,env,ctx){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v4-sidedo-duoyu-r2',email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -132,6 +134,10 @@ export default {async fetch(req,env,ctx){
     if(!env.DB)return json({error:'福利统计暂不可用'},503);
     let d;try{d=await body(req)}catch{return json({error:'请求无效'},400)}
     try{return await recordBenefitClick(env.DB,d,json)}catch{return json({error:'福利统计暂不可用'},503)}
+  }
+  if(path==='/api/collection/status'&&req.method==='GET'){
+   if(!env.DB)return json({error:'采集状态暂不可用'},503);
+   try{return json(await catalogStatus(env.DB,catalogFlags(env)))}catch{return json({error:'采集状态暂不可用'},503)}
   }
   if(path==='/api/benefits/sync-status'&&req.method==='GET'){
    if(!env.DB||env.SHOP_RADAR_BENEFITS!=='1')return json({enabled:false});
@@ -152,7 +158,7 @@ export default {async fetch(req,env,ctx){
   if(req.method==='GET'&&['/api/learn','/api/learn/status'].includes(path)){
    if(!env.DB||env.SHOP_AWESOME!=='1')return json({error:'教程来源暂不可用'},503);
    try{const status=await learnStatus(env.DB);if(path.endsWith('/status'))return json(status);
-    if(ctx?.waitUntil&&learnDue(status))ctx.waitUntil(syncLearn(env.DB));
+    if(ctx?.waitUntil&&!(await catalogStatus(env.DB,catalogFlags(env))).activated.learn&&learnDue(status))ctx.waitUntil(syncLearn(env.DB));
     return json(await publicLearn(env.DB));
    }catch{return json({error:'教程来源读取失败'},503)}
   }
@@ -167,7 +173,7 @@ export default {async fetch(req,env,ctx){
   if(req.method==='GET'&&['/api/handbook','/api/handbook/status'].includes(path)){
    if(!env.DB||env.SHOP_HANDBOOK!=='1')return json({error:'副业来源目录暂不可用'},503);
    try{const state=await handbookStatus(env.DB);if(path.endsWith('/status'))return json(state);
-    if(ctx?.waitUntil&&handbookDue(state))ctx.waitUntil(syncHandbookArchive(env.DB));
+    if(ctx?.waitUntil&&!(await catalogStatus(env.DB,catalogFlags(env))).activated.handbook&&handbookDue(state))ctx.waitUntil(syncHandbookArchive(env.DB));
     const data=await publicHandbook(env.DB,u.searchParams);return data?json(data):json({error:'筛选参数无效'},400);
    }catch{return json({error:'副业来源目录读取失败'},503)}
   }
@@ -191,6 +197,11 @@ export default {async fetch(req,env,ctx){
    if(!env.DB||!await independentReviewAuth(req,env))return json({error:'未授权独立审核发布'},401);
    if(req.method!=='POST')return json({error:'仅支持审核提交'},405);
    try{return await independentReviewBatch(env.DB,JSON.parse(await readResearchRaw(req,196608)),json,Date.now(),env.SHOP_CONTENT_QUALITY_V2==='1')}catch{return json({error:'独立审核提交失败'},400)}
+  }
+  if(path==='/api/research/catalog-refresh'){
+   if(!env.DB||!await researchAuth(req,env))return json({error:'未授权采集同步'},401);
+   if(req.method!=='POST')return json({error:'仅支持POST'},405);
+   try{const d=JSON.parse(await readResearchRaw(req,2048));const r=await requestCatalogs(env.DB,d,Math.floor(Date.now()/1000),fetch,catalogFlags(env));return json(r,r.state==='invalid-request'?400:200)}catch{return json({error:'采集请求失败'},503)}
   }
   if(path==='/api/research/radar-refresh'){
    if(!env.DB||env.SHOP_RADAR_BENEFITS!=='1'||!await researchAuth(req,env))return json({error:'未授权福利同步'},401);
@@ -323,4 +334,4 @@ export default {async fetch(req,env,ctx){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB)return;if(env.SHOP_RADAR_BENEFITS==='1'&&(event.cron===DAILY_INTEL_CRON||event.cron===SKILL_INBOX_CRON||event.cron===RADAR_HOURLY_CRON)){try{const now=Math.floor(event.scheduledTime/1000);await pullCollectionRequest(env.DB,now);if(!(await collectionStatus(env.DB)).activated&&radarDue(await radarStatus(env.DB),now))await syncRadar(env.DB,fetch,now)}catch{console.warn('Freebie Radar scheduled sync unavailable')}}if(env.SHOP_HANDBOOK==='1'&&(event.cron===DAILY_INTEL_CRON||event.cron===SKILL_INBOX_CRON||event.cron===RADAR_HOURLY_CRON)){try{const t=Math.floor(event.scheduledTime/1000);if(handbookDue(await handbookStatus(env.DB),t))await syncHandbookArchive(env.DB,fetch,t)}catch{console.warn('Handbook scheduled sync unavailable')}}if(env.SHOP_AWESOME==='1'&&(event.cron===RADAR_HOURLY_CRON||event.cron===SKILL_INBOX_CRON||event.cron===DAILY_INTEL_CRON)){try{const t=Math.floor(event.scheduledTime/1000);if(awesomeDue(await awesomeStatus(env.DB),t))await syncAwesome(env.DB,fetch,t)}catch{console.warn('Awesome catalog scheduled sync unavailable')}}if(env.SHOP_AWESOME==='1'&&(event.cron===RADAR_HOURLY_CRON||event.cron===SKILL_INBOX_CRON||event.cron===DAILY_INTEL_CRON)){try{const t=Math.floor(event.scheduledTime/1000);if(learnDue(await learnStatus(env.DB),t))await syncLearn(env.DB,fetch,t)}catch{console.warn('Learning sources scheduled sync unavailable')}}if(event.cron===RADAR_HOURLY_CRON)return;if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===MATERIAL_INBOX_CRON){await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-independent');return;}if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-shared');await collectPublisherPdf(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};
+},async scheduled(event,env){if(!env.DB)return;if([DAILY_INTEL_CRON,SKILL_INBOX_CRON,RADAR_HOURLY_CRON].includes(event.cron)&&(env.SHOP_RADAR_BENEFITS==='1'||env.SHOP_HANDBOOK==='1'||env.SHOP_AWESOME==='1')){try{const t=Math.floor(event.scheduledTime/1000),flags=catalogFlags(env);await pullCollectionRequest(env.DB,t,fetch,(db,d,now,fetcher)=>d?.schema_version===2?requestCatalogs(db,d,now,fetcher,flags):flags.radar?requestCollection(db,d,now,fetcher):{state:'disabled'});}catch{console.warn('ChatGPT catalog request unavailable')}}if(env.SHOP_RADAR_BENEFITS==='1'&&(event.cron===DAILY_INTEL_CRON||event.cron===SKILL_INBOX_CRON||event.cron===RADAR_HOURLY_CRON)){try{const now=Math.floor(event.scheduledTime/1000);if(!(await collectionStatus(env.DB)).activated&&radarDue(await radarStatus(env.DB),now))await syncRadar(env.DB,fetch,now)}catch{console.warn('Freebie Radar scheduled sync unavailable')}}if(env.SHOP_HANDBOOK==='1'&&(event.cron===DAILY_INTEL_CRON||event.cron===SKILL_INBOX_CRON||event.cron===RADAR_HOURLY_CRON)){try{const t=Math.floor(event.scheduledTime/1000);if(!(await catalogStatus(env.DB,catalogFlags(env))).activated.handbook&&handbookDue(await handbookStatus(env.DB),t))await syncHandbookArchive(env.DB,fetch,t)}catch{console.warn('Handbook scheduled sync unavailable')}}if(env.SHOP_AWESOME==='1'&&(event.cron===RADAR_HOURLY_CRON||event.cron===SKILL_INBOX_CRON||event.cron===DAILY_INTEL_CRON)){try{const t=Math.floor(event.scheduledTime/1000);if(awesomeDue(await awesomeStatus(env.DB),t))await syncAwesome(env.DB,fetch,t)}catch{console.warn('Awesome catalog scheduled sync unavailable')}}if(env.SHOP_AWESOME==='1'&&(event.cron===RADAR_HOURLY_CRON||event.cron===SKILL_INBOX_CRON||event.cron===DAILY_INTEL_CRON)){try{const t=Math.floor(event.scheduledTime/1000);if(!(await catalogStatus(env.DB,catalogFlags(env))).activated.learn&&learnDue(await learnStatus(env.DB),t))await syncLearn(env.DB,fetch,t)}catch{console.warn('Learning sources scheduled sync unavailable')}}if(event.cron===RADAR_HOURLY_CRON)return;if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===MATERIAL_INBOX_CRON){await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-independent');return;}if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-shared');await collectPublisherPdf(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON){await dailyIntel(env.DB,env,event.scheduledTime);return;}await retryEmailDeletions(env.DB,env);await init(env.DB);const record=await runCycle(env.DB,new Date(event.scheduledTime));await produce(env.DB,record.day,record.snapshot.requests);await runAI(env.DB,env,record.day,validateKit);await scanMarket(env.DB,env,record);await runCold(env.DB,env,record.day,validateKit);await initCold(env.DB);await prepareOffers(env.DB,validateKit);}};

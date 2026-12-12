@@ -33,13 +33,13 @@ export async function requestCollection(db,d,now=Math.floor(Date.now()/1000),fet
  await q(db,"UPDATE sf_chatgpt_collection SET state=?,activated=CASE WHEN ?='synced' THEN 1 ELSE activated END WHERE id=1 AND slot=?",state,state,d.slot).run();
  return {...result,state,slot:d.slot,activated:(await collectionStatus(db)).activated};
 }
-export async function pullCollectionRequest(db,now=Math.floor(Date.now()/1000),fetcher=fetch){
+export async function pullCollectionRequest(db,now=Math.floor(Date.now()/1000),fetcher=fetch,dispatch=requestCollection){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8000);
  try{
   const r=await fetcher(COLLECTION_REQUEST_URL,{redirect:'error',signal:ctl.signal,headers:{Accept:'application/json','Cache-Control':'no-cache'}});
   if(!r.ok)return {state:'request-http-'+r.status};
   const raw=await r.text();if(raw.length>2048)return {state:'request-too-large'};
   let d;try{d=JSON.parse(raw)}catch{return {state:'invalid-request'}}
-  return await requestCollection(db,d,now,fetcher);
+  return await dispatch(db,d,now,fetcher);
  }catch{return {state:'request-unavailable'}}finally{clearTimeout(timer)}
 }

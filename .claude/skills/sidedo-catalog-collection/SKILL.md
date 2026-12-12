@@ -8,3 +8,6 @@ description: Trigger the existing fixed-source Radar collection and use the alre
 每10小时真实执行一次：核对公开 /api/benefits/sync-status（及最新实际生产验收日志）；如果新版本已部署，使用已授权 GitHub 连接读取 main 的 docs/ops-agent/collection-control/latest.json，创建或按现有 blob SHA 更新固定文件。唯一 JSON 字段为 schema_version:1, target:"radar", requested_at:当前真实 Unix 秒整数, slot:Math.floor(requested_at/36000)。使用当前时间，禁止猜测、回填旧 slot、额外字段、外部 URL、密钥或原始数据。已存在同一 slot 不覆盖；先核对 main 读回。仅在已有研究身份可用时也可用 POST /api/research/radar-refresh，不索取凭据、不同时两路重复触发。若未上线或无法确认，保留旧采集，记 blocked。此桥仅触发后端固定上游采集，ChatGPT 不再重复请求 Radar 原始页。
 按实际最新 status 核对 slot 与 activated，核对实际公开目录；若尚未消费指令只写 requested，若未同步则记 blocked/failed，不计成功。首次成功后旧 Radar 自动上游采集由后端自动停用；旧 cron 仍供其他模块与轮询使用。
 副业库、学点啥按固定映射及最新授权版本继续处理，不重新分析已批准原文，不将索引当教程；使用现有待审入库和审核流程。只用明确许可，禁止额外模型 Token、直接数据库写入、未授权外部账号、虚构回执。
+
+## V5（覆盖旧 V1 指令）
+先查 /health 的 chatgpt_collection_revision>=2 及 /api/collection/status。确认生产版本后以同一任务每10小时提交唯一指令 schema_version:2,target:"catalogs",requested_at:真实Unix秒,slot:floor(requested_at/36000)，不覆写同slot。既有GitHub直传工作流与Worker固定路径轮询会依次消费6个目标；不直接抓Radar、不重复调用旧V1。记录各目标slot、state、activated、detail，特别区分Learn pending版本待审核。只有全部启用目标本轮synced及公开目录读回才算完成。未部署或无回执如实blocked；不要改前端/应用/工作流日常采集。原始目录、教程来源及授权规则不变。

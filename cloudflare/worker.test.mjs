@@ -2116,3 +2116,23 @@ test('ChatGPT Radar request validates slots, fixed target, authorization and fir
   assert.equal(receipt.collection_mode,'chatgpt-request');assert.equal(receipt.chatgpt_collection.slot,d2.slot);assert.equal(receipt.schedule_utc,null);
  }finally{DB.close()}
 });
+
+test('ChatGPT v2 catalog command uses independent fixed targets and preserves failed source fallback',async()=>{
+ const {requestCatalogs,catalogStatus,CATALOG_TARGETS,COLLECTION_INTERVAL:unused}=await import('./chatgpt-catalogs.mjs');
+ const {COLLECTION_INTERVAL}=await import('./chatgpt-collection.mjs');
+ const db=openDB(':memory:'),now=Math.floor(Date.now()/1000),d={schema_version:2,target:'catalogs',requested_at:now,slot:Math.floor(now/COLLECTION_INTERVAL)},flags={radar:false,handbook:true,learn:true};
+ const calls=[];const run=async(db,target)=>{calls.push(target);return target==='learn:virtual-product'?{state:'failed',error:'http-429'}:{state:'synced',count:2,pending:0}};
+ try{
+  assert.equal((await requestCatalogs(db,{...d,target:'https://example.com'},now,fetch,flags,run)).state,'invalid-request');
+  assert.equal((await requestCatalogs(db,{...d,url:'https://example.com'},now,fetch,flags,run)).state,'invalid-request');
+  const env={DB:db,SHOP_HANDBOOK:'1',SHOP_AWESOME:'1',SHOP_RESEARCH_TOKEN:'test-research-secret-1234567890123456'};
+  assert.equal((await worker.fetch(new Request(url+'/api/research/catalog-refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),env)).status,401);
+  for(let i=0;i<5;i++)assert.equal((await requestCatalogs(db,d,now,fetch,flags,run)).state,'progress');
+  const done=await requestCatalogs(db,d,now,fetch,flags,run);assert.equal(done.state,'failed');assert.deepEqual(calls,CATALOG_TARGETS.filter(x=>x!=='radar'));
+  let status=await catalogStatus(db,flags);assert.equal(status.activated.handbook,true);assert.equal(status.activated.learn,false);assert.equal(status.targets.find(x=>x.target==='learn:virtual-product').activated,false);
+  assert.equal((await requestCatalogs(db,d,now,fetch,flags,run)).state,'failed');assert.equal(calls.length,5);
+  const later=now+COLLECTION_INTERVAL,d2={...d,requested_at:later,slot:Math.floor(later/COLLECTION_INTERVAL)};
+  for(let i=0;i<5;i++)await requestCatalogs(db,d2,later,fetch,flags,async()=>({state:'synced',count:2,pending:1,changed_requires_review:true}));
+  status=await (await worker.fetch(new Request(url+'/api/collection/status'),env)).json();assert.equal(status.revision,2);assert.equal(status.activated.learn,true);assert.equal(status.targets.find(x=>x.target==='learn:virtual-product').detail.changed_requires_review,true);
+ }finally{db.close()}
+});

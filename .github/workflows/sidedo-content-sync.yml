@@ -5,6 +5,9 @@ on:
     paths:
       - 'docs/ops-agent/inbox/**'
       - 'docs/ops-agent/material-inbox/**'
+      - 'docs/ops-agent/collection-control/latest.json'
+      - 'ops_agent/catalog_sync.py'
+      - 'cloudflare/chatgpt-catalogs.mjs'
       - 'ops_agent/content_sync.py'
       - 'cloudflare/worker.mjs'
       - 'cloudflare/content-oidc.mjs'
@@ -36,6 +39,11 @@ jobs:
         env:
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
         run: python -m ops_agent.content_sync --transport playwright --require-direct --output content-sync-evidence/receipts.json
+      - name: Relay fixed ChatGPT catalog request
+        if: always()
+        env:
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: python -m ops_agent.catalog_sync --output content-sync-evidence/catalog-receipts.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

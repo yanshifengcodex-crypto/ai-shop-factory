@@ -465,11 +465,11 @@ with sync_playwright() as p:
                 if path in ('/','/resources','/tools','/account','/request'):
                     expect(page.locator('body')).to_have_attribute('data-catalog-state','ready',timeout=12000)
                     if path=='/resources':
-                        actual=req.get('/api/materials/detail/f0746a12-288f-4d37-a2d1-ace2769a6ced')
-                        if actual.ok:
-                            latest=actual.json()['kit']['title']
-                            expect(page.get_by_text(latest,exact=True).first).to_be_visible(timeout=12000)
-                            record('new ChatGPT material rendered in live resources '+str(width))
+                        actual=page.request.get(BASE+'/api/materials/detail/f0746a12-288f-4d37-a2d1-ace2769a6ced')
+                        assert actual.ok, ('new ChatGPT published material missing',actual.status)
+                        latest=actual.json()['kit']['title']
+                        expect(page.get_by_text(latest,exact=True).first).to_be_visible(timeout=12000)
+                        record('new ChatGPT material rendered in live resources '+str(width))
                 elif path=='/benefits':
                     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
                     if EXPECT_RADAR:

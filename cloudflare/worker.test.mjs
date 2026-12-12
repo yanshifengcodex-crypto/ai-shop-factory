@@ -2136,3 +2136,26 @@ test('ChatGPT v2 catalog command uses independent fixed targets and preserves fa
   status=await (await worker.fetch(new Request(url+'/api/collection/status'),env)).json();assert.equal(status.revision,2);assert.equal(status.activated.learn,true);assert.equal(status.targets.find(x=>x.target==='learn:virtual-product').detail.changed_requires_review,true);
  }finally{db.close()}
 });
+
+test('ChatGPT only collection: public reads and an empty instruction poll never fetch legacy sources',async()=>{
+ const {COLLECTION_REQUEST_URL}=await import('./chatgpt-collection.mjs');
+ const DB=openDB(':memory:'),previousFetch=globalThis.fetch,hits=[],deferred=[];
+ const env={DB,SHOP_RADAR_BENEFITS:'1',SHOP_HANDBOOK:'1',SHOP_AWESOME:'1'};
+ globalThis.fetch=async u=>{hits.push(String(u));assert.equal(String(u),COLLECTION_REQUEST_URL);return new Response('',{status:404})};
+ try{
+  for(const path of ['/api/benefits','/api/handbook','/api/learn','/api/awesome']){
+   const r=await worker.fetch(new Request(url+path),env,{waitUntil(p){deferred.push(p)}});assert.equal(r.status,200,path);
+  }
+  assert.equal(deferred.length,0);assert.equal(hits.length,0);
+  const status=await (await worker.fetch(new Request(url+'/api/collection/status'),env)).json();
+  assert.equal(status.collection_mode,'chatgpt-only');assert.equal(status.legacy_autonomous_enabled,false);
+  assert.ok(status.targets.every(t=>t.state==='not-requested'&&!t.activated));
+  const health=await (await worker.fetch(new Request(url+'/health'),env)).json();assert.equal(health.legacy_catalog_autonomous_enabled,false);
+  const radar=await (await worker.fetch(new Request(url+'/api/benefits/sync-status'),env)).json();assert.equal(radar.schedule_utc,null);assert.equal(radar.legacy_autonomous_enabled,false);
+  const handbook=await (await worker.fetch(new Request(url+'/api/handbook/status'),env)).json();assert.equal(handbook.schedule_utc,null);
+  await worker.scheduled({cron:'17 1-23 * * *',scheduledTime:Date.now()},env);
+  assert.deepEqual(hits,[COLLECTION_REQUEST_URL]);
+  const after=await (await worker.fetch(new Request(url+'/api/collection/status'),env)).json();
+  assert.ok(after.targets.every(t=>t.state==='not-requested'));
+ }finally{globalThis.fetch=previousFetch;DB.close()}
+});

@@ -15,7 +15,7 @@ export async function catalogStatus(db,flags=allFlags){
  const radar=await collectionStatus(db);
  const targets=CATALOG_TARGETS.map(target=>{if(target==='radar')return {target,enabled:enabled(target,flags),...radar};
  const r=rows.find(x=>x.target===target);let detail={};try{detail=JSON.parse(r?.detail||'{}')}catch{}return {target,enabled:enabled(target,flags),slot:r?.slot??null,attempt:r?.attempt??0,state:r?.state??'not-requested',activated:r?.activated===1,detail}});
- return {revision:CATALOG_REVISION,interval_seconds:COLLECTION_INTERVAL,targets,activated:{radar:radar.activated,handbook:targets.find(x=>x.target==='handbook').activated,learn:targets.filter(x=>x.target.startsWith('learn:')).every(x=>x.activated)}};
+ return {revision:CATALOG_REVISION,collection_mode:'chatgpt-only',legacy_autonomous_enabled:false,interval_seconds:COLLECTION_INTERVAL,targets,activated:{radar:radar.activated,handbook:targets.find(x=>x.target==='handbook').activated,learn:targets.filter(x=>x.target.startsWith('learn:')).every(x=>x.activated)}};
 }
 async function actual(db,target,now,fetcher){
  if(target==='handbook'){if(!handbookDue(await handbookStatus(db),now))return {state:'busy'};return await syncHandbookArchive(db,fetcher,now)}

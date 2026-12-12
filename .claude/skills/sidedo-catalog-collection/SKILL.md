@@ -11,3 +11,6 @@ description: Trigger the existing fixed-source Radar collection and use the alre
 
 ## V5（覆盖旧 V1 指令）
 先查 /health 的 chatgpt_collection_revision>=2 及 /api/collection/status。确认生产版本后以同一任务每10小时提交唯一指令 schema_version:2,target:"catalogs",requested_at:真实Unix秒,slot:floor(requested_at/36000)，不覆写同slot。既有GitHub直传工作流与Worker固定路径轮询会依次消费6个目标；不直接抓Radar、不重复调用旧V1。记录各目标slot、state、activated、detail，特别区分Learn pending版本待审核。只有全部启用目标本轮synced及公开目录读回才算完成。未部署或无回执如实blocked；不要改前端/应用/工作流日常采集。原始目录、教程来源及授权规则不变。
+
+## V5.1 最新调度决策（覆盖先成功后切换及回退旧机制）
+只允许 V2 统一指令，三个公开栏目旧自主采集及访客触发全部停止，不因任务失败重启旧采集。保留现有合法后端执行与限频，按同一slot继续失败/等待来源；无新指令只展示上次数据。以 /health legacy_catalog_autonomous_enabled=false 与 /api/collection/status collection_mode=chatgpt-only 确认真实部署，activated 仅代表实际成功。旧Awesome目录为只读研究库存，ChatGPT按已有知识合同处理，不重复自动扫目录。

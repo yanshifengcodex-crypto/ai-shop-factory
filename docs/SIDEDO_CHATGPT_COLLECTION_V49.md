@@ -18,3 +18,6 @@
 新增固定 schema_version:2,target:"catalogs",requested_at:真实Unix秒,slot:floor(requested_at/36000)，沿用唯一指令文件。后端 /api/research/catalog-refresh 仅现有研究身份可调用，/api/collection/status 公开非敏感分目标回执，/health chatgpt_collection_revision=2。一次调用只处理一个固定目标（Radar、Handbook、四个已批准 Learn 来源）；相同slot可继续其他目标，成功/失败独立记录、成功不重跑、忙碌限频重试。每源首次真实成功后激活；副业库停旧触发，学点啥四源都成功才停旧栏目触发；已审内容继续展示，SHA变化保持pending专项审核。Awesome后台索引仍保留现有同步，不算公开栏目。已有 content-sync 工作流接力指令，使用现有 scoped secret，不新增模型/凭据；Worker既有Cron仅为已激活栏目检查指令，作为备用。部署确认前不提交V2指令；首次和连续三轮必须匹配slot和真实状态，不以代码/CI证明生产成功。无需前端改动。
 
 生产状态探测：既有直传脚本无指令时也只读 /health 与 /api/collection/status，归档 preflight 区分 deployment-verified / deployment-unverified / transport-failed；no-request 表示没有采集指令，不证明任何目标已采集。同步状态与真实读回不一致时报告 readback-mismatch，禁止误报 synced。
+
+## V5.1 用户确认：立即停止旧自主采集（2026-12-12）
+覆盖此前“首个成功后逐步停旧”的过渡策略。三个公开栏目 Radar、Handbook、四个 Learn 源，旧 Worker 自主 Cron 拉取与游客查询触发全部移除；旧 V1 Radar 单独触发授权后返回410，统一只接收V2六目标指令。保留原有Cron仅消费真实未过期指令，不自行决定采集；保留上游锁、限频、成功幂等、现有数据和查询接口，不清库、不绕过授权。失败或没有新指令时显示上次有效库存，不回退旧自主采集。旧 Awesome 后台目录停止自主同步并保留历史只读索引，ChatGPT 研究使用既有 GitHub 知识库存；不把它伪算成第七个公开目标。其他账号、审核发布、合法资料同步和维护任务不动。/health 与 /api/collection/status 新增明确只由ChatGPT调度标志；activated 仍表示真实首次成功而非是否允许旧任务。部署后继续同一49917指令验收余下三源，避免重采已成功源；没有回执不声称生产切换已完成。

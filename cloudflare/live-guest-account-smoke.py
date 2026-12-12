@@ -61,10 +61,15 @@ with sync_playwright() as p:
                 if path=='/account':
                     expect(page.locator('#emailLogin')).to_be_visible()
                     expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
-                    for view,form in [('register','emailRegister'),('recover','emailRecover'),('login','emailLogin')]:
+                    for view,form in [('register','emailRegister'),('login','emailLogin')]:
                         page.locator('.v2-auth-tabs [data-email-view="'+view+'"]').click()
                         expect(page.locator('#'+form)).to_be_visible()
                         expect(page.locator('#'+form+' button[type=submit]')).to_be_enabled()
+                    page.locator('#emailLogin [data-email-view="recover"]').click()
+                    expect(page.locator('#emailRecover')).to_be_visible()
+                    expect(page.locator('#emailRecover button[type=submit]')).to_be_enabled()
+                    page.locator('#emailRecover [data-email-view="login"]').click()
+                    expect(page.locator('#emailLogin')).to_be_visible()
                     expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength','10')
                 elif path=='/favorites':
                     expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)

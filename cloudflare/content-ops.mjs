@@ -105,7 +105,7 @@ export async function independentReviewBatch(db,d,json,now=Date.now(),requireQua
  const seen=new Set(),days=materialRecoveryDays(now);
  for(const x of review.items){
   const k=x?.kind+':'+x?.index,item=expected.get(k);
-  if(!item||!Number.isSafeInteger(x.index)||seen.has(k)||x.item_sha256!==await shaText(stable(item))||!['recommend-approve','hold','reject'].includes(x.decision)||typeof x.note!=='string'||x.note.trim().length<10||x.note.length>1000||!x.checks||Object.keys(x.checks).length!==4||!checks.every(c=>typeof x.checks[c]==='boolean')||!Array.isArray(x.evidence)||x.evidence.length>8||!x.evidence.every(safeEvidence))return json({error:'审核条目缺失、重复、过期或版本不一致'},400);
+  if(!item||!Number.isSafeInteger(x.index)||seen.has(k)||x.item_sha256!==await shaText(stable(item))||!['recommend-approve','hold','reject'].includes(x.decision)||typeof x.note!=='string'||x.note.trim().length<10||x.note.length>1000||!x.checks||Object.keys(x.checks).length!==4||!checks.every(c=>typeof x.checks[c]==='boolean')||!Array.isArray(x.evidence)||x.evidence.length>(x.kind==='material'?10:8)||!x.evidence.every(safeEvidence))return json({error:'审核条目缺失、重复、过期或版本不一致'},400);
   seen.add(k);
   if(x.decision==='recommend-approve'&&(!checks.every(c=>x.checks[c]===true)||!x.evidence.length||!Array.isArray(x.unresolved)||x.unresolved.length||!x.evidence.every(e=>days.includes(e.checked_day))))return json({error:'批准缺少有效证据或仍有未解决事项'},400);
  }

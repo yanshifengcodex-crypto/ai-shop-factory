@@ -21,6 +21,31 @@ def reconcile_historical(day,track,raw,result,request):
     except Exception:return result
     return {**result,"state":"historical-operator-public-verified","historical_public_verified":len(existing),"historical_release_id":marker["id"],"independent_receipt":False}
 
+def select_review(path,raw,track):
+    original=read_json(path,131072)
+    first=json.loads(original)
+    revision=path.with_name(path.stem+"-r2.json")
+    if not revision.is_file():return first
+    import hashlib
+    from ops_agent.independent_review import validate_review
+    validate_review(raw,first,track)
+    corrected=json.loads(read_json(revision,131072))
+    marker=hashlib.sha1(("blob "+str(len(original))+"\0").encode()+original).hexdigest()
+    if corrected.get("review_revision")!=2 or corrected.get("supersedes_review_git_blob")!=marker:raise ValueError("review revision provenance")
+    if {k:v for k,v in corrected.items() if k not in ("review_revision","supersedes_review_git_blob","items")}!={k:v for k,v in first.items() if k!="items"}:raise ValueError("review identity changed")
+    if len(corrected["items"])!=len(first["items"]):raise ValueError("review coverage changed")
+    pack=json.loads(raw)
+    for old,new in zip(first["items"],corrected["items"]):
+        if {k:v for k,v in old.items() if k!="evidence"}!={k:v for k,v in new.items() if k!="evidence"}:raise ValueError("review decision changed")
+        if new["evidence"][:len(old["evidence"])]!=old["evidence"]:raise ValueError("review evidence removed")
+        additions=new["evidence"][len(old["evidence"]):]
+        if additions:
+            if track!="material" or old["kind"]!="material":raise ValueError("revision scope")
+            required=set(pack["materials"][old["index"]]["sources"])-{e["url"] for e in old["evidence"]}
+            if len(additions)!=len(required) or {e["url"] for e in additions}!=required:raise ValueError("review source coverage")
+    validate_review(raw,corrected,track)
+    return corrected
+
 def run(root,days,token,request=playwright_http):
     rows=[]
     for day in days:
@@ -32,7 +57,7 @@ def run(root,days,token,request=playwright_http):
                 rows.append({"day":day,"track":track,"state":"review-missing"});continue
             try:
                 raw=read_json(manifest,65536)
-                result=release(raw,json.loads(read_json(review,131072)),track,token,True,request)
+                result=release(raw,select_review(review,raw,track),track,token,True,request)
                 result=reconcile_historical(day,track,raw,result,request)
             except Exception as exc:
                 result={"state":"release-unverified","error_type":type(exc).__name__}

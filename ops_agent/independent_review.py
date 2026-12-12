@@ -83,7 +83,7 @@ def validate_review(raw,review,track):
         seen.add(key);decision=x.get("decision");require(decision in counts,"invalid decision");counts[decision]+=1
         note=x.get("note");require(isinstance(note,str) and 10<=len(note.strip()) and len(note)<=1000,"review rationale required")
         checks=x.get("checks");require(isinstance(checks,dict) and set(checks)==set(CHECKS) and all(type(v) is bool for v in checks.values()),"four explicit checks required")
-        evidence=x.get("evidence");require(isinstance(evidence,list) and len(evidence)<=8,"invalid evidence")
+        evidence=x.get("evidence");require(isinstance(evidence,list) and len(evidence)<=(10 if key[0]=="material" else 8),"invalid evidence")
         for e in evidence:
             require(isinstance(e,dict) and https(e.get("url")) and isinstance(e.get("finding"),str) and 10<=len(e["finding"].strip()) and len(e["finding"])<=1000,"invalid source evidence")
             require(isinstance(e.get("checked_day"),str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",e["checked_day"]),"missing check date")

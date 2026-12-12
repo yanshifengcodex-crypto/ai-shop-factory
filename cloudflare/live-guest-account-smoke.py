@@ -58,6 +58,28 @@ with sync_playwright() as p:
                 expect(page.locator(selector)).to_be_visible(timeout=12000)
                 if path in ('/account','/resources','/tools','/request','/'):
                     expect(page.locator('body')).to_have_attribute('data-catalog-state','ready',timeout=12000)
+                # Preserve the real catalog view before opening a detail.
+                name=path.strip('/') or 'home'
+                if path in ('/benefits','/source-links','/insights'):
+                    first={'/benefits':'#benefitList .benefit-detail-link','/source-links':'.handbook-card','/insights':'.learn-card'}[path]
+                    expect(page.locator(first).first).to_be_visible(timeout=12000)
+                    page.screenshot(path=str(DEST/('guest-'+name+'-list-'+str(width)+'.png')),timeout=8000)
+                def verify_reader_switch(index,heading):
+                    # No account writes: all browser POSTs remain blocked above.
+                    expect(page.locator(index)).to_be_visible(timeout=12000)
+                    current=page.locator(index+' a[aria-current=page]')
+                    expect(current).to_have_count(1)
+                    alternatives=page.locator(index+' a:not([aria-current])[href*="?"]')
+                    expect(alternatives.first).to_be_visible(timeout=12000)
+                    link=alternatives.first
+                    href=link.get_attribute('href')
+                    title=link.inner_text()
+                    page.evaluate("window.__sidedoReaderSentinel='same-document'")
+                    link.click()
+                    expect(page).to_have_url(BASE+href,timeout=12000)
+                    expect(page.locator(heading)).to_contain_text(title,timeout=12000)
+                    assert page.evaluate("window.__sidedoReaderSentinel")=='same-document'
+                    expect(page.locator(index+' a[aria-current=page]')).to_have_attribute('href',href)
                 if path=='/account':
                     expect(page.locator('#emailLogin')).to_be_visible()
                     expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
@@ -84,14 +106,19 @@ with sync_playwright() as p:
                 elif path=='/benefits':
                     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
                     expect(page.locator('#benefitList .benefit-detail-link').first).to_be_visible(timeout=12000)
+                    page.locator('#benefitList .benefit-detail-link').first.click()
+                    expect(page.locator('#benefitList .benefit-card h2').first).to_be_visible(timeout=12000)
+                    if width==1440:verify_reader_switch('#benefitList .sd-reader-index','#benefitList .benefit-card h2')
                 elif path=='/source-links':
                     expect(page.locator('.handbook-card').first).to_be_visible(timeout=12000)
                     page.locator('.handbook-card .handbook-detail-button').first.click()
                     expect(page.locator('.handbook-markdown')).to_be_visible(timeout=12000)
+                    if width==1440:verify_reader_switch('#sdHandbookIndex','#handbookArticle h1')
                 elif path=='/insights':
                     expect(page.locator('.learn-card').first).to_be_visible(timeout=12000)
                     page.locator('.learn-open').first.click()
                     expect(page.locator('#learnReader')).to_be_visible(timeout=12000)
+                    if width==1440:verify_reader_switch('#sdLearnIndex','#learnReader h1')
                 elif path=='/resources':
                     r=page.request.get(BASE+'/api/materials/detail/f0746a12-288f-4d37-a2d1-ace2769a6ced')
                     assert r.ok
@@ -99,7 +126,8 @@ with sync_playwright() as p:
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),path
                 assert not errors,errors
                 report['pages'].append({'path':path,'width':width,'state':'passed'})
-                if width==390:page.screenshot(path=str(DEST/('guest-'+(path.strip('/') or 'home')+'.png')),timeout=8000)
+                page.screenshot(path=str(DEST/('guest-'+name+'-'+str(width)+'.png')),timeout=8000)
+                if width==390:page.screenshot(path=str(DEST/('guest-'+name+'.png')),timeout=8000)
             try:check('public '+str(width)+' '+path,run)
             finally:ctx.close()
     browser.close();req.dispose()

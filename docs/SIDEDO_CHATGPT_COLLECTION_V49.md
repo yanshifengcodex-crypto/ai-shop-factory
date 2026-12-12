@@ -16,3 +16,5 @@
 
 ## V5 三公开栏目统一采集接管（2026-12-12）
 新增固定 schema_version:2,target:"catalogs",requested_at:真实Unix秒,slot:floor(requested_at/36000)，沿用唯一指令文件。后端 /api/research/catalog-refresh 仅现有研究身份可调用，/api/collection/status 公开非敏感分目标回执，/health chatgpt_collection_revision=2。一次调用只处理一个固定目标（Radar、Handbook、四个已批准 Learn 来源）；相同slot可继续其他目标，成功/失败独立记录、成功不重跑、忙碌限频重试。每源首次真实成功后激活；副业库停旧触发，学点啥四源都成功才停旧栏目触发；已审内容继续展示，SHA变化保持pending专项审核。Awesome后台索引仍保留现有同步，不算公开栏目。已有 content-sync 工作流接力指令，使用现有 scoped secret，不新增模型/凭据；Worker既有Cron仅为已激活栏目检查指令，作为备用。部署确认前不提交V2指令；首次和连续三轮必须匹配slot和真实状态，不以代码/CI证明生产成功。无需前端改动。
+
+生产状态探测：既有直传脚本无指令时也只读 /health 与 /api/collection/status，归档 preflight 区分 deployment-verified / deployment-unverified / transport-failed；no-request 表示没有采集指令，不证明任何目标已采集。同步状态与真实读回不一致时报告 readback-mismatch，禁止误报 synced。

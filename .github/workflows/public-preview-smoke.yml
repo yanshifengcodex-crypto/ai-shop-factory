@@ -30,7 +30,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - name: Independent guest and account acceptance
+        run: python cloudflare/live-guest-account-smoke.py
       - name: Verify deployed release and actual guest journey
+        if: always()
         run: python cloudflare/live-release-smoke.py
       - uses: actions/upload-artifact@v4
         if: always()

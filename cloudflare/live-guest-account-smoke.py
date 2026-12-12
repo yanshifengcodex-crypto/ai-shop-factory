@@ -68,7 +68,10 @@ with sync_playwright() as p:
                     page.locator('#emailLogin [data-email-view="recover"]').click()
                     expect(page.locator('#emailRecover')).to_be_visible()
                     expect(page.locator('#emailRecover button[type=submit]')).to_be_enabled()
-                    page.locator('#emailRecover [data-email-view="login"]').click()
+                    page.locator('#emailRecover [data-email-view="reset"]').click()
+                    expect(page.locator('#emailReset')).to_be_visible()
+                    expect(page.locator('#emailReset input[name=code]')).to_have_attribute('maxlength','10')
+                    page.locator('.v2-auth-tabs [data-email-view="login"]').click()
                     expect(page.locator('#emailLogin')).to_be_visible()
                     expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength','10')
                 elif path=='/favorites':

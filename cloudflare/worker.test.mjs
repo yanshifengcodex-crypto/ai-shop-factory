@@ -2080,7 +2080,7 @@ test('Learning manifest update backfills reviewed templates immediately, keeps p
  let before=await learnStatus(db);assert.equal(before.total,1);assert.equal(before.templates,0);assert.ok(learnDue(before,tick));assert.equal(before.sources[0].manifest_current,false);
  let hits=0;const fetcher=async u=>{hits++;assert.match(u,/one-person-ai-income-guide/);return new Response(pack({'LICENSE':'MIT License','LICENSE-CONTENT.md':'CC BY 4.0','templates/offer.md':offer}))};
  const result=await syncLearn(db,fetcher,tick);assert.equal(result.source,source.id);assert.equal(hits,1);
- let after=await learnStatus(db);assert.equal(after.total,1);assert.equal(after.templates,1);assert.equal(after.sources[0].expected_templates,6);assert.equal(after.sources[0].manifest_current,true);
+ let after=await learnStatus(db);assert.equal(after.total,1);assert.equal(after.templates,1);assert.equal(after.sources[0].expected_templates,17);assert.equal(after.sources[0].manifest_current,true);
  const d=await publicLearn(db);assert.equal(d.lessons[0].markdown,'previous approved body');assert.equal(d.lessons[0].templates[0].text,offer);
  // Other sources may rotate, but no source gets a repeated request inside its lock.
  assert.equal(await syncLearn(db,async()=>{throw Error('must not fetch')},tick+2),null);
@@ -2158,4 +2158,8 @@ test('ChatGPT only collection: public reads and an empty instruction poll never 
   const after=await (await worker.fetch(new Request(url+'/api/collection/status'),env)).json();
   assert.ok(after.targets.every(t=>t.state==='not-requested'));
  }finally{globalThis.fetch=previousFetch;DB.close()}
+});
+
+test('Learn expansion registers nine distinct reviewed Chinese articles and eleven companion files',async()=>{
+ const {SOURCES,learnStatus}=await import('./learn-sources.mjs');const db=openDB(':memory:');try{const st=await learnStatus(db);assert.equal(SOURCES.reduce((n,s)=>n+s.docs.length,0),15);assert.equal(st.sources.reduce((n,s)=>n+s.expected_templates,0),20);assert.equal(new Set(SOURCES.flatMap(s=>s.docs.map(d=>d[2]))).size,15);assert.equal(st.total,0);assert.equal(st.templates,0)}finally{db.close()}
 });

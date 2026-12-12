@@ -26,3 +26,31 @@
 
 ## V3.1 公网真实回执及模板补采修复（2026-12-11 19:03）
 48766859083 日志：18:48 4篇原创正文读回，18:51 四源真实D1正文2+1+2+1=6，pending=0、error为空；失败行218为模板总数>=9的严格断言（实际缺失数旧status未记录），未执行后续浏览器验收。代码审查发现旧时间锁无法识别新增模板白名单，不能断言是唯一原因。3a56ae9 引入独立状态表v2，按实际已批准SHA记录正文与模板数量、每源清单签名，清单变更允许一次补采，保留已审正文并保持403/429限频，新增回归测试 fa59ee6。等待实际公网复验，不降低模板数验收要求；V3.2五篇扩展候选仍待补充样例、待验收后纳入。免费领和副业库未修改。
+
+## V3.3 首批扩容至19篇目标（2026-12-12 用户确认50→100篇）
+固定提交 75da1e4156fc6d76077032d14980ddd963895350 的9篇完整中文正文、11份模板/示例逐一实际读取，当前main逐文件SHA一致；内容CC BY4.0署名、原文未改写，不分发第三方附件或执行外部脚本。报价案例均假设，官方增值税法及实施条例生效日期已重新读取国家税务总局原文核对，不提供个体税率建议。原文所列案例为作者引用及自述，未独立审计，不当作真实收益；自动化CSV输入/输出为作者演示，未运行其脚本。已审正文/模板白名单：
+
+- guides/13-first-client-funnel.md / 5eb1b461645e8995edad32edee935fae2364a5c0：AI接单：从第一位客户到真实收款
+- guides/14-pricing-unit-economics.md / e8a781d039ca7971c7b544bad8e12d816ef337fe：AI副业报价：算清利润、工时与现金流
+- playbooks/05-workflow-automation.md / 297508fc91fe608e0a3d84e26f0a53411a16acbb：AI自动化接单：从售后工单表开始
+- playbooks/06-decks-and-training.md / ea18ee016c3cfa80d9bd12fdea80badeed1110d3：AI PPT接单：十页可编辑汇报与验收
+- playbooks/07-digital-products.md / 02037ea4343f839e67e3a75a83f274f2f4ea56ff：AI模板与微工具：从重复需求做出产品
+- playbooks/01-career-service.md / 54dafc70a5f071e0f979e63223181bb4740cbf95：AI求职服务接单：岗位拆解和模拟面试
+- playbooks/02-local-business.md / 058609b8a9d5bb5c381de65bbafcb7b3a71ab7c0：AI门店内容接单：48小时制作内容包
+- playbooks/03-market-research.md / 23318738c7eb5b8398447bcc21c24f70e1b940f0：AI商业调研接单：制作有依据的竞品矩阵
+- guides/21-week-by-week-30day-plan.md / d1c778c06c6564b353043c590e83eb435cecd476：AI副业30天行动日历：每天完成一个交付物
+
+配套文件：
+- templates/quote.md / 9857b5139d2538abcc3d8d1dda5744b1ba71deb6：一页报价单（空白模板）
+- templates/scope-of-work.md / c7a9b7a31ff2be4d3202a0b40244b42f799a0baa：服务范围说明
+- templates/acceptance-form.md / 0195c0d337085024082a821f5fc7302177385a97：客户验收单
+- templates/delivery-qa.csv / e5a841299179101b39d1c5f804a60aa8d5a44ac9：交付QA字段表
+- templates/funnel-definitions.md / b878d7926dd9aacf09b34b446034acdcfdc24a65：销售漏斗数据字典
+- templates/pre-sale-profit-check.md / 4914081aac44554d214b0502677f2d1114b2eb92：试单利润核算卡
+- templates/13-week-cashflow.csv / 9ed1ec486c86a5ceb6b14a0f4001740bb57e4401：现金流表字段模板
+- templates/automation-tests.csv / ba6aba8b8d2eb83cd5a7c86cc5a599773daf7fc6：自动化测试字段表
+- demos/tickets-demo.csv / 055714ae6689896c87d5f0c09ae4e5317e40b79a：10条虚构工单输入
+- demos/review-demo.csv / 2d96e7e5f4df09c427a1769ce5c057cfdad378eb：作者提供的审核输出样例
+- templates/qa-fact-register.md / 66da59df3af1a83ef8d32d0dfa38283c744ee9a4：事实核验表
+
+预期静态4篇+D1原文15篇=19篇，配套20份（部分为空白字段或示例而非教程）；现有生产10篇、9模板不提前计新增。此为首次扩展后端已许可白名单，不把日常数据更新变成前端部署。按唯一ChatGPT新slot触发正常同步，禁止重写已成功49917，等待实际D1 SHA核验及公开读回；旧自主采集不恢复。后续扩展目标50、100，优先独立原创动态guide进入学点啥与更多许可清晰固定源，避免重复内容。

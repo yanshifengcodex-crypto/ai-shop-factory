@@ -2,7 +2,16 @@
 export const SOURCES=[
  {id:'first-order',repo:'AIPMAndy/one-person-ai-income-guide',author:'AI酋长 Andy',rights:'CC BY 4.0',docs:[
  ['guides/12-from-zero-operating-manual.md','8591535ff5389aaf68e98196010793ff762149a5','first-order-start','business','零基础：两小时准备第一份 AI 副业样稿','准备文件、制作样稿、合法联系潜在客户与需求访谈。','一份样稿与需求访谈记录'],
- ['playbooks/04-content-production.md','0c9ab01ec9aa8900bb210a01961d396661ed298a','content-package','media','AI 内容服务：如何交付一套可发布方案','从受众需求、选题、脚本到成品审核，明确可售服务范围。','10个选题、3份脚本与审核表']]},
+ ['playbooks/04-content-production.md','0c9ab01ec9aa8900bb210a01961d396661ed298a','content-package','media','AI 内容服务：如何交付一套可发布方案','从受众需求、选题、脚本到成品审核，明确可售服务范围。','10个选题、3份脚本与审核表'],
+ ["guides/13-first-client-funnel.md","5eb1b461645e8995edad32edee935fae2364a5c0","first-client-funnel","business","AI接单：从第一位客户到真实收款","五问需求访谈、书面试单、验收和复购，明确失败分支。","报价单、服务范围与验收单"],
+ ["guides/14-pricing-unit-economics.md","e8a781d039ca7971c7b544bad8e12d816ef337fe","pricing-economics","business","AI副业报价：算清利润、工时与现金流","区分报价、合同、到账、直接贡献，使用假设案例复算。","接单底价测算与现金流表"],
+ ["playbooks/05-workflow-automation.md","297508fc91fe608e0a3d84e26f0a53411a16acbb","workflow-automation","code","AI自动化接单：从售后工单表开始","使用虚构工单CSV，设计规则、人工审批、异常测试与回退。","工单审核表、测试矩阵及交接说明"],
+ ["playbooks/06-decks-and-training.md","ea18ee016c3cfa80d9bd12fdea80badeed1110d3","decks-training","design","AI PPT接单：十页可编辑汇报与验收","明确听众、事实证据、汇报结构、讲稿与可编辑文件。","十页汇报大纲和验收清单"],
+ ["playbooks/07-digital-products.md","02037ea4343f839e67e3a75a83f274f2f4ea56ff","digital-template-product","digital","AI模板与微工具：从重复需求做出产品","先做本地模板和试用验收，再判断是否值得开发SaaS。","模板输入输出、试用记录与授权说明"],
+ ["playbooks/01-career-service.md","54dafc70a5f071e0f979e63223181bb4740cbf95","career-service","ai","AI求职服务接单：岗位拆解和模拟面试","通过公开JD与真实履历证据设计可核实的服务，拒绝造假。","岗位证据缺口表与面试反馈"],
+ ["playbooks/02-local-business.md","058609b8a9d5bb5c381de65bbafcb7b3a71ab7c0","local-business-content","media","AI门店内容接单：48小时制作内容包","从虚构早餐店事实表出发，完成FAQ、选题、脚本和店主审核。","FAQ、七天排期与可编辑文案"],
+ ["playbooks/03-market-research.md","23318738c7eb5b8398447bcc21c24f70e1b940f0","market-research-service","ai","AI商业调研接单：制作有依据的竞品矩阵","限定研究范围、核对公开来源，明确事实、推断与未知。","竞品矩阵、来源登记与决策摘要"],
+ ["guides/21-week-by-week-30day-plan.md","d1c778c06c6564b353043c590e83eb435cecd476","side-business-30day-plan","business","AI副业30天行动日历：每天完成一个交付物","每日任务与阶段门槛，按真实访谈、报价和履约决定继续或停止。","30天行动记录与阶段复盘"]]},
  {id:'virtual-product',repo:'chenjin-cmd/xhs-virtual-product',author:'chenjin-cmd 与贡献者',rights:'MIT',docs:[
  ['references/01-product-selection.md','fadc310b4e2e780e5aad635d0d6692efbc936cab','virtual-selection','digital','小红书虚拟资料：如何验证选品方向','通过公开需求信号寻找自己能合法原创交付的小产品；平台门槛以当前规则为准。','原创产品选题与需求验证表']]},
  {id:'video-workflow',repo:'EasonTangYH/short-video-workflow',author:'Catherine',rights:'MIT',docs:[
@@ -18,7 +27,18 @@ const TEMPLATES={
  ['templates/unit-economics.csv','26e46138c3c2b2e08e54cbb16bd8ba15dc8022cd','template-economics','first-order-start','订单成本 CSV 表'],
  ['templates/discovery-call.md','f1f95ede59c54f809b19ff9b2a66c4bf398c7ceb','template-discovery','first-order-start','15分钟需求沟通表'],
  ['templates/outreach-messages.md','3e72a849f56db91085028e026e11871b3ec08c56','template-outreach','first-order-start','合规客户沟通话术'],
- ['prompts/13-jd-analysis.md','929273e3f11688498a77ee2189f229d0bdec5916','template-jd','first-order-start','公开岗位分析提示词']],
+ ['prompts/13-jd-analysis.md','929273e3f11688498a77ee2189f229d0bdec5916','template-jd','first-order-start','公开岗位分析提示词'],
+ ["templates/quote.md","9857b5139d2538abcc3d8d1dda5744b1ba71deb6","template-quote","first-client-funnel","一页报价单（空白模板）"],
+ ["templates/scope-of-work.md","c7a9b7a31ff2be4d3202a0b40244b42f799a0baa","template-sow","first-client-funnel","服务范围说明"],
+ ["templates/acceptance-form.md","0195c0d337085024082a821f5fc7302177385a97","template-acceptance","first-client-funnel","客户验收单"],
+ ["templates/delivery-qa.csv","e5a841299179101b39d1c5f804a60aa8d5a44ac9","template-delivery-qa","first-client-funnel","交付QA字段表"],
+ ["templates/funnel-definitions.md","b878d7926dd9aacf09b34b446034acdcfdc24a65","template-funnel-definitions","first-client-funnel","销售漏斗数据字典"],
+ ["templates/pre-sale-profit-check.md","4914081aac44554d214b0502677f2d1114b2eb92","template-profit-check","pricing-economics","试单利润核算卡"],
+ ["templates/13-week-cashflow.csv","9ed1ec486c86a5ceb6b14a0f4001740bb57e4401","template-cashflow-13","pricing-economics","现金流表字段模板"],
+ ["templates/automation-tests.csv","ba6aba8b8d2eb83cd5a7c86cc5a599773daf7fc6","template-automation-tests","workflow-automation","自动化测试字段表"],
+ ["demos/tickets-demo.csv","055714ae6689896c87d5f0c09ae4e5317e40b79a","template-ticket-demo","workflow-automation","10条虚构工单输入"],
+ ["demos/review-demo.csv","2d96e7e5f4df09c427a1769ce5c057cfdad378eb","template-ticket-review","workflow-automation","作者提供的审核输出样例"],
+ ["templates/qa-fact-register.md","66da59df3af1a83ef8d32d0dfa38283c744ee9a4","template-fact-register","market-research-service","事实核验表"]],
  'virtual-product':[
  ['assets/templates/selection-checklist.md','080f76efd05a3be0cc7010e91cddbad2e0fff310','template-selection','virtual-selection','选品判断表'],
  ['assets/templates/7day-plan.md','209c23f8d90d8a4f5ad4138498dca6096b4640f0','template-7day','virtual-selection','七天实操计划']],
@@ -51,4 +71,4 @@ export async function syncLearn(db,fetcher=fetch,t=Math.floor(Date.now()/1000),s
  for(const [path,expected,id] of filesFor(s)){const md=files.get(path);if(!md||await sha(md)!==expected){pending++;continue}tasks.push(q(db,"INSERT INTO sf_learn_documents VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET sha=excluded.sha,markdown=excluded.markdown,license=excluded.license,checked=excluded.checked",id,s.id,expected,md,license,t))}
  tasks.push(q(db,"UPDATE sf_learn_source_state_v2 SET synced=?,pending=?,error='' WHERE source=? AND manifest=? AND attempt=?",t,pending,s.id,m,t));await db.batch(tasks);return {source:s.id,pending}
  }catch(e){const error=/^(http-\d+|body|size|tar|pax|pax-limit|checksum|truncated|path|root|file-limit|license|content-license|notice)$/.test(e?.message||'')?e.message:'transport-or-db';await q(db,'UPDATE sf_learn_source_state_v2 SET error=? WHERE source=? AND manifest=? AND attempt=?',error,s.id,m,t).run();return {source:s.id,error}}}
-export async function publicLearn(db){await init(db);const rows=(await db.prepare('SELECT * FROM sf_learn_documents ORDER BY id').all()).results,lessons=[];for(const s of SOURCES)for(const [path,expected,id,category,title,summary,output] of s.docs){const row=rows.find(x=>x.id===id&&x.source===s.id&&x.sha===expected);if(!row)continue;lessons.push({id,category,title,summary,output,level:'实战',minutes:Math.max(3,Math.ceil(row.markdown.length/350)),markdown:row.markdown,sections:[],author:s.author,rights:s.rights,license:row.license,checked:row.checked,templates:(TEMPLATES[s.id]||[]).filter(t=>t[3]===id).flatMap(t=>{const v=rows.find(x=>x.id===t[2]&&x.source===s.id&&x.sha===t[1]);return v?[{title:t[4],text:v.markdown,format:t[0].endsWith('.csv')?'csv':'md'}]:[]}),sources:[{name:s.repo+' · 原文',url:'https://github.com/'+s.repo+'/blob/main/'+path.split('/').map(encodeURIComponent).join('/')}]})}return {language:'zh-CN',lessons,status:await learnStatus(db)}}
+export async function publicLearn(db){await init(db);const rows=(await db.prepare('SELECT * FROM sf_learn_documents ORDER BY id').all()).results,lessons=[];for(const s of SOURCES)for(const [path,expected,id,category,title,summary,output] of s.docs){const row=rows.find(x=>x.id===id&&x.source===s.id&&x.sha===expected);if(!row)continue;lessons.push({id,category,title,summary,output,level:'实战',minutes:Math.max(3,Math.ceil(row.markdown.length/350)),markdown:row.markdown,sections:[],author:s.author,rights:s.rights,license:row.license,checked:row.checked,templates:(TEMPLATES[s.id]||[]).filter(t=>t[3]===id).flatMap(t=>{const v=rows.find(x=>x.id===t[2]&&x.source===s.id&&x.sha===t[1]);return v?[{title:t[4],text:v.markdown,format:t[0].endsWith('.csv')?'csv':'md'}]:[]}),sources:[{name:s.repo+' · 原文（正文未改写）',url:'https://github.com/'+s.repo+'/blob/main/'+path.split('/').map(encodeURIComponent).join('/')}]})}return {language:'zh-CN',lessons,status:await learnStatus(db)}}

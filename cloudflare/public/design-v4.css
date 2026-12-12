@@ -138,6 +138,36 @@
  .sf-public.handbook-reading #handbookDirectory>.handbook-source,.sf-public.learn-reading #learnNotice{grid-column:1/-1}
  .sf-public #benefitPublic.sd-benefit-reading .benefit-detail-card{padding:24px}
 }
-@media(max-width:1099px){.sf-public .sd-rail,.sf-public .sd-reader-index{display:none!important}.sf-public .sf-clean-nav{position:relative}}
+@media(max-width:1099px){.sf-public .sd-rail,.sf-public .sd-reader-index{display:none!important}.sf-public .sf-clean-nav{position:sticky}}
 @media(max-width:720px){.sf-public .sf-clean-nav nav{gap:4px}.sf-public .sf-clean-nav nav a{padding:5px 6px;font-size:12px;min-height:44px}.sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr) 76px}.sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:16px}.sf-public .sf-duoyu-hero .sf-cat-stage{padding:8px 4px}.sf-public .v4-discovery .intel-home-item{padding:12px;gap:9px}.sf-public #handbookDirectory .handbook-card,.sf-public #learnLibrary .learn-card,.sf-public #benefitPublic .benefit-feed-card{padding:13px}.sf-public #handbookArticle,.sf-public #learnReader{padding:16px}}
 @media(prefers-reduced-motion:reduce){.sf-public *{scroll-behavior:auto!important}}
+
+/* V5.1: selected material and saved-item workspaces, with single-column compact fallback. */
+.sf-public .sd-workspace{min-width:0}
+.sf-public .sd-preview{border:1px solid var(--sd-line);border-radius:10px;background:#fff;padding:20px;min-width:0;overflow-wrap:anywhere}
+.sf-public .sd-preview h2{font-size:22px;line-height:1.45;margin:8px 0 12px}
+.sf-public .sd-preview p{font-size:15px;line-height:1.8}
+.sf-public .sd-preview .sd-preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.sf-public .sd-preview-actions a{display:inline-flex;align-items:center;min-height:44px}
+.sf-public .sd-preview[hidden],.sf-public .sd-workspace [hidden]{display:none!important}
+.sf-public #goodsCards{grid-template-columns:minmax(0,1fr);gap:10px}
+.sf-public #goodsCards>.sf-kit-card{border-radius:10px;min-width:0}
+.sf-public .sd-material-index{display:none}
+.sf-public .sd-preview-trigger{min-height:44px}
+.sf-public #exploreResults .benefit-card[data-selected=true]{background:var(--sd-selected);box-shadow:inset 3px 0 var(--sd-accent)}
+.sf-public #exploreResults .benefit-card h2{font-size:17px;line-height:1.5}
+.sf-public #exploreResults .explore-actions{margin-top:4px}
+.sf-public .sd-reader-index a:focus-visible,.sf-public .sd-preview a:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+@media(min-width:1100px){
+ .sf-public .sd-workspace:has(>.sd-preview:not([hidden])),.sf-public .sd-material-workspace:has(>.sd-material-index:not([hidden])){display:grid;grid-template-columns:minmax(260px,39%) minmax(0,1fr);gap:16px;align-items:start}
+ .sf-public .sd-material-index:not([hidden]){display:block;position:sticky;top:90px;max-height:calc(100vh - 106px);overflow:auto;padding:12px;background:white;border:1px solid var(--sd-line);border-radius:10px;min-width:0}
+ .sf-public .sd-material-index h3{margin:6px 8px 10px;font-size:16px}
+ .sf-public .sd-material-index a{display:block;padding:12px 10px;min-height:44px;color:var(--sd-ink);text-decoration:none;overflow-wrap:anywhere;border-bottom:1px solid var(--sd-line)}
+ .sf-public .sd-material-index a[aria-current=page]{background:var(--sd-selected);color:var(--sd-accent-dark);font-weight:700;border-radius:7px}
+ .sf-public .sd-material-index a:hover{background:#eef5f6}
+ .sf-public .sd-material-workspace #goodsCards>.sf-kit-card:only-child{display:flex;gap:16px}
+ .sf-public .sd-material-workspace #goodsCards>.sf-kit-card:only-child .sf-kit-controls{border-left:0;border-top:1px solid var(--sd-line);padding:16px 0 0}
+ .sf-public .sd-workspace>.sd-preview{position:sticky;top:90px}
+}
+@media(max-width:1099px){.sf-public .sd-material-index{display:none!important}}
+@media(max-width:720px){.sf-public .sd-preview{padding:14px}.sf-public .sd-preview h2{font-size:19px}}

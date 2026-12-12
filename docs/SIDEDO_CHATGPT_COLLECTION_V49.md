@@ -1,0 +1,12 @@
+# SIDEDO ChatGPT 采集接管 V4.9（2026-12-12）
+用户明确：同一 ChatGPT 定时任务每10小时运行，读取现有已解析 GitHub 源及对应 Skill，承担智能选题、采集、加工、审核、归档；不配置额外模型 Key，不直连生产数据库。
+## 固定来源与职责
+- 免费领：ZiChuanLan/freebie-radar 作者公开实例 https://radar.zichuanlan.top/，唯一允许源；现有 V10 分类及 V13 界面保留；不把 free-for-dev 或 X 直接混入公开免费领。
+- 副业库：XiaomingX/ai-money-maker-handbook 是现有公开副业库的固定直接来源；mezod/awesome-indie、shixingya/awesome-oss-monetization-cn、happysnaker/chinese-independent-developer、thinkgin/money-hub、xukeek/hackernews-side-projects 是已归档的研究与项目解读来源，不冒充已接入公开目录。
+- 学点啥：现有中文实战固定源 AIPMAndy/one-person-ai-income-guide、chenjin-cmd/xhs-virtual-product、EasonTangYH/short-video-workflow、AIPMAndy/xiaohongshu-income-handbook。遵循 docs/SIDEDO_AWESOME_LEARN.md 最新逐文件批准 SHA、许可及第三方声明。sindresorhus/awesome 及其已许可子目录用于选题；n8n-io/n8n 用于实操；lukasz-madon/awesome-remote-job、ripienaar/free-for-dev 用于研究证据。原始目录可按合同映射，不重复模型分析；教程正文须保持中文实用性及合法授权。其他来源遵循 ops_agent/github_sources.json 与知识库存实际版本，新增源不默认加入公开栏目。
+## 触发与后端接口
+- 新增 .claude/skills/sidedo-catalog-collection/SKILL.md，ChatGPT 先读取状态，按北京时间真实任务时刻生成固定 request 文件。该文件仅含 schema_version=1,target=radar,requested_at（Unix秒）,slot=floor(requested_at/36000)。不得填写 URL、任意 SQL、内容或凭据。
+- 现有 Worker 定时入口只读取固定 main 文件 docs/ops-agent/collection-control/latest.json；请求新 slot 才调用既有 syncRadar，由后端从唯一固定公开上游取数据、原字段校验、去重、事务入库并给回执。无 ChatGPT 直接数据库权限，不需要新 Token。现有研究授权还可 POST /api/research/radar-refresh，同样的严格请求；ChatGPT 若无直接授权则只走 GitHub 指令桥。未经授权请求 401。
+- 过期、未来、非法目标及重复 slot 拒绝或幂等；首次请求失败保持旧小时采集，首次成功后持久标记 activated，关闭 Radar 原 Cron 采集及访客补采，Cron 仅检查有无新指令，不再自行访问 Radar 上游。失败保留旧库存；后续失败记录状态，下一10小时请求重新处理。Worker 检查指令仍有既有 Cron 延迟，不是精确时刻直接写入。首次真实成功前不称接管；生产激活后不得在无回执情况下关闭或重置其他来源。
+- 核对 /api/benefits/sync-status 的 chatgpt_collection.slot、state、activated、synced、reported、fetched、imported、new_today 与公开 /api/benefits。slot 成功不等于全量，不虚构新增。部署、真实指令、跨两轮回执及旧入口不重复采集均待真实验收。不能以测试通过冒充生产接管。
+- 其他 GitHub 栏目保留现有确定性同步/许可白名单，ChatGPT 按已有 inbox、material-inbox、独立审核接口负责新增深度内容；后续迁移其确定性同步触发需单独验收，不宣称本次已完全关闭。原有 cron 服务其他功能，不直接删除。

@@ -2090,3 +2090,29 @@ test('Learning manifest update backfills reviewed templates immediately, keeps p
  await db.prepare("UPDATE sf_learn_source_state_v2 SET manifest='old-plan',error='http-429' WHERE source=?").bind(source.id).run();assert.equal(await syncLearn(db,async()=>{throw Error('must honor 429')},tick+4),null);
  }finally{db.close()}
 });
+
+test('ChatGPT Radar request validates slots, fixed target, authorization and first-success cutover',async()=>{
+ const {requestCollection,collectionStatus,validateCollectionRequest,pullCollectionRequest,COLLECTION_REQUEST_URL,COLLECTION_INTERVAL}=await import('./chatgpt-collection.mjs');
+ const DB=openDB(':memory:');const now=Math.floor(Date.now()/1000),d={schema_version:1,target:'radar',requested_at:now,slot:Math.floor(now/COLLECTION_INTERVAL)};
+ const item={id:123,title:'Test benefit',summary:'Test only',url:'https://example.com/benefit',kind:'freebie',obtain:'free',category:'ai',status:'active',first_seen_at:new Date(now*1000).toISOString()};
+ let calls=0;
+ const upstream=async u=>{calls++;assert.equal(new URL(u).hostname,'radar.zichuanlan.top');return Response.json({offset:0,limit:100,total:1,items:[item]})};
+ try{
+  assert.equal(validateCollectionRequest({...d,target:'other'},now),false);
+  assert.equal(validateCollectionRequest({...d,requested_at:now-50000},now),false);
+  assert.equal(validateCollectionRequest({...d,url:'https://evil.example'},now),false);
+  assert.equal((await requestCollection(DB,{...d,slot:d.slot+1},now,upstream)).state,'invalid-request');
+  assert.equal(calls,0);
+  const env={DB,SHOP_RADAR_BENEFITS:'1',SHOP_RESEARCH_TOKEN:'test-research-secret-1234567890123456'};
+  assert.equal((await worker.fetch(new Request(url+'/api/research/radar-refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}),env)).status,401);
+  assert.equal((await collectionStatus(DB)).activated,false);
+  const bad=await requestCollection(DB,d,now,async()=>new Response('rate limited',{status:429}));
+  assert.equal(bad.state,'failed');assert.equal((await collectionStatus(DB)).activated,false);
+  const later=now+COLLECTION_INTERVAL,d2={...d,requested_at:later,slot:Math.floor(later/COLLECTION_INTERVAL)};
+  const success=await pullCollectionRequest(DB,later,async u=>String(u)===COLLECTION_REQUEST_URL?Response.json(d2):upstream(u));
+  assert.equal(success.state,'synced');assert.equal(success.imported,1);assert.equal(success.activated,true);
+  assert.equal((await requestCollection(DB,d2,later,upstream)).state,'duplicate');assert.equal(calls,1);
+  const receipt=await (await worker.fetch(new Request(url+'/api/benefits/sync-status'),env)).json();
+  assert.equal(receipt.collection_mode,'chatgpt-request');assert.equal(receipt.chatgpt_collection.slot,d2.slot);assert.equal(receipt.schedule_utc,null);
+ }finally{DB.close()}
+});

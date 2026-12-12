@@ -1,0 +1,169 @@
+{
+  "schema_version": 2,
+  "day": "2026-12-12",
+  "state": "review-required",
+  "published": false,
+  "sources": [
+    {
+      "title": "第一位客户完整漏斗",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/13-first-client-funnel.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob 5eb1b461645e8995edad32edee935fae2364a5c0。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "定价利润与现金流",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/14-pricing-unit-economics.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob e8a781d039ca7971c7b544bad8e12d816ef337fe。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "一页报价单",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/quote.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob 9857b5139d2538abcc3d8d1dda5744b1ba71deb6。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "服务范围说明",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/scope-of-work.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob c7a9b7a31ff2be4d3202a0b40244b42f799a0baa。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "客户验收单",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/acceptance-form.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob 0195c0d337085024082a821f5fc7302177385a97。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "交付QA表",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/delivery-qa.csv",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob e5a841299179101b39d1c5f804a60aa8d5a44ac9。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "订单贡献及工时表",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/unit-economics.csv",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob 26e46138c3c2b2e08e54cbb16bd8ba15dc8022cd。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "试单前利润审查",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/pre-sale-profit-check.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob 4914081aac44554d214b0502677f2d1114b2eb92。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    },
+    {
+      "title": "文档内容授权",
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/LICENSE-CONTENT.md",
+      "kind": "tutorial",
+      "rights": "link-only",
+      "state": "review-required",
+      "evidence": "2026-12-12 已读取固定提交的实际文件；Git blob 718842ccbb287e52665395fd7ab4cf584d105af1。原作者 AI酋长 Andy，内容 CC BY 4.0；第三方材料不自动继承。仅来源链接，本站示例另行原创。"
+    }
+  ],
+  "materials": [
+    {
+      "id": "f0746a12-288f-4d37-a2d1-ace2769a6ced",
+      "kind": "original-kit",
+      "state": "review-required",
+      "published": false,
+      "sources": [
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/13-first-client-funnel.md",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/guides/14-pricing-unit-economics.md",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/quote.md",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/scope-of-work.md",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/acceptance-form.md",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/delivery-qa.csv",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/unit-economics.csv",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/templates/pre-sale-profit-check.md",
+        "https://github.com/AIPMAndy/one-person-ai-income-guide/blob/75da1e4156fc6d76077032d14980ddd963895350/LICENSE-CONTENT.md"
+      ],
+      "kit": {
+        "title": "AI商品文案首单实战包：399元演示报价、交付与验收",
+        "summary": "完整演示一笔虚构小店商品文案试单，提供可直接复制的客户访谈、已填写报价范围、样例交付、验收及三种实收工时核算。399元是教学假设，不是市场报价或真实成交。",
+        "sections": [
+          {
+            "heading": "先拿到可验收的试单",
+            "body": "示例客户是一家虚构收纳用品小店，准备上架一款桌面收纳盒。先确认购买窗口、使用者、付款者与验收人。以下是一份已填写的演示记录：运营负责使用，店主审核付款；周五上架；已有真实产品参数和一张获准使用的自有商品图；原文案需重写；验收仅看事实准确、文案可编辑和符合约定范围。现实中若规格或授权未确认，先不承诺交付。不是实际客户访谈。"
+          },
+          {
+            "heading": "可复制的试单范围与报价",
+            "body": "演示项目 S01：输入为客户确认的商品参数表和品牌语气；输出为1个标题、3条卖点、1段详情介绍及事实核对表，UTF-8 文本，可编辑。材料确认后2个工作日；原范围纠错1轮。演示报价399元，双方确认后预付款199元，验收后200元；支付与税费按真实主体及约定处理。排除图片制作、店铺代发、销量承诺、新增SKU和无限返工。未获客户同意不上传第三方AI，不收店铺账号。范围或交期变化先书面确认，不把本示例当正式合同。"
+          },
+          {
+            "heading": "示例输入和实际可复制成果",
+            "body": "以下全部为教学合成数据：桌面收纳盒，尺寸20×12×8厘米，PP材质，灰色，3个独立分格，适合笔、便签和小物件；没有承重、耐高温或食品接触证明。\n标题：灰色桌面三格收纳盒｜笔与便签分区整理\n卖点：① 三个独立分格，笔和便签分类放置。② 20×12×8厘米，购买前按桌面尺寸确认。③ PP材质、灰色外观，适合日常桌面小物整理。\n详情：把常用笔、便签与小物件分开放进三个格子，使用后归回原位。盒身尺寸20×12×8厘米，选购前请核对摆放空间。灰色PP材质，实际颜色以商品实物为准。\n不要添加无证据的抗菌、环保认证、食品级、耐热或保证销量等描述。"
+          },
+          {
+            "heading": "验收单与人工复核",
+            "body": "按输入逐项检查：标题含三格与灰色，参数匹配；三条卖点均可追溯至示例输入；详情无新增认证或功效；输出包含1标题、3卖点、1详情。实际商品上架前由客户确认原参数、图文权利、平台规则和最终表述；不默认沉默等于通过。给客户交付可编辑正文和参数核对表；只对原范围内错误纠正，新增SKU另报价。"
+          },
+          {
+            "heading": "三种现金贡献与工时情境",
+            "body": "计算口径：实际到账减退款及直接现金成本，再除总工时；不等于税后净利润。示例A全额实际到账399元，直接工具和渠道成本35元，售前1小时、交付2小时、验收1小时，共4小时：贡献364元，91元/小时。示例B多返工3小时，总7小时：贡献仍364元，52元/小时。示例C未收款但已支付35元且投入4小时：当期贡献-35元，-8.75元/小时；未收款不等于确认坏账。以上三式已在本次计算工具复算，未发生实际交易。若真实成本、税费或售后增加，重新核算，不把399元视作推荐定价。"
+          },
+          {
+            "heading": "实际接单前要做的决定",
+            "body": "只有客户确认参数及授权、书面范围、价格、支付节点、验收标准后才开始正式交付。若要求保证爆款、免费无限返工或未经许可使用他人素材，拒绝或缩小范围。参考原作者 AI酋长 Andy（AIPMAndy/one-person-ai-income-guide）的第13、14章及配套报价、SOW、验收、QA和工时模板；原作者文档为 CC BY 4.0，本页为多鱼独立编写的合成案例，未转载原文或原模板。原始来源按固定版本登记；配套模板暂仅给出处，不宣称已审核发布附件。"
+          }
+        ],
+        "rows": [
+          [
+            "访谈",
+            "确认20×12×8厘米、PP、三格、灰色及授权",
+            "示例参数已提供",
+            "真实订单必须重核"
+          ],
+          [
+            "范围",
+            "1标题＋3卖点＋1详情＋核对表",
+            "示例已填写",
+            "排除代发与销量承诺"
+          ],
+          [
+            "事实",
+            "核对尺寸、材质、颜色、分格四项",
+            "示例正文四项一致",
+            "不得推断认证"
+          ],
+          [
+            "验收",
+            "逐项核查交付数量与未证实功效",
+            "示例含完整文案",
+            "客户实际确认待进行"
+          ],
+          [
+            "核算",
+            "399−35=364，364÷4=91，364÷7=52",
+            "计算复核通过",
+            "不是实际收益"
+          ],
+          [
+            "交付",
+            "保存可编辑正文、范围与核对结果",
+            "站内待审",
+            "不提供虚假网盘"
+          ]
+        ],
+        "limitations": "全部客户、商品、报价和支付均为合成教学样例，没有真实客户、市场报价、订单、收入或平台上架。算式已计算，未执行第三方 AI 服务。原作者文档来源为 CC BY 4.0，配套文件只链接，未分发；本页原创内容先站内待审，未取得网盘授权。合同、税务与平台规则需按实际交易核实。"
+      }
+    }
+  ],
+  "collections": []
+}

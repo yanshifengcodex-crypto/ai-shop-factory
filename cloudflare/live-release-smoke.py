@@ -34,6 +34,7 @@ with sync_playwright() as p:
             assert h['ui_release'] == RELEASE and h['revision'] == 'dual-v9', h
             assert h.get('email_acceptance_revision') == EMAIL_ACCEPTANCE_REVISION, h
             assert h.get('public_experience_revision') == 3, h
+            assert h.get('chatgpt_collection_mode')=='chatgpt-only' and h.get('legacy_catalog_autonomous_enabled') is False, 'ChatGPT-only deployment not verified'
             assert h.get('content_ingest_revision',0) >= 3 and h.get('content_batch_review_revision') == 1, h
             if EXPECT_RADAR:
                 assert h.get('radar_benefits_revision', 0) >= 12 and h.get('radar_benefits_enabled') is True, h
@@ -52,6 +53,19 @@ with sync_playwright() as p:
                 raise
             time.sleep(8)
     record(f'deployed release {RELEASE}, email acceptance revision {EMAIL_ACCEPTANCE_REVISION}')
+    control_response=req.get('/api/collection/status')
+    assert control_response.ok
+    control=control_response.json()
+    assert control.get('collection_mode')=='chatgpt-only' and control.get('legacy_autonomous_enabled') is False
+    assert control.get('interval_seconds')==36000
+    assert {x['target'] for x in control['targets']}=={'radar','handbook','learn:first-order','learn:virtual-product','learn:video-workflow','learn:xhs-handbook'}
+    assert all(x['enabled'] for x in control['targets'])
+    report['chatgpt_collection']=control
+    (DEST/'chatgpt-collection.json').write_text(json.dumps(control,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('CHATGPT ONLY PRODUCTION STATUS',json.dumps(control,ensure_ascii=False),flush=True)
+    record('ChatGPT-only production mode and six targets')
+    assert req.post('/api/research/catalog-refresh',data={}).status==401
+    record('anonymous catalog refresh rejected')
     for path in ['/api/customer/me', '/api/admin/benefits', '/api/customer/entries?product=sidebudget']:
         assert req.get(path).status == 401, path
     record('anonymous private API rejected')
@@ -165,8 +179,8 @@ with sync_playwright() as p:
         for channel, cats in [('ai',{'ai'}),('side',{'cloud','software'})]:
             scoped=req.get('/api/benefits?channel='+channel+'&limit=24').json()
             assert all(x['category'] in cats for x in scoped['items'])
-        assert radar['schedule_utc']=='17 * * * *'
-        record('Focused AI and side-business channels and hourly schedule configuration')
+        assert radar['schedule_utc'] is None and radar['retry_schedule_utc'] is None and radar['legacy_autonomous_enabled'] is False
+        record('Focused AI and side-business channels and ChatGPT-only schedule configuration')
     if h.get('handbook_enabled'):
         assert h.get('handbook_revision',0)>=5, h
         handbook = {}
@@ -190,6 +204,8 @@ with sync_playwright() as p:
         assert isinstance(detail.get('markdown'),str) and len(detail['markdown'])>len(first['summary'])
         rights=req.get('/api/handbook?license=1').json()
         assert 'Apache License' in rights['license'] and 'Version 2.0' in rights['license']
+        hand_control=req.get('/api/handbook/status').json()
+        assert hand_control['schedule_utc'] is None and hand_control['legacy_autonomous_enabled'] is False
         print('Handbook real sync receipt',json.dumps(hs,ensure_ascii=False),flush=True)
         record('Handbook real database-backed source directory')
     if h.get('learn_revision',0)>=2:
@@ -211,6 +227,7 @@ with sync_playwright() as p:
                     break
             time.sleep(3)
         (DEST/'learn-source-sync.json').write_text(json.dumps(learned.get('status',{}),ensure_ascii=False,indent=2),encoding='utf-8')
+        assert req.get('/api/learn/status').json()['legacy_autonomous_enabled'] is False
         print('Learn real source receipt',json.dumps(learned.get('status',{}),ensure_ascii=False),flush=True)
         assert len(learned.get('lessons',[]))>=6, learned.get('status')
         assert all(x.get('markdown') and x.get('author') and x.get('license') for x in learned['lessons'])
@@ -240,6 +257,7 @@ with sync_playwright() as p:
         assert selected['total']==child['count'] and all(x['source']==child['id'] for x in selected['items'])
         rights=req.get('/api/awesome?source='+child['id']+'&license=1').json()
         assert rights.get('license')
+        assert req.get('/api/awesome/status').json()['legacy_autonomous_enabled'] is False
         print('Awesome real sync receipt',json.dumps(awesome['status'],ensure_ascii=False),flush=True)
         record('Awesome real source directory and child resources')
     benefit_items = benefits['items']
@@ -446,6 +464,12 @@ with sync_playwright() as p:
                 expect(page.locator(selector)).to_be_visible(timeout=12000)
                 if path in ('/','/resources','/tools','/account','/request'):
                     expect(page.locator('body')).to_have_attribute('data-catalog-state','ready',timeout=12000)
+                    if path=='/resources':
+                        actual=req.get('/api/materials/detail/f0746a12-288f-4d37-a2d1-ace2769a6ced')
+                        if actual.ok:
+                            latest=actual.json()['kit']['title']
+                            expect(page.get_by_text(latest,exact=True).first).to_be_visible(timeout=12000)
+                            record('new ChatGPT material rendered in live resources '+str(width))
                 elif path=='/benefits':
                     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
                     if EXPECT_RADAR:

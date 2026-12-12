@@ -832,6 +832,18 @@ def main():
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             capture(a,'unified-search-'+label+'.png')
         a.set_viewport_size({'width':390,'height':844})
+        # Actual bundled Chinese lesson; device bookmark stays separate from account stores.
+        learner=browser.new_page(viewport={'width':1440,'height':900})
+        learner.goto(BASE+'/search?type=learn&q=用%20AI%20写出能交付的商品文案')
+        lesson=learner.locator('#exploreResults .benefit-card').filter(has_text='用 AI 写出能交付的商品文案')
+        expect(lesson).to_have_count(1)
+        lesson.get_by_role('button',name='收藏',exact=True).click()
+        expect(lesson.get_by_role('button',name='取消收藏')).to_be_visible()
+        learner.goto(BASE+'/favorites?type=learn')
+        expect(learner.locator('#exploreResults .benefit-card')).to_have_count(1)
+        learner.locator('#exploreResults').get_by_role('button',name='取消收藏').click()
+        expect(learner.locator('#exploreResults .benefit-card')).to_have_count(0)
+        learner.close()
         print('PASS unified search categories, deep links, synced favorites, guest isolation and responsive layout')
 
         # Withdraw while a separate visitor still holds a stale public page.

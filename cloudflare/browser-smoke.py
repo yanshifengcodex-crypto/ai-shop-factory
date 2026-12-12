@@ -709,10 +709,14 @@ def main():
         a.set_viewport_size({'width':390,'height':844})
         a.goto(BASE+'/account')
         expect(a.locator('#accountBadge')).to_have_text('已登录')
+        a.locator('[data-account-jump="sd-account-settings"]').click()
+        expect(a.locator('#sd-account-settings')).to_be_focused()
+        expect(a.locator('#member')).to_be_visible()
+        assert a.evaluate("document.body.dataset.storeView")=='my'
         print('PASS benefits operator publication, customer bookmarks, claim notes, search, reload and responsive layout')
 
         # All public sections expose the same primary navigation and a search shortcut.
-        nav_paths=['/source-links','/benefits','/insights?category=guide']
+        nav_paths=['/','/source-links','/benefits','/insights?category=guide','/resources']
         for route in ['/','/benefits','/insights','/resources','/tools','/account','/orders','/search','/favorites']:
             a.set_viewport_size({'width':320,'height':740})
             a.goto(BASE+route)

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-12",
+  "state": "planned",
+  "published": false,
+  "prior_observations": [
+    "main 266380a 已提交 ChatGPT 接管接口；Cloudflare 48908143049 112/112，公网 48908143061 旧栏目回执正常但浏览器断言失败，未见新版接管状态。",
+    "12月11日与12日日报、当日清单此前缺失；已有成功12月10日记录不覆盖。",
+    "4,225历史候选并非已读；FFmpeg已公开，n8n模板隔离运行仍待验。"
+  ],
+  "tasks": [
+    {
+      "id": "radar-handoff",
+      "track": "benefit",
+      "delivery": "none",
+      "goal": "核验新版固定来源接管状态并在生产确认后提交本轮指令，核对真实回执。",
+      "hypothesis": "已测试接管机制可能已部署，尚无生产激活证据。",
+      "sources": [
+        "https://ai-shop-factory.yanshifengcodex.workers.dev/api/benefits/sync-status",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143049",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143061"
+      ],
+      "deliverable": "可验证接管状态及指令或明确阻塞。",
+      "acceptance": "仅新版状态确认后提交，匹配真实slot及synced回执才算成功。",
+      "stop": "生产新版不可读则保留旧机制，不猜测或绕过授权。"
+    },
+    {
+      "id": "learn-first-client",
+      "track": "material",
+      "delivery": "page",
+      "goal": "复核已选AI接单首单与报价教程的原始版本、许可及配套材料，确定可直接收录或暂缓的边界。",
+      "hypothesis": "原作者的完整中文实操资料比泛化改写更有价值。",
+      "sources": [
+        "https://github.com/AIPMAndy/one-person-ai-income-guide",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/main/docs/SIDEDO_AWESOME_LEARN.md"
+      ],
+      "deliverable": "原始版本与许可证据、配套材料索引、实际可收录范围及待办。",
+      "acceptance": "读到具体文件，记录真实SHA和许可，不将未授权材料称已发布。",
+      "stop": "源不可访问或权利不明确则暂缓。"
+    },
+    {
+      "id": "review-reconcile",
+      "track": "review",
+      "delivery": "none",
+      "goal": "核对历史入库与公开回执、最近缺失归档、当轮进度和失败原因。",
+      "hypothesis": "绿色CI不等于新内容上线。",
+      "sources": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143075",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/48908143061",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/tree/main/docs/ops-agent/research-progress"
+      ],
+      "deliverable": "实际日报及结构化任务结果。",
+      "acceptance": "逐阶段区分历史、本轮、待审、公开及授权阻塞。",
+      "stop": "无可信证据保持未知，不补造历史任务。"
+    }
+  ]
+}

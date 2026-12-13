@@ -260,3 +260,10 @@
  .sf-public #benefitPublic .benefit-catalog-toolbar{padding:10px}
  .sf-public .benefit-summary{line-height:1.65}
 }
+
+/* V6 WAIKUAI: Chinese-first identity, preserve the approved teal workspace. */
+.sf-public .sf-clean-nav .sf-wordmark{width:100px;height:36px;object-fit:contain;object-position:left center}
+.sf-public .sf-clean-nav .brand{gap:6px}
+.sf-public .sf-clean-nav .brand>img:first-child{width:38px;height:34px;object-fit:contain}
+.sf-public .sf-duoyu-hero h1 em{color:#08776e}
+@media(max-width:720px){.sf-public .sf-clean-nav .sf-wordmark{width:84px;height:32px}.sf-public .sf-clean-nav .brand>img:first-child{width:32px;height:30px}}

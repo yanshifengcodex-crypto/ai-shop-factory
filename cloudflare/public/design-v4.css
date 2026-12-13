@@ -139,7 +139,7 @@
  .sf-public #benefitPublic.sd-benefit-reading .benefit-detail-card{padding:24px}
 }
 @media(max-width:1099px){.sf-public .sd-rail,.sf-public .sd-reader-index{display:none!important}.sf-public .sf-clean-nav{position:sticky}}
-@media(max-width:720px){.sf-public .sf-clean-nav nav{gap:4px}.sf-public .sf-clean-nav nav a{padding:5px 6px;font-size:12px;min-height:44px}.sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr) 76px}.sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:16px}.sf-public .sf-duoyu-hero .sf-cat-stage{padding:8px 4px}.sf-public .v4-discovery .intel-home-item{padding:12px;gap:9px}.sf-public #handbookDirectory .handbook-card,.sf-public #learnLibrary .learn-card,.sf-public #benefitPublic .benefit-feed-card{padding:13px}.sf-public #handbookArticle,.sf-public #learnReader{padding:16px}}
+@media(max-width:720px){.sf-public .sf-clean-nav nav{gap:4px}.sf-public .sf-clean-nav nav a{padding:5px 6px;font-size:12px;min-height:44px}.sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr) 76px}.sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:16px}.sf-public .sf-duoyu-hero .sf-cat-stage{padding:8px 4px}.sf-public .v4-discovery .intel-home-item{padding:12px;gap:9px}.sf-public #handbookDirectory .handbook-card,.sf-public #learnLibrary .learn-card,.sf-public #benefitPublic .benefit-feed-card{padding:14px}.sf-public #handbookArticle,.sf-public #learnReader{padding:16px}}
 @media(prefers-reduced-motion:reduce){.sf-public *{scroll-behavior:auto!important}}
 
 /* V5.1: selected material and saved-item workspaces, with single-column compact fallback. */
@@ -319,3 +319,6 @@
 /* V7.2: approved Concept 09 artwork crop; mobile retains lightweight vector ribbon. */
 .sf-public .sf-duoyu-hero .sf-cat-action picture{display:block;width:100%}
 @media(min-width:1100px){.sf-public .sf-duoyu-hero .sf-cat-stage{padding:0 8px 6px 0;overflow:hidden}.sf-public .sf-duoyu-hero .sf-cat-action img{display:block;width:100%;height:345px;max-height:none;object-fit:contain;object-position:center;mask-image:linear-gradient(to bottom,transparent 0%,#000 6%,#000 86%,transparent 100%)}.sf-public .sf-duoyu-hero .sf-cat-caption{padding:0 16px}}
+
+/* V7.3: integrate dark artwork edge with hero without recoloring the violet mark. */
+@media(min-width:1100px){.sf-public .sf-duoyu-hero .sf-cat-action img{mix-blend-mode:lighten;mask-image:radial-gradient(ellipse 80% 85% at 50% 46%,#000 55%,transparent 100%)}}

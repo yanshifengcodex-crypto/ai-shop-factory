@@ -318,10 +318,19 @@ def main():
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
-        a.wait_for_function("document.querySelector('#duoyuHello img').currentSrc.endsWith('/waikuai-hero.svg?v=7')")
+        # Locator.evaluate uses DevTools evaluation rather than unsafe-eval in the page.
+        hero = a.locator('#duoyuHello img')
+        def expect_hero_source(suffix, width=None):
+            for _ in range(60):
+                state = hero.evaluate("n => ({src:n.currentSrc, complete:n.complete, width:n.naturalWidth})")
+                if state['src'].endswith(suffix) and state['complete'] and state['width'] > 0 and (width is None or state['width'] == width):
+                    return
+                a.wait_for_timeout(100)
+            raise AssertionError(f'Hero image did not decode expected {suffix}: {state}')
+        expect_hero_source('/waikuai-hero.svg?v=7')
         capture(a,'home-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
-        a.wait_for_function("(() => {const n=document.querySelector('#duoyuHello img');return n.complete && n.naturalWidth===240 && n.currentSrc.endsWith('/waikuai-art-crop.webp?v=7.2')})()")
+        expect_hero_source('/waikuai-art-crop.webp?v=7.2', 240)
         capture(a,'home-desktop.png')
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.locator('.intel-home-item a').first.click()

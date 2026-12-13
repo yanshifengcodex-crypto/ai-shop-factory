@@ -9,7 +9,7 @@ export function pageMetadata(req){
  if(!SITE_ROUTES.includes(path))return ['/account','/favorites','/search','/request','/orders'].includes(path)?'<meta name="robots" content="noindex,follow">':'';
  const target=new URL(path,canonicalOrigin(req));
  // Preserve only content-identifying query parameters; tracking and user-specific parameters are excluded.
- const keys=path==='/insights'?['category','lesson']:path==='/benefits'?['item']:path==='/source-links'?['article']:path==='/resources'?['kit']:[];
+ const keys=path==='/insights'?['category','lesson','article']:path==='/benefits'?['item']:path==='/source-links'?['article']:path==='/resources'?['kit']:[];
  for(const key of keys){const value=u.searchParams.get(key);if(value&&/^[a-zA-Z0-9_-]{1,120}$/.test(value))target.searchParams.set(key,value)}
  const href=target.href.replace(/&/g,'&amp;');
  return '<link rel="canonical" href="'+href+'"><meta property="og:url" content="'+href+'">';

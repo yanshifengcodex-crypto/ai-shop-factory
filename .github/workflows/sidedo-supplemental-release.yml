@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -32,7 +34,20 @@ jobs:
         env:
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
           SHOP_INDEPENDENT_REVIEW_TOKEN: ${{ secrets.SHOP_INDEPENDENT_REVIEW_TOKEN }}
-        run: python -m ops_agent.review_supplement --output supplemental-evidence/receipts.json
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          args=()
+          # Only a confirmed code-only push may report no eligible archives without failing.
+          # Manual dispatch, archive changes, and an unavailable diff remain strict.
+          if [ "$EVENT_NAME" = push ] && git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE_SHA" "$AFTER_SHA") || exit 1
+            if ! printf '%s\n' "$changed" | grep -q '^docs/ops-agent/supplemental/'; then
+              args+=(--allow-empty)
+            fi
+          fi
+          python -m ops_agent.review_supplement --output supplemental-evidence/receipts.json "${args[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

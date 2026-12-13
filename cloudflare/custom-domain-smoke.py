@@ -3,6 +3,7 @@ import json
 import socket
 import ssl
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 NEW = "aiwaik.cn"
@@ -32,6 +33,22 @@ try:
         body = get(NEW, path).decode("utf-8")
         assert "外快" in body, path
         report["checks"][path] = True
+    # Both publicly reachable hosts must advertise one canonical origin.
+    for host in (NEW, OLD):
+        for path in ("/", "/source-links", "/benefits", "/insights", "/resources", "/tools"):
+            body = get(host, path).decode("utf-8")
+            assert '<link rel="canonical" href="https://' + NEW + path + '">' in body, (host, path, "canonical")
+        private = get(host, "/account").decode("utf-8")
+        assert '<meta name="robots" content="noindex,follow">' in private, host
+        article = get(host, "/insights?article=edition-abc-123&ref=tracking").decode("utf-8")
+        assert '<link rel="canonical" href="https://' + NEW + '/insights?article=edition-abc-123">' in article, host
+        robots = get(host, "/robots.txt").decode("utf-8")
+        assert "Sitemap: https://" + NEW + "/sitemap.xml" in robots, host
+        assert "Disallow: /api/" in robots and "Disallow: /admin" in robots, host
+        urls = {el.text for el in ET.fromstring(get(host, "/sitemap.xml")).iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+        assert {"https://" + NEW + path for path in ("/", "/source-links", "/benefits", "/insights", "/resources", "/tools")} <= urls, host
+        assert all(u and u.startswith("https://" + NEW + "/") for u in urls), host
+    report["checks"]["canonical_robots_sitemap_both_hosts"] = True
     for path in ("/api/collection/status",):
         a = json.loads(get(NEW, path))
         b = json.loads(get(OLD, path))

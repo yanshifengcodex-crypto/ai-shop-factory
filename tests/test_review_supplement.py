@@ -1,8 +1,14 @@
 import unittest,json
 from ops_agent.independent_review import digest_item,sha
-from ops_agent.review_supplement import sync
+from ops_agent.review_supplement import sync,report_state
 
 class SupplementTests(unittest.TestCase):
+    def test_empty_is_not_verified_and_strict_by_default(self):
+        self.assertEqual(report_state([]),("no-eligible-batches",1))
+        self.assertEqual(report_state([],True),("no-eligible-batches",0))
+        self.assertEqual(report_state([{"state":"pair-missing"}],True),("incomplete",1))
+        self.assertEqual(report_state([{"release":{"state":"processed"}}],True),("verified",0))
+
     def test_exact_ingest_required_before_release(self):
         day="2026-12-10";e=dict(category="guide",title="title",summary="summary",action="action",risk="risk",source="https://example.org/guide")
         raw=json.dumps(dict(day=day,batch_id="extra-1",state="review-required",published=False,editorial=[e],benefits=[],material=None)).encode()

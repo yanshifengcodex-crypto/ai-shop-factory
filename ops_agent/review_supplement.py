@@ -29,10 +29,18 @@ def sync(raw,review,research,review_token,request=playwright_http):
     result=release(raw,review,track,review_token,True,request)
     return {"day":pack["day"],"batch_id":batch,"ingest":receipt,"release":result}
 
+def report_state(rows,allow_empty=False):
+    if not rows:
+        return "no-eligible-batches",0 if allow_empty else 1
+    ok=all(x.get("release",{}).get("state") in ("processed","review-only") for x in rows)
+    return ("verified",0) if ok else ("incomplete",1)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent/supplemental"))
-    p.add_argument("--output",type=Path,required=True);a=p.parse_args()
+    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--allow-empty",action="store_true",help="Code-only push: no eligible archives is not a publication success.")
+    a=p.parse_args()
     today=datetime.now(ZoneInfo("Asia/Shanghai")).date()
     research=os.environ.get("SHOP_RESEARCH_TOKEN","")
     review_token=os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN") or research
@@ -54,9 +62,9 @@ def main():
                 safe={"manifest mismatch","stale or duplicate item","missing or repeated content","section invalid","quality structure required","invalid kits","attachment purpose required","editorial quality approval required","assessment missing","assessment dimension below standard","assessment excerpt not in article","specific assessment reason required","assessment below standard","exact ingest receipt missing","unexpected receipt","incomplete receipt","inconsistent publication receipt","path mismatch","supplement scope","credential unavailable"}
                 reason=str(exc) if type(exc) is ValueError and str(exc) in safe else "details-redacted"
                 rows.append({"day":day.isoformat(),"batch_id":batch,"state":"unverified","error_type":type(exc).__name__,"reason":reason})
-    ok=bool(rows) and all(x.get("release",{}).get("state") in ("processed","review-only") for x in rows)
-    report={"state":"verified" if ok else "incomplete","records":rows}
+    state,exit_code=report_state(rows,a.allow_empty)
+    report={"state":state,"records":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,ensure_ascii=False),flush=True)
-    return int(not ok)
+    return exit_code
 if __name__=="__main__":raise SystemExit(main())

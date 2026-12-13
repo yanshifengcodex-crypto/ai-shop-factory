@@ -617,7 +617,7 @@ with sync_playwright() as p:
                             copy_result=template.get_by_role('button',name=re.compile(r'^(已复制|已选中，请手动复制)$'))
                             expect(copy_result).to_be_visible()
                             if copy_result.inner_text()=='已选中，请手动复制':
-                                assert page.evaluate("window.getSelection().toString()")==template.locator('pre').inner_text()
+                                assert template.locator('pre').evaluate("(pre)=>{const s=window.getSelection();return s.rangeCount===1&&!s.isCollapsed&&pre.contains(s.getRangeAt(0).commonAncestorContainer)&&s.getRangeAt(0).cloneContents().textContent===pre.textContent}")
                             download=template.get_by_role('button',name=re.compile(r'^保存 '))
                             expect(download).to_be_visible()
                             with page.expect_download(timeout=10000) as downloaded:

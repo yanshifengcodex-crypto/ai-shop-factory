@@ -13,6 +13,7 @@ import {adminAI,runAI} from './ai.mjs';
 import {adminVersions} from './versions.mjs';
 import {adminGrowth,initGrowth} from './growth.mjs';
 import {runCold,adminCold,initCold,publicContent} from './cold.mjs';
+import {pageMetadata} from './site-domain.mjs';
 import {adminCommerce,stripeWebhook,prepareOffers} from './commerce.mjs';
 import {adminEvolution,runCycle,scanMarket} from './evolution.mjs';
 import {publicEditorial,publicEditorialDetail,adminEditorial,editorialFeedbackSummary} from './editorial.mjs';
@@ -38,7 +39,7 @@ export function sameOrigin(req){
   return site==='same-origin';
 }
 function json(data,status=200){return Response.json(data,{status,headers:{...security,'Content-Type':'application/json; charset=utf-8'}})}
-async function asset(req,env,path){if(!env.ASSETS)return json({error:'缺少静态资源 ASSETS 绑定'},503);const r=await env.ASSETS.fetch(new Request(new URL(path,req.url),req));const headers=new Headers(r.headers);for(const [k,v] of Object.entries(security))headers.set(k,v);return new Response(r.body,{status:r.status,headers})}
+async function asset(req,env,path){if(!env.ASSETS)return json({error:'缺少静态资源 ASSETS 绑定'},503);const r=await env.ASSETS.fetch(new Request(new URL(path,req.url),req));const headers=new Headers(r.headers);for(const [k,v] of Object.entries(security))headers.set(k,v);const metadata=r.ok&&req.method==='GET'&&/\.html$/.test(path)?pageMetadata(req):'';if(metadata&&headers.get('Content-Type')?.includes('text/html')){const html=await r.text();headers.delete('Content-Length');headers.delete('ETag');return new Response(html.replace('</head>',metadata+'</head>'),{status:r.status,headers})}return new Response(r.body,{status:r.status,headers})}
 const SESSION='shop_session',TTL=8*60*60,enc=new TextEncoder();
 function b64url(b){return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function sessionKey(password){return crypto.subtle.importKey('raw',enc.encode('shop-session-v1:'+password),{name:'HMAC',hash:'SHA-256'},false,['sign','verify'])}

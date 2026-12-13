@@ -1,7 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 55" role="img" aria-labelledby="brandTitle">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 56" role="img" aria-labelledby="brandTitle">
 <title id="brandTitle">外快 WAIKUAI</title>
-<text x="2" y="30" font-family="system-ui,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="31" font-weight="800" fill="#172536" letter-spacing="2">外快</text>
-<g transform="translate(2 39)" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.7">
+<!-- Two outlined Noto Sans CJK SC Bold glyphs, font-independent rendering. -->
+<g fill="#172536" transform="translate(20 32) scale(.035 -.035)">
+<path d="M200 850C169 678 109 511 22 411C50 393 102 355 123 335C174 401 218 490 254 590H405C391 505 371 431 344 365C308 393 266 424 234 447L162 365C201 334 253 293 291 258C226 150 136 73 25 22C55 1 105 -49 125 -79C352 35 501 278 549 683L463 708L440 704H291C302 745 312 787 321 829ZM589 849V-90H715V426C776 361 843 288 877 238L979 319C931 382 829 480 760 548L715 515V849Z"/>
+<path transform="translate(1030 0)" d="M152 850V-89H271V588C291 539 308 488 316 452L403 493C390 543 357 623 326 684L271 661V850ZM65 652C58 569 41 457 17 389L106 358C130 434 147 553 152 640ZM782 403H679C681 434 682 465 682 495V587H782ZM561 850V698H387V587H561V495C561 465 561 434 558 403H342V289H541C514 179 449 72 296 -2C324 -24 365 -69 382 -95C521 -16 597 90 638 202C692 68 772 -34 898 -92C916 -57 955 -5 984 20C857 68 775 166 725 289H962V403H899V698H682V850Z"/>
+</g>
+<g transform="translate(5 40)" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.7">
 <path stroke="#172536" d="M0 0 3 12 7 4 11 12 14 0M49 0v12m10-12-9 6 9 6M65 0v8q0 4 5 4t5-4V0"/>
 <path stroke="#08776e" d="M19 12 25 0 31 12m-9-4h6M38 0v12M82 12 88 0 94 12m-9-4h6M101 0v12"/>
 </g>

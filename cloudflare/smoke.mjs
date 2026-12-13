@@ -3,7 +3,7 @@ const base='http://127.0.0.1:18765', auth={Authorization:'Basic '+btoa('shop:ci-
 async function get(path,authorized=true){return fetch(base+path,{headers:authorized?auth:{}})}
 async function post(path,data){return fetch(base+path,{method:'POST',headers:{...auth,Origin:base,'Content-Type':'application/json'},body:JSON.stringify(data)})}
 assert.equal((await get('/health',false)).status,200);
-assert.match(await (await get('/',false)).text(),/让每一次创作/);
+assert.match(await (await get('/',false)).text(),/发现机会/);
 assert.match(await (await get('/admin',false)).text(),/登录经营工作台/);
 const login=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{Origin:base,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:'shop',password:'ci-local-test-password-123'})});assert.equal(login.status,303);const cookie=login.headers.get('Set-Cookie').split(';')[0];
 const fallback=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{Origin:'null','Sec-Fetch-Site':'same-origin','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username:'shop',password:'ci-local-test-password-123'})});assert.equal(fallback.status,303);assert.equal((await fetch(base+'/api/projects',{headers:{Cookie:cookie}})).status,200);
@@ -144,7 +144,7 @@ console.log('Version evolution passed: actual version-specific feedback, mock AI
 
 const coldResponse=await get('/__ci/cold-test');assert.equal(coldResponse.status,200,await coldResponse.clone().text());const cold=await coldResponse.json();
 assert.equal(cold.users,0);assert.equal(cold.receipts,0);assert.equal(cold.result.state,'research-leads');assert.equal(cold.result.published,true);assert.equal(cold.pilots,1);assert.equal(cold.tasks,1);assert.equal(cold.page,200);assert.equal(cold.sitemap,true);assert.equal(cold.duplicate,true);
-{const detail=await get('/p/'+g.id,false);assert.equal(detail.status,200);const html=await detail.text();assert.match(html,/SideDo/);assert.doesNotMatch(html,/拾用|AI SHOP FACTORY/);assert.match(html,/href="\/resources"/);assert.match(html,/href="\/search"/);}
+{const detail=await get('/p/'+g.id,false);assert.equal(detail.status,200);const html=await detail.text();assert.match(html,/外快/);assert.doesNotMatch(html,/拾用|AI SHOP FACTORY/);assert.match(html,/href="\/resources"/);assert.match(html,/href="\/search"/);}
 assert.equal((await get('/api/admin/cold',false)).status,401);
 console.log('Cold-start passed in a separate empty local DB: zero users, mocked public leads, published preapproved sample, campaign, public page, no fake income.');
 

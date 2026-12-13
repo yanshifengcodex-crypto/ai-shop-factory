@@ -184,7 +184,7 @@ export async function adminGoods(db,path,method,d,json){
  if(path==='/api/admin/goods/drive-revoke'){
   if(d.confirm!==true||!Object.hasOwn(DRIVE_HOSTS,d.provider)||!Number.isSafeInteger(d.version))return json({error:'确认停止发放此版本链接'},400);
   const r=await q(db,"UPDATE sf_goods_drive SET revoked=? WHERE gid=? AND version=? AND provider=? AND revoked IS NULL",Math.floor(Date.now()/1000),g.id,d.version,d.provider).run();
-  return r.meta.changes?json({ok:true,note:'仅停止多鱼发放；还须在原网盘撤销分享'}):json({error:'链接不存在或已撤回'},409);
+  return r.meta.changes?json({ok:true,note:'仅停止外快发放；还须在原网盘撤销分享'}):json({error:'链接不存在或已撤回'},409);
  }
  if(path==='/api/admin/goods/withdraw'){
   if(d.confirm!==true)return json({error:'请确认停止新领取'},400);

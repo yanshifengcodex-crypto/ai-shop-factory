@@ -37,7 +37,10 @@ jobs:
         run: python cloudflare/live-guest-account-smoke.py
       - name: Verify deployed release and actual guest journey
         if: always()
-        run: python cloudflare/live-release-smoke.py
+        run: python cloudflare/live-release-smoke.py --availability-only
+      - name: Strict daily operating and publication acceptance
+        if: always()
+        run: python cloudflare/content_acceptance.py --report live-release-evidence/report.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

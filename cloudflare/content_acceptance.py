@@ -73,3 +73,30 @@ def evaluate_operating_records(day, root):
     evidence['passed']=True
     evidence['task_states']={state:sum(r['state']==state for r in result['results']) for state in ('completed','blocked','partial','no-qualified-content')}
     return evidence
+
+
+def release_gate(report, require_material):
+    """Separate strict daily acceptance from proven public route observations."""
+    if report.get('public_routes_verified') is not True:
+        return False
+    if not require_material:
+        return True
+    daily=report.get('daily_content_acceptance')
+    return (isinstance(daily,list) and bool(daily)
+            and all(isinstance(x,dict) and x.get('passed') is True for x in daily)
+            and report.get('material_v2',{}).get('diagnostics_deployed') is True
+            and report.get('material_v2',{}).get('business_state')=='passed')
+
+if __name__=='__main__':
+    import argparse,json
+    from pathlib import Path
+    p=argparse.ArgumentParser(description='Validate the strict gate from this run’s actual report.')
+    p.add_argument('--report',type=Path,required=True)
+    p.add_argument('--config',type=Path,default=Path('cloudflare/wrangler.jsonc'))
+    a=p.parse_args()
+    config=json.loads(a.config.read_text(encoding='utf-8'))
+    required=config['vars'].get('SHOP_SKILL_MATERIAL_INBOX')=='1'
+    report=json.loads(a.report.read_text(encoding='utf-8'))
+    passed=release_gate(report,required)
+    print(json.dumps({'strict_release_passed':passed,'public_routes_verified':report.get('public_routes_verified') is True,'failed_days':[x.get('day') for x in report.get('daily_content_acceptance',[]) if x.get('passed') is not True]},ensure_ascii=False),flush=True)
+    raise SystemExit(0 if passed else 1)

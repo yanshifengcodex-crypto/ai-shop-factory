@@ -26,6 +26,17 @@ class ContentAcceptanceTest(unittest.TestCase):
         self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
         del self.pack['editorial']
         self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
+    def test_separate_strict_release_gate_fails_closed(self):
+        report={'public_routes_verified':True,'daily_content_acceptance':[{'passed':True}],
+                'material_v2':{'diagnostics_deployed':True,'business_state':'passed'}}
+        self.assertTrue(mod.release_gate(report,True))
+        for patch in ({'public_routes_verified':False},{'daily_content_acceptance':[]},
+                      {'daily_content_acceptance':[{'passed':False}]},{'material_v2':{}},
+                      {'material_v2':{'diagnostics_deployed':True,'business_state':'not-ingested'}}):
+            self.assertFalse(mod.release_gate({**report,**patch},True))
+        self.assertFalse(mod.release_gate({},False))
+        self.assertTrue(mod.release_gate({'public_routes_verified':True},False))
+
     def test_due_dates(self):
         z=timezone(timedelta(hours=8))
         self.assertEqual(mod.due_days(datetime(2026,12,10,9,tzinfo=z)),['2026-12-09'])

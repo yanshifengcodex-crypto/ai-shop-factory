@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from content_acceptance import evaluate_day, due_days, evaluate_operating_records
+from content_acceptance import evaluate_day, due_days, evaluate_operating_records, release_gate
 from playwright.sync_api import sync_playwright, expect
 
 BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
@@ -753,13 +753,13 @@ with sync_playwright() as p:
         (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
 assert {(p['path'],p['width']) for p in report['pages']}=={(path,width) for width in (320,390,1440) for path in ('/','/resources','/tools','/account','/request','/benefits','/source-links','/insights','/search','/favorites')}
 assert len(report['pages'])==30
+report['public_routes_verified']=True
+(DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PASS all 30 route observations; external email and payment not exercised.',flush=True)
-# Availability and business acceptance are independent results. The default release
-# gate fails closed after preserving the route evidence and screenshots.
+# Only the explicitly separate product step uses availability-only. The same
+# run's strict gate reads the completed report; default direct invocation fails closed.
 if EXPECT_MATERIAL_INBOX:
-    state=report.get('material_v2',{}).get('business_state','not-verified')
-    print('CONTENT BUSINESS GATE',state,flush=True)
-    daily_ok = bool(report.get('daily_content_acceptance')) and all(x['passed'] for x in report['daily_content_acceptance'])
-    if (not daily_ok or not report.get('material_v2',{}).get('diagnostics_deployed')) and '--availability-only' not in sys.argv:
-        raise SystemExit('Content acceptance not passed; inspect daily-content-acceptance.json and material-production.json')
+    print('CONTENT BUSINESS GATE',report.get('material_v2',{}).get('business_state','not-verified'),flush=True)
+if not release_gate(report,EXPECT_MATERIAL_INBOX) and '--availability-only' not in sys.argv:
+    raise SystemExit('Content acceptance not passed; inspect daily-content-acceptance.json and material-production.json')
 

@@ -104,7 +104,7 @@ with sync_playwright() as p:
     assert {'sidebudget', 'sidecheck', 'home', 'renovation'} <= {x['id'] for x in cat['products']}
     for path in ['/api/benefits', '/api/editorial']:
         assert isinstance(req.get(path).json()['items'], list), path
-    published_editorial = req.get('/api/editorial').json()['items'][:1]
+    published_editorial = req.get('/api/editorial').json()['items']
     report['provider_flags'] = {k: cat.get(k) for k in ('auth_mode','email_auth_ready','email_delete_ready','registration_open','checkout_configured')}
     if json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_AUTH_MODE') == 'email':
         assert cat.get('auth_mode') == 'email'
@@ -662,7 +662,10 @@ with sync_playwright() as p:
                 if EXPECTED_SKILL_RELEASE:
                     if path == '/insights':
                         for title in skill['public_matches']['editorial']:
-                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
+                            item = next(x for x in published_editorial if x['title'] == title)
+                            page.goto(BASE+'/insights?article=edition-'+item['id'],wait_until='domcontentloaded')
+                            expect(page.locator('#edition-'+item['id'])).to_contain_text(title,timeout=12000)
+                            expect(page.locator('#edition-'+item['id'])).to_be_visible(timeout=12000)
                     if path == '/benefits':
                         for title in skill['public_matches']['benefits']:
                             expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
@@ -671,6 +674,9 @@ with sync_playwright() as p:
                             expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
                 if path in ('/', '/insights') and published_editorial:
                     article = published_editorial[0]
+                    if path == '/insights':
+                        # The default route is now the learning library; verify the actual article deep link.
+                        page.goto(BASE+'/insights?article=edition-'+article['id'],wait_until='domcontentloaded')
                     card = page.locator('#edition-' + article['id'])
                     expect(card).to_be_visible(timeout=12000)
                     expect(card).to_contain_text(article['title'])
@@ -725,8 +731,9 @@ with sync_playwright() as p:
                 expect(page.locator('#quickBudget')).to_have_count(0)
                 expect(page.locator('#cards .card').first).to_be_visible()
                 record('Duoyu greeting, reduced motion and streamlined tool page')
-                page.goto(BASE+'/insights',wait_until='domcontentloaded')
+                page.goto(BASE+'/insights?article=intel-1',wait_until='domcontentloaded')
                 save=page.locator('#intel-1 [data-save]')
+                expect(save).to_be_visible(timeout=12000)
                 expect(save).to_be_enabled(timeout=12000)
                 save.click()
                 expect(save).to_have_attribute('aria-pressed','true')

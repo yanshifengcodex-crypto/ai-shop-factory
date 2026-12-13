@@ -126,7 +126,7 @@ def main():
                 expect(view).to_be_visible()
                 label_text=page.locator('[data-nav="'+section+'"]').inner_text().strip()
                 expect(view.get_by_role('heading',level=1)).to_have_text(label_text)
-                expect(page).to_have_title(label_text+' · 多鱼经营工作台')
+                expect(page).to_have_title(label_text+' · 外快 · 经营工作台')
                 assert page.locator('[data-view]:visible').count()==1
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),section+' '+label
                 if label=='desktop':
@@ -255,9 +255,9 @@ def main():
         expect(a.locator('#insights-home')).to_be_visible()
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
-        expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
+        expect(a.locator('.nav .brand')).to_have_accessible_name('外快首页')
         expect(a.locator('.nav .brand img[src="/v4-brand.webp"]')).to_be_visible()
-        expect(a.locator('.sf-wordmark')).to_have_attribute('alt','SideDo')
+        expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
         assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(8, 119, 110)'
         assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
@@ -266,7 +266,7 @@ def main():
         assert a.locator('.nav nav [aria-current=page]').count()==0
         assert a.locator('.sf-nav-account').evaluate("n=>n.getBoundingClientRect().height>=40")
         a.locator('#duoyuHello').click()
-        expect(a.locator('#duoyuMessage')).to_contain_text('我是多鱼')
+        expect(a.locator('#duoyuMessage')).to_contain_text('我是外快')
         a.locator('.sf-skip-link').focus()
         a.keyboard.press('Enter')
         assert a.evaluate("document.activeElement.id==='sf-main'")
@@ -437,7 +437,7 @@ def main():
         expect(a.locator('.nav nav a')).to_have_count(5)
         expect(a.locator('.nav nav a[href="/resources"]')).to_be_visible()
         expect(a.locator('.nav a[href="/search"]')).to_be_visible()
-        expect(a.locator('.nav .brand')).to_have_accessible_name('SideDo 首页')
+        expect(a.locator('.nav .brand')).to_have_accessible_name('外快首页')
         expect(a.locator('.nav nav [aria-current=page]')).to_have_attribute('href','/resources')
         expect(a.locator('.sf-nav-account')).to_be_visible()
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:

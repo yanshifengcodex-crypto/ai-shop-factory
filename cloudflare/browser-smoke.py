@@ -261,6 +261,8 @@ def main():
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
         expect(a.locator('.sf-duoyu-hero h1')).to_have_text(re.compile(r'用 AI，把创意\s*变成外快'))
         assert a.locator('.sf-duoyu-hero').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(11, 9, 15)'
+        assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(212, 206, 221)'
+        assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate('(el) => getComputedStyle(el).filter') == 'none'
         expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=7')
         icon=a.request.get(BASE+'/waikuai-icon.svg')
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()

@@ -79,7 +79,7 @@
 .sf-public{--sd-accent:#8a00ff;--sd-accent-dark:#6400c4;--sd-selected:#f2e8ff;--sd-line:#e5e0eb;--sd-ink:#1a1a1a;--sd-muted:#526477;--sf-radius:10px;color:var(--sd-ink);accent-color:var(--sd-accent)}
 .sf-public .sf-clean-nav{max-width:none;background:#fff;position:sticky;top:0;z-index:20;min-height:64px;padding:8px clamp(16px,3vw,40px);box-shadow:0 1px 4px #182f4010}
 .sf-public .sf-clean-nav .brand{gap:9px;white-space:nowrap}
-.sf-public .sf-clean-nav .brand>img:first-child{filter:grayscale(1) sepia(.5) hue-rotate(125deg) saturate(1.5)}
+.sf-public .sf-clean-nav .brand>img:first-child{filter:none}
 .sf-public .sf-clean-nav nav a{padding:5px 10px;border-radius:7px;text-decoration:none}
 .sf-public .sf-clean-nav nav a[aria-current=page]{background:var(--sd-selected);color:var(--sd-accent-dark);box-shadow:inset 0 -2px var(--sd-accent)}
 .sf-public .sf-clean-nav nav a:hover{background:#eff5f6}
@@ -307,3 +307,11 @@
 .sf-public .v4-discovery .intel-home-item>.sf-illustration{background-color:#f2e8ff}
 .sf-public .v4-discovery .intel-type{color:#6400c4;background:#f2e8ff}
 @media(max-width:720px){.sf-public .sf-clean-nav .brand>img:first-child{width:36px;height:30px}.sf-public .intel-hero.sf-duoyu-hero{grid-template-columns:minmax(0,1fr);min-height:0;border-radius:16px;margin:8px 0 14px}.sf-public .sf-duoyu-hero .sf-duoyu-copy{padding:20px 18px 4px}.sf-public .sf-duoyu-hero h1{font-size:34px;line-height:1.2}.sf-public .sf-duoyu-hero .sf-cat-stage{padding:0 12px 10px}.sf-public .sf-duoyu-hero .sf-cat-action img{height:135px;width:100%;object-fit:cover;object-position:center}.sf-public .sf-duoyu-hero .sf-cat-caption{min-height:24px}.sf-public .sf-duoyu-hero .v4-kicker{font-size:10px;letter-spacing:.04em}}
+
+/* V7.1: actual Chromium screenshot review. Do not let historical theme rules recolor the new identity. */
+.sf-public .sf-clean-nav .brand>img:first-child{filter:none;mix-blend-mode:normal}
+.sf-public .intel-hero.sf-duoyu-hero .sf-duoyu-copy>p:not(.eyebrow){color:#d4cedd;max-width:42ch;line-height:1.7}
+.sf-public .intel-hero.sf-duoyu-hero .sf-duoyu-copy{min-width:0}
+.sf-public .sf-duoyu-hero .sf-cat-action img{border-radius:0}
+@media(min-width:1100px){.sf-public .intel-hero.sf-duoyu-hero h1{font-size:clamp(36px,3.7vw,54px);max-width:100%;line-height:1.2}}
+@media(max-width:720px){.sf-public .intel-hero.sf-duoyu-hero .sf-duoyu-copy>p:not(.eyebrow){font-size:14px;line-height:1.65}}

@@ -613,7 +613,7 @@ with sync_playwright() as p:
                             expect(template.locator('pre')).to_be_visible()
                             expect(template.locator('pre')).to_contain_text('分镜表')
                             template.get_by_role('button',name='复制模板').click()
-                            # Copy and download are independent actions; verify both, including clipboard fallback.
+                            # Verify copy feedback and the separate file download.
                             copy_result=template.get_by_role('button',name=re.compile(r'^(已复制|已选中，请手动复制)$'))
                             expect(copy_result).to_be_visible()
                             if copy_result.inner_text()=='已选中，请手动复制':
@@ -624,149 +624,7 @@ with sync_playwright() as p:
                                 download.click()
                             file=downloaded.value
                             assert file.suggested_filename.endswith('.md')
-                            assert Path(file.path()).read_text(encoding='utf-8')==template.locator('pre').inner_text()
-                            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                            if width==390:
-                                page.screenshot(path=str(DEST/'learn-sidebusiness-reader-mobile.png'),timeout=8000)
-                            page.locator('.learn-back').click()
-                            expect(page.locator('.learn-card')).to_have_count(2)
-                        page.locator('#learnCategories [data-learn-category="code"]').click()
-                        expect(page.locator('.learn-card')).to_have_count(2 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 1)
-                        page.locator('#learnSearch').fill('Python')
-                        expect(page.locator('.learn-card')).to_have_count(1)
-                        page.locator('.learn-open').click()
-                        expect(page.locator('#learnReader')).to_be_visible()
-                        expect(page.locator('#learnReader h1')).to_contain_text('Python')
-                        expect(page.locator('.learn-section')).to_have_count(6)
-                        assert page.locator('.learn-section p').first.evaluate('(x)=>parseFloat(getComputedStyle(x).fontSize)')>=16
-                        assert page.locator('.learn-section pre').count()>=2
-                        page.locator('.learn-jump').first.click()
-                        expect(page.locator('#learn-step-0')).to_be_focused()
-                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                        if width==390:
-                            page.screenshot(path=str(DEST/'learn-reader-mobile.png'),timeout=8000)
-                        page.reload(wait_until='domcontentloaded')
-                        expect(page.locator('#learnReader h1')).to_contain_text('Python',timeout=12000)
-                        page.locator('.learn-back').click()
-                        expect(page.locator('.learn-card')).to_have_count(19 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
-                    elif h.get('awesome_enabled'):
-                        expect(page.locator('#awesomeCatalog')).to_be_visible()
-
-                else:
-                    expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)
-                    expect(page.locator('#exploreStatus')).not_to_contain_text('正在连接目录',timeout=12000)
-                    if path=='/favorites':
-                        expect(page.locator('#exploreResults')).to_have_count(1)
-                        expect(page.locator('#exploreResults article')).to_have_count(0)
-                        expect(page.locator('#exploreStatus')).to_contain_text('还没有收藏')
-                if EXPECTED_SKILL_RELEASE:
-                    if path == '/insights':
-                        for title in skill['public_matches']['editorial']:
-                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
-                    if path == '/benefits':
-                        for title in skill['public_matches']['benefits']:
-                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
-                    if path == '/resources':
-                        for title in skill['public_matches']['materials']:
-                            expect(page.get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
-                if path in ('/', '/insights') and published_editorial:
-                    article = published_editorial[0]
-                    card = page.locator('#edition-' + article['id'])
-                    expect(card).to_be_visible(timeout=12000)
-                    expect(card).to_contain_text(article['title'])
-                    if path == '/insights':
-                        expect(card.locator('.intel-source a[href]').first).to_have_attribute('href', article['source'])
-                if path == '/account' and cat.get('auth_mode') == 'email':
-                    expect(page.locator('#emailLogin button[type=submit]')).to_be_enabled()
-                    page.locator('.v2-auth-tabs [data-email-view=register]').click()
-                    expect(page.locator('#emailRegister button[type=submit]')).to_be_enabled()
-                    expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength', '10')
-                assert page.locator('.sf-clean-nav nav a').evaluate_all("links=>links.map(a=>a.pathname)") == ['/','/source-links','/benefits','/insights','/resources']
-                expect(page.locator('.sf-clean-nav nav a')).to_have_text(['发现', '副业库', '免费领', '学点啥', '资料库'])
-                expect(page.locator('.sf-nav-account')).to_be_visible()
-                expect(page.locator('.sf-wordmark')).to_have_js_property('complete', True)
-                assert page.locator('.sf-wordmark').evaluate('(img)=>img.naturalWidth>0')
-                assert '外快' in page.title(), (path,page.title())
-                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
-                assert not errors,(path,errors)
-                report['pages'].append({'path':path,'width':width,'status':r.status})
-                print('PASS page',width,path,flush=True)
-                if width==390:
-                    page.screenshot(path=str(DEST/(path.strip('/') or 'home'))+'.png',timeout=8000)
-            if width==390:
-                # Discover real rich articles from the catalog instead of hardcoding one article.
-                rich_checked=0
-                for article in published_editorial[:30]:
-                    response=page.request.get(BASE+'/api/editorial/detail/'+article['id'])
-                    assert response.ok, ('editorial detail endpoint',response.status)
-                    payload=response.json()
-                    if not payload.get('detail'):continue
-                    page.goto(BASE+'/insights?article=edition-'+article['id'],wait_until='domcontentloaded')
-                    card=page.locator('#edition-'+article['id'])
-                    expect(card).to_be_visible(timeout=12000)
-                    for section in payload['detail']['sections']:
-                        expect(card.locator('.sf-reading-section h3').get_by_text(section['heading'],exact=True)).to_be_visible(timeout=12000)
-                    expect(card.locator('.sf-reading-section p').first).to_contain_text(payload['detail']['sections'][0]['body'][:30])
-                    for attachment in payload['attachments']:
-                        expect(card.locator('.sf-reading-file a[href="/p/'+attachment['id']+'"]')).to_be_visible()
-                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-                    rich_checked+=1
-                    if rich_checked>=4:break
-                report['rich_editorial_browser_checked']=rich_checked
-                page.goto(BASE+'/',wait_until='domcontentloaded')
-                page.locator('#duoyuHello').click()
-                expect(page.locator('#duoyuMessage')).to_contain_text('我是外快')
-                page.emulate_media(reduced_motion='reduce')
-                page.locator('#duoyuHello').click()
-                expect(page.locator('#duoyuMessage')).to_contain_text('下次接着试')
-                assert page.locator('#duoyuHello img').evaluate('x=>x.getAnimations().length') == 0
-                page.emulate_media(reduced_motion='no-preference')
-                page.goto(BASE+'/tools',wait_until='domcontentloaded')
-                expect(page.locator('#quickBudget')).to_have_count(0)
-                expect(page.locator('#cards .card').first).to_be_visible()
-                record('Duoyu greeting, reduced motion and streamlined tool page')
-                page.goto(BASE+'/insights',wait_until='domcontentloaded')
-                save=page.locator('#intel-1 [data-save]')
-                expect(save).to_be_enabled(timeout=12000)
-                save.click()
-                expect(save).to_have_attribute('aria-pressed','true')
-                page.reload(wait_until='domcontentloaded')
-                expect(save).to_have_attribute('aria-pressed','true',timeout=12000)
-                page.goto(BASE+'/favorites',wait_until='domcontentloaded')
-                expect(page.locator('#exploreResults')).to_contain_text('网盘 Skill',timeout=12000)
-                page.locator('#exploreResults').get_by_role('button',name='取消收藏').click()
-                expect(page.locator('#exploreResults article')).to_have_count(0)
-                page.goto(BASE+'/search',wait_until='domcontentloaded')
-                page.locator('#exploreQuery').fill('副业成本预算表')
-                expect(page.locator('#exploreResults')).to_contain_text('副业成本预算表',timeout=12000)
-                record('public guest save reload remove and search')
-            ctx.close()
-    finally:
-        browser.close()
-        (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
-assert {(p['path'],p['width']) for p in report['pages']}=={(path,width) for width in (320,390,1440) for path in ('/','/resources','/tools','/account','/request','/benefits','/source-links','/insights','/search','/favorites')}
-assert len(report['pages'])==30
-print('PASS all 30 route observations; external email and payment not exercised.',flush=True)
-# Availability and business acceptance are independent results. The default release
-# gate fails closed after preserving the route evidence and screenshots.
-if EXPECT_MATERIAL_INBOX:
-    state=report.get('material_v2',{}).get('business_state','not-verified')
-    print('CONTENT BUSINESS GATE',state,flush=True)
-    daily_ok = bool(report.get('daily_content_acceptance')) and all(x['passed'] for x in report['daily_content_acceptance'])
-    if (not daily_ok or not report.get('material_v2',{}).get('diagnostics_deployed')) and '--availability-only' not in sys.argv:
-        raise SystemExit('Content acceptance not passed; inspect daily-content-acceptance.json and material-production.json')
-
-))
-                            expect(copy_result).to_be_visible()
-                            if copy_result.inner_text()=='已选中，请手动复制':
-                                assert page.evaluate("window.getSelection().toString()")==template.locator('pre').inner_text()
-                            download=template.get_by_role('button',name=re.compile(r'^保存 '))
-                            expect(download).to_be_visible()
-                            with page.expect_download(timeout=10000) as downloaded:
-                                download.click()
-                            file=downloaded.value
-                            assert file.suggested_filename.endswith('.md')
-                            assert Path(file.path()).read_text(encoding='utf-8')==template.locator('pre').inner_text()
+                            assert Path(file.path()).read_bytes()==template.locator('pre').text_content().encode('utf-8')
                             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                             if width==390:
                                 page.screenshot(path=str(DEST/'learn-sidebusiness-reader-mobile.png'),timeout=8000)

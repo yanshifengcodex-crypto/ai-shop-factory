@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-BASE='https://ai-shop-factory.yanshifengcodex.workers.dev'
+BASE='https://aiwaik.cn'
 DEST=Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
 report={'checks':[],'pages':[],'blocked':['Fresh email delivery / OTP and authenticated customer journeys require an authorized isolated mailbox.','Real checkout is not exercised.']}

@@ -29,9 +29,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m py_compile cloudflare/custom-domain-smoke.py cloudflare/live-guest-account-smoke.py cloudflare/live-release-smoke.py
       - run: pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
       - name: Verify custom domain DNS, TLS and shared public content
-        continue-on-error: true
         run: python cloudflare/custom-domain-smoke.py
       - name: Independent guest and account acceptance
         run: python cloudflare/live-guest-account-smoke.py

@@ -11,7 +11,7 @@ export function validateEditorial(d){
  if(!d||!categories.has(d.category))throw Error('invalid category');
  const source=publicURL(d.source);
  const day=field(d.day,10);
- if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||day>new Date().toISOString().slice(0,10))throw Error('invalid review date');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||day>new Date(Date.now()+8*3600000).toISOString().slice(0,10))throw Error('invalid review date');
  return {category:d.category,title:field(d.title,120),summary:field(d.summary,600,10),action:field(d.action,500,10),risk:field(d.risk,500,10),source,source_label:field(d.source_label,100),day};
 }
 // Rich article text is plain text, never untrusted HTML. Attachments are references

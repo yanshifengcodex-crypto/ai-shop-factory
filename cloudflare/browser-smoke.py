@@ -258,6 +258,9 @@ def main():
         expect(a.locator('.nav .brand')).to_have_accessible_name('外快首页')
         expect(a.locator('.nav .brand img[src="/v4-brand.webp"]')).to_be_visible()
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
+        expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=6.2')
+        icon=a.request.get(BASE+'/waikuai-icon.svg')
+        assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
         assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(8, 119, 110)'
         assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()

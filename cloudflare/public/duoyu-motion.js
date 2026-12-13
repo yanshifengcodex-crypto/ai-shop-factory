@@ -3,7 +3,7 @@
   const hello = document.getElementById('duoyuHello');
   const message = document.getElementById('duoyuMessage');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const greetings = ['嗨，我是多鱼。挑个顺眼的，试一小步。', '有点头绪了？记下来，下次接着试。'];
+  const greetings = ['嗨，我是外快的招财猫。挑个顺眼的，试一小步。', '有点头绪了？记下来，下次接着试。'];
   let greeting = 0;
   let animation;
 

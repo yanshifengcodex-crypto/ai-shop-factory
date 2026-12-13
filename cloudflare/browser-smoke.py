@@ -744,6 +744,15 @@ def main():
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.set_viewport_size({'width':390,'height':844})
         print('PASS consistent navigation across all nine public routes at 320px')
+        # Check the actual loaded CSS even when the local upstream fixture has no catalog rows.
+        # An isolated temporary DOM probe measures the same selectors; no production data is written.
+        for route, selector, klass in [('/source-links','#handbookDirectory','handbook-card'),('/insights','#learnLibrary','learn-card')]:
+            a.set_viewport_size({'width':320,'height':740})
+            a.goto(BASE+route)
+            spacing=a.locator(selector).evaluate("(root,klass)=>{const probe=document.createElement('article');probe.className=klass;root.append(probe);const n=parseFloat(getComputedStyle(probe).paddingLeft);probe.remove();return n}",klass)
+            assert spacing>=14,(route,spacing)
+        a.set_viewport_size({'width':390,'height':844})
+        print('PASS mobile catalog card padding in loaded production styles')
 
         # Unified search and favorites use actual published catalogs and existing account stores.
         a.goto(BASE+'/search')

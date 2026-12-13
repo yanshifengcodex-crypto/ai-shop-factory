@@ -46,7 +46,7 @@ def benefit(page):
     expect(page.locator('#benefitIdentity')).to_contain_text('访客模式',timeout=12000)
     card=page.locator('#benefitList article').first
     expect(card).to_be_visible(timeout=12000)
-    expect(page.locator('h1')).to_contain_text('多鱼寻宝 · 免费福利')
+    expect(page.locator('h1')).to_contain_text('免费领')
     expect(card).to_contain_text('领取条件：')
     expect(card).to_contain_text('最近核实：')
     assert '（北京时间）' in card.locator('small').filter(has_text='最近核实：').inner_text()
@@ -223,7 +223,7 @@ def run_case(browser,req,item):
         expect(page.locator('.intel-hero h1')).to_be_visible()
         expect(page.locator('#task-start')).to_be_visible()
         expect(page.locator('.sf-home-quicklinks a')).to_have_count(4)
-        expect(page.locator('.intel-hero h1')).to_have_text('让每一次创作，都更接近结果')
+        expect(page.locator('.intel-hero h1')).to_have_text('发现机会，做出自己的外快')
         expect(page.locator('.sf-clean-nav nav a')).to_have_text(['副业手记','资料口袋','免费福利','工具'])
         result['copy']['home_heading']=page.locator('.intel-hero h1').inner_text()
         result['copy']['hero']=page.locator('.intel-hero').inner_text()[:600]
@@ -284,7 +284,7 @@ def empty_search(page):
     expect(page.locator('#exploreStatus')).to_contain_text('暂无匹配')
     expect(page.locator('#exploreRelated')).not_to_be_visible()
     expect(page.locator('#exploreDemandLink')).to_be_visible()
-    expect(page.locator('#exploreDemandLink')).to_contain_text('告诉多鱼你想找什么')
+    expect(page.locator('#exploreDemandLink')).to_contain_text('告诉外快你想找什么')
     page.locator('#exploreDemandLink').click()
     expect(page.locator('#request [name=topic]')).to_have_value('SIDEDO_NO_MATCH_8B31')
     expect(page.locator('#requestCount')).to_contain_text(f'{len(keyword)} / 80')

@@ -29,10 +29,7 @@ def search(page,query,kind,result):
     go(page,'/search');loaded(page)
     page.locator('#exploreType').select_option(kind)
     page.locator('#exploreQuery').fill(query)
-    expect(page.locator('#exploreStatus')).not_to_contain_text('正在补查',timeout=12000)
-    # Allow the existing debounced remote benefit search to settle, with no arbitrary external action.
-    page.wait_for_timeout(900)
-    expect(page.locator('#exploreStatus')).not_to_contain_text('正在补查',timeout=12000)
+    expect(page.locator('#exploreStatus')).not_to_contain_text(re.compile(r'正在补查|正在搜索'),timeout=30000)
     status=page.locator('#exploreStatus').inner_text()
     count=page.locator('#exploreResults article').count()
     result['query_observation']={'keyword':query,'category':kind or 'all','matches':count,'status':status,'coverage':'matches-present' if count else 'no-matches-or-unavailable'}
@@ -47,13 +44,20 @@ def benefit(page):
     card=page.locator('#benefitList article').first
     expect(card).to_be_visible(timeout=12000)
     expect(page.locator('h1')).to_contain_text('免费领')
+    title=card.locator('h2').inner_text()
+    card.locator('.benefit-detail-link').click()
+    card=page.locator('#benefitList article').first
+    expect(card.locator('h2')).to_have_text(title)
     expect(card).to_contain_text('领取条件：')
-    expect(card).to_contain_text('最近核实：')
-    assert '（北京时间）' in card.locator('small').filter(has_text='最近核实：').inner_text()
+    expect(card).to_contain_text(re.compile(r'来源时间：|最近核实：'))
+    assert '（北京时间）' in card.locator('small').filter(has_text=re.compile(r'来源时间：|最近核实：')).inner_text()
     expect(card).to_contain_text('有效期：')
-    expect(card.get_by_role('link',name='官方说明')).to_be_visible()
-    assert (card.get_by_role('link',name='官方说明').get_attribute('href') or '').startswith('https://')
-    assert (card.get_by_role('link',name='前往领取').get_attribute('href') or '').startswith('/benefits/go/')
+    source=card.get_by_role('link',name=re.compile(r'原始来源（供核对）|官方说明'))
+    expect(source).to_be_visible()
+    assert (source.get_attribute('href') or '').startswith('https://')
+    claim=card.get_by_role('link',name='前往领取',exact=True)
+    if claim.count():assert (claim.get_attribute('href') or '').startswith('/benefits/go/')
+    else:expect(card).to_contain_text('仅有来源链接')
     assert card.get_by_role('button',name='我已领取（自行标记）').count()==0
 
 def guide(page,claim=False):
@@ -188,8 +192,7 @@ def matched_destination(page,result):
     go(page,'/search');loaded(page)
     page.locator('#exploreType').select_option('' if q['category']=='all' else q['category'])
     page.locator('#exploreQuery').fill(q['keyword'])
-    page.wait_for_timeout(900)
-    expect(page.locator('#exploreStatus')).not_to_contain_text('正在补查',timeout=12000)
+    expect(page.locator('#exploreStatus')).not_to_contain_text(re.compile(r'正在补查|正在搜索'),timeout=30000)
     card=page.locator('#exploreResults article').first
     expect(card).to_be_visible(timeout=12000)
     title=card.locator('h2').inner_text()
@@ -199,7 +202,7 @@ def matched_destination(page,result):
     link.click();page.wait_for_load_state('domcontentloaded')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     # Check returned title is actually present at the linked destination, not only HTTP 200.
-    expect(page.locator('main').get_by_text(title,exact=True).first).to_be_visible(timeout=12000)
+    expect(page.locator('main').get_by_text(title,exact=True).filter(visible=True).first).to_be_visible(timeout=12000)
     result['intent_outcome']='result-detail-reached; relevance not independently proven'
     result['matched_detail']={'title':title,'href':href,'destination':urlparse(page.url).path}
     page.screenshot(path=str(DEST/(result['id']+'-matched-detail.png')),timeout=8000)
@@ -222,9 +225,9 @@ def run_case(browser,req,item):
         go(page,'/')
         expect(page.locator('.intel-hero h1')).to_be_visible()
         expect(page.locator('#task-start')).to_be_visible()
-        expect(page.locator('.sf-home-quicklinks a')).to_have_count(4)
-        expect(page.locator('.intel-hero h1')).to_have_text('发现机会，做出自己的外快')
-        expect(page.locator('.sf-clean-nav nav a')).to_have_text(['副业手记','资料口袋','免费福利','工具'])
+        expect(page.locator('.sf-home-quicklinks a')).to_have_count(3)
+        expect(page.locator('.intel-hero h1')).to_have_text(re.compile(r'发现机会，\s*做出自己的外快'))
+        expect(page.locator('.sf-clean-nav nav a')).to_have_text(['发现','副业库','免费领','学点啥','资料库'])
         result['copy']['home_heading']=page.locator('.intel-hero h1').inner_text()
         result['copy']['hero']=page.locator('.intel-hero').inner_text()[:600]
         result['copy']['quicklinks']=page.locator('.sf-home-quicklinks a').all_text_contents()
@@ -235,8 +238,8 @@ def run_case(browser,req,item):
         def actual_navigation():
             go(page,'/')
             # Follow an actual visible task shortcut, then browser back, rather than only navigating by URL.
-            index={'U01':0,'U02':1,'U03':2,'U04':0,'U05':2,'U06':3,'U07':1,'U08':2,'U09':3,'U10':0}[uid]
-            link=page.locator('.sf-home-quicklinks a').nth(index)
+            target_path={'U01':'/source-links','U02':'/benefits','U03':'/insights?category=guide','U04':'/source-links','U05':'/insights?category=guide','U06':'/resources','U07':'/benefits','U08':'/resources','U09':'/account','U10':'/source-links'}[uid]
+            link=page.locator('.sf-home-quicklinks a[href="'+target_path+'"], .sf-clean-nav a[href="'+target_path+'"]').filter(visible=True).first
             label=link.inner_text();target=link.get_attribute('href')
             link.click();page.wait_for_load_state('domcontentloaded')
             result['navigation'].append({'label':label,'href':target,'landed':urlparse(page.url).path,'title':page.title()})

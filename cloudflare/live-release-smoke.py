@@ -614,7 +614,17 @@ with sync_playwright() as p:
                             expect(template.locator('pre')).to_contain_text('分镜表')
                             template.get_by_role('button',name='复制模板').click()
                             # Copy and download are independent actions; verify both, including clipboard fallback.
-                            copy_result=template.get_by_role('button',name=re.compile(r'^已复制$|^已选中，请手动复制
+                            copy_result=template.get_by_role('button',name=re.compile(r'^(已复制|已选中，请手动复制)$'))
+                            expect(copy_result).to_be_visible()
+                            if copy_result.inner_text()=='已选中，请手动复制':
+                                assert page.evaluate("window.getSelection().toString()")==template.locator('pre').inner_text()
+                            download=template.get_by_role('button',name=re.compile(r'^保存 '))
+                            expect(download).to_be_visible()
+                            with page.expect_download(timeout=10000) as downloaded:
+                                download.click()
+                            file=downloaded.value
+                            assert file.suggested_filename.endswith('.md')
+                            assert Path(file.path()).read_text(encoding='utf-8')==template.locator('pre').inner_text()
                             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                             if width==390:
                                 page.screenshot(path=str(DEST/'learn-sidebusiness-reader-mobile.png'),timeout=8000)

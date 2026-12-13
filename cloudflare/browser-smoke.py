@@ -1,4 +1,5 @@
 """Exercise actual Chromium form POST, cookie, API write, refresh and logout."""
+import re
 from playwright.sync_api import sync_playwright,expect
 BASE='http://127.0.0.1:18765'
 def capture(page,path):

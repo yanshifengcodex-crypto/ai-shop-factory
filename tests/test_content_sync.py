@@ -1,8 +1,15 @@
 import hashlib,json,tempfile,unittest
 from pathlib import Path
-from ops_agent.content_sync import sync
+from ops_agent.content_sync import sync,acceptance
 
 class ContentSyncTests(unittest.TestCase):
+    def test_empty_code_push_does_not_claim_ingestion(self):
+        self.assertEqual(acceptance([],True),("no-eligible-manifests",1))
+        self.assertEqual(acceptance([],True,True),("no-eligible-manifests",0))
+        self.assertEqual(acceptance([{"state":"stored-draft","evidence_path":"public-d1-receipt"}],True,True),("direct-evidence-missing",1))
+        self.assertEqual(acceptance([{"state":"sync-failed"}],False,True),("incomplete",1))
+        self.assertEqual(acceptance([{"state":"stored-draft","evidence_path":"direct-api"}],True,True),("verified",0))
+
     def test_exact_bytes_and_blocked_without_token(self):
         day="2026-12-10"
         with tempfile.TemporaryDirectory() as temp:

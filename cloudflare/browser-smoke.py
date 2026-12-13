@@ -256,13 +256,13 @@ def main():
         assert a.locator('.nav').evaluate("n=>getComputedStyle(n).position==='sticky'")
         assert a.locator('.nav .brand').get_attribute('aria-current')=='page'
         expect(a.locator('.nav .brand')).to_have_accessible_name('外快首页')
-        expect(a.locator('.nav .brand img[src="/v4-brand.webp"]')).to_be_visible()
+        expect(a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]')).to_be_visible()
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
-        expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=6.2')
+        expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=7')
         icon=a.request.get(BASE+'/waikuai-icon.svg')
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
-        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(8, 119, 110)'
-        assert a.locator('.nav .brand img[src="/v4-brand.webp"]').evaluate("n=>n.complete && n.naturalWidth>0")
+        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(138, 0, 255)'
+        assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
         expect(a.locator('.nav nav a')).to_have_text(['发现', '副业库', '免费领', '学点啥', '资料库'])
@@ -309,7 +309,7 @@ def main():
         expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥'])
         assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
-        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/v4-hero.webp'")
+        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-hero.svg?v=7'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')

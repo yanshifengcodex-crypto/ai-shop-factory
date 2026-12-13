@@ -226,7 +226,7 @@ def run_case(browser,req,item):
     def home():
         go(page,'/')
         expect(page.locator('.intel-hero h1')).to_be_visible()
-        expect(page.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=6.2')
+        expect(page.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=7')
         icon=page.request.get(BASE+'/waikuai-icon.svg')
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
         expect(page.locator('#task-start')).to_be_visible()

@@ -2,6 +2,7 @@
 import json
 import socket
 import ssl
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -22,8 +23,18 @@ report = {"hostname": NEW, "checks": {}}
 try:
     report["addresses"] = sorted({a[4][0] for a in socket.getaddrinfo(NEW, 443, type=socket.SOCK_STREAM)})
     assert report["addresses"]
-    health = json.loads(get(NEW, "/health"))
-    old = json.loads(get(OLD, "/health"))
+    # Git integration deploys independently of the smoke workflow.
+    # Require the new production revision on both hosts before testing it.
+    for attempt in range(18):
+        try:
+            health = json.loads(get(NEW, "/health"))
+            old = json.loads(get(OLD, "/health"))
+            assert health.get("site_domain_revision") == old.get("site_domain_revision") == 2
+            break
+        except Exception:
+            if attempt == 17:
+                raise
+            time.sleep(5)
     for field in ("edition", "revision", "ui_release", "email_acceptance_revision"):
         assert health.get(field) == old.get(field) and health.get(field), field
     assert health.get("db_bound") and health.get("assets_bound")
@@ -42,6 +53,8 @@ try:
         assert '<meta name="robots" content="noindex,follow">' in private, host
         article = get(host, "/insights?article=edition-abc-123&ref=tracking").decode("utf-8")
         assert '<link rel="canonical" href="https://' + NEW + '/insights?article=edition-abc-123">' in article, host
+        handbook = get(host, "/source-links?article=ch0448.md&ref=tracking").decode("utf-8")
+        assert '<link rel="canonical" href="https://' + NEW + '/source-links?article=ch0448.md">' in handbook, host
         robots = get(host, "/robots.txt").decode("utf-8")
         assert "Sitemap: https://" + NEW + "/sitemap.xml" in robots, host
         assert "Disallow: /api/" in robots and "Disallow: /admin" in robots, host

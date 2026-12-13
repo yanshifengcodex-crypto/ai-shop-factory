@@ -552,7 +552,7 @@ with sync_playwright() as p:
                             share.click()
                             expect(page.locator('#handbookArticle .handbook-reader-actions')).to_contain_text('链接',timeout=5000)
                             if page.get_by_role('textbox',name='文章分享链接').count():
-                                expect(page.get_by_role('textbox',name='文章分享链接')).to_have_value(page.url)
+                                expect(page.get_by_role('textbox',name='文章分享链接')).to_have_value('https://aiwaik.cn/source-links?article='+article_id)
                             else:
                                 expect(page.get_by_role('button',name='已复制链接')).to_be_visible(timeout=1500)
                         toc=page.locator('.handbook-toc a').first

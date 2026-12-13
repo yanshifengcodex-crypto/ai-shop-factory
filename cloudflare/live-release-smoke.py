@@ -670,8 +670,8 @@ with sync_playwright() as p:
                     page.locator('.v2-auth-tabs [data-email-view=register]').click()
                     expect(page.locator('#emailRegister button[type=submit]')).to_be_enabled()
                     expect(page.locator('#emailVerify input[name=code]')).to_have_attribute('maxlength', '10')
-                assert page.locator('.sf-clean-nav nav a').evaluate_all("links=>links.map(a=>a.pathname)") == ['/source-links','/benefits','/insights']
-                expect(page.locator('.sf-clean-nav nav a')).to_have_text(['副业库', '免费领', '学点啥'])
+                assert page.locator('.sf-clean-nav nav a').evaluate_all("links=>links.map(a=>a.pathname)") == ['/','/source-links','/benefits','/insights','/resources']
+                expect(page.locator('.sf-clean-nav nav a')).to_have_text(['发现', '副业库', '免费领', '学点啥', '资料库'])
                 expect(page.locator('.sf-nav-account')).to_be_visible()
                 expect(page.locator('.sf-wordmark')).to_have_js_property('complete', True)
                 assert page.locator('.sf-wordmark').evaluate('(img)=>img.naturalWidth>0')

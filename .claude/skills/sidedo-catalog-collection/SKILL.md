@@ -14,3 +14,6 @@ description: Trigger the existing fixed-source Radar collection and use the alre
 
 ## V5.1 最新调度决策（覆盖先成功后切换及回退旧机制）
 只允许 V2 统一指令，三个公开栏目旧自主采集及访客触发全部停止，不因任务失败重启旧采集。保留现有合法后端执行与限频，按同一slot继续失败/等待来源；无新指令只展示上次数据。以 /health legacy_catalog_autonomous_enabled=false 与 /api/collection/status collection_mode=chatgpt-only 确认真实部署，activated 仅代表实际成功。旧Awesome目录为只读研究库存，ChatGPT按已有知识合同处理，不重复自动扫目录。
+
+## V7.2 全面修复（2026-12-13）
+唯一 ChatGPT 任务仍每10小时运行。若当前环境直接公网探测失败，使用已授权 GitHub 连接读取最近24小时与当前生产部署世代匹配的真实 job 日志/回执，确认 revision>=2、chatgpt-only、legacy_catalog_autonomous_enabled=false；不得以绿色图标、代码存在或旧版本回执替代。证据满足后以真实当前时间生成新 slot，严格四字段；证据不足仍 blocked，但必须独立继续候选研究与合法内容归档。新清单完整性看实际 Learn manifest_current、count、templates、pending；旧 slot synced 不是新清单完整性证明。人工恢复 slot 49921 实际六目标成功，首单11/17、全部原文15篇及模板20份，不能计入连续自动成功轮。

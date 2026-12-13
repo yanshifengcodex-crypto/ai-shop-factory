@@ -675,7 +675,7 @@ with sync_playwright() as p:
                 expect(page.locator('.sf-nav-account')).to_be_visible()
                 expect(page.locator('.sf-wordmark')).to_have_js_property('complete', True)
                 assert page.locator('.sf-wordmark').evaluate('(img)=>img.naturalWidth>0')
-                assert 'SideDo' in page.title(), (path,page.title())
+                assert '外快' in page.title(), (path,page.title())
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), (path,width)
                 assert not errors,(path,errors)
                 report['pages'].append({'path':path,'width':width,'status':r.status})
@@ -704,7 +704,7 @@ with sync_playwright() as p:
                 report['rich_editorial_browser_checked']=rich_checked
                 page.goto(BASE+'/',wait_until='domcontentloaded')
                 page.locator('#duoyuHello').click()
-                expect(page.locator('#duoyuMessage')).to_contain_text('我是多鱼')
+                expect(page.locator('#duoyuMessage')).to_contain_text('我是外快')
                 page.emulate_media(reduced_motion='reduce')
                 page.locator('#duoyuHello').click()
                 expect(page.locator('#duoyuMessage')).to_contain_text('下次接着试')

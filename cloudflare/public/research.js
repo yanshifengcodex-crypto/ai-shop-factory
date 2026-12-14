@@ -17,7 +17,7 @@
    session=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
   }
   function store(vote){try{sessionStorage.setItem(key,JSON.stringify({session,vote}))}catch{}}
-  const done=vote=>{for(const b of buttons.children){b.disabled=true;b.setAttribute('aria-pressed',String(b.dataset.vote===vote))}result.textContent='已记录本次反馈，谢谢。'};
+  const done=(vote,animate=false)=>{for(const b of buttons.children){b.disabled=true;b.setAttribute('aria-pressed',String(b.dataset.vote===vote))}if(animate){const chosen=[...buttons.children].find(b=>b.dataset.vote===vote);if(chosen){chosen.classList.remove('wk-confirmed');requestAnimationFrame(()=>chosen.classList.add('wk-confirmed'))}}result.textContent='已记录本次反馈，谢谢。'};
   for(const [vote,label] of choices){
    const b=el('button',label);b.type='button';b.dataset.vote=vote;b.setAttribute('aria-pressed','false');
    b.addEventListener('click',async()=>{
@@ -26,7 +26,7 @@
      const r=await fetch('/api/opportunities/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,version:p.editorial_version,session,vote}),credentials:'omit',cache:'no-store'});
      if(!r.ok)throw Error('feedback');
      const j=await r.json();if(!['recorded','already-recorded'].includes(j.state)||!choices.some(([v])=>v===j.vote))throw Error('receipt');
-     store(j.vote);done(j.vote);
+     store(j.vote);done(j.vote,true);
     }catch{for(const btn of buttons.children)btn.disabled=false;result.textContent='暂未提交成功，可以重试。'}
    });buttons.append(b);
   }

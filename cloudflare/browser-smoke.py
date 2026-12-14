@@ -1,5 +1,6 @@
 """Exercise actual Chromium form POST, cookie, API write, refresh and logout."""
 import re
+import json
 from playwright.sync_api import sync_playwright,expect
 BASE='http://127.0.0.1:18765'
 def capture(page,path):
@@ -271,14 +272,16 @@ def main():
         expect(a.locator('.nav .brand')).to_have_accessible_name('外快首页')
         expect(a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]')).to_be_visible()
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
-        expect(a.locator('.sf-duoyu-hero h1')).to_have_text(re.compile(r'用 AI，把创意\s*变成外快'))
-        assert a.locator('.sf-duoyu-hero').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(11, 9, 15)'
-        assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(212, 206, 221)'
+        expect(a.locator('.sd-rail')).to_be_hidden()
+        expect(a.locator('.wk-v8-feature-link')).to_have_attribute('href','/research')
+        expect(a.locator('.sf-duoyu-hero h1')).to_have_text(re.compile(r'让创意，\s*成为外快。'))
+        assert a.locator('.sf-duoyu-hero').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(255, 255, 255)'
+        assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(98, 98, 103)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate('(el) => getComputedStyle(el).filter') == 'none'
         expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=7')
         icon=a.request.get(BASE+'/waikuai-icon.svg')
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
-        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(138, 0, 255)'
+        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(29, 29, 31)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
@@ -310,7 +313,7 @@ def main():
         expect(a.locator('.intel-home-item')).to_have_count(6)
         expect(a.locator('.intel-home-item .sf-illustration svg')).to_have_count(6)
         expect(a.locator('.intel-home-item .sf-illustration[data-art]')).to_have_count(6)
-        assert a.locator('.intel-home-item .sf-illustration').first.evaluate("n=>getComputedStyle(n,'::after').display==='none' && getComputedStyle(n.querySelector('svg')).display!=='none'")
+        assert a.locator('.intel-home-item .sf-illustration').first.evaluate("n=>getComputedStyle(n).display==='none'")
         a.locator('[data-home-filter="explore"]').click()
         expect(a.locator('.intel-home-item:visible')).to_have_count(2)
         a.locator('[data-home-filter="reference"]').click()
@@ -323,10 +326,10 @@ def main():
         expect(a.locator('#insights-home')).to_be_hidden()
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
-        expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥'])
-        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide']
+        expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥', '实用工具', '我的收藏'])
+        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide','/tools','/favorites']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
-        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-hero.svg?v=7'")
+        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-v8-art.svg?v=8.1'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -339,10 +342,10 @@ def main():
                     return
                 a.wait_for_timeout(100)
             raise AssertionError(f'Hero image did not decode expected {suffix}: {state}')
-        expect_hero_source('/waikuai-hero.svg?v=7')
+        expect_hero_source('/waikuai-v8-art.svg?v=8.1')
         capture(a,'home-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
-        expect_hero_source('/waikuai-art-crop.webp?v=7.2', 240)
+        expect_hero_source('/waikuai-v8-art.svg?v=8.1', 760)
         capture(a,'home-desktop.png')
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.locator('.intel-home-item a').first.click()
@@ -462,6 +465,8 @@ def main():
         first.get_by_role('link',name='免费阅读完整指南').click()
         expect(a.locator('h1')).to_be_visible()
         expect(a.get_by_role('heading',name='完整实操指南')).to_be_visible()
+        expect(a.locator('link[href^="/v8-core.css"]')).to_have_count(1)
+        expect(a.locator('link[href^="/design-v1.css"],link[href^="/design-v4.css"],link[href^="/store.css"]')).to_have_count(0)
         assert a.locator('.sf-product-section').count() >= 4
         assert a.locator('.sf-product-limits tbody tr').count() >= 4
         expect(a.get_by_role('heading',name='可直接使用的行动表')).to_be_visible()
@@ -986,5 +991,34 @@ def main():
         card.get_by_role('button',name='停止新领取').click()
         expect(card).to_contain_text('已停止新领取')
         print('PASS operator browser creates, reviews, publishes and withdraws original material')
+        # V8 research UI fixture: intercept only this isolated browser, never create public records.
+        research=browser.new_page(viewport={'width':390,'height':844})
+        item={'id':'opp-ci-visual-reader','title':'验收用研究：从问题到可交付成果','summary':'仅用于本地浏览器布局及反馈测试，不代表真实副业机会。','editorial_version':1,'markdown':'## 实操过程\n\n第一步：核对需求。\n\n## 使用边界\n\n此内容仅为测试。','images':[]}
+        research.route('**/api/opportunities?offset=*',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[item],'next_offset':None})))
+        research.route('**/api/experience/public?id=opp-ci-visual-reader',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'experience':item})))
+        research.route('**/api/opportunities/feedback',lambda route:route.fulfill(status=503,content_type='application/json',body='{}'))
+        research.goto(BASE+'/research')
+        expect(research.locator('.wk-research-card')).to_have_count(1)
+        capture(research,'research-list-mobile.png')
+        research.locator('.wk-research-card').click()
+        expect(research.locator('#researchReader h1')).to_have_text(item['title'])
+        vote=research.locator('[data-vote=useful]')
+        vote.click()
+        expect(research.locator('.wk-research-feedback [role=status]')).to_contain_text('暂未提交成功')
+        expect(vote).to_have_attribute('aria-pressed','false')
+        expect(vote).to_be_enabled()
+        research.unroute('**/api/opportunities/feedback')
+        research.route('**/api/opportunities/feedback',lambda route:route.fulfill(status=200,content_type='application/json',body='{"state":"recorded","vote":"useful"}'))
+        vote.click()
+        expect(vote).to_have_attribute('aria-pressed','true')
+        expect(research.locator('.wk-research-feedback [role=status]')).to_contain_text('已记录')
+        for width,height,label in [(390,844,'mobile'),(1440,1080,'desktop')]:
+            research.set_viewport_size({'width':width,'height':height})
+            assert research.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            capture(research,'research-reader-'+label+'.png')
+        research.reload()
+        expect(vote).to_have_attribute('aria-pressed','true')
+        research.close()
+        print('PASS V8 research reader and feedback failure/retry/receipt with isolated mocked network')
         browser.close()
 if __name__=='__main__':main()

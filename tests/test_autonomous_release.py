@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from ops_agent.autonomous_release import run, verify_public
+from ops_agent.autonomous_release import run, verify_public, ReleaseHTTPError, post_with_retry
 
 class AutonomousReleaseTests(unittest.TestCase):
     def setUp(self):
@@ -52,3 +52,22 @@ class AutonomousReleaseTests(unittest.TestCase):
         result=run(self.root,"x"*40,self.request)
         self.assertEqual(result["records"][0]["state"],"existing-public-verified")
         self.assertFalse(any(path=="/api/review/experience/auto" for path,token in self.calls))
+
+    def test_transient_publish_retry_exact_payload(self):
+        calls=[];delays=[]
+        def request(path,token,raw):
+            calls.append((path,token,raw))
+            if len(calls)<3:raise ReleaseHTTPError(503,"jwks-transport-dns")
+            return {"state":"approved"}
+        self.assertEqual(post_with_retry(request,"x"*40,b"exact",delays.append)["state"],"approved")
+        self.assertEqual(calls,[("/api/review/experience/auto","x"*40,b"exact")]*3)
+        self.assertEqual(delays,[2,4])
+    def test_never_retry_policy_denial_or_expose_raw_error(self):
+        calls=[]
+        def request(*args):
+            calls.append(args)
+            raise ReleaseHTTPError(401,"not-an-allowed-diagnostic")
+        with self.assertRaises(ReleaseHTTPError) as c:
+            post_with_retry(request,"x"*40,b"exact",lambda _:self.fail("retried denied request"))
+        self.assertEqual(len(calls),1)
+        self.assertIsNone(c.exception.diagnostic)

@@ -28,6 +28,23 @@ def artifact_name(id, version):
     name = id[:-3] if id.endswith(".md") else id if id.startswith(("learn-", "material-", "opp-")) else "benefit-" + id
     return f"{name}-v{version}.json"
 
+class ReleaseHTTPError(RuntimeError):
+    """Only expose a bounded, allowlisted failure stage, never response secrets."""
+    def __init__(self,status,diagnostic=None):
+        super().__init__("HTTP "+str(status))
+        self.status=status
+        self.diagnostic=diagnostic if isinstance(diagnostic,str) and re.fullmatch(r"jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|size|http-[1-5][0-9]{2})",diagnostic) else None
+
+def post_with_retry(request,token,raw,sleep=time.sleep):
+    # Repeat the exact idempotent review only on transient service errors.
+    for attempt in range(3):
+        try:
+            return request("/api/review/experience/auto",token,raw)
+        except ReleaseHTTPError as exc:
+            if exc.status!=503 or attempt==2:
+                raise
+            sleep(2*(attempt+1))
+
 def http(path, token=None, body=None):
     from playwright.sync_api import sync_playwright
     if token and path != "/api/review/experience/auto":
@@ -43,7 +60,14 @@ def http(path, token=None, body=None):
                 headers["Content-Type"]="application/json"
             r=ctx.fetch(path,method="POST" if body is not None else "GET",data=body,headers=headers,max_redirects=0)
             if not r.ok:
-                raise RuntimeError("HTTP "+str(r.status))
+                diagnostic=None
+                if path=="/api/review/experience/auto" and r.status==503:
+                    try:
+                        data=r.body()
+                        if len(data)<=4096:diagnostic=json.loads(data).get("diagnostic")
+                    except (ValueError,TypeError,AttributeError):
+                        pass
+                raise ReleaseHTTPError(r.status,diagnostic)
             raw=r.body()
             if len(raw)>2*1024*1024:
                 raise ValueError("response-size")
@@ -101,13 +125,15 @@ def run(root,token,request=http):
                 rows.append({"id":id,"version":version,"state":"deferred-budget","published":False})
                 continue
             attempts+=1
-            receipt=request("/api/review/experience/auto",token,raw)
+            receipt=post_with_retry(request,token,raw)
             if receipt.get("state") not in ("approved","already-approved") or receipt.get("mode")!="ai-policy-review" or any(receipt.get(k)!=p[k] for k in ("id","version","digest")):
                 raise ValueError("receipt")
             ok=verify_public(d,request)
             rows.append({"id":id,"version":version,"state":"public-readback-verified" if ok else "approved-readback-unverified","published":ok,"score":receipt.get("score")})
         except Exception as exc:
-            rows.append({"file":path.name,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__})
+            row={"file":path.name,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__}
+            if isinstance(exc,ReleaseHTTPError) and exc.diagnostic:row["diagnostic"]=exc.diagnostic
+            rows.append(row)
     states={x["state"] for x in rows}
     return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","deferred-budget"} else "verified","records":rows}
 

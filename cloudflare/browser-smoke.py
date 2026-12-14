@@ -271,14 +271,16 @@ def main():
         expect(a.locator('.nav .brand')).to_have_accessible_name('外快首页')
         expect(a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]')).to_be_visible()
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
-        expect(a.locator('.sf-duoyu-hero h1')).to_have_text(re.compile(r'用 AI，把创意\s*变成外快'))
-        assert a.locator('.sf-duoyu-hero').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(11, 9, 15)'
-        assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(212, 206, 221)'
+        expect(a.locator('.sd-rail')).to_be_hidden()
+        expect(a.locator('.wk-v8-feature-link')).to_have_attribute('href','/research')
+        expect(a.locator('.sf-duoyu-hero h1')).to_have_text(re.compile(r'让创意，\s*成为外快。'))
+        assert a.locator('.sf-duoyu-hero').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(255, 255, 255)'
+        assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(98, 98, 103)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate('(el) => getComputedStyle(el).filter') == 'none'
         expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=7')
         icon=a.request.get(BASE+'/waikuai-icon.svg')
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
-        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(138, 0, 255)'
+        assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(29, 29, 31)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate("n=>n.complete && n.naturalWidth>0")
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
@@ -310,7 +312,7 @@ def main():
         expect(a.locator('.intel-home-item')).to_have_count(6)
         expect(a.locator('.intel-home-item .sf-illustration svg')).to_have_count(6)
         expect(a.locator('.intel-home-item .sf-illustration[data-art]')).to_have_count(6)
-        assert a.locator('.intel-home-item .sf-illustration').first.evaluate("n=>getComputedStyle(n,'::after').display==='none' && getComputedStyle(n.querySelector('svg')).display!=='none'")
+        assert a.locator('.intel-home-item .sf-illustration').first.evaluate("n=>getComputedStyle(n).display==='none'")
         a.locator('[data-home-filter="explore"]').click()
         expect(a.locator('.intel-home-item:visible')).to_have_count(2)
         a.locator('[data-home-filter="reference"]').click()
@@ -323,8 +325,8 @@ def main():
         expect(a.locator('#insights-home')).to_be_hidden()
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
-        expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥'])
-        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide']
+        expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥', '实用工具', '我的收藏'])
+        assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide','/tools','/favorites']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
         assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-hero.svg?v=7'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)

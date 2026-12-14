@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-14",
+  "state": "planned",
+  "published": false,
+  "prior_observations": [
+    "49922 六来源真实同步，副业库330篇、变更0；免费领新增未读回",
+    "12月13日独立归档缺失，不补造；先做可保存的小批量实操研究"
+  ],
+  "tasks": [
+    {
+      "id": "radar-readback",
+      "track": "benefit",
+      "goal": "核对固定免费领窗口回执及已授权推广边界",
+      "hypothesis": "同步成功不一定带来新增或真实拉新",
+      "sources": [
+        "https://aiwaik.cn/api/benefits/sync-status"
+      ],
+      "deliverable": "真实库存和增量核验记录",
+      "acceptance": "获取当前slot对应回执，区分未知指标",
+      "stop": "直接公网不可达时不重复抓取上游",
+      "delivery": "none"
+    },
+    {
+      "id": "picture-book",
+      "track": "material",
+      "goal": "研究原创动物角色三页绘本一致性，编写可复制试做与验收",
+      "hypothesis": "参考图与固定角色卡可减少返工；实际付费需求未验证",
+      "sources": [
+        "https://github.com/XiaomingX/ai-money-maker-handbook/blob/eeefd456453de1bedadeab2d1e08a9ec5dc4f9e4/README.md",
+        "https://openai.com/academy/image-generation/",
+        "https://developers.openai.com/api/docs/guides/image-generation",
+        "https://support.google.com/gemini/answer/14286560"
+      ],
+      "deliverable": "站内原创研究草稿及分镜提示词，不含第三方图片",
+      "acceptance": "有固定角色、三页文本与提示词、客观验收和限制；缺图实测则暂缓正式投递",
+      "stop": "无实际生成与商用权核验不计合格成品",
+      "delivery": "page"
+    },
+    {
+      "id": "catalog-review",
+      "track": "review",
+      "goal": "核对本轮固定slot和历史记录缺口",
+      "hypothesis": "已有同slot指令无需重写",
+      "sources": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49183612307/job/151302033649"
+      ],
+      "deliverable": "真实执行简报及研究候选前态",
+      "acceptance": "核对六目标与同slot幂等；不把手动触发算自动",
+      "stop": "公网不可读则明确阻塞",
+      "delivery": "none"
+    }
+  ]
+}

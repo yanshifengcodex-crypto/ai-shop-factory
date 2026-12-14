@@ -102,10 +102,12 @@
 .sf-public #learnReader .learn-md-toc,.sf-public .handbook-toc{background:var(--wk-canvas);border-color:var(--wk-line);border-radius:16px}
 .sf-public :is(.handbook-toc a,#learnReader .learn-md-toc a){color:var(--wk-accent)}
 /* Cross-document transition is opt-in, with unsupported browsers using normal navigation. */
+@view-transition{navigation:auto}
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
  ::view-transition-old(root){animation: wk-page-out 100ms ease-out both}
  ::view-transition-new(root){animation: wk-page-in 200ms cubic-bezier(.22,.8,.24,1) both}
  @keyframes wk-page-out{to{opacity:0}}
  @keyframes wk-page-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 }
+
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

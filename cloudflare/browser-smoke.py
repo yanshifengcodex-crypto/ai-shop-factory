@@ -1022,5 +1022,18 @@ def main():
         expect(vote).to_have_attribute('aria-pressed','true')
         research.close()
         print('PASS V8 research reader and feedback failure/retry/receipt with isolated mocked network')
+        # Isolated mock of the public catalog: no writes, no fake production article.
+        shelf=browser.new_page(viewport={'width':320,'height':740},reduced_motion='reduce')
+        shelf_item={'id':'opp-ci-shelf-test','title':'测试用原创研究','summary':'仅用于首页展示验收。','editorial_version':1}
+        shelf.route('**/api/opportunities?offset=0',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[shelf_item,{'id':'invalid','title':'不应显示'}],'next_offset':None})))
+        shelf.goto(BASE+'/')
+        expect(shelf.locator('#homeResearchCards .wk-home-research-card')).to_have_count(1)
+        expect(shelf.locator('#homeResearchCards a')).to_have_attribute('href','/research?id=opp-ci-shelf-test')
+        expect(shelf.locator('#homeResearchCards h3')).to_have_text(shelf_item['title'])
+        assert shelf.locator('.sf-home-quicklinks').evaluate('n=>n.scrollWidth<=n.clientWidth+1')
+        assert shelf.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        capture(shelf,'home-v84-research-shelf-mobile.png')
+        shelf.close()
+        print('PASS V8.4 published research shelf, ID filtering and compact 320px shortcuts with isolated mock')
         browser.close()
 if __name__=='__main__':main()

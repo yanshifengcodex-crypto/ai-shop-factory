@@ -55,11 +55,11 @@ try:
                 assert "/v8-core.css" in html and "/design-v8.css" in html, (host, path, "V8 stylesheet missing")
                 assert not re.search(r'href="/(?:design-v1|design-v4|store|insights)\.css(?:\?|")', html), (host, path, "legacy CSS")
             home = get(host, "/").decode("utf-8")
-            assert "/waikuai-v8-art.svg" in home and "让创意，" in home, (host, "V8 home")
+            assert "/waikuai-v8-art.svg" in home and "让创意，" in home and 'id="homeResearchCards"' in home, (host, "V8 home")
             assert b"--wk-paper" in get(host, "/v8-core.css"), (host, "V8 core")
             assert b"sf-duoyu-hero" in get(host, "/design-v8.css"), (host, "V8 discovery")
             assert b"<svg" in get(host, "/waikuai-v8-art.svg"), (host, "V8 art")
-            assert "/research.css?v=8.1" in get(host, "/research").decode("utf-8"), (host, "V8 research")
+            assert "/research.css?v=8.4" in get(host, "/research").decode("utf-8"), (host, "V8 research")
         report["checks"]["v8_public_html_and_assets_both_hosts"] = True
     # Both publicly reachable hosts must advertise one canonical origin.
     for host in (NEW, OLD):

@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m py_compile cloudflare/custom-domain-smoke.py cloudflare/live-guest-account-smoke.py cloudflare/live-release-smoke.py
+      - name: Read-only Markdown source inventory and deployed review workspace
+        if: always()
+        run: python cloudflare/live-experience-inventory.py
       - run: pip install playwright==1.51.0 && python -m playwright install chromium
       - name: Verify custom domain DNS, TLS and shared public content
         run: python cloudflare/custom-domain-smoke.py
@@ -38,9 +41,6 @@ jobs:
       - name: Verify deployed release and actual guest journey
         if: always()
         run: python cloudflare/live-release-smoke.py --availability-only
-      - name: Read-only Markdown source inventory and deployed review workspace
-        if: always()
-        run: python cloudflare/live-experience-inventory.py
       - name: Strict daily operating and publication acceptance
         if: always()
         run: python cloudflare/content_acceptance.py --report live-release-evidence/report.json

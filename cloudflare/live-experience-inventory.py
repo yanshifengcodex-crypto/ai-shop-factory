@@ -24,7 +24,20 @@ def source(kind,id):
     if data.get("kind")!=kind or data.get("source_id")!=id or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}",data.get("source_sha","")):
         raise ValueError("source fingerprint unavailable")
     # Only exact public identifiers and version metadata. No full content or private delivery.
-    return {k:data[k] for k in ("kind","source_id","source_sha","source_url","next_editorial_version")}
+    item={k:data[k] for k in ("kind","source_id","source_sha","source_url","next_editorial_version")}
+    # Read the exact public offer/kit record for grounded editorial work. Do not
+    # include customer data, private delivery credentials, or arbitrary fields.
+    record=data.get("source_record") or {}
+    if kind=="benefit":
+        allowed=("title","provider","summary","conditions","category","source","claim","promoted","expires")
+        item["source_record"]={k:record.get(k) for k in allowed}
+    elif kind=="material":
+        kit=record.get("kit") or {}
+        item["source_record"]={"material_id":record.get("material_id"),"version":record.get("version"),"kit":{k:kit.get(k) for k in ("title","summary","sections","rows","limitations")}}
+    # A public catalogue link still must not accidentally disclose query secrets.
+    if re.search(r"(?i)(?:[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=|-----BEGIN [A-Z ]*PRIVATE KEY-----)",json.dumps(item,ensure_ascii=False)):
+        raise ValueError("unsafe public source record")
+    return item
 
 report={"state":"incomplete","origin":ORIGIN,"sources":{},"errors":{},"published_readback":{}}
 try:
@@ -61,6 +74,7 @@ try:
                 try:
                     item=source(kind,id)
                     item["title"]=title
+                    if report["sources"][kind]:item.pop("source_record",None)
                     report["sources"][kind].append(item)
                 except Exception as e:
                     report["errors"][kind+":"+id]=type(e).__name__

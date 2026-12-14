@@ -1,3 +1,6 @@
+## 2026-12-14 · 学点啥首篇原创实操稿真实入库
+fafe088 新增 learn-first-order-start-v1.json：基于 AIPMAndy/one-person-ai-income-guide 原文 Git SHA 8591535ff5389aaf68e98196010793ff762149a5 与 CC BY 4.0 许可独立创作门店 FAQ 实操、提示词、验收表、工时成本、报价与失败分支，案例为虚构演练而非真实收益。生产直传 49202245530/job151362291316 北京时间11:00:25 返回 verified-private-drafts；learn-first-order-start v1 database_verified=true、published=false、request_sha256 be627d896b65a13368ba50e8626e9402f3e9d3fabbd09cb42b232aa04fe8649e、digest 21f97394fad953f37217592457764339105059ea66a912274e78eb4d9f13f42e；ch0448.md v3 精确重复收据正常。现有公共验收中源库存检查前移，并仅输出免费领/资料库各一份公开原始记录供深读、过滤凭据形态；不新增任务、不改变审核权限。尚待独立审批/四栏目公开展示；免费领与资料库未取得生产源快照前不猜测、不假报稿件。
+
 ## 2026-12-14 · 四栏目回归通过、运营审核中心
 c69694e 的 Cloudflare preview 49199871578、MVP 49199871585、China runtime 49199871603、生产直传 49199871522 均通过；job151354673452 精确读回 ch0448.md v3 已存草稿、duplicate=true、published=false。Public preview smoke 49199871573 仍未全绿，CONTENT BUSINESS GATE passed。92d3886 新增 /admin/experience（工作台入口）、四栏目及六种状态筛选、独立稿件详情/私有图文、真实依据及四项核验、批准/拒绝/撤回、公开 Markdown/图片SHA核对；UI批准不等于公网已验收。生产直传 49201336597/job151359381097 再次证实同稿真实收据，国内运行测试通过；最新Cloudflare UI待验。新增现有公网验收流程只读目录指纹检查，不新增任务，不自动审核。实际真实图文稿仍待独立审批，生产新管理页面尚待核验；直接网页工具未能访问站点，依赖真实CI日志。后续依据真实源ID与指纹加工其他三栏，不能猜测。
 

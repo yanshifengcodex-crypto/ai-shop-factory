@@ -266,3 +266,39 @@ export async function publicOpportunityList(db,params,json){
  const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed FROM sf_opportunity_sources s JOIN sf_experience_drafts d ON d.id=s.id AND d.source_version=s.source_sha JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.version=(SELECT MAX(n.version) FROM sf_experience_drafts n JOIN sf_experience_reviews nr ON nr.id=n.id AND nr.version=n.version AND nr.digest=n.digest AND nr.decision='approve' WHERE n.id=d.id AND n.source_version=s.source_sha) AND NOT EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) ORDER BY r.reviewed DESC,d.id LIMIT ? OFFSET ?",limit+1,offset).all()).results;
  return json({items:rows.slice(0,limit).map(r=>({id:r.id,reviewed:r.reviewed,...publicMarkdownDraft(JSON.parse(r.payload),false)})),next_offset:rows.length>limit?offset+limit:null});
 }
+
+
+// Voluntary article-version feedback; no account, IP, free text or cross-article ID.
+// Counts are unverified browser-session signals, NOT unique people or conversions.
+async function initOpportunityFeedback(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_opportunity_feedback(id TEXT NOT NULL,version INTEGER NOT NULL,session_sha TEXT NOT NULL,day INTEGER NOT NULL,vote TEXT NOT NULL CHECK(vote IN ('useful','too-general','not-for-me')),PRIMARY KEY(id,version,session_sha))").run();
+ await db.prepare("CREATE INDEX IF NOT EXISTS sf_opportunity_feedback_day ON sf_opportunity_feedback(day,id,version)").run();
+}
+export async function recordOpportunityFeedback(db,d,json,now=Date.now()){
+ if(!d||Object.keys(d).length!==4||!opportunityID(d.id)||!Number.isSafeInteger(d.version)||d.version<1||d.version>1000||typeof d.session!=='string'||!/^[a-f0-9]{32}$/.test(d.session)||!['useful','too-general','not-for-me'].includes(d.vote))return json({error:'invalid-feedback'},400);
+ await initExperience(db);await initSourceTables(db);await initOpportunityFeedback(db);
+ const day=Math.floor(now/86400000),sessionSHA=await hash('SHA-256',d.id+'|'+d.version+'|'+d.session);
+ // The public source/version predicate is part of the write, not just a prior check.
+ const visible="EXISTS(SELECT 1 FROM ("+extraApproved+") a WHERE json_extract(a.experience,'$.editorial_version')=?)";
+ const prior=await q(db,"SELECT vote FROM sf_opportunity_feedback WHERE id=? AND version=? AND session_sha=? AND "+visible,d.id,d.version,sessionSHA,d.id,d.version).first();
+ if(prior)return json({state:'already-recorded',vote:prior.vote});
+ const batch=await db.batch([
+ q(db,"DELETE FROM sf_opportunity_feedback WHERE day<?",day-29),
+ q(db,"INSERT INTO sf_opportunity_feedback SELECT ?,?,?,?,? WHERE "+visible+" AND (SELECT COUNT(*) FROM sf_opportunity_feedback WHERE day=? AND id=?)<500 AND (SELECT COUNT(*) FROM sf_opportunity_feedback WHERE day=?)<5000 ON CONFLICT DO NOTHING",d.id,d.version,sessionSHA,day,d.vote,d.id,d.version,day,d.id,day)
+ ]);
+ if(batch[1]?.meta?.changes===1)return json({state:'recorded',vote:d.vote},201);
+ const current=await q(db,"SELECT 1 AS ok WHERE "+visible,d.id,d.version).first();
+ if(!current?.ok)return json({error:'article-not-public'},404);
+ const duplicate=await q(db,"SELECT vote FROM sf_opportunity_feedback WHERE id=? AND version=? AND session_sha=?",d.id,d.version,sessionSHA).first();
+ return duplicate?json({state:'already-recorded',vote:duplicate.vote}):json({error:'feedback-capacity'},429);
+}
+export async function opportunityFeedbackSummary(db,id,json,now=Date.now()){
+ if(!opportunityID(id))return json({error:'invalid-source'},400);
+ await initExperience(db);await initOpportunityFeedback(db);
+ const r=await extraPublicRow(db,id);
+ if(!r?.experience)return json({error:'article-not-public'},404);
+ const version=JSON.parse(r.experience).editorial_version,day=Math.floor(now/86400000);
+ const row=await q(db,"SELECT COUNT(*) AS responses,COALESCE(SUM(vote='useful'),0) AS useful,COALESCE(SUM(vote='too-general'),0) AS too_general,COALESCE(SUM(vote='not-for-me'),0) AS not_for_me FROM sf_opportunity_feedback WHERE id=? AND version=? AND day BETWEEN ? AND ?",id,version,day-29,day).first();
+ const ready=row.responses>=10;
+ return json({id,version,window_days:30,state:ready?'sample-available':'insufficient-sample',responses:row.responses,counts:ready?{useful:row.useful,too_general:row.too_general,not_for_me:row.not_for_me}:null,scope:'voluntary-unverified-browser-responses',unique_people:null,reading_completion:null,downloads:null});
+}

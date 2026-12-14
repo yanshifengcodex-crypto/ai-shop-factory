@@ -14,7 +14,20 @@ async function keys(fetcher,now,refresh=false){
  if(!refresh&&cached&&cached.fetcher===fetcher&&cached.until>now)return cached.keys;
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),8000);
- let r;try{r=await fetcher(ISSUER+'/.well-known/jwks',{redirect:'error',signal:controller.signal,headers:{Accept:'application/json'}})}catch(e){const msg=String(e?.message||'');const kind=/dns|resolve/i.test(msg)?'dns':/tls|ssl|certificate/i.test(msg)?'tls':/subrequest|limit/i.test(msg)?'limit':/redirect/i.test(msg)?'redirect':/network connection lost|connection reset/i.test(msg)?'connection':/fetch|network/i.test(msg)?'fetch':'other';throw Error(e?.name==='AbortError'?'jwks-timeout':'jwks-transport-'+kind)}finally{clearTimeout(timer)}
+ let r;try{
+  // Only follow one canonical trailing-slash redirect on the fixed HTTPS issuer.
+  // Never trust a token-supplied URL, a different path, host, query, or scheme.
+  const endpoint=ISSUER+'/.well-known/jwks';
+  const options={redirect:'manual',signal:controller.signal,headers:{Accept:'application/json'}};
+  r=await fetcher(endpoint,options);
+  if([301,302,307,308].includes(r.status)){
+   const location=r.headers.get('Location');
+   let target;try{target=location?new URL(location,endpoint).href:''}catch{target=''}
+   if(target!==endpoint+'/')throw Error('redirect-disallowed');
+   r=await fetcher(target,options);
+   if(r.status>=300&&r.status<400)throw Error('redirect-loop');
+  }
+ }catch(e){const msg=String(e?.message||'');const kind=/dns|resolve/i.test(msg)?'dns':/tls|ssl|certificate/i.test(msg)?'tls':/subrequest|limit/i.test(msg)?'limit':/redirect/i.test(msg)?'redirect':/network connection lost|connection reset/i.test(msg)?'connection':/fetch|network/i.test(msg)?'fetch':'other';throw Error(e?.name==='AbortError'?'jwks-timeout':'jwks-transport-'+kind)}finally{clearTimeout(timer)}
  if(!r.ok)throw Error('jwks-http-'+r.status);
  if(Number(r.headers.get('Content-Length')||0)>65536)throw Error('jwks-size');
  const body=await r.text();if(body.length>65536)throw Error('issuer response too large');

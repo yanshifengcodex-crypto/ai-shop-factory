@@ -1,7 +1,7 @@
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
-import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus,attachBenefitExperience,attachExtraExperience,publicExtraExperience,experienceAdminInventory,experienceAdminDetail,autoPublishExperience,registerOpportunitySource,publicOpportunityList} from './experience-enrichment.mjs';
+import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus,attachBenefitExperience,attachExtraExperience,publicExtraExperience,experienceAdminInventory,experienceAdminDetail,autoPublishExperience,registerOpportunitySource,publicOpportunityList,recordOpportunityFeedback,opportunityFeedbackSummary} from './experience-enrichment.mjs';
 import {experienceSchema,uploadExperienceImage,experienceImageResponse} from './experience-presentation.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus} from './freebie-radar.mjs';
 import {collectionStatus,pullCollectionRequest} from './chatgpt-collection.mjs';
@@ -124,7 +124,7 @@ export default {async fetch(req,env,ctx){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v7-waikuai-art-r3',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:7,opportunity_research_revision:1,experience_admin_revision:1,autonomous_publication_revision:2,autonomous_publication_oidc_enabled:env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1',autonomous_publication_enabled:env.SHOP_AUTONOMOUS_PUBLISH==='1'&&(env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1'||!!env.SHOP_INDEPENDENT_REVIEW_TOKEN&&env.SHOP_INDEPENDENT_REVIEW_TOKEN!==env.SHOP_RESEARCH_TOKEN&&independentReviewReady(env)),awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v7-waikuai-art-r3',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:7,opportunity_research_revision:1,opportunity_feedback_revision:1,experience_admin_revision:1,autonomous_publication_revision:2,autonomous_publication_oidc_enabled:env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1',autonomous_publication_enabled:env.SHOP_AUTONOMOUS_PUBLISH==='1'&&(env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1'||!!env.SHOP_INDEPENDENT_REVIEW_TOKEN&&env.SHOP_INDEPENDENT_REVIEW_TOKEN!==env.SHOP_RESEARCH_TOKEN&&independentReviewReady(env)),awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -168,6 +168,18 @@ export default {async fetch(req,env,ctx){
    }catch{return json({error:'学习资源读取失败'},503)}
   }
   if((req.method==='GET'||req.method==='HEAD')&&['/awesome.js','/awesome.css','/learn.js','/learn.css','/learn-lessons-v1.json'].includes(path))return asset(req,env,path);
+  if(path==='/api/opportunities/feedback'){
+   if(!env.DB)return json({error:'反馈暂不可用'},503);
+   try{
+    if(req.method==='GET')return await opportunityFeedbackSummary(env.DB,u.searchParams.get('id'),json);
+    if(req.method==='POST'){
+     if(!sameOrigin(req))return json({error:'请求来源无效'},403);
+     if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||''))return json({error:'JSON required'},400);
+     return await recordOpportunityFeedback(env.DB,JSON.parse(await readResearchRaw(req,1024)),json);
+    }
+    return json({error:'不支持此操作'},405);
+   }catch{return json({error:'反馈暂不可用'},400)}
+  }
   if(req.method==='GET'&&path==='/api/opportunities'){if(!env.DB)return json({error:'研究目录暂不可用'},503);try{return await publicOpportunityList(env.DB,u.searchParams,json)}catch{return json({error:'研究目录暂不可用'},503)}}
   if(req.method==='GET'&&['/research','/research.js','/research.css'].includes(path))return asset(req,env,path==='/research'?'/research.html':path);
   if(req.method==='GET'&&path==='/api/experience/schema')return json(experienceSchema);

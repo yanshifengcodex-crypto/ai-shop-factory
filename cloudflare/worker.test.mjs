@@ -1572,6 +1572,12 @@ test('OIDC draft-only identity verifies signature and exact immutable repository
  assert.equal(await autonomousPublicationOIDC(reviewReq(await sign({aud:PUBLICATION_AUDIENCE})),fake,now),false);
  assert.equal(await autonomousPublicationOIDC(reviewReq(await sign({...pubClaims,ref:'refs/heads/other'})),fake,now),false);
  const stages=[];assert.equal(await contentOIDC(req(good),async()=>{throw Error('network')},now,x=>stages.push(x)),false);assert.deepEqual(stages,['jwks-transport-fetch']);
+ let requests=[];const slash=async(u,o)=>{requests.push(u);assert.equal(o.redirect,'manual');return requests.length===1?new Response(null,{status:302,headers:{Location:'/.well-known/jwks/'}}):Response.json({keys:[jwk]})};
+ assert.equal(await contentOIDC(req(good),slash,now),true);assert.deepEqual(requests,['https://token.actions.githubusercontent.com/.well-known/jwks','https://token.actions.githubusercontent.com/.well-known/jwks/']);
+ for(const location of ['https://other.example/.well-known/jwks','http://token.actions.githubusercontent.com/.well-known/jwks/','/.well-known/jwks/?x=1','/different']){
+  let calls=0;assert.equal(await contentOIDC(req(good),async()=>{calls++;return new Response(null,{status:302,headers:{Location:location}})},now),false);assert.equal(calls,1);
+ }
+ let loops=0;assert.equal(await contentOIDC(req(good),async()=>{loops++;return new Response(null,{status:302,headers:{Location:'/.well-known/jwks/'}})},now),false);assert.equal(loops,2);
  let reads=0;const rotating=async()=>Response.json({keys:++reads===1?[]:[{...jwk,x5c:['ignored-metadata']}]});assert.equal(await contentOIDC(req(good),rotating,now),true);assert.equal(reads,2);
  for(const patch of [{aud:'wrong'},{repository_id:'1'},{repository_owner_id:'2'},{ref:'refs/heads/other'},{workflow_ref:'wrong'},{event_name:'pull_request'},{runner_environment:'self-hosted'},{exp:now},{iat:now+500}])assert.equal(await contentOIDC(req(await sign(patch)),fake,now),false);
  assert.equal(await contentOIDC(req(await sign({}, {alg:'none'})),fake,now),false);
@@ -2376,5 +2382,31 @@ test('Independent opportunity source is immutable and private until approved; pu
   assert.equal((await send('/api/review/experience',p,review)).status,200);
   assert.equal((await read()).markdown,draft.markdown);assert.equal((await list())[0].id,id);assert.equal((await list())[0].markdown,undefined);
   assert.equal((await send('/api/review/experience',{...p,decision:'revoke'},review)).status,200);assert.equal(await read(),null);assert.deepEqual(await list(),[]);
+ }finally{DB.close()}
+});
+
+test('Opportunity feedback is voluntary, anonymous, version-bound, idempotent and sample-gated',async()=>{
+ const DB=openDB(':memory:'),research='test-opportunity-feedback-research-123456789',review='test-opportunity-feedback-review-1234567890',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1'};
+ const id='opp-feedback-example',primary='https://www.w3.org/TR/webvtt/',record={schema_version:1,id,title:'Synthetic feedback research',primary_url:primary,discovered_day:new Date().toISOString().slice(0,10),evidence_urls:[primary,'https://ffmpeg.org/ffmpeg.html'],research_summary:'Synthetic feedback lifecycle fixture, not real user behavior.'};
+ const send=(path,d,token,origin=url)=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json',Origin:origin}),...(token?{Authorization:'Bearer '+token}:{})},...(d===undefined?{}:{body:JSON.stringify(d)})}),env);
+ const path='/api/opportunities/feedback',v={id,version:1,session:'a'.repeat(32),vote:'useful'};
+ try{
+  const r=await(await send('/api/research/opportunity-source',record,research)).json();assert.equal(r.state,'stored-private-source');
+  const d={schema_version:3,kind:'opportunity',source_id:id,source_sha:r.source_sha,source_url:primary,editorial_version:1,title:'Synthetic feedback article',markdown:'## Example\n\nAn isolated test for feedback.'};
+  const saved=await(await send('/api/research/experience',d,research)).json();assert.equal(saved.state,'stored-draft');
+  assert.equal((await send(path,v)).status,404);assert.equal((await send(path+'?id='+id)).status,404);
+  const approval={id,version:1,digest:saved.digest,decision:'approve',note:'Synthetic feedback fixture review',checks:{source:true,claims:true,rights:true,quality:true}};
+  assert.equal((await send('/api/review/experience',approval,review)).status,200);
+  assert.equal((await send(path,v,undefined,'https://evil.example')).status,403);
+  assert.equal((await send(path,{...v,version:2})).status,404);
+  assert.equal((await send(path,{...v,comment:'personal text'})).status,400);
+  assert.equal((await send(path,v)).status,201);
+  assert.deepEqual(await(await send(path,{...v,vote:'not-for-me'})).json(),{state:'already-recorded',vote:'useful'});
+  let summary=await(await send(path+'?id='+id)).json();assert.equal(summary.responses,1);assert.equal(summary.counts,null);assert.equal(summary.unique_people,null);
+  for(let i=1;i<=9;i++)assert.equal((await send(path,{...v,session:i.toString(16).padStart(32,'0'),vote:i<=5?'useful':i<=7?'too-general':'not-for-me'})).status,201);
+  summary=await(await send(path+'?id='+id)).json();assert.equal(summary.responses,10);assert.equal(summary.state,'sample-available');assert.deepEqual(summary.counts,{useful:6,too_general:2,not_for_me:2});assert.equal(summary.reading_completion,null);
+  const stored=await DB.prepare("SELECT session_sha FROM sf_opportunity_feedback").all();assert.equal(stored.results.length,10);assert.ok(stored.results.every(x=>x.session_sha.length===64&&!x.session_sha.includes(v.session)));
+  assert.equal((await send('/api/review/experience',{...approval,decision:'revoke'},review)).status,200);
+  assert.equal((await send(path,v)).status,404);assert.equal((await send(path+'?id='+id)).status,404);
  }finally{DB.close()}
 });

@@ -438,6 +438,7 @@ def main():
 
         capture(a,'home-account-guest-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
+        assert a.locator('#guest').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length===2")
         capture(a,'home-account-guest-desktop.png')
         a.set_viewport_size({'width':390,'height':844})
         # Existing published fixture from smoke.mjs: a guest must authenticate before claiming.
@@ -955,6 +956,7 @@ def main():
         a.set_viewport_size({'width':1440,'height':1080})
         capture(a,'home-account-member-desktop.png')
         a.set_viewport_size({'width':390,'height':844})
+        assert a.locator('.sf-member-links').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length===2")
         capture(a,'home-account-member-mobile.png')
         # Delete only the temporary test account created in this browser run.
         a.locator('.danger summary').click()

@@ -23,11 +23,11 @@ try:
         report["transport_revision"]=h.get("publication_transport_revision")
         report["feedback_revision"]=h.get("opportunity_feedback_revision")
         page_data=get("/api/experience/public?id="+ID).json()["experience"]
-        assert page_data and page_data["source_id"]==ID
+        assert page_data and page_data["schema_version"]==3
         v=page_data["editorial_version"]
         assert type(v) is int and 1<=v<=1000
         archive=json.loads((ROOT/f"{ID}-v{v}.json").read_text(encoding="utf-8"))
-        assert all(page_data[k]==archive[k] for k in ("title","editorial_version","markdown"))
+        assert archive["source_id"]==ID and all(page_data[k]==archive[k] for k in ("title","editorial_version","markdown"))
         expected={x["asset_sha"] for x in archive.get("images",[])}
         assert expected=={x["asset_sha"] for x in page_data.get("images",[])}
         for sha in expected:

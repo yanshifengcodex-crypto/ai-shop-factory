@@ -1,3 +1,6 @@
+# 最新接入：免费领 Markdown（runtime revision>=5）
+kind=benefit 已实现代码，源ID必须来自真实公开目录，读取 /api/experience/source?kind=benefit&id=真实ID 获当前source_sha/URL/version，使用相同Markdown协议，归档 benefit-<uuid>-vN.json。不能猜ID、虚构权益、更改官方领取链接或代领，核验官方条款后写正文；部署未验证时只记录真实来源与草稿。保持唯一现有任务。
+
 # 最新用户决策：2026-12-14 Markdown-first（覆盖下文强制结构化字段/块协议）
 ChatGPT 自由分析并输出 Markdown，不强制章节、九种 JSON 组件或表格字段。仅以 source_id、source_sha、source_url、editorial_version、kind、title、markdown、schema_version:3 作为投稿元数据；summary/tags/cover/images 可选。真实图片上传后以 ![说明](asset:<sha256>) 引用，普通外链用 Markdown。读 /api/experience/schema 确认生产 revision>=4；旧版兼容。分析/核验质量要求保持，但不是形式模板。其他栏目适配待完成，不能假报生产接通。
 

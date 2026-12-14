@@ -1,3 +1,6 @@
+# 最新增量：免费领已接入代码（runtime revision 5）
+Markdown schema_version=3 不变，kind=handbook 或 benefit。GET /api/experience/source?kind=benefit&id=<真实目录UUID> 返回当前原始权益记录、source_sha(SHA256)、source_url、next_editorial_version。AI直接在正文写真实核验及外链，不要求固定章节；不能改写现有领取链接。源条款、领取地址、有效期等任一变化后旧加工自动隐藏。归档 benefit-<uuid>-vN.json，既有 relay 自动上传。图片、审核、收据、撤销使用相同接口；卡片只读取摘要封面，详情读取Markdown；已收藏账号视图暂保留原展示。生产尚未部署验收。
+
 # 最新用户决策（2026-12-14）：Markdown-first V3
 旧 V2 块协议仅兼容，不再作为新稿要求。新稿最小 JSON：schema_version:3、kind、source_id、source_sha、source_url、editorial_version、title、markdown。正文自由编写，不要求固定标题、字段或分析模板。可选 summary/tags/cover/images，图片以 ![说明](asset:<sha256>) 引用；images 为旧图片权利/来源/说明记录，先上传真实字节。普通 HTTPS 外链直接写 Markdown，禁止原始 HTML 执行和远程图片热链。现有研究写入、精确收据、独立审核及公开读回不变。GET /api/experience/schema 为当前机器规范，health experience_content_revision>=4；只接入副业库，其他栏目的相同协议适配待开发。示例 docs/ops-agent/experience-drafts/ch0448-v3.json。
 

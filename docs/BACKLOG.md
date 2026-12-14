@@ -1,3 +1,6 @@
+## 2026-12-14 · Markdown 统一协议接入免费领
+786f664 Cloudflare本地预览/MVP/China通过，生产直传49196667491仍报experience-deployment-not-ready。d91c82f 保持schema_version=3，runtime revision=5；免费领使用现有source ID/官方记录快照SHA256，复用私有草稿、审核、收据、媒体及共用Markdown渲染器，条件/链接/权益/有效期变化自动隐藏旧稿，不改变官方领取按钮。新增合成回归、归档relay命名benefit-<uuid>-vN.json。当前完成两栏目代码，真实图文生产直传、独立审核、公网读回和Learn/资料库适配待验。Cloudflare插件搜索未找到直接部署能力；需现有生产Git集成部署真实版本，不把CI冒充部署。
+
 ## 2026-12-14 · 用户确认 Markdown-first 协议
 用户明确不要复杂内容块协议，改为自由 Markdown 正文 + 必要来源/版本/标题字段，摘要标签封面可选，图片仅保留上传SHA及授权说明。V1/V2兼容，不新增调度；第一份 ch0448-v3.json 已归档，旧版不覆盖。后端 V3 校验、持久化、审核、公开读回及副业库 Markdown 渲染已提交，其他栏目接入待完成。上一版 Cloudflare preview 是本地 wrangler 测试而非生产 deploy；04a23cb 直传 49195674642 失败 experience-deployment-not-ready。须确认实际 Cloudflare 部署 health revision>=4，不把绿CI当部署。V3真实入库、图片校验、浏览器验收均待证据。
 

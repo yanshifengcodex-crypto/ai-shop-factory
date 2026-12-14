@@ -339,3 +339,12 @@
 .sf-public #learnLibrary .learn-card .learn-output{padding:10px;border-radius:8px;overflow-wrap:anywhere}
 .sf-public #handbookResults>.handbook-empty,.sf-public #learnResults>.awesome-empty{grid-column:1/-1}
 @media(max-width:720px){.sf-public #handbookResults,.sf-public #learnResults,.sf-public #benefitPublic:not(.sd-benefit-reading) #benefitList{grid-template-columns:minmax(0,1fr);gap:12px}.sf-public #handbookDirectory .handbook-card,.sf-public #learnLibrary .learn-card,.sf-public #benefitPublic .benefit-feed-card{padding:14px}}
+
+/* Experience P0.2: verified editorial layer, visibly separate from source quotations. */
+.sf-public .wk-curated-title{color:#50318b;font-weight:700;margin:0;font-size:15px;line-height:1.5}
+.sf-public .wk-curated-cost{color:var(--sd-muted);font-size:13px;margin:0;overflow-wrap:anywhere}
+.sf-public .wk-curated-detail{background:#faf7ff;border:1px solid #e4d7f7;padding:clamp(14px,3vw,24px);border-radius:14px;margin:18px 0;overflow-wrap:anywhere;color:var(--sd-ink)}
+.sf-public .wk-curated-detail>small{color:#6400c4;font-weight:600}
+.sf-public .wk-curated-detail h2{font-size:clamp(20px,3vw,26px);margin:12px 0}
+.sf-public .wk-curated-detail h3{font-size:16px;margin:16px 0 6px}
+.sf-public .wk-curated-detail p,.sf-public .wk-curated-detail li{line-height:1.8;font-size:15px}

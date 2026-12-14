@@ -1,0 +1,70 @@
+// Handbook-only first vertical slice. Original catalog stays authoritative.
+const q=(db,s,...a)=>db.prepare(s).bind(...a);
+const enc=new TextEncoder();
+const hash=async (alg,text)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,enc.encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
+const idOK=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
+const textOK=(s,min=1,max=1000)=>typeof s==='string'&&s.trim().length>=min&&s.length<=max;
+const listOK=(a,min,max,cap=1000)=>Array.isArray(a)&&a.length>=min&&a.length<=max&&a.every(x=>textOK(x,3,cap));
+const sensitive=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i;
+export async function initExperience(db){
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_drafts(id TEXT NOT NULL,version INTEGER NOT NULL,source_version TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_reviews(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,decision TEXT NOT NULL,note TEXT NOT NULL,reviewed INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_revocations(id TEXT NOT NULL,version INTEGER NOT NULL,note TEXT NOT NULL,revoked INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
+}
+// Both archived SHA-256 and Git blob SHA-1 are checked against the actual stored body.
+async function source(db,id){
+ return q(db,"SELECT i.name,i.url,i.read_sha,b.markdown FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha",id).first();
+}
+const currentGuard="EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha AND i.read_sha=?)";
+const canonicalSource=(id)=>'https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
+function normalize(d){
+ if(!d||d.kind!=='handbook'||!idOK(d.source_id)||!(/^[a-f0-9]{40}$/.test(d.source_sha||''))||d.source_url!==canonicalSource(d.source_id)||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
+ const p=d.editorial_proposal;
+ if(!p||!['audience','problem','deliverable','verification','stop_condition','cost','monetization'].every(k=>textOK(p[k],5,1000))||!listOK(p.steps,3,10,600)||!listOK(d.unknowns,1,10,600)||!Array.isArray(d.source_facts)||d.source_facts.length<1||d.source_facts.length>8||!d.source_facts.every(f=>textOK(f?.claim,5,600)&&textOK(f?.evidence,5,600)))throw Error('missing-evidence-or-action');
+ const out={kind:'handbook',source_id:d.source_id,source_sha:d.source_sha,source_url:d.source_url,editorial_version:d.editorial_version,title:d.title,source_facts:d.source_facts.map(f=>({claim:f.claim,evidence:f.evidence})),editorial_proposal:{audience:p.audience,problem:p.problem,deliverable:p.deliverable,steps:p.steps,verification:p.verification,stop_condition:p.stop_condition,cost:p.cost,monetization:p.monetization},unknowns:d.unknowns};
+ if(sensitive.test(JSON.stringify(out)))throw Error('sensitive-content');
+ return out;
+}
+export async function submitExperience(db,d,json,now=Date.now()){
+ let v;try{v=normalize(d)}catch{return json({error:'invalid-experience-draft'},400)}
+ await initExperience(db);
+ const row=await source(db,v.source_id);
+ if(!row)return json({error:'source-not-current'},409);
+ const git=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
+ const archive='archive:'+await hash('SHA-256',row.markdown);
+ if(git!==v.source_sha||![git,archive].includes(row.read_sha)||row.url!==v.source_url)return json({error:'source-version-mismatch'},409);
+ const payload=JSON.stringify(v),digest=await hash('SHA-256',payload);
+ const prior=await q(db,'SELECT digest FROM sf_experience_drafts WHERE id=? AND version=?',v.source_id,v.editorial_version).first();
+ if(prior)return prior.digest===digest?json({state:'stored-draft',duplicate:true,id:v.source_id,version:v.editorial_version,digest,published:false}):json({error:'version-already-used'},409);
+ const r=await q(db,"INSERT INTO sf_experience_drafts SELECT ?,?,?,?,?,? WHERE "+currentGuard+" AND (SELECT COUNT(*) FROM sf_experience_drafts)<10000 AND COALESCE((SELECT MAX(version) FROM sf_experience_drafts WHERE id=?),0)<? ON CONFLICT DO NOTHING",v.source_id,v.editorial_version,row.read_sha,digest,payload,Math.floor(now/1000),v.source_id,row.read_sha,v.source_id,v.editorial_version).run();
+ return r.meta.changes===1?json({state:'stored-draft',id:v.source_id,version:v.editorial_version,digest,published:false}):json({error:'stale-or-capacity'},409);
+}
+export async function experienceReviewQueue(db,json){
+ await initExperience(db);
+ const rows=(await db.prepare("SELECT d.id,d.version,d.digest,d.payload,d.created FROM sf_experience_drafts d JOIN sf_handbook_index i ON i.name=d.id AND i.read_sha=d.source_version AND i.sha=i.read_sha AND i.active=1 JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha LEFT JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version WHERE r.id IS NULL ORDER BY d.created,d.id,d.version LIMIT 30").all()).results;
+ return json({items:rows.map(x=>({...x,payload:JSON.parse(x.payload)})),limit:30});
+}
+export async function decideExperience(db,d,json,now=Date.now()){
+ if(!idOK(d?.id)||!Number.isSafeInteger(d.version)||d.version<1||!(/^[a-f0-9]{64}$/.test(d.digest||''))||!['approve','reject','revoke'].includes(d.decision)||!textOK(d.note,10,1000)||sensitive.test(d.note))return json({error:'invalid-review'},400);
+ if(d.decision==='approve'&&(!d.checks||!['source','claims','rights','quality'].every(k=>d.checks[k]===true)))return json({error:'review-checks-required'},400);
+ await initExperience(db);
+ const row=await q(db,'SELECT source_version,digest FROM sf_experience_drafts WHERE id=? AND version=?',d.id,d.version).first();
+ if(!row||row.digest!==d.digest)return json({error:'draft-or-digest-mismatch'},409);
+ const t=Math.floor(now/1000);
+ if(d.decision==='revoke'){
+  const result=await q(db,"INSERT INTO sf_experience_revocations SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version=? AND decision='approve') ON CONFLICT DO NOTHING",d.id,d.version,d.note,t,d.id,d.version).run();
+  return result.meta.changes?json({state:'revoked',published:false}):json({error:'not-approved-or-already-revoked'},409);
+ }
+ const guard=d.decision==='approve'?' WHERE '+currentGuard+' AND NOT EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version>? AND decision=\'approve\')':'';
+ const args=d.decision==='approve'?[d.id,row.source_version,d.id,d.version]:[];
+ const result=await q(db,'INSERT INTO sf_experience_reviews SELECT ?,?,?,?,?,?'+guard+' ON CONFLICT DO NOTHING',d.id,d.version,d.digest,d.decision,d.note,t,...args).run();
+ return result.meta.changes?json({state:d.decision==='approve'?'approved':'rejected',approved:d.decision==='approve',public_readback_required:d.decision==='approve'}):json({error:'stale-or-already-reviewed'},409);
+}
+// Only most recent approved version for exact current source; revocation never
+// silently resurrects an earlier version. No draft/review notes are public.
+export const experienceColumn="(SELECT CASE WHEN EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) THEN NULL ELSE d.payload END FROM sf_experience_drafts d JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.id=i.name AND d.source_version=i.read_sha AND i.read_sha=i.sha AND b.sha=i.read_sha ORDER BY d.version DESC LIMIT 1) AS experience";
+export function withExperience(row,detail=false){
+ const {experience,...rest}=row;
+ if(!experience)return rest;
+ try{const d=JSON.parse(experience),p=d.editorial_proposal;return {...rest,experience:detail?d:{title:d.title,editorial_version:d.editorial_version,audience:p.audience,deliverable:p.deliverable,cost:p.cost}}}catch{return rest}
+}

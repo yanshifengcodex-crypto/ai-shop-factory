@@ -2166,3 +2166,32 @@ test('Learn expansion registers nine distinct reviewed Chinese articles and elev
 
 import {canonicalOrigin,pageMetadata} from './site-domain.mjs';
 test('production canonical links preserve content IDs and exclude private routes and tracking',()=>{for(const host of ['aiwaik.cn','ai-shop-factory.yanshifengcodex.workers.dev']){const url='https://'+host;assert.equal(canonicalOrigin(new Request(url)),'https://aiwaik.cn');assert.match(pageMetadata(new Request(url+'/benefits?item=abc-123&ref=private')),/href="https:\/\/aiwaik.cn\/benefits\?item=abc-123"/);assert.doesNotMatch(pageMetadata(new Request(url+'/benefits?item=abc-123&ref=private')),/private/);assert.match(pageMetadata(new Request(url+'/insights?article=edition-abc-123&ref=private')), /href="https:\/\/aiwaik.cn\/insights\?article=edition-abc-123"/);assert.match(pageMetadata(new Request(url+'/source-links?article=ch0448.md&ref=tracking')), /href="https:\/\/aiwaik.cn\/source-links\?article=ch0448\.md"/);assert.doesNotMatch(pageMetadata(new Request(url+'/source-links?article=..%2Fsecret')), /secret/);assert.match(pageMetadata(new Request(url+'/account')),/noindex/);assert.equal(pageMetadata(new Request(url+'/admin')),'')}assert.equal(canonicalOrigin(new Request('http://localhost:18765/')),'http://localhost:18765')});
+
+test('Handbook enrichment is private until separate review, source-bound, immutable and revocable',async()=>{
+ const DB=openDB(':memory:'),research='test-research-token-experience-1234567890',review='test-review-token-experience-123456789012',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1',SHOP_HANDBOOK:'1'};
+ const id='ch0448.md',md='# Synthetic test source\n\nOnly a synthetic regression fixture.',sha=async(alg,s)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join(''),git=await sha('SHA-1','blob '+new TextEncoder().encode(md).length+'\0'+md),version='archive:'+await sha('SHA-256',md),source='https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
+ const post=(path,d,token)=>worker.fetch(new Request(url+path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(d)}),env);
+ const get=async(query='id='+id)=>(await worker.fetch(new Request(url+'/api/handbook?'+query),env)).json();
+ const draft={kind:'handbook',source_id:id,source_sha:git,source_url:source,editorial_version:1,review_status:'research-only',title:'Synthetic editorial proposal',source_facts:[{claim:'Synthetic source claim',evidence:'Synthetic fixture only'}],editorial_proposal:{audience:'Synthetic audience',problem:'Synthetic problem',deliverable:'Synthetic deliverable',steps:['First synthetic step','Second synthetic step','Third synthetic step'],verification:'Synthetic verification',stop_condition:'Synthetic stop condition',cost:'Unknown synthetic cost',monetization:'Synthetic hypothesis only'},unknowns:['No real evidence in fixture']};
+ try{
+  await get();
+  await DB.prepare("INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,category,url) VALUES(?,?,?,1,1,1,'Synthetic original','Source summary','tech',?)").bind(id,version,version,source).run();
+  await DB.prepare('INSERT INTO sf_handbook_body VALUES(?,?,?)').bind(id,version,md).run();
+  assert.equal((await post('/api/research/experience',draft)).status,401);
+  assert.equal((await post('/api/research/experience',{...draft,source_sha:'0'.repeat(40)},research)).status,409);
+  const stored=await (await post('/api/research/experience',draft,research)).json();assert.equal(stored.state,'stored-draft');assert.equal(stored.published,false);
+  assert.equal((await (await post('/api/research/experience',draft,research)).json()).duplicate,true);
+  assert.equal((await post('/api/research/experience',{...draft,title:'Different proposal'},research)).status,409);
+  assert.equal((await get()).items[0].experience,undefined);assert.equal((await get('')).items[0].experience,undefined);
+  const decision={id,version:1,digest:stored.digest,decision:'approve',note:'Synthetic review only',checks:{source:true,claims:true,rights:true,quality:true}};
+  assert.equal((await post('/api/review/experience',decision,research)).status,401);
+  assert.equal((await worker.fetch(new Request(url+'/api/review/experience'),env)).status,401);
+  assert.equal((await post('/api/review/experience',{...decision,checks:{}},review)).status,400);
+  assert.equal((await (await post('/api/review/experience',decision,review)).json()).state,'approved');
+  const detail=(await get()).items[0];assert.equal(detail.markdown,md);assert.equal(detail.title,'Synthetic original');assert.equal(detail.experience.editorial_proposal.steps.length,3);
+  const item=(await get('')).items[0];assert.equal(item.experience.deliverable,'Synthetic deliverable');assert.equal(item.experience.source_facts,undefined);
+  await DB.prepare('UPDATE sf_handbook_index SET sha=? WHERE name=?').bind('changed',id).run();assert.equal((await get()).items[0].experience,undefined);
+  await DB.prepare('UPDATE sf_handbook_index SET sha=? WHERE name=?').bind(version,id).run();
+  assert.equal((await (await post('/api/review/experience',{...decision,decision:'revoke'},review)).json()).state,'revoked');assert.equal((await get()).items[0].experience,undefined);
+ }finally{DB.close()}
+});

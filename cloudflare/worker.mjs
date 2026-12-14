@@ -1,6 +1,7 @@
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
+import {submitExperience,experienceReviewQueue,decideExperience} from './experience-enrichment.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus} from './freebie-radar.mjs';
 import {collectionStatus,pullCollectionRequest} from './chatgpt-collection.mjs';
 import {catalogStatus,requestCatalogs,CATALOG_REVISION} from './chatgpt-catalogs.mjs';
@@ -182,6 +183,11 @@ export default {async fetch(req,env,ctx){
   if(req.method==='GET'&&/^\/api\/materials\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'资料暂不可用'},503);try{return await publicKitDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'资料暂不可用'},503)}}
   if(req.method==='GET'&&/^\/api\/editorial\/detail\/[a-f0-9-]{36}$/.test(path)){if(!env.DB)return json({error:'文章暂不可用'},503);try{return await publicEditorialDetail(env.DB,path.split('/').at(-1),json)}catch{return json({error:'文章暂不可用'},503)}}
   if(path==='/api/editorial'&&req.method==='GET'){if(!env.DB)return json({error:'资讯暂不可用'},503);try{return await publicEditorial(env.DB,json)}catch{return json({error:'资讯暂不可用'},503)}}
+  if(path==='/api/review/experience'){
+   // New catalog publication requires a genuinely separate configured reviewer credential.
+   if(!env.DB||!env.SHOP_INDEPENDENT_REVIEW_TOKEN||env.SHOP_INDEPENDENT_REVIEW_TOKEN===env.SHOP_RESEARCH_TOKEN||!await independentReviewAuth(req,env))return json({error:'未授权独立内容审核'},401);
+   try{if(req.method==='GET')return await experienceReviewQueue(env.DB,json);if(req.method==='POST')return await decideExperience(env.DB,await researchBody(req),json);return json({error:'仅支持GET/POST'},405)}catch{return json({error:'加工审核失败'},400)}
+  }
   if(path==='/api/review/editorial-revision'){
    if(!env.DB||!await independentReviewAuth(req,env))return json({error:'未授权独立审核发布'},401);
    if(req.method!=='POST')return json({error:'仅支持审核提交'},405);
@@ -216,6 +222,7 @@ export default {async fetch(req,env,ctx){
     if(file&&req.method==='PUT'){const target=new URL('/api/admin/library/file/'+file[1],req.url);return await adminLibrary(new Request(target,req),env,json,researchBody)}
     if(req.method!=='POST')return json({error:'仅支持研究入库'},405);
     if(path==='/api/research/inbox'||path==='/api/research/material-inbox')return await ingestResearchManifest(env.DB,req,path.endsWith('/material-inbox')?'material':'editorial',json,Date.now(),env.SHOP_CONTENT_QUALITY_V2==='1');
+    if(path==='/api/research/experience')return await submitExperience(env.DB,await researchBody(req),json);
     return await ingestResearch(env.DB,path,await researchBody(req),json);
    }catch{return json({error:'研究同步失败'},400)}
   }
@@ -263,6 +270,7 @@ export default {async fetch(req,env,ctx){
   if(path==='/api/admin/benefits'||path.startsWith('/api/admin/benefits/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{return await adminBenefits(env.DB,path,req.method,req.method==='POST'?await body(req):null,json,undefined,u.searchParams.get('offset'))}catch{return json({error:'福利操作失败'},400)}}
   if(path==='/api/admin/library/pull-approved'&&req.method==='POST'){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{if((await body(req)).confirm!==true)return json({error:'请确认仅收集已登记出版社文件至私有待审库'},400);return json(await collectPublisherPdf(env.DB,env))}catch{return json({error:'文件收集失败'},503)}}
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{if(path==='/api/admin/library/attach'){await initCustomers(env.DB);await initGoods(env.DB)}return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
+  if(path==='/api/admin/experience'){if(!env.DB)return json({error:'缺少数据库'},503);try{if(req.method==='GET')return await experienceReviewQueue(env.DB,json);if(req.method==='POST')return await decideExperience(env.DB,await body(req),json);return json({error:'仅支持GET/POST'},405)}catch{return json({error:'加工审核失败'},400)}}
   if(path==='/api/admin/content/queue'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await contentQueue(env.DB,json)}catch{return json({error:'内容审核队列读取失败'},503)}}
   if(path==='/api/admin/content/review'&&req.method==='POST'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await reviewContentBatch(env.DB,await body(req),json)}catch{return json({error:'批量审核失败'},400)}}
   if(path==='/api/admin/editorial/feedback'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{await initCustomers(env.DB);return json(await editorialFeedbackSummary(env.DB))}catch{return json({error:'反馈读取失败'},503)}}

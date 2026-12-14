@@ -15,3 +15,6 @@ design-v4.css 曾统一 handbook/learn/benefit/explore 单列分隔线，handboo
 原始采集→源版本固定→深读和官方证据→价值筛选→结构化原创导读→独立审核→读回→反馈。只针对高价值变化处理，已成功原文及历史归档不覆盖。详见 .claude/skills/sidedo-daily-operator/references/experience-enrichment-contract.md。原文仍可阅读；未加工条目明确来源与状态，不显示虚构成本/热度/评分。二次处理不是给摘要再套同义词，而是提供可执行行动、边界、证据、明确交付物。外快不得把模拟案例和来源预估收入说成事实。
 ## 交付与风险
 本阶段先用现有来源明确标注的受众/风险字段和已有教程/福利字段提高信息密度，属于确定性提取而非已完成全部语义加工。新增样稿为 research-only，不自动发布，不改历史日报/收集slot/权限/付费。实际 GitHub commit、CI 和线上读回分别记录；未经验证不得称封版。后续每轮更新本计划与 HANDOFF/BACKLOG。
+
+## P0.2 增量
+副业库第一条垂直链路已实现代码：POST /api/research/experience（既有研究Bearer，只能保存稿件）；GET/POST /api/review/experience（必须已有独立且不同于研究的审核Bearer）；GET/POST /api/admin/experience（既有运营登录，POST同源）。审核提交 id/version/digest/decision/note/checks；四项通过才允许approve，reject/revoke独立记录。Git blob SHA-1 和 archive SHA-256 由数据库真实正文校验，源变更隐藏旧稿，版本不可覆盖。列表仅返回精简已审核字段，详情返回完整导读，保留原文；撤销不会恢复旧版本。审核后需实际公开读回；目前仅合成回归代码，真实样稿仍 research-only，暂未配置新凭据、没有改变采集调度。下一步补充真实稿件传输回执及福利独立权益层，审核后台可视化、截图与性能测试。

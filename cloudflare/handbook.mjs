@@ -1,5 +1,6 @@
 // Licensed source articles; no model rewrite or content commits.
 import {downloadHandbookArchive} from './handbook-archive.mjs';
+import {initExperience,experienceColumn,withExperience} from './experience-enrichment.mjs';
 export const HANDBOOK_REPO='XiaomingX/ai-money-maker-handbook';
 export const HANDBOOK_HOME='https://github.com/'+HANDBOOK_REPO;
 export const HANDBOOK_CRON='17 * * * *';
@@ -141,13 +142,13 @@ export async function syncHandbookArchive(db,fetcher=fetch,t=Math.floor(Date.now
  }catch(e){const error=/^archive-[a-z0-9-]+$/.test(e?.message||'')?e.message:'archive-db-write-failed';await q(db,'UPDATE sf_handbook_sync SET error=? WHERE id=1',error).run();return {state:'failed',error}}
 }
 export async function publicHandbook(db,p){
- await init(db);
+ await init(db);await initExperience(db);
  if(p.get('license')==='1'){const rights=await db.prepare('SELECT license,notice FROM sf_handbook_rights WHERE id=1').first();return {source:HANDBOOK_HOME,...(rights||{license:'',notice:''})};}
  const id=p.get('id');
  if(id!==null){
   if(!validName(id))return null;
-  const row=await q(db,"SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,s.sections,b.markdown FROM sf_handbook_index i LEFT JOIN sf_handbook_sections s ON s.name=i.name AND s.sha=i.read_sha LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha<>''",id).first();
-  return {items:row?[{...row,sections:JSON.parse(row.sections||'[]')}]:[],source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE'};
+  const row=await q(db,"SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,s.sections,b.markdown,"+experienceColumn+" FROM sf_handbook_index i LEFT JOIN sf_handbook_sections s ON s.name=i.name AND s.sha=i.read_sha LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha<>''",id).first();
+  return {items:row?[withExperience({...row,sections:JSON.parse(row.sections||'[]')},true)]:[],source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE'};
  }
  const category=p.get('category')||'',query=(p.get('q')||'').trim().slice(0,100),offset=Number(p.get('offset')||0),sort=p.get('sort')||'latest',rawIds=p.get('ids');
  const ids=rawIds===null?null:rawIds.split(',').filter(Boolean);
@@ -157,7 +158,7 @@ export async function publicHandbook(db,p){
  const from=' FROM sf_handbook_index i LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE '+where;
  const count=await q(db,'SELECT COUNT(*) AS total'+from,...args).first();
  const order=sort==='chapter'?'i.name ASC':'i.name DESC';
- const rows=(await q(db,'SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at'+from+' ORDER BY '+order+' LIMIT 25 OFFSET ?',...args,offset).all()).results;
+ const rows=(await q(db,'SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at,'+experienceColumn+from+' ORDER BY '+order+' LIMIT 25 OFFSET ?',...args,offset).all()).results;
  const categories=(await db.prepare("SELECT category,COUNT(*) AS count FROM sf_handbook_index WHERE active=1 AND title<>'' AND read_sha<>'' GROUP BY category").all()).results;
- return {items:rows.slice(0,24),total:count.total,next_offset:rows.length>24?offset+24:null,categories,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
+ return {items:rows.slice(0,24).map(row=>withExperience(row)),total:count.total,next_offset:rows.length>24?offset+24:null,categories,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
 }

@@ -31,11 +31,11 @@
  }
  async function toggle(id){
   if(busy||!['account','guest'].includes(mode))return;
-  if(mode==='guest'){const next=new Set(localSaved);if(next.has(id))next.delete(id);else if(next.size<300)next.add(id);else{controls('本机收藏已达300条。');return}if(!persist(next)){controls('本机收藏未保存，请检查浏览器存储权限。');return}localSaved=next;saved=next;controls();render();return}
-  busy=true;render();controls('正在同步收藏…');
-  try{const j=await api('editorial-bookmarks',{id,saved:!saved.has(id)});saved=new Set(j.items);controls()}
+  if(mode==='guest'){const next=new Set(localSaved);if(next.has(id))next.delete(id);else if(next.size<300)next.add(id);else{controls('本机收藏已达300条。');return}if(!persist(next)){controls('本机收藏未保存，请检查浏览器存储权限。');return}localSaved=next;saved=next;controls();render();if(next.has(id))celebrate(id);return}
+  const adding=!saved.has(id);let confirmed=false;busy=true;render();controls('正在同步收藏…');
+  try{const j=await api('editorial-bookmarks',{id,saved:!saved.has(id)});saved=new Set(j.items);confirmed=adding&&saved.has(id);controls()}
   catch(e){if(e.status===401){mode='error';saved=new Set()}controls(e.message)}
-  finally{busy=false;render();importButton.disabled=false;retry.disabled=false}
+  finally{busy=false;render();if(confirmed)celebrate(id);importButton.disabled=false;retry.disabled=false}
  }
  retry.onclick=initialize;
  importButton.onclick=async()=>{if(mode!=='account'||busy)return;
@@ -46,6 +46,7 @@
   catch(e){if(e.status===401){mode='error';saved=new Set()}controls(e.message)}
   finally{busy=false;render();importButton.disabled=false;retry.disabled=false}
  };
+ function celebrate(id){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=cards().find(c=>c.querySelector('[data-save]')?.dataset.save===id)?.querySelector('[data-save]');if(b&&b.getAttribute('aria-pressed')==='true'&&typeof b.animate==='function')b.animate([{transform:'scale(.96)'},{transform:'scale(1.06)',offset:.48},{transform:'scale(1)'}],{duration:350,easing:'cubic-bezier(.22,.8,.24,1)'})}
  function render(){let count=0;const sort=document.getElementById('intelSort');const grid=document.querySelector('.intel-grid');const ordered=cards().map((c,i)=>{if(!c.dataset.originalOrder)c.dataset.originalOrder=String(i+1);return c});if(sort){ordered.sort((a,b)=>sort.value==='title'?(a.querySelector('h2')?.textContent||'').localeCompare(b.querySelector('h2')?.textContent||'','zh-CN'):((Number(b.dataset.published)||0)-(Number(a.dataset.published)||0)||Number(a.dataset.originalOrder)-Number(b.dataset.originalOrder)));for(const c of ordered)grid.append(c)}const query=search.value.trim().toLowerCase();
   for(const c of cards()){const b=c.querySelector('[data-save]'),on=saved.has(b.dataset.save);b.setAttribute('aria-pressed',String(on));b.textContent=on?'已收藏':'收藏';b.disabled=busy||!['account','guest'].includes(mode);
    const matches=filter==='all'||filter===c.dataset.category||filter==='idea'&&c.dataset.idea==='true'||filter==='saved'&&on;

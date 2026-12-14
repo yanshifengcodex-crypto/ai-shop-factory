@@ -157,7 +157,7 @@ export async function publicHandbook(db,p){
  const from=' FROM sf_handbook_index i LEFT JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE '+where;
  const count=await q(db,'SELECT COUNT(*) AS total'+from,...args).first();
  const order=sort==='chapter'?'i.name ASC':'i.name DESC';
- const rows=(await q(db,'SELECT i.name,i.title,i.summary,i.category,i.url,i.discovered,i.read_at'+from+' ORDER BY '+order+' LIMIT 25 OFFSET ?',...args,offset).all()).results;
+ const rows=(await q(db,'SELECT i.name,i.title,i.summary,i.audience,i.risk,i.category,i.url,i.discovered,i.read_at'+from+' ORDER BY '+order+' LIMIT 25 OFFSET ?',...args,offset).all()).results;
  const categories=(await db.prepare("SELECT category,COUNT(*) AS count FROM sf_handbook_index WHERE active=1 AND title<>'' AND read_sha<>'' GROUP BY category").all()).results;
  return {items:rows.slice(0,24),total:count.total,next_offset:rows.length>24?offset+24:null,categories,source:HANDBOOK_HOME,license:HANDBOOK_HOME+'/blob/main/LICENSE',status:await handbookStatus(db)};
 }

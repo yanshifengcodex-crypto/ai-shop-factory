@@ -67,7 +67,7 @@ def run(root,token,request=http):
     folder=root/"autonomous-reviews"
     rows=[]
     # At most three explicit latest review artifacts per release, not blanket approval.
-    paths=sorted(folder.glob("*-v*.json"),key=lambda p:(p.stat().st_mtime,p.name),reverse=True)
+    paths=sorted(folder.glob("*-v*.json"),key=lambda p:p.name,reverse=True)
     if not paths:
         return {"state":"no-review","records":[]}
     if not 32<=len(token)<=256:

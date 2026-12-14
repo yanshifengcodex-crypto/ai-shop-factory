@@ -2309,3 +2309,41 @@ test('Experience operator inventory and detail are private and display accurate 
  assert.equal((await send('/api/admin/experience',{...body,decision:'revoke'},headers)).status,200);assert.equal((await inv('revoked')).items[0].id,id);
  }finally{DB.close()}
 });
+
+test('Autonomous publication exact receipt, separate scope, risk gate, version and revocation lifecycle',async()=>{
+ const DB=openDB(':memory:'),research='test-auto-research-token-123456789012345',review='test-auto-review-token-12345678901234567';
+ const env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1',SHOP_AUTONOMOUS_PUBLISH:'1'};
+ const key='12345678-1234-1234-1234-123456789abc',id='material-'+key,now=Math.floor(Date.now()/1000);
+ const send=(path,d,token,extra={})=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(d===undefined?{}:{body:JSON.stringify(d)})}),{...env,...extra});
+ try{
+  const {initGoods,makeKit}=await import('./goods.mjs');await initGoods(DB);const kit=makeKit('学习复习');
+  await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(key,'synthetic-autonomous',kit.title,kit.summary,'original',JSON.stringify(kit),'internal',now,now).run();
+  const source=await(await send('/api/experience/source?kind=material&id='+id)).json();
+  const excerpts=['Concrete reader deliverable','Specific research finding','Evidence and limitations','Original method comparison','Visual format is sufficient','Complete reusable example'];
+  const markdown=excerpts.join('\n')+'\n'+'Synthetic educational fixture without real income or a customer. '.repeat(16)+'\nhttps://git-scm.com/docs/git-diff\nhttps://pre-commit.com/';
+  const draft={schema_version:3,kind:'material',source_id:id,source_sha:source.source_sha,source_url:source.source_url,editorial_version:1,title:'Synthetic autonomous policy guide',markdown};
+  const ingest=async version=>await(await send('/api/research/experience',{...draft,editorial_version:version},research)).json();
+  const r=await ingest(1);assert.equal(r.state,'stored-draft');
+  const keys=['utility','research','evidence','originality','visual','completeness'],max=[25,20,20,15,10,10],day=new Date().toISOString().slice(0,10);
+  const make=(r,v)=>({policy_version:1,mode:'ai-policy-review',decision:'publish',id,version:v,digest:r.digest,request_sha256:r.request_sha256,risk:Object.fromEntries(['financial-advice','medical','legal-advice','identity-data','unsafe-instructions','unverified-income','copyright-uncertain','paid-claim','sensitive-operation','unverified-offer'].map(k=>[k,false])),checks:{source:true,claims:true,rights:true,quality:true},unresolved:[],evidence:[{url:'https://git-scm.com/docs/git-diff',checked_day:day,finding:'Official documentation supplies command semantics.'},{url:'https://pre-commit.com/',checked_day:day,finding:'Official documentation supplies hook limitations.'}],assessment:Object.fromEntries(keys.map((k,i)=>[k,{score:max[i],excerpt:excerpts[i],finding:'Distinct reviewer assessment for fixture: '+excerpts[i]}])),note:'Synthetic fixture only, explicitly no real customer.',improvement:'Verify the method using additional authorized examples.',visual_mode:'text-sufficient',visual_reason:'A compact text-based example does not need decoration.'});
+  const p=make(r,1),path='/api/review/experience/auto',pub=async()=>(await(await send('/api/experience/public?id='+id)).json()).experience;
+  assert.equal(await pub(),null);
+  assert.equal((await send(path,p,research)).status,401);
+  assert.equal((await send(path,p,review,{SHOP_AUTONOMOUS_PUBLISH:'0'})).status,401);
+  assert.equal((await send(path,{...p,request_sha256:'a'.repeat(64)},review)).status,409);
+  assert.equal((await send(path,{...p,risk:{...p.risk,medical:true}},review)).status,409);
+  const low=structuredClone(p);low.assessment.utility.score=1;
+  assert.equal((await send(path,low,review)).status,409);
+  assert.equal(await pub(),null);
+  const result=await(await send(path,p,review)).json();assert.equal(result.state,'approved');assert.equal(result.mode,'ai-policy-review');
+  assert.equal((await pub()).markdown,markdown);
+  assert.equal((await(await send(path,p,review)).json()).state,'already-approved');
+  const r2=await ingest(2);assert.equal(r2.state,'stored-draft');
+  assert.equal((await send(path,p,review)).status,409);
+  assert.equal((await send('/api/review/experience',{id,version:2,digest:r2.digest,decision:'reject',note:'Synthetic human rejection for test'},review)).status,200);
+  assert.equal((await send(path,make(r2,2),review)).status,409);
+  assert.equal((await send('/api/review/experience',{id,version:1,digest:r.digest,decision:'revoke',note:'Synthetic withdrawal for test'},review)).status,200);
+  assert.equal(await pub(),null);
+  assert.equal((await send(path,p,review)).status,409);
+ }finally{DB.close()}
+});

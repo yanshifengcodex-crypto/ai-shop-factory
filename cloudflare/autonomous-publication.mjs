@@ -5,13 +5,14 @@ const hashOK=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const textOK=(s,a,b)=>typeof s==='string'&&s.trim().length>=a&&s.length<=b;
 const exactKeys=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const flags=['financial-advice','medical','legal-advice','identity-data','unsafe-instructions','unverified-income','copyright-uncertain','paid-claim','sensitive-operation','unverified-offer'];
+const secrets=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i;
 const blocked=/(?:稳赚不赔|保证盈利|保证收益|保证成交|保证领取|无需授权即可|绕过(?:认证|风控|版权)|免实名代领)/;
 function httpsURL(s){
  try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!/^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|\[|\d+\.\d+\.\d+\.\d+$)/i.test(u.hostname)&&!/[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=/i.test(s)?u:null}catch{return null}
 }
 export function evaluateAutonomousReview(packet,article,now=Date.now()){
  const fail=reason=>({eligible:false,reason});
- if(!packet||packet.policy_version!==1||packet.mode!=='ai-policy-review'||packet.decision!=='publish'||packet.id!==article?.source_id||packet.version!==article?.editorial_version||!hashOK(packet.digest)||!hashOK(packet.request_sha256))return fail('identity');
+ if(!packet||secrets.test(JSON.stringify(packet))||packet.policy_version!==1||packet.mode!=='ai-policy-review'||packet.decision!=='publish'||packet.id!==article?.source_id||packet.version!==article?.editorial_version||!hashOK(packet.digest)||!hashOK(packet.request_sha256))return fail('identity');
  if(article.schema_version!==3||!['handbook','learn','material'].includes(article.kind))return fail('kind-hold');
  // Offers with expiry, financial, sensitive or otherwise uncertain claims stay in review.
  if(!exactKeys(packet.risk,flags)||flags.some(k=>packet.risk[k]!==false)||!Array.isArray(packet.unresolved)||packet.unresolved.length!==0)return fail('risk-hold');

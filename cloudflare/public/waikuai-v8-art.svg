@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" role="img" aria-labelledby="title desc">
+<title id="title">外快 · 机会的形状</title><desc id="desc">原创抽象雕塑插画，金属色环与半透明紫色环交叠，表达从想法到行动。</desc>
+<defs>
+ <radialGradient id="bg" cx=".48" cy=".39" r=".77"><stop stop-color="#41364b"/><stop offset=".55" stop-color="#211c29"/><stop offset="1" stop-color="#131119"/></radialGradient>
+ <linearGradient id="metal" x1=".15" y1="0" x2=".82" y2="1"><stop stop-color="#ece9ed"/><stop offset=".19" stop-color="#aaa1b1"/><stop offset=".34" stop-color="#6e6678"/><stop offset=".49" stop-color="#ded9e2"/><stop offset=".67" stop-color="#80768a"/><stop offset=".87" stop-color="#39333f"/><stop offset="1" stop-color="#aaa3b4"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1=".12" x2="1" y2=".88"><stop stop-color="#4f4267"/><stop offset=".21" stop-color="#a794c7"/><stop offset=".39" stop-color="#e9dcff"/><stop offset=".49" stop-color="#9077b1"/><stop offset=".72" stop-color="#54406f"/><stop offset=".91" stop-color="#b6a5db"/><stop offset="1" stop-color="#6e568d"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".52" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#d0b7fa" stop-opacity=".65"/></linearGradient>
+ <radialGradient id="ground"><stop stop-color="#09070e" stop-opacity=".72"/><stop offset="1" stop-color="#09070e" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="760" height="470" rx="28" fill="url(#bg)"/>
+<ellipse cx="380" cy="396" rx="290" ry="47" fill="url(#ground)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M194 331C106 269 133 123 260 91C376 61 480 170 494 277C506 375 410 418 322 379C259 351 226 291 227 236" stroke="#17141e" stroke-width="60" opacity=".7" transform="translate(8 12)"/>
+ <path d="M194 331C106 269 133 123 260 91C376 61 480 170 494 277C506 375 410 418 322 379C259 351 226 291 227 236" stroke="url(#metal)" stroke-width="48"/>
+ <path d="M194 331C106 269 133 123 260 91C376 61 480 170 494 277C506 375 410 418 322 379C259 351 226 291 227 236" stroke="url(#rim)" stroke-width="2.3" transform="translate(-10 -11)" opacity=".75"/>
+ <path d="M308 146C381 74 519 73 590 167C662 263 589 376 488 371C387 366 343 245 371 187" stroke="#181321" stroke-width="66" opacity=".75" transform="translate(7 10)"/>
+ <path d="M308 146C381 74 519 73 590 167C662 263 589 376 488 371C387 366 343 245 371 187" stroke="url(#glass)" stroke-width="52"/>
+ <path d="M308 146C381 74 519 73 590 167C662 263 589 376 488 371C387 366 343 245 371 187" stroke="url(#rim)" stroke-width="2.5" opacity=".8" transform="translate(-9 -12)"/>
+ <path d="M260 91C326 74 385 102 428 151" stroke="url(#metal)" stroke-width="48"/>
+ <path d="M260 81C326 64 385 92 428 141" stroke="#ece7f0" stroke-width="1.7" opacity=".5"/>
+</g>
+</svg>

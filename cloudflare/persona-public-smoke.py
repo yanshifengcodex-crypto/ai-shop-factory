@@ -230,8 +230,8 @@ def run_case(browser,req,item):
         icon=page.request.get(BASE+'/waikuai-icon.svg')
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
         expect(page.locator('#task-start')).to_be_visible()
-        expect(page.locator('.sf-home-quicklinks a')).to_have_count(3)
-        expect(page.locator('.intel-hero h1')).to_have_text(re.compile(r'用 AI，把创意\s*变成外快'))
+        expect(page.locator('.sf-home-quicklinks a')).to_have_count(5)
+        expect(page.locator('.intel-hero h1')).to_have_text(re.compile(r'让创意，\s*成为外快。'))
         expect(page.locator('.sf-clean-nav nav a')).to_have_text(['发现','副业库','免费领','学点啥','资料库'])
         result['copy']['home_heading']=page.locator('.intel-hero h1').inner_text()
         result['copy']['hero']=page.locator('.intel-hero').inner_text()[:600]

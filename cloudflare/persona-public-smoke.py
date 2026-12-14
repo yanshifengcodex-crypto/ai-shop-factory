@@ -132,11 +132,12 @@ def benefit_revisit(page):
     expect(page.locator('#benefitShare')).to_be_visible()
     href=page.locator('#benefitShare input').input_value()
     parsed=urlparse(href)
-    assert parsed.netloc==urlparse(BASE).netloc and parsed.path=='/benefits' and parsed.query.startswith('item=')
+    assert parsed.scheme=='https' and parsed.netloc=='aiwaik.cn' and parsed.path=='/benefits' and parsed.query.startswith('item='), href
     go(page,parsed.path+'?'+parsed.query)
     expect(page.locator('#benefitList article')).to_have_count(1,timeout=12000)
     expect(page.locator('#benefitList article h2')).to_have_text(title)
     page.locator('#benefitList article').get_by_role('button',name='取消收藏').click()
+    expect(page.locator('#benefitList article').get_by_role('button',name='收藏',exact=True)).to_be_visible(timeout=12000)
     go(page,'/benefits')
     page.locator('#benefitSearch').fill('SIDEDO_BENEFIT_NO_MATCH')
     expect(page.locator('#benefitClearFilters')).to_be_visible(timeout=12000)

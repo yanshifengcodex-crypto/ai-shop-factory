@@ -1,7 +1,7 @@
 /* V8 editorial reader: same neutral palette and interaction language as discovery. */
 :root{--wk-paper:#fff;--wk-canvas:#f5f5f7;--wk-ink:#1d1d1f;--wk-muted:#626267;--wk-line:#dedee3;--wk-accent:#6945a5;--wk-soft:#efebf5;--wk-ease:cubic-bezier(.22,.8,.24,1)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--wk-canvas);color:var(--wk-ink);font:16px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{margin:0;background:var(--wk-canvas);color:var(--wk-ink);font:16px/1.75 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
 a{color:var(--wk-accent);text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid var(--wk-accent);outline-offset:4px}
 .wk-research-nav{position:sticky;top:0;z-index:20;padding:8px max(20px,calc((100vw - 1144px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--wk-line);background:#fafafc;min-height:64px}
 @supports(backdrop-filter:blur(20px)){.wk-research-nav{background:#fafafcd9;backdrop-filter:blur(20px) saturate(145%)}}

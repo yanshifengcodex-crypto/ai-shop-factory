@@ -23,11 +23,11 @@ async function keys(fetcher,now,refresh=false){
   if([301,302,307,308].includes(r.status)){
    const location=r.headers.get('Location');
    let target;try{target=location?new URL(location,endpoint).href:''}catch{target=''}
-   if(target!==endpoint+'/')throw Error('redirect-disallowed');
+   if(target!==endpoint+'/')throw Error('jwks-redirect-target-disallowed');
    r=await fetcher(target,options);
-   if(r.status>=300&&r.status<400)throw Error('redirect-loop');
+   if(r.status>=300&&r.status<400)throw Error('jwks-redirect-loop');
   }
- }catch(e){const msg=String(e?.message||'');const kind=/dns|resolve/i.test(msg)?'dns':/tls|ssl|certificate/i.test(msg)?'tls':/subrequest|limit/i.test(msg)?'limit':/redirect/i.test(msg)?'redirect':/network connection lost|connection reset/i.test(msg)?'connection':/fetch|network/i.test(msg)?'fetch':'other';throw Error(e?.name==='AbortError'?'jwks-timeout':'jwks-transport-'+kind)}finally{clearTimeout(timer)}
+ }catch(e){const msg=String(e?.message||'');if(['jwks-redirect-target-disallowed','jwks-redirect-loop'].includes(msg))throw e;const kind=/dns|resolve/i.test(msg)?'dns':/tls|ssl|certificate/i.test(msg)?'tls':/subrequest|limit/i.test(msg)?'limit':/redirect/i.test(msg)?'redirect':/network connection lost|connection reset/i.test(msg)?'connection':/fetch|network/i.test(msg)?'fetch':'other';throw Error(e?.name==='AbortError'?'jwks-timeout':'jwks-transport-'+kind)}finally{clearTimeout(timer)}
  if(!r.ok)throw Error('jwks-http-'+r.status);
  if(Number(r.headers.get('Content-Length')||0)>65536)throw Error('jwks-size');
  const body=await r.text();if(body.length>65536)throw Error('issuer response too large');
@@ -59,7 +59,7 @@ async function scopedOIDC(req,fetcher,now,diagnose,audience,workflow){
   stage='signature';
   const ok=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(s),new TextEncoder().encode(h+'.'+p));
   return ok||fail('signature-invalid');
- }catch(e){if(stage==='jwks'&&/^jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|size|http-[1-5][0-9]{2})$/.test(e?.message||''))return fail(e.message);return fail(stage+'-error')}
+ }catch(e){if(stage==='jwks'&&/^jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|redirect-target-disallowed|redirect-loop|size|http-[1-5][0-9]{2})$/.test(e?.message||''))return fail(e.message);return fail(stage+'-error')}
 }
 
 export async function contentOIDC(req,fetcher=fetch,now=Math.floor(Date.now()/1000),diagnose=()=>{}){return scopedOIDC(req,fetcher,now,diagnose,AUDIENCE,WORKFLOW)}

@@ -13,6 +13,7 @@ from ops_agent.content_sync import oidc_token
 ORIGIN = "https://ai-shop-factory.yanshifengcodex.workers.dev"
 PUBLICATION_AUDIENCE=ORIGIN+"/api/review/experience/auto"
 PUBLICATION_WORKFLOW="yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-reviewed-release.yml@refs/heads/main"
+REQUIRED_TRANSPORT_REVISION=3
 ID = re.compile(r"(?:ch[0-9]{4,6}\.md|(?:material-)?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79}|opp-[a-z0-9][a-z0-9-]{2,79})")
 SHA = re.compile(r"[a-f0-9]{64}")
 
@@ -33,7 +34,7 @@ class ReleaseHTTPError(RuntimeError):
     def __init__(self,status,diagnostic=None):
         super().__init__("HTTP "+str(status))
         self.status=status
-        self.diagnostic=diagnostic if isinstance(diagnostic,str) and re.fullmatch(r"jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|size|http-[1-5][0-9]{2})",diagnostic) else None
+        self.diagnostic=diagnostic if isinstance(diagnostic,str) and re.fullmatch(r"jwks-(?:timeout|transport(?:-(?:dns|tls|limit|redirect|connection|fetch|other))?|redirect-target-disallowed|redirect-loop|size|http-[1-5][0-9]{2})",diagnostic) else None
 
 def post_with_retry(request,token,raw,sleep=time.sleep):
     # Repeat the exact idempotent review only on transient service errors.
@@ -41,7 +42,7 @@ def post_with_retry(request,token,raw,sleep=time.sleep):
         try:
             return request("/api/review/experience/auto",token,raw)
         except ReleaseHTTPError as exc:
-            if exc.status!=503 or attempt==2:
+            if exc.status!=503 or attempt==2 or exc.diagnostic in ('jwks-redirect-target-disallowed','jwks-redirect-loop'):
                 raise
             sleep(2*(attempt+1))
 
@@ -104,6 +105,8 @@ def run(root,token,request=http):
     health=request("/health")
     if health.get("autonomous_publication_enabled") is not True or is_oidc and health.get("autonomous_publication_oidc_enabled") is not True:
         return {"state":"blocked-deployment-or-policy","records":[]}
+    if is_oidc and health.get("publication_transport_revision",0)<REQUIRED_TRANSPORT_REVISION:
+        return {"state":"blocked-deployment-version","required":REQUIRED_TRANSPORT_REVISION,"observed":health.get("publication_transport_revision"),"records":[]}
     # Existing successful public readback is harmless. Skip already published
     # exact versions before consuming the three-item budget.
     attempts=0
@@ -148,10 +151,15 @@ def main():
         if not token and any((a.root/"autonomous-reviews").glob("*-v*.json")):
             for i in range(12):
                 health=http("/health")
-                if health.get("autonomous_publication_oidc_enabled") is True and health.get("autonomous_publication_enabled") is True:break
+                if health.get("autonomous_publication_oidc_enabled") is True and health.get("autonomous_publication_enabled") is True and health.get("publication_transport_revision",0)>=REQUIRED_TRANSPORT_REVISION:break
                 if i<11:time.sleep(5)
-            token=oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
-        result=run(a.root,token)
+            if health.get("publication_transport_revision",0)<REQUIRED_TRANSPORT_REVISION:
+                result={"state":"blocked-deployment-version","required":REQUIRED_TRANSPORT_REVISION,"observed":health.get("publication_transport_revision"),"records":[]}
+            else:
+                token=oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
+                result=run(a.root,token)
+        else:
+            result=run(a.root,token)
     except Exception as exc: result={"state":"unverified","records":[],"error":type(exc).__name__}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

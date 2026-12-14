@@ -71,3 +71,22 @@ class AutonomousReleaseTests(unittest.TestCase):
             post_with_retry(request,"x"*40,b"exact",lambda _:self.fail("retried denied request"))
         self.assertEqual(len(calls),1)
         self.assertIsNone(c.exception.diagnostic)
+
+    def test_oidc_refuses_stale_deployment(self):
+        token="a"*40+"."+"b"*40+"."+"c"*40
+        def request(path,token=None,body=None):
+            self.assertEqual(path,"/health")
+            return {"autonomous_publication_enabled":True,"autonomous_publication_oidc_enabled":True,"publication_transport_revision":2}
+        result=run(self.root,token,request)
+        self.assertEqual(result["state"],"blocked-deployment-version")
+        self.assertEqual(result["observed"],2)
+
+    def test_disallowed_redirect_is_not_retried(self):
+        calls=[]
+        def request(*args):
+            calls.append(args)
+            raise ReleaseHTTPError(503,"jwks-redirect-target-disallowed")
+        with self.assertRaises(ReleaseHTTPError) as c:
+            post_with_retry(request,"x"*40,b"exact",lambda _:self.fail("retried disallowed redirect"))
+        self.assertEqual(len(calls),1)
+        self.assertEqual(c.exception.diagnostic,"jwks-redirect-target-disallowed")

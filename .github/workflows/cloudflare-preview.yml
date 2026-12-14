@@ -30,7 +30,9 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y fonts-noto-cjk
-          fc-list :lang=zh | head -5
+          fc-list :lang=zh > /tmp/wk-chinese-fonts.txt
+          test -s /tmp/wk-chinese-fonts.txt
+          head -5 /tmp/wk-chinese-fonts.txt
       - run: python -m playwright install chromium
       - name: Build pending material snapshot from current checkout
         run: node bundle-material-inbox.mjs

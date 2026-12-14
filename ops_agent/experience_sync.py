@@ -71,7 +71,9 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
             row.update(state="stored-draft",database_verified=True,request_sha256=digest,digest=r["digest"],images=len(refs),duplicate=r.get("duplicate") is True)
         except (OSError,RuntimeError,ValueError,KeyError,TypeError,AttributeError) as e:
             row["error"]=str(e) if str(e) in ("experience-deployment-not-ready","draft receipt","image receipt","draft identity","draft size","asset digest","asset size") else type(e).__name__
-            if isinstance(e,SyncHTTPError):row["http_status"]=e.status
+            if isinstance(e,SyncHTTPError):
+                row["http_status"]=e.status
+                row["diagnostic"]=e.diagnostic
         rows.append(row)
     return rows
 

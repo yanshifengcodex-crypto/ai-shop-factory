@@ -76,6 +76,23 @@ def send_with_playwright(token,track,raw):
             res=ctx.post(endpoint,data=raw,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},max_redirects=0)
             if not res.ok:
                 err=SyncHTTPError(res.status,res.headers)
+                if track=="experience" and res.status==409:
+                    # Only allowlisted error codes and equality checks: never log raw content,
+                    # authorization, URLs with parameters, or untrusted error text.
+                    try:
+                        b=res.body()
+                        code=json.loads(b).get("error") if len(b)<=2048 else None
+                        if code in ("source-not-current","source-version-mismatch","missing-image-assets","version-already-used","stale-or-capacity"):
+                            err.diagnostic["experience_conflict"]=code
+                        draft=json.loads(raw)
+                        src=ctx.get("/api/experience/source",params={"kind":draft["kind"],"id":draft["source_id"]},max_redirects=0)
+                        err.diagnostic["source_http_status"]=src.status
+                        if src.ok:
+                            live=src.json()
+                            err.diagnostic.update(source_sha_matches=live.get("source_sha")==draft.get("source_sha"),source_url_matches=live.get("source_url")==draft.get("source_url"),next_version_matches=live.get("next_editorial_version")==draft.get("editorial_version"))
+                            v=live.get("next_editorial_version")
+                            if isinstance(v,int) and 1<=v<=1001:err.diagnostic["next_editorial_version"]=v
+                    except Exception:pass
                 if res.status==503:
                     try:
                         body=res.body()

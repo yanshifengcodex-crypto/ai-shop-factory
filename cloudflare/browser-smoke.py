@@ -34,6 +34,18 @@ def main():
         assert login.value.status==303,login.value.status
         expect(page).to_have_url(BASE+'/admin/evolution')
         expect(page.locator('#opsConnection')).to_have_text('经营数据已连接',timeout=15000)
+        # Actual authenticated review workspace with empty real local inventory.
+        page.get_by_role('link',name='AI 图文审核 ↗').click()
+        expect(page.get_by_role('heading',name='AI 图文审核')).to_be_visible()
+        expect(page.locator('#reviewStatus')).to_contain_text('共 0 条')
+        assert page.request.get(BASE+'/api/admin/experience/inventory?state=pending').status==200
+        page.locator('#reviewState').select_option('all')
+        expect(page.locator('#reviewStatus')).to_contain_text('共 0 条')
+        for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile')]:
+            page.set_viewport_size({'width':width,'height':height})
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            capture(page,'operator-experience-'+label+'.png')
+        page.set_viewport_size({'width':1440,'height':1080})
         # Actual served script, client validation and request/response handling.
         # Network fixtures do not send real mail.
         page.goto(BASE+'/admin/email-check')

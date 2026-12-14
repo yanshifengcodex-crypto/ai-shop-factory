@@ -2290,3 +2290,22 @@ test('Learn enrichment exposes only exact reviewed manifest and rejects template
  const t=await worker.fetch(new Request(url+'/api/experience/source?kind=learn&id=learn-template-offer'),env);assert.equal(t.status,404);
  }finally{DB.close()}
 });
+
+test('Experience operator inventory and detail are private and display accurate review lifecycle',async()=>{
+ const DB=openDB(':memory:'),research='test-admin-experience-research-123456789',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,ASSETS:{fetch:()=>new Response('preview')}};
+ const key='12345678-1234-1234-1234-123456789abc',id='material-'+key,now=Math.floor(Date.now()/1000);
+ const send=(path,d,h={})=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json',Origin:url}),...h},...(d===undefined?{}:{body:JSON.stringify(d)})}),env);
+ try{const {initGoods,makeKit}=await import('./goods.mjs');await initGoods(DB);const kit=makeKit('学习复习');await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(key,'synthetic-operator',kit.title,kit.summary,'original',JSON.stringify(kit),'internal',now,now).run();
+ const source=await(await send('/api/experience/source?kind=material&id='+id)).json();const draft={schema_version:3,kind:'material',source_id:id,source_sha:source.source_sha,source_url:source.source_url,editorial_version:1,title:'Synthetic operator review',markdown:'## Synthetic test\n\nThis is an isolated local fixture.'};
+ const saved=await(await send('/api/research/experience',draft,{Authorization:'Bearer '+research})).json();assert.equal(saved.state,'stored-draft');
+ assert.equal((await send('/api/admin/experience/inventory')).status,401);assert.equal((await send('/api/admin/experience/detail?id='+id+'&version=1',{},{Authorization:'Bearer '+research})).status,401);
+ assert.match(await(await send('/admin/experience')).text(),/登录经营工作台/);assert.equal((await send('/admin/experience',undefined,headers)).status,200);
+ const inv=async(state)=>(await(await send('/api/admin/experience/inventory?kind=material&state='+state,undefined,headers)).json());assert.equal((await inv('pending')).items[0].id,id);assert.equal((await inv('pending')).items[0].payload,undefined);
+ const detail=async()=>(await(await send('/api/admin/experience/detail?id='+id+'&version=1',undefined,headers)).json());assert.equal((await detail()).payload.markdown,draft.markdown);
+ const body={id,version:1,digest:saved.digest,decision:'approve',note:'Synthetic local review note',checks:{source:true,claims:true,rights:true,quality:true}};
+ assert.equal((await send('/api/admin/experience',body,{...headers,Origin:'https://evil.example'})).status,403);assert.equal((await send('/api/admin/experience',{...body,checks:{}},headers)).status,400);assert.equal((await send('/api/admin/experience',body,headers)).status,200);
+ assert.equal((await inv('approved')).items[0].id,id);assert.equal((await detail()).review.decision,'approve');
+ await DB.prepare('UPDATE sf_goods SET version=2 WHERE id=?').bind(key).run();assert.equal((await inv('stale')).items[0].id,id);
+ assert.equal((await send('/api/admin/experience',{...body,decision:'revoke'},headers)).status,200);assert.equal((await inv('revoked')).items[0].id,id);
+ }finally{DB.close()}
+});

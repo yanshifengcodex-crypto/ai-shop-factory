@@ -1,7 +1,7 @@
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
-import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus,attachBenefitExperience,attachExtraExperience,publicExtraExperience} from './experience-enrichment.mjs';
+import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus,attachBenefitExperience,attachExtraExperience,publicExtraExperience,experienceAdminInventory,experienceAdminDetail} from './experience-enrichment.mjs';
 import {experienceSchema,uploadExperienceImage,experienceImageResponse} from './experience-presentation.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus} from './freebie-radar.mjs';
 import {collectionStatus,pullCollectionRequest} from './chatgpt-collection.mjs';
@@ -124,7 +124,7 @@ export default {async fetch(req,env,ctx){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v7-waikuai-art-r3',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:6,awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v7-waikuai-art-r3',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:6,experience_admin_revision:1,awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -257,12 +257,15 @@ export default {async fetch(req,env,ctx){
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){
-    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/login')&&req.method==='GET')return loginPage();
+    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/admin/experience'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
   if(path.startsWith('/api/admin/')&&!['GET','HEAD','OPTIONS'].includes(req.method)&&!sameOrigin(req))return json({error:'来源验证失败'},403);
   if(path==='/login'&&req.method==='GET')return new Response(null,{status:303,headers:{...security,Location:'/admin/evolution'}});
   // Administrator-only acceptance path. Public customer auth flags are unchanged.
+  if(req.method==='GET'&&path==='/admin/experience')return asset(req,env,'/experience-admin.html');
+  if(req.method==='GET'&&path==='/admin/experience.js')return asset(req,env,'/experience-admin.js');
+  if(req.method==='GET'&&path==='/admin/experience.css')return asset(req,env,'/experience-admin.css');
   if(req.method==='GET'&&path==='/admin/email-check')return asset(req,env,'/email-check.html');
   if(req.method==='GET'&&path==='/admin/email-check.js')return asset(req,env,'/email-check.js');
   if(path.startsWith('/api/admin/email-check/')){
@@ -286,6 +289,8 @@ export default {async fetch(req,env,ctx){
   if(path==='/api/admin/library/pull-approved'&&req.method==='POST'){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{if((await body(req)).confirm!==true)return json({error:'请确认仅收集已登记出版社文件至私有待审库'},400);return json(await collectPublisherPdf(env.DB,env))}catch{return json({error:'文件收集失败'},503)}}
   if(path==='/api/admin/library'||path.startsWith('/api/admin/library/')){if(!env.DB)return json({error:'缺少数据库绑定'},503);try{if(path==='/api/admin/library/attach'){await initCustomers(env.DB);await initGoods(env.DB)}return await adminLibrary(req,env,json,body)}catch{return json({error:'资料文件操作失败'},400)}}
   if(req.method==='GET'&&reviewImage&&reviewImage[1]==='admin'){if(!env.DB)return json({error:'缺少数据库'},503);return experienceImageResponse(env.DB,reviewImage[2],security)}
+  if(req.method==='GET'&&path==='/api/admin/experience/inventory'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await experienceAdminInventory(env.DB,u.searchParams,json)}catch{return json({error:'审核列表读取失败'},503)}}
+  if(req.method==='GET'&&path==='/api/admin/experience/detail'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await experienceAdminDetail(env.DB,u.searchParams.get('id'),Number(u.searchParams.get('version')),json)}catch{return json({error:'审核详情读取失败'},503)}}
   if(path==='/api/admin/experience'){if(!env.DB)return json({error:'缺少数据库'},503);try{if(req.method==='GET')return await experienceReviewQueue(env.DB,json);if(req.method==='POST')return await decideExperience(env.DB,await body(req),json);return json({error:'仅支持GET/POST'},405)}catch{return json({error:'加工审核失败'},400)}}
   if(path==='/api/admin/content/queue'&&req.method==='GET'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await contentQueue(env.DB,json)}catch{return json({error:'内容审核队列读取失败'},503)}}
   if(path==='/api/admin/content/review'&&req.method==='POST'){if(!env.DB)return json({error:'缺少数据库'},503);try{return await reviewContentBatch(env.DB,await body(req),json)}catch{return json({error:'批量审核失败'},400)}}

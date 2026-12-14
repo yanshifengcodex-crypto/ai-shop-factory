@@ -184,3 +184,25 @@ export async function attachExtraExperience(db,items,kind){
  const lookup=new Map();for(const x of rows)if(!lookup.has(x.id))lookup.set(x.id,x.experience);
  return items.map(x=>{const p=lookup.get(kind+'-'+x.id);return p?withExperience({...x,experience:p}):x});
 }
+
+// Operator-only inventory, including historical and stale drafts. Payloads are fetched individually.
+const reviewInventorySQL="SELECT d.id,d.version,d.digest,d.created,json_extract(d.payload,'$.kind') AS kind,json_extract(d.payload,'$.title') AS title,r.decision,r.reviewed,z.revoked,CASE WHEN "+currentSourceSQL('d.id','d.source_version')+" THEN 1 ELSE 0 END AS source_current,CASE WHEN z.revoked IS NOT NULL THEN 'revoked' WHEN r.decision='reject' THEN 'rejected' WHEN NOT "+currentSourceSQL('d.id','d.source_version')+" THEN 'stale' WHEN r.decision='approve' AND EXISTS(SELECT 1 FROM sf_experience_drafts n JOIN sf_experience_reviews nr ON nr.id=n.id AND nr.version=n.version AND nr.digest=n.digest AND nr.decision='approve' WHERE n.id=d.id AND n.source_version=d.source_version AND n.version>d.version) THEN 'superseded' WHEN r.decision='approve' THEN 'approved' ELSE 'pending' END AS state FROM sf_experience_drafts d LEFT JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version LEFT JOIN sf_experience_revocations z ON z.id=d.id AND z.version=d.version";
+export async function experienceAdminInventory(db,params,json){
+ await initExperience(db);await initSourceTables(db);
+ const kind=params.get('kind')||'',state=params.get('state')||'pending',offset=Number(params.get('offset')||0);
+ if(!['','handbook','benefit','learn','material'].includes(kind)||!['all','pending','approved','rejected','stale','revoked','superseded'].includes(state)||!Number.isSafeInteger(offset)||offset<0||offset>10000)return json({error:'invalid-filter'},400);
+ const where=" WHERE (?='' OR kind=?) AND (?='all' OR state=?)",args=[kind,kind,state,state];
+ const count=await q(db,'SELECT COUNT(*) AS n FROM ('+reviewInventorySQL+')'+where,...args).first();
+ const rows=(await q(db,'SELECT * FROM ('+reviewInventorySQL+')'+where+' ORDER BY created DESC,id,version DESC LIMIT 20 OFFSET ?',...args,offset).all()).results;
+ return json({items:rows,total:count.n,next_offset:offset+rows.length<count.n?offset+rows.length:null});
+}
+export async function experienceAdminDetail(db,id,version,json){
+ if(!idOK(id)||!Number.isSafeInteger(version)||version<1||version>1000)return json({error:'invalid-draft'},400);
+ await initExperience(db);await initSourceTables(db);
+ const row=await q(db,'SELECT * FROM ('+reviewInventorySQL+') WHERE id=? AND version=?',id,version).first();
+ if(!row)return json({error:'draft-not-found'},404);
+ const draft=await q(db,'SELECT payload FROM sf_experience_drafts WHERE id=? AND version=?',id,version).first();
+ const review=await q(db,'SELECT decision,note,reviewed FROM sf_experience_reviews WHERE id=? AND version=?',id,version).first();
+ const revocation=await q(db,'SELECT note,revoked FROM sf_experience_revocations WHERE id=? AND version=?',id,version).first();
+ return json({...row,payload:JSON.parse(draft.payload),review:review||null,revocation:revocation||null});
+}

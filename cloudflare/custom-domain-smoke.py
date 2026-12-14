@@ -1,5 +1,6 @@
 """Read-only independent public hostname verification. No credentials or account mutation."""
 import json
+import re
 import socket
 import ssl
 import time
@@ -11,6 +12,7 @@ NEW = "aiwaik.cn"
 OLD = "ai-shop-factory.yanshifengcodex.workers.dev"
 DEST = Path("live-release-evidence")
 DEST.mkdir(exist_ok=True)
+EXPECTED_RELEASE = re.search(r"ui_release:\s*\x27([^\x27]+)\x27", Path(__file__).with_name("worker.mjs").read_text(encoding="utf-8")).group(1)
 
 def get(host, path):
     req = urllib.request.Request("https://" + host + path, headers={"User-Agent": "WAIKUAI-domain-acceptance/1"})
@@ -30,6 +32,7 @@ try:
             health = json.loads(get(NEW, "/health"))
             old = json.loads(get(OLD, "/health"))
             assert health.get("site_domain_revision") == old.get("site_domain_revision") == 2
+            assert health.get("ui_release") == old.get("ui_release") == EXPECTED_RELEASE
             break
         except Exception:
             if attempt == 17:
@@ -44,6 +47,20 @@ try:
         body = get(NEW, path).decode("utf-8")
         assert "外快" in body, path
         report["checks"][path] = True
+    # Read the exact newly deployed visual assets, not just a successful health endpoint.
+    if EXPECTED_RELEASE.startswith("v8-"):
+        for host in (NEW, OLD):
+            for path in ("/", "/account", "/resources", "/tools", "/orders", "/request", "/source-links", "/benefits", "/insights", "/search", "/favorites"):
+                html = get(host, path).decode("utf-8")
+                assert "/v8-core.css" in html and "/design-v8.css" in html, (host, path, "V8 stylesheet missing")
+                assert not re.search(r'href="/(?:design-v1|design-v4|store|insights)\.css(?:\?|")', html), (host, path, "legacy CSS")
+            home = get(host, "/").decode("utf-8")
+            assert "/waikuai-v8-art.svg" in home and "让创意，" in home, (host, "V8 home")
+            assert b"--wk-paper" in get(host, "/v8-core.css"), (host, "V8 core")
+            assert b"sf-duoyu-hero" in get(host, "/design-v8.css"), (host, "V8 discovery")
+            assert b"<svg" in get(host, "/waikuai-v8-art.svg"), (host, "V8 art")
+            assert "/research.css?v=8.1" in get(host, "/research").decode("utf-8"), (host, "V8 research")
+        report["checks"]["v8_public_html_and_assets_both_hosts"] = True
     # Both publicly reachable hosts must advertise one canonical origin.
     for host in (NEW, OLD):
         for path in ("/", "/source-links", "/benefits", "/insights", "/resources", "/tools"):

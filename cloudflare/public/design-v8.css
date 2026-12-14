@@ -37,7 +37,7 @@
 .sf-public[data-store-view=home] .sf-home-search button{min-height:42px;padding:8px 18px}
 .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-stage{padding:20px;margin:20px 20px 20px 0;min-height:0;align-self:stretch;justify-content:center;display:flex;flex-direction:column;border-radius:24px;background:#16131c;overflow:hidden;isolation:isolate}
 .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-action{border:0;background:none;padding:0;box-shadow:none;min-height:0}
-.sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-action img{width:100%;height:auto;max-height:300px;object-fit:contain;mix-blend-mode:lighten;mask-image:radial-gradient(ellipse 88% 90% at center,#000 55%,transparent 100%);transition:filter var(--wk-medium) var(--wk-ease)}
+.sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-action img{width:100%;height:auto;max-height:300px;object-fit:contain;mix-blend-mode:normal;mask-image:none;border-radius:16px;transition:filter var(--wk-medium) var(--wk-ease)}
 .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-action:hover img{filter:brightness(1.08)}
 .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-caption{color:#d7d1df;font-size:12px;min-height:20px;padding:8px 0 0;margin:0;text-align:center}
 .sf-public[data-store-view=home] .wk-v8-feature-link{display:flex;align-items:center;justify-content:space-between;gap:12px;color:white;background:#ffffff0c;border:1px solid #ffffff26;border-radius:16px;padding:14px 16px;min-height:52px;text-decoration:none;font-size:14px;margin-top:16px}
@@ -82,7 +82,7 @@
  .sf-public[data-store-view=home] .v4-hero-actions a{font-size:13px;padding:10px 14px;min-height:44px}
  .sf-public[data-store-view=home] .sf-home-search{margin:12px 0 6px}
  .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-stage{margin:12px;padding:16px;border-radius:18px}
- .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-action img{height:auto;max-height:160px;object-fit:contain}
+ .sf-public[data-store-view=home] .sf-duoyu-hero .sf-cat-action img{height:auto;max-height:220px;object-fit:contain}
  .sf-public[data-store-view=home] .sf-home-quicklinks{display:flex;overflow-x:auto;gap:8px;margin-bottom:36px;scroll-snap-type:x proximity;padding-bottom:4px}
  .sf-public[data-store-view=home] .sf-home-quicklinks a{flex:0 0 auto;min-height:44px;padding:8px 14px;scroll-snap-align:start}
  .sf-public[data-store-view=home] .intel-home .section-head{align-items:start;flex-direction:column}
@@ -93,3 +93,12 @@
 }
 @media(prefers-reduced-motion:reduce){.sf-public[data-store-view=home] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sf-public[data-store-view=home] :is(button,a,.intel-home-item){transform:none!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.sf-public[data-store-view=home] .sf-clean-nav{background:#fff;backdrop-filter:none}}
+
+/* Bookmark feedback shares the V8 palette; aria-pressed reflects persistence, not a speculative animation. */
+.intel-page [data-save].secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 15px;border:1px solid #dedee3;border-radius:999px;color:#4b4b51;background:#fff;box-shadow:none;transition:background 180ms,color 180ms,border-color 180ms,transform 160ms cubic-bezier(.22,.8,.24,1)}
+.intel-page [data-save] .wk-bookmark-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;transition:fill 180ms,stroke 180ms}
+.intel-page [data-save][aria-pressed=true]{color:#6945a5;background:#efebf5;border-color:#dcd3eb}
+.intel-page [data-save][aria-pressed=true] .wk-bookmark-icon{fill:currentColor}
+.intel-page [data-save]:active:not(:disabled){transform:scale(.96)}
+.intel-page [data-save]:disabled{cursor:default;opacity:.6}
+@media(prefers-reduced-motion:reduce){.intel-page [data-save],.intel-page [data-save] .wk-bookmark-icon{transition:none!important;animation:none!important}}

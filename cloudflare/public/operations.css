@@ -128,3 +128,12 @@
 @media(max-width:850px){.ops-shell.sf-v1 .ops-hero,.ops-shell.sf-v1 .ops-dashboard .panel{padding:18px;border-radius:20px}.ops-shell.sf-v1 .ops-metrics>div{border-radius:16px}.ops-shell.sf-v1 .ops-top-actions button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.ops-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.ops-shell.sf-v1 .ops-topbar{background:#fff;backdrop-filter:none}}
+
+/* Apply after the retained structural legacy rules; remove remaining saturated icon treatments. */
+.ops-shell.sf-v1 :is(.sf-ops-icon,.sf-step-icon,.sf-ops-hero-title>span){color:var(--accent)}
+.ops-shell.sf-v1 .ops-loop li .sf-step-icon{background:var(--sf-sage);color:var(--accent)}
+.ops-shell.sf-v1 .sf-ops-lower .ops-evidence-grid article .ops-file-icon{background:var(--sf-sage);color:var(--accent)}
+.ops-shell.sf-v1 .ops-dashboard :is(.ops-disclosure,.sf-ops-form-disclosure,#fileLibrary details,#editorial details){background:#f5f5f7;border-color:var(--line)}
+.ops-shell.sf-v1 .ops-dashboard :is(.ops-disclosure,.sf-ops-form-disclosure,#fileLibrary details,#editorial details)>summary{color:var(--accent);min-height:44px}
+.ops-shell.sf-v1 .ops-dashboard .metric{background:#f5f5f7;color:var(--ink);border-color:var(--line)}
+.ops-shell.sf-v1 .ops-hero #opsFocus{background:#f5f5f7}

@@ -108,6 +108,7 @@ def main():
         expect(page.locator('.ops-run-evidence')).to_be_visible()
         expect(page.locator('.ops-loop')).to_have_count(2)
         assert page.locator('.ops-shell .ops-sidebar').evaluate("n=>getComputedStyle(n).backgroundColor")=='rgb(250, 250, 252)'
+        assert page.locator('.ops-sidebar .sf-nav-icon').first.evaluate("n=>getComputedStyle(n).color")=='rgb(105, 69, 165)'
         expect(page.locator('.sf-step-icon svg')).to_have_count(12)
         expect(page.locator('.sf-metric-icon svg')).to_have_count(4)
         expect(page.locator('.v2-ops-status-title')).to_have_text('运行状态')
@@ -745,6 +746,7 @@ def main():
         for width,height,label in [(1440,1080,'desktop'),(390,844,'mobile'),(320,740,'small')]:
             a.set_viewport_size({'width':width,'height':height})
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+            assert a.locator('.benefit-search-field').evaluate("n=>{const a=n.querySelector('svg').getBoundingClientRect(),b=n.querySelector('input').getBoundingClientRect();return getComputedStyle(n).display==='flex'&&Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<=2&&a.right<=b.left&&b.width>=80}")
             capture(a,'benefits-'+label+'.png')
         a.set_viewport_size({'width':390,'height':844})
         a.goto(BASE+'/account')

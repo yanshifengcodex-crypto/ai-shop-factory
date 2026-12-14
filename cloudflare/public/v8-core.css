@@ -254,3 +254,9 @@
  .sf-public #goods .sf-library-search{flex-basis:100%;max-width:none}
  .sf-public .benefit-feed-card .wk-provider-art{min-height:64px}
 }
+
+/* Screenshot review: keep search icon, input and save filter on one line. */
+.sf-public .benefit-search-row label.benefit-search-field{display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:0;margin:0;min-height:48px}
+.sf-public .benefit-search-row label.benefit-search-field input{flex:1 1 0;min-width:0;width:0;margin:0;min-height:44px}
+.sf-public .benefit-search-row .benefit-save-filter{flex:none;min-width:0;margin:0}
+.sf-public .benefit-search-row .benefit-search-field svg{flex:none}

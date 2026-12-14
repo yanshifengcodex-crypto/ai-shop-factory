@@ -1,56 +1,20 @@
 'use strict';
-// Home-only enhancement. Business state, routes and network calls remain in existing modules.
+// Only render actual published research; pointer movement is frame-limited and honors accessibility.
 (() => {
-  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const home = () => document.body.dataset.storeView === 'home';
-  const stage = document.querySelector('.sf-cat-stage');
-  const art = stage?.querySelector('picture');
-  let tiltFrame = 0, lastX = 0, lastY = 0;
-  function resetTilt() {
-    cancelAnimationFrame(tiltFrame); tiltFrame = 0;
-    if (art) art.style.transform = '';
-  }
-  stage?.addEventListener('pointermove', event => {
-    if (!home() || motion.matches || !fine.matches || event.pointerType !== 'mouse' || !art) return;
-    const r = stage.getBoundingClientRect();
-    if (!r.width || !r.height) return;
-    lastX = Math.max(-1, Math.min(1, (event.clientX - r.left) / r.width * 2 - 1));
-    lastY = Math.max(-1, Math.min(1, (event.clientY - r.top) / r.height * 2 - 1));
-    if (!tiltFrame) tiltFrame = requestAnimationFrame(() => {
-      tiltFrame = 0;
-      art.style.transform = 'perspective(800px) rotateX(' + (-lastY * 3) + 'deg) rotateY(' + (lastX * 3) + 'deg) translate3d(' + (lastX * 4) + 'px,' + (lastY * 4) + 'px,0)';
-    });
-  });
-  stage?.addEventListener('pointerleave', resetTilt);
-  motion.addEventListener?.('change', resetTilt);
-  fine.addEventListener?.('change', resetTilt);
-  document.addEventListener('sf-store-view', resetTilt);
-
-  // Animate the existing filter's resulting visible items, never its business state.
-  const filters = document.querySelector('.sf-home-filters');
-  let filterFrame = 0;
-  const running = new Set();
-  function clearAnimations() {
-    cancelAnimationFrame(filterFrame); filterFrame = 0;
-    for (const a of running) a.cancel();
-    running.clear();
-  }
-  filters?.addEventListener('click', event => {
-    if (!event.target.closest('[data-home-filter]') || !home() || motion.matches) return;
-    clearAnimations();
-    filterFrame = requestAnimationFrame(() => {
-      filterFrame = 0;
-      if (!home() || motion.matches) return;
-      const cards = document.querySelectorAll('.intel-home-grid .intel-home-item:not([hidden])');
-      Array.from(cards).slice(0, 8).forEach((card, i) => {
-        if (typeof card.animate !== 'function') return;
-        const a = card.animate([{ opacity: .72, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 240, delay: Math.min(i * 22, 110), easing: 'cubic-bezier(.22,.8,.24,1)' });
-        running.add(a);
-        a.onfinish = a.oncancel = () => running.delete(a);
-      });
-    });
-  });
-  motion.addEventListener?.('change', clearAnimations);
-  document.addEventListener('sf-store-view', clearAnimations);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover: hover) and (pointer: fine)');
+ const home=()=>document.body.dataset.storeView==='home',stage=document.querySelector('.sf-cat-stage'),art=stage?.querySelector('picture');
+ let frame=0,x=0,y=0,tx=0,ty=0;
+ function stop(){cancelAnimationFrame(frame);frame=0;x=y=tx=ty=0;if(art)art.style.transform=''}
+ function tick(){frame=0;if(!home()||motion.matches||!fine.matches||!art)return stop();x+=(tx-x)*.18;y+=(ty-y)*.18;art.style.transform='perspective(900px) rotateX('+(-y*3)+'deg) rotateY('+(x*3)+'deg) translate3d('+(x*4)+'px,'+(y*4)+'px,0)';if(Math.abs(x-tx)+Math.abs(y-ty)>.003)frame=requestAnimationFrame(tick);else if(tx===0&&ty===0)stop()}
+ stage?.addEventListener('pointermove',e=>{if(!home()||motion.matches||!fine.matches||e.pointerType!=='mouse'||!art)return;const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;tx=Math.max(-1,Math.min(1,(e.clientX-r.left)/r.width*2-1));ty=Math.max(-1,Math.min(1,(e.clientY-r.top)/r.height*2-1));if(!frame)frame=requestAnimationFrame(tick)});
+ stage?.addEventListener('pointerleave',()=>{tx=ty=0;if(!frame&&!motion.matches&&fine.matches)frame=requestAnimationFrame(tick)});
+ motion.addEventListener?.('change',stop);fine.addEventListener?.('change',stop);
+ let filterFrame=0;const animations=new Set();
+ function clear(){cancelAnimationFrame(filterFrame);filterFrame=0;for(const a of animations)a.cancel();animations.clear()}
+ document.querySelector('.sf-home-filters')?.addEventListener('click',e=>{if(!e.target.closest('[data-home-filter]')||!home()||motion.matches)return;clear();filterFrame=requestAnimationFrame(()=>{filterFrame=0;if(!home()||motion.matches)return;[...document.querySelectorAll('.intel-home-grid .intel-home-item:not([hidden])')].slice(0,8).forEach((c,i)=>{if(!c.animate)return;const a=c.animate([{opacity:.72,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,delay:Math.min(i*22,110),easing:'cubic-bezier(.22,.8,.24,1)'});animations.add(a);a.onfinish=a.oncancel=()=>animations.delete(a)})})});
+ motion.addEventListener?.('change',clear);
+ let loaded=false,loading=false;
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+ async function research(){const cards=document.getElementById('homeResearchCards'),status=document.getElementById('homeResearchStatus');if(!home()||loaded||loading||!cards||!status)return;loading=true;status.textContent='正在读取已公开研究…';try{const r=await fetch('/api/opportunities?offset=0',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error('catalog');const j=await r.json();if(!Array.isArray(j.items))throw Error('catalog');const items=j.items.filter(p=>typeof p.id==='string'&&/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(p.id)&&typeof p.title==='string'&&p.title.trim()).slice(0,3);cards.replaceChildren();for(const p of items){const a=el('a',null,'wk-home-research-card');a.href='/research?id='+encodeURIComponent(p.id);const u=p.cover?.url;if(typeof u==='string'&&/^\/api\/experience\/image\/opp-[a-z0-9][a-z0-9-]{2,79}\/[1-9][0-9]{0,3}\/[a-f0-9]{64}$/.test(u)){const img=el('img');img.src=u;img.alt=typeof p.cover.alt==='string'?p.cover.alt:'';img.loading='lazy';img.width=320;img.height=180;a.append(img)}a.append(el('small','外快原创研究'),el('h3',p.title),el('p',typeof p.summary==='string'?p.summary:''));const read=el('span','阅读完整研究','wk-research-read');const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);cards.append(a)}status.textContent=items.length?'':'暂无已审核发布的原创研究。';loaded=true}catch{status.textContent='研究目录暂未连接，请前往全部研究重试。'}finally{loading=false}}
+ document.addEventListener('sf-store-view',()=>{stop();clear();void research()});void research();
 })();

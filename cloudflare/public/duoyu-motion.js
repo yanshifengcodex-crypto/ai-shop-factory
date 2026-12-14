@@ -20,7 +20,9 @@
 
   hello?.addEventListener('click', () => {
     message.textContent = greetings[greeting++ % greetings.length];
-    celebrate(hello.querySelector('img'));
+    const art=hello.querySelector('img');
+    animation?.cancel();
+    if(!reduced.matches&&art?.animate)animation=art.animate([{transform:'scale(1)'},{transform:'scale(.975)',offset:.22},{transform:'scale(1.025)',offset:.62},{transform:'scale(1)'}],{duration:440,easing:'cubic-bezier(.22,.8,.24,1)'});
   });
   document.addEventListener('sf-duoyu-success', event => {
     celebrate(event.detail?.target || document.querySelector('.sf-member-profile img'));

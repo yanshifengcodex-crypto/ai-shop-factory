@@ -327,6 +327,8 @@ def main():
         a.goto(BASE+'/')
         expect(a.locator('.intel-home-item:visible')).to_have_count(6)
         expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥', '实用工具', '我的收藏'])
+        expect(a.locator('.sf-home-quicklinks a svg')).to_have_count(5)
+        assert a.locator('.sf-home-quicklinks').evaluate('n=>n.scrollWidth<=n.clientWidth+1')
         assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide','/tools','/favorites']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
         assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-v8-art.svg?v=8.1'")

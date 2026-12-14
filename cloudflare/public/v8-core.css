@@ -79,3 +79,33 @@
 .sf-public .sf-product-table table{min-width:440px;font-size:14px}
 .sf-public .sf-product-table th{background:var(--wk-canvas)}
 @media(max-width:720px){.sf-public .sf-product-hero,.sf-public .sf-product-contents{padding:22px 18px;border-radius:20px}.sf-public .sf-product-section{grid-template-columns:22px minmax(0,1fr);gap:10px}.sf-public .sf-product-section h3{font-size:20px}}
+
+/* Shared V8.4 controls. Use real pressed states and never animate speculative persistence. */
+.sf-public :is(.wk-save-control,[data-save]) .wk-bookmark-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.sf-public :is(.wk-save-control,[data-save])[aria-pressed=true]{color:var(--wk-accent);background:var(--wk-soft);border-color:#dcd3eb}
+.sf-public :is(.wk-save-control,[data-save])[aria-pressed=true] .wk-bookmark-icon{fill:currentColor}
+.sf-public :is(.benefit-card,.handbook-card,.learn-card,.awesome-card,.intel-card){transition:border-color 160ms,box-shadow 220ms var(--wk-ease)}
+@media(hover:hover) and (pointer:fine){.sf-public :is(.benefit-card,.handbook-card,.learn-card,.awesome-card,.intel-card):hover{border-color:var(--wk-line);box-shadow:0 8px 24px #1d1d1f09}}
+.sf-public :is(.handbook-search,.awesome-search,.benefit-search-field){border-radius:999px;background:#fff;min-height:48px}
+.sf-public :is(.handbook-search,.awesome-search,.benefit-search-field):focus-within{outline:2px solid var(--wk-accent);outline-offset:2px}
+.sf-public .explore-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:#fff;border:1px solid var(--wk-line);border-radius:18px;padding:12px}
+.sf-public .explore-form label{grid-column:1/-1;margin:0;color:var(--wk-muted);font-size:12px}
+.sf-public .explore-form input{margin:0;border:0;background:var(--wk-canvas);border-radius:999px}
+.sf-public .explore-form button{min-height:44px}
+.sf-public .explore-tabs{gap:8px}
+.sf-public .explore-tabs a{padding:8px 16px;min-height:44px;border-radius:999px;border:1px solid var(--wk-line);display:inline-flex;align-items:center;color:var(--wk-muted)}
+.sf-public .explore-tabs a[aria-current]{color:white;background:var(--wk-ink);border:1px solid var(--wk-ink)}
+.sf-public .benefit-card[data-selected=true]{border-color:var(--wk-accent)}
+.sf-public .benefit-actions,.sf-public .explore-actions{gap:8px}
+.sf-public :is(.benefit-card .benefit-actions .benefit-claim-primary,.benefit-detail-link){min-height:44px;display:inline-flex;align-items:center}
+.sf-public .benefit-card .benefit-actions .benefit-claim-primary{border-radius:999px;background:var(--wk-ink)}
+.sf-public #learnReader .learn-md-toc,.sf-public .handbook-toc{background:var(--wk-canvas);border-color:var(--wk-line);border-radius:16px}
+.sf-public :is(.handbook-toc a,#learnReader .learn-md-toc a){color:var(--wk-accent)}
+/* Cross-document transition is opt-in, with unsupported browsers using normal navigation. */
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation: wk-page-out 100ms ease-out both}
+ ::view-transition-new(root){animation: wk-page-in 200ms cubic-bezier(.22,.8,.24,1) both}
+ @keyframes wk-page-out{to{opacity:0}}
+ @keyframes wk-page-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+}

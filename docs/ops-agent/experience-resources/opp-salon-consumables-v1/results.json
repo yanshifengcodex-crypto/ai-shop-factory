@@ -1,0 +1,48 @@
+{
+  "dataset": "synthetic",
+  "engine": "artifact_tool spreadsheet formula evaluation",
+  "rows": [
+    [
+      "W01",
+      12,
+      15,
+      31,
+      "补货"
+    ],
+    [
+      "G01",
+      2,
+      6,
+      11,
+      "补货"
+    ],
+    [
+      "T01",
+      10,
+      4,
+      0,
+      "观察"
+    ],
+    [
+      "C01",
+      0,
+      2,
+      0,
+      "核实停用"
+    ],
+    [
+      "B01",
+      2,
+      8,
+      20,
+      "补货"
+    ]
+  ],
+  "additional_tests": [
+    "在途40时W01建议量0",
+    "追加领用13时W01状态查账",
+    "负库存建议量0"
+  ],
+  "formula_error_matches": 0,
+  "actual_excel_or_tablet": false
+}

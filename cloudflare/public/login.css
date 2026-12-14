@@ -11,17 +11,17 @@ a{color:inherit;text-decoration:none}
 .login-art{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#eef0f3,#eef0f3);padding:34px 0 22px;min-width:0}
 .login-art>div{padding:0 30px}
 .login-art h2{font-size:clamp(25px,3vw,39px);line-height:1.25;letter-spacing:-.055em;margin:14px 0;color:#1d1d1f}
-.login-art p{color:#8a00ff;font-size:14px}
+.login-art p{color:#6945a5;font-size:14px}
 .login-art img{display:block;width:100%;height:160px;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 8%)}
 .login-art .art-note{font-size:12px;margin:12px 30px 0}
 .login-form{padding:40px 34px;min-width:0}
 small{color:#525b6b;font-size:11px;font-weight:700;letter-spacing:.07em}
 h1{font-size:30px;letter-spacing:-.04em;margin:8px 0 4px}
 .login-form>p{color:var(--muted);font-size:13px;margin:5px 0 18px}
-label{display:block;font-weight:650;margin:15px 0;color:#8a00ff}
+label{display:block;font-weight:650;margin:15px 0;color:#6945a5}
 input,button{display:block;width:100%;font:inherit;padding:11px 12px;border-radius:9px}
 input{border:1px solid #d4dae3;background:#ffffff;margin-top:5px;color:var(--ink)}
-button{background:linear-gradient(145deg,#8a00ff,#1d1d1f);color:white;border:1px solid #1d1d1f;cursor:pointer;font-weight:700;margin-top:20px}
+button{background:linear-gradient(145deg,#6945a5,#1d1d1f);color:white;border:1px solid #1d1d1f;cursor:pointer;font-weight:700;margin-top:20px}
 button:hover{background:#1d1d1f}
 input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #c4a0f7;outline-offset:2px}
 .login-form .error{color:#9b372c;background:#f5f5f7;border:1px solid #d4dae3;padding:9px 11px;border-radius:8px}
@@ -35,22 +35,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,system-ui,"PingFang SC","Micro
 .login-layout{border-radius:24px;background:#ffffff;box-shadow:0 12px 48px #1d1d1f10}
 .login-art h2,h1{font-weight:740;letter-spacing:-.035em}
 .login-form input{border-radius:12px;min-height:44px;background:#ffffff}
-.login-form button{border-radius:12px;min-height:44px;background:#8a00ff;touch-action:manipulation;transition:transform 180ms cubic-bezier(.2,.75,.25,1),opacity 120ms ease}
+.login-form button{border-radius:12px;min-height:44px;background:#6945a5;touch-action:manipulation;transition:transform 180ms cubic-bezier(.2,.75,.25,1),opacity 120ms ease}
 .login-form button:active{transform:scale(.97);transition-duration:75ms}
-.login-form input:focus-visible,.login-form button:focus-visible{outline:2px solid #8a00ff;outline-offset:3px}
+.login-form input:focus-visible,.login-form button:focus-visible{outline:2px solid #6945a5;outline-offset:3px}
 @media(max-width:720px){.login-form input{font-size:16px}.login-back,.customer-link{display:inline-flex;min-height:44px;align-items:center}}
 @media(prefers-reduced-motion:reduce){.login-form button{transition:none!important;transform:none!important}}
 
 
-:root{--ink:#1d1d1f;--green:#8a00ff;--muted:#62646c;--paper:#fff;--border:#dfe1e6}
+:root{--ink:#1d1d1f;--green:#6945a5;--muted:#62646c;--paper:#fff;--border:#dfe1e6}
 body{background:#f5f5f7;color:var(--ink)}
 .login-art{background:linear-gradient(145deg,#f5f5f7,#f2e8ff)}
 .login-art img{filter:grayscale(.94);mix-blend-mode:multiply;mask-image:none}
 .login-art h2{color:#1d1d1f}
 .login-layout{background:#fff;border:1px solid #dfe1e6;box-shadow:0 12px 48px #1d1d1f0b}
 .login-form input{background:white;border-color:#cfd2d9;color:#1d1d1f}
-.login-form button{background:#8a00ff;border-color:#8a00ff;border-radius:999px}
-.login-form button:hover{background:#6400c4}
+.login-form button{background:#6945a5;border-color:#6945a5;border-radius:999px}
+.login-form button:hover{background:#50357e}
 .login-form label{color:#1d1d1f}
 
 
@@ -63,4 +63,6 @@ body{background:#f5f5f7;color:var(--ink)}
 .login-brand>span{background:#f5f5f7}
 
 /* V7 brand panel */
-.login-art{background:#0b090f url('/waikuai-hero.svg?v=7') center bottom/100% auto no-repeat;color:#fff;min-height:360px;justify-content:flex-start}.login-art h2{color:#fff}.login-art small,.login-art p{color:#e1caff}.login-brand>span{background:#151019}.login-form button{background:#8a00ff;border-color:#8a00ff}.login-form button:hover{background:#6400c4}@media(max-width:720px){.login-art{min-height:180px;background-size:70% auto;background-position:right bottom}}
+.login-art{background:#0b090f url('/waikuai-v8-art.svg?v=8.1') center bottom/100% auto no-repeat;color:#fff;min-height:360px;justify-content:flex-start}.login-art h2{color:#fff}.login-art small,.login-art p{color:#e1caff}.login-brand>span{background:#151019}.login-form button{background:#6945a5;border-color:#6945a5}.login-form button:hover{background:#50357e}@media(max-width:720px){.login-art{min-height:180px;background-size:70% auto;background-position:right bottom}}
+
+.login-form button{background:#1d1d1f;border-color:#1d1d1f;min-height:48px}.login-form button:hover{background:#38383d}.login-layout{border-radius:28px;box-shadow:none}.login-art{background-color:#16131c;background-size:contain}.login-form input{min-height:48px;background:#fafafc}.login-form input:focus{background:#fff}

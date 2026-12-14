@@ -48,5 +48,18 @@ function markdownBody(md,rich=null){
  const section=el('section',null,'wk-curated-detail');section.append(el('small','外快原创分析 · 已审核'),el('h2',preview.title));if(preview.cover)section.append(summary(preview));target.append(section);
  try{const r=await fetch('/api/experience/public?id='+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw Error('read');const d=(await r.json()).experience;if(!section.isConnected)return;if(!d){section.remove();return}if(d.editorial_version!==preview.editorial_version){section.replaceChildren(el('small','外快原创分析 · 已审核'),el('h2',d.title));if(d.cover)section.append(summary(d))}section.append(markdownBody(d.markdown,{images:d.images||[]}))}catch{if(section.isConnected)section.append(el('p','分析暂未读取，请刷新重试。'))}
  }
- return {summary,render,markdown:markdownBody,appendAnalysis};
+ // Editorial cover, not evidence: only load the published image belonging to this item.
+ function editorialCover(p){
+  const tile=el('div',null,'wk-editorial-cover'),fallback=el('div',null,'wk-editorial-type');
+  fallback.setAttribute('aria-hidden','true');
+  fallback.append(el('span','WAIKUAI / JOURNAL','wk-cover-brand'),el('span','研究手记','wk-cover-heading'),el('span','独立研究 · 真实证据','wk-cover-note'));
+  tile.append(fallback);
+  const u=p?.cover?.url,id=p?.id,version=p?.editorial_version;
+  if(typeof id!=='string'||!/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(id)||!Number.isSafeInteger(version)||version<1||typeof u!=='string')return tile;
+  const prefix='/api/experience/image/'+id+'/'+version+'/';
+  if(!u.startsWith(prefix)||!/^[a-f0-9]{64}$/.test(u.slice(prefix.length)))return tile;
+  const img=el('img');img.alt=typeof p.cover.alt==='string'?p.cover.alt:'';img.loading='lazy';img.decoding='async';img.width=640;img.height=360;
+  img.dataset.pending='true';img.setAttribute('aria-hidden','true');img.addEventListener('load',()=>{fallback.hidden=true;delete img.dataset.pending;img.removeAttribute('aria-hidden')},{once:true});img.addEventListener('error',()=>{img.remove();fallback.hidden=false},{once:true});tile.append(img);img.src=u;return tile
+ }
+ return {summary,render,markdown:markdownBody,appendAnalysis,editorialCover};
 })();

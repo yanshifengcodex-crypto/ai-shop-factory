@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "events": [
+    {
+      "id": "cc6f9473eb5ab3908294631abba2db19",
+      "from": "archived",
+      "to": "queued",
+      "priority": 3,
+      "reason": "原创动物绘本三页试稿，验证角色一致性"
+    },
+    {
+      "id": "cc6f9473eb5ab3908294631abba2db19",
+      "from": "queued",
+      "to": "reading",
+      "reason": "读取固定版本README第90与105行，原文为简短副业设想"
+    },
+    {
+      "id": "cc6f9473eb5ab3908294631abba2db19",
+      "from": "reading",
+      "to": "verifying",
+      "reason": "核对参考图编辑及一致性局限，三份官方文档",
+      "evidence": [
+        "https://github.com/XiaomingX/ai-money-maker-handbook/blob/eeefd456453de1bedadeab2d1e08a9ec5dc4f9e4/README.md",
+        "https://openai.com/academy/image-generation/",
+        "https://developers.openai.com/api/docs/guides/image-generation?api=responses",
+        "https://support.google.com/gemini/answer/14286560"
+      ]
+    },
+    {
+      "id": "cc6f9473eb5ab3908294631abba2db19",
+      "from": "verifying",
+      "to": "processing",
+      "reason": "已编写三页分镜、角色卡提示词及验收条件；没有实际图像输出，留在加工阶段",
+      "evidence": [
+        "https://github.com/XiaomingX/ai-money-maker-handbook/blob/eeefd456453de1bedadeab2d1e08a9ec5dc4f9e4/README.md",
+        "https://openai.com/academy/image-generation/",
+        "https://developers.openai.com/api/docs/guides/image-generation?api=responses",
+        "https://support.google.com/gemini/answer/14286560",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/1961f71c495f22a1be9ee8f448be7cc07c3dd34e/docs/ops-agent/daily/2026-12-14.md"
+      ],
+      "artifact": "docs/ops-agent/daily/2026-12-14.md"
+    },
+    {
+      "id": "d67188e93e1e952103771698545d6632",
+      "from": "archived",
+      "to": "queued",
+      "priority": 2,
+      "reason": "与图片绘本故事同一交付方向，合并研究，不计第二篇"
+    },
+    {
+      "id": "d67188e93e1e952103771698545d6632",
+      "from": "queued",
+      "to": "reading",
+      "reason": "同一固定版本README第105行；保留实际候选ID"
+    },
+    {
+      "id": "d67188e93e1e952103771698545d6632",
+      "from": "reading",
+      "to": "deferred",
+      "reason": "与主候选cc6f9473eb5ab3908294631abba2db19同题；等待主候选实物试做，再判断是否需要独立家庭故事方案",
+      "retry_on": "2026-12-15"
+    }
+  ]
+}

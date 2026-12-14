@@ -1,3 +1,6 @@
+## 2026-12-14 · Markdown 四栏目统一接入及首次生产图文写入
+5f9459d 修复上版 schema 模块重复残留；Cloudflare preview 49199511574、MVP 49199511522、China runtime 49199511501 均成功。真实生产直传 49199511484/job151353472846 于北京时间10:36 记录 verified-private-drafts：ch0448.md v3、1张实际图片，database_verified=true、request_sha256 50b8cc1d83fefec0c797b63a9893aff4920f94e5eed446a4cf564023a5b83676、digest e4edbc1643d1c7ec93578c015bdc67e5b01eb766b1cdad3bc3f4b57bb92a2d5f、published=false。未确认独立审核或公网展示。c69694e 在 Markdown schema_version=3 不变的前提下接入已审核开源 Learn 与已发布资料包，runtime revision=6；ID使用 learn-<lesson-id>、material-<uuid> 区分原目录。共用草稿/审核/媒体/收据/渲染与归档relay，原内容/下载/领取权限独立，源版本变更或撤回自动隐藏分析。Learn 静态原创教程与资料独立SEO页 /p/ 暂未接入分析，已发布资料从 /resources?kit=... 进入；四栏目代码接入不代表都实际入库。新回归、生产 revision=6、其余三栏目真实样稿、运营审核UI、独立审核及浏览器实际读回仍待验。
+
 ## 2026-12-14 · Markdown 统一协议接入免费领
 786f664 Cloudflare本地预览/MVP/China通过，生产直传49196667491仍报experience-deployment-not-ready。d91c82f 保持schema_version=3，runtime revision=5；免费领使用现有source ID/官方记录快照SHA256，复用私有草稿、审核、收据、媒体及共用Markdown渲染器，条件/链接/权益/有效期变化自动隐藏旧稿，不改变官方领取按钮。新增合成回归、归档relay命名benefit-<uuid>-vN.json。当前完成两栏目代码，真实图文生产直传、独立审核、公网读回和Learn/资料库适配待验。Cloudflare插件搜索未找到直接部署能力；需现有生产Git集成部署真实版本，不把CI冒充部署。
 

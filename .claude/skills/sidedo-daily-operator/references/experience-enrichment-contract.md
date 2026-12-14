@@ -1,3 +1,6 @@
+# 最新接入：四栏目 Markdown（runtime revision>=6）
+沿用 schema_version:3，正文自由 Markdown。新增 kind=learn/material，source_id 分别为 learn-<真实已审核开源教程ID>、material-<真实已发布资料UUID>。从 /api/experience/source 获取当前真实 source_sha/source_url/version/原文，不猜ID、不分析未授权材料、不读或归档网盘凭据。按 learn-<id>-vN.json、material-<uuid>-vN.json 归档；原始内容与实际附件保持原样，分析另稿；已有定时任务不变。生产须验证 revision>=6、精确收据及独立审核，不将草稿或绿色CI当成已发布。
+
 # 最新接入：免费领 Markdown（runtime revision>=5）
 kind=benefit 已实现代码，源ID必须来自真实公开目录，读取 /api/experience/source?kind=benefit&id=真实ID 获当前source_sha/URL/version，使用相同Markdown协议，归档 benefit-<uuid>-vN.json。不能猜ID、虚构权益、更改官方领取链接或代领，核验官方条款后写正文；部署未验证时只记录真实来源与草稿。保持唯一现有任务。
 

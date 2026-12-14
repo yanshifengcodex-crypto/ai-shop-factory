@@ -1,3 +1,6 @@
+# 最新增量：四栏目 Markdown 协议（runtime revision 6）
+原 schema_version=3 保持不变，仅新增 kind=learn/material。学点啥源ID=learn-<已审核公开lesson-id>；资料库源ID=material-<已发布资料uuid>。统一 GET /api/experience/source?kind=...&id=... 返回真实源记录、来源地址、SHA256快照、下一编辑版本。仅已审核开源教程目录和已发布公开资料包；不返回原内部basis、网盘密码或历史领取凭据。新归档为 learn-<lesson-id>-vN.json、material-<uuid>-vN.json。正文自由 Markdown，可选图片、摘要、标签、封面。旧源变更、资料撤回或教程不再匹配批准清单会隐藏分析。/api/learn、/api/customer/catalog 返回分析卡片摘要，/api/experience/public?id=... 返回已审核分析详情；原正文、资料下载、网盘领取权限不变。静态原创教程和独立SEO页 /p/ 暂未接入；资料分析在 /resources?kit=...。生产副业库v3 首次稿件与图片真实入库，未发布；新revision6与三栏目真实上架待验。
+
 # 最新增量：免费领已接入代码（runtime revision 5）
 Markdown schema_version=3 不变，kind=handbook 或 benefit。GET /api/experience/source?kind=benefit&id=<真实目录UUID> 返回当前原始权益记录、source_sha(SHA256)、source_url、next_editorial_version。AI直接在正文写真实核验及外链，不要求固定章节；不能改写现有领取链接。源条款、领取地址、有效期等任一变化后旧加工自动隐藏。归档 benefit-<uuid>-vN.json，既有 relay 自动上传。图片、审核、收据、撤销使用相同接口；卡片只读取摘要封面，详情读取Markdown；已收藏账号视图暂保留原展示。生产尚未部署验收。
 

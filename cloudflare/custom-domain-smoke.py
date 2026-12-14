@@ -59,7 +59,7 @@ try:
             assert b"--wk-paper" in get(host, "/v8-core.css"), (host, "V8 core")
             assert b"sf-duoyu-hero" in get(host, "/design-v8.css"), (host, "V8 discovery")
             assert b"<svg" in get(host, "/waikuai-v8-art.svg"), (host, "V8 art")
-            assert "/research.css?v=8.4" in get(host, "/research").decode("utf-8"), (host, "V8 research")
+            assert "/research.css?v=8.5" in get(host, "/research").decode("utf-8"), (host, "V8 research")
         report["checks"]["v8_public_html_and_assets_both_hosts"] = True
     # Both publicly reachable hosts must advertise one canonical origin.
     for host in (NEW, OLD):

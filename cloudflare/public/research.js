@@ -2,8 +2,15 @@
 (()=>{
  const el=(t,s)=>{const n=document.createElement(t);if(s!=null)n.textContent=s;return n},$=id=>document.getElementById(id),status=$('researchStatus'),list=$('researchList'),reader=$('researchReader'),more=$('researchMore');
  const id=new URLSearchParams(location.search).get('id');let next=0;
- async function get(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('读取失败');return r.json()}
+ async function get(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('读取失败');return r.json()}
  function cover(p){const u=p?.cover?.url;if(typeof u!=='string'||!/^\/api\/experience\/image\/opp-[a-z0-9][a-z0-9-]{2,79}\/[1-9][0-9]{0,3}\/[a-f0-9]{64}$/.test(u))return null;const img=el('img');img.src=u;img.alt=p.cover.alt||'';img.loading='lazy';return img}
+ function readingProgress(body){
+  const progress=$('researchProgress');if(!progress)return;progress.hidden=false;let frame=0;
+  function update(){frame=0;const rect=body.getBoundingClientRect(),top=document.querySelector('.wk-research-nav')?.getBoundingClientRect().bottom||0;const length=Math.max(1,rect.height-(innerHeight-top));progress.value=Math.max(0,Math.min(100,(top-rect.top)/length*100))}
+  function queue(){if(!frame)frame=requestAnimationFrame(update)}
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});
+  if(typeof ResizeObserver==='function')new ResizeObserver(queue).observe(body);queue()
+ }
  function feedback(p){
   const section=el('section');section.className='wk-research-feedback';section.setAttribute('aria-label','文章反馈');
   section.append(el('h2','这篇研究对你有帮助吗？'),el('p','自愿选择一项，帮助外快调整下一轮选题。不需要登录，不收集姓名、联系方式或阅读轨迹。'));
@@ -32,10 +39,10 @@
   }
   section.append(buttons,result);reader.append(section);if(choices.some(([v])=>v===local.vote))done(local.vote);
  }
- async function load(){more.disabled=true;try{const r=await get('/api/opportunities?offset='+next);for(const p of r.items){const a=el('a');a.href='/research?id='+encodeURIComponent(p.id);a.className='wk-research-card';const img=cover(p);if(img)a.append(img);a.append(el('small','外快原创研究'),el('h2',p.title),el('p',p.summary||''));list.append(a)}next=r.next_offset;more.hidden=next===null;status.textContent=list.children.length?'已公开的研究文章':'暂无已审核发布的原创研究。'}catch{status.textContent='研究目录暂不可用，请稍后刷新。'}finally{more.disabled=false}}
+ async function load(){more.disabled=true;try{const r=await get('/api/opportunities?offset='+next);for(const p of r.items){const a=el('a');a.href='/research?id='+encodeURIComponent(p.id);a.className='wk-research-card';const img=cover(p);if(img)a.append(img);a.append(el('small','外快原创研究'),el('h2',p.title),el('p',p.summary||''));const read=el('span','阅读研究');read.className='wk-research-read';const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);list.append(a)}next=r.next_offset;more.hidden=next===null;status.textContent=list.children.length?'已公开的研究文章':'暂无已审核发布的原创研究。'}catch{status.textContent='研究目录暂不可用，请稍后刷新。'}finally{more.disabled=false}}
  more.addEventListener('click',load);
  if(id){$('researchIntro').hidden=true;$('researchBack').hidden=false;reader.hidden=false;
  if(!/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(id)){status.textContent='文章不存在。';return}
- get('/api/experience/public?id='+encodeURIComponent(id)).then(r=>{const p=r.experience;if(!p){status.textContent='文章尚未公开或已撤回。';return}document.title=p.title+' · 外快';status.textContent='';reader.append(el('small','外快原创研究'),el('h1',p.title),el('p',p.summary||''));const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha))reader.append(img);reader.append(window.WaikuaiExperience.markdown(p.markdown,{images:p.images||[]}));feedback(p)}).catch(()=>status.textContent='文章暂不可用，请稍后刷新。');
+ get('/api/experience/public?id='+encodeURIComponent(id)).then(r=>{const p=r.experience;if(!p){status.textContent='文章尚未公开或已撤回。';return}document.title=p.title+' · 外快';status.textContent='';const meta=el('div');meta.className='wk-reading-meta';meta.append(el('span','外快原创研究'));if(Number.isSafeInteger(p.editorial_version)&&p.editorial_version>0)meta.append(el('span','内容版本 v'+p.editorial_version));reader.append(meta,el('h1',p.title),el('p',p.summary||''));const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha))reader.append(img);const body=window.WaikuaiExperience.markdown(p.markdown,{images:p.images||[]});const toc=body.querySelector('.handbook-toc');if(toc){const details=el('details');details.className='wk-reader-toc';details.open=matchMedia('(min-width:900px)').matches;details.append(el('summary','文章目录'));toc.before(details);details.append(toc)}reader.append(body);feedback(p);readingProgress(body)}).catch(()=>status.textContent='文章暂不可用，请稍后刷新。');
  }else load();
 })();

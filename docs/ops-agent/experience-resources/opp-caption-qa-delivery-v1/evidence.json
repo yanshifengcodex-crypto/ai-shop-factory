@@ -1,0 +1,50 @@
+{
+  "environment": "ChatGPT isolated JavaScript runtime",
+  "tested_function_sha256": "349c897f88cbe014f9ff5b436746049461fd68d26d83206d9a12605100067a47",
+  "tests": [
+    {
+      "name": "three timing problems",
+      "passed": true
+    },
+    {
+      "name": "corrected fixture",
+      "passed": true
+    },
+    {
+      "name": "empty file",
+      "passed": true
+    },
+    {
+      "name": "wrong sequence",
+      "passed": true
+    },
+    {
+      "name": "invalid timestamp",
+      "passed": true
+    }
+  ],
+  "before": {
+    "cue_count": 4,
+    "findings": [
+      {
+        "cue": 2,
+        "rule": "overlap"
+      },
+      {
+        "cue": 3,
+        "rule": "reversed-or-zero"
+      },
+      {
+        "cue": 4,
+        "rule": "out-of-range"
+      }
+    ],
+    "passed": false
+  },
+  "after": {
+    "cue_count": 4,
+    "findings": [],
+    "passed": true
+  },
+  "limitations": "Synthetic text fixtures; no real video, audio, player or customer; Node CLI not run."
+}

@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "opp-caption-qa-delivery",
+  "title": "视频字幕复核与交付服务",
+  "primary_url": "https://subtitleedit.github.io/subtitleedit/features/speech-to-text.html",
+  "discovered_day": "2026-12-14",
+  "evidence_urls": [
+    "https://subtitleedit.github.io/subtitleedit/features/speech-to-text.html",
+    "https://subtitleedit.github.io/subtitleedit/features/sync-to-audio.html",
+    "https://github.com/SubtitleEdit/subtitleedit/discussions/13801",
+    "https://support.google.com/youtube/answer/2734698?hl=en",
+    "https://www.w3.org/TR/webvtt/"
+  ],
+  "research_summary": "自动转写及同步工具已有成熟免费开源替代；公开讨论显示个别用户遇到时间轴偏移。研究是否有针对课程或培训视频的字幕术语复核与交付验收服务需求；尚未验证客户或付费市场。本轮用合成SRT和约定10秒时长实测三类时间轴问题。"
+}

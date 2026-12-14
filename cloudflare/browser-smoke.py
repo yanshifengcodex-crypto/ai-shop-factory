@@ -438,6 +438,7 @@ def main():
 
         capture(a,'home-account-guest-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
+        assert a.locator('#guest').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length===2")
         capture(a,'home-account-guest-desktop.png')
         a.set_viewport_size({'width':390,'height':844})
         # Existing published fixture from smoke.mjs: a guest must authenticate before claiming.
@@ -955,6 +956,7 @@ def main():
         a.set_viewport_size({'width':1440,'height':1080})
         capture(a,'home-account-member-desktop.png')
         a.set_viewport_size({'width':390,'height':844})
+        assert a.locator('.sf-member-links').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length===2")
         capture(a,'home-account-member-mobile.png')
         # Delete only the temporary test account created in this browser run.
         a.locator('.danger summary').click()
@@ -1004,6 +1006,16 @@ def main():
         capture(research,'research-list-mobile.png')
         research.locator('.wk-research-card').click()
         expect(research.locator('#researchReader h1')).to_have_text(item['title'])
+        expect(research.locator('link[href^="/handbook.css"]')).to_have_count(0)
+        expect(research.locator('#researchProgress')).to_be_visible()
+        toc=research.locator('.wk-reader-toc')
+        expect(toc).to_be_visible()
+        assert not toc.evaluate('n=>n.open')
+        toc.locator('summary').click()
+        expect(toc.locator('nav a')).to_have_count(2)
+        toc.locator('nav a').last.click()
+        expect(research.locator('#wk-analysis-section-2')).to_be_focused()
+        toc.locator('summary').click()
         vote=research.locator('[data-vote=useful]')
         vote.click()
         expect(research.locator('.wk-research-feedback [role=status]')).to_contain_text('暂未提交成功')

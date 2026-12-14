@@ -44,3 +44,38 @@ button:active:not(:disabled){transform:scale(.97)}button:disabled{cursor:default
 @media(prefers-reduced-motion:no-preference){::view-transition-old(root){animation:wk-reader-out 100ms ease-out both}::view-transition-new(root){animation:wk-reader-in 200ms cubic-bezier(.22,.8,.24,1) both}@keyframes wk-reader-out{to{opacity:0}}@keyframes wk-reader-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}}
 
 @media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* Independent reading typography; replaces the legacy handbook stylesheet. */
+.wk-research-nav .wk-reader-brand{display:flex;align-items:center;gap:6px}
+.wk-reader-brand img{display:block;object-fit:contain}
+.wk-research-nav nav a[aria-current=page]{color:var(--wk-ink);font-weight:650}
+#researchProgress{position:absolute;left:0;bottom:0;width:100%;height:3px;border:0;appearance:none;background:transparent;pointer-events:none}
+#researchProgress::-webkit-progress-bar{background:transparent}
+#researchProgress::-webkit-progress-value{background:var(--wk-accent);border-radius:2px}
+#researchProgress::-moz-progress-bar{background:var(--wk-accent);border-radius:2px}
+#researchReader>.wk-reading-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--wk-muted);font-weight:550;margin:0}
+.wk-reading-meta span+span::before{content:'·';padding-right:8px;color:var(--wk-muted)}
+#researchReader .handbook-markdown{font-size:17px;line-height:1.95;overflow-wrap:anywhere}
+#researchReader .handbook-markdown :is(h2,h3,h4,h5,h6){scroll-margin-top:88px;color:var(--wk-ink)}
+#researchReader .handbook-markdown :is(h4,h5,h6){font-size:18px;line-height:1.5;margin:26px 0 10px}
+#researchReader .handbook-markdown p{margin:16px 0}
+#researchReader .handbook-markdown :is(ul,ol){padding-left:24px;margin:14px 0}
+#researchReader .handbook-markdown li{margin:6px 0}
+#researchReader .handbook-markdown li :is(ul,ol){margin:6px 0}
+#researchReader .handbook-markdown strong{color:var(--wk-ink);font-weight:650}
+#researchReader .handbook-markdown :not(pre)>code{font-size:.88em;background:var(--wk-canvas);padding:2px 5px;border-radius:5px}
+#researchReader .handbook-markdown a{overflow-wrap:anywhere}
+#researchReader .handbook-table-wrap{margin:20px 0}
+#researchReader .handbook-table-wrap td{vertical-align:top;min-width:84px}
+#researchReader .handbook-table-wrap:focus-visible{outline:2px solid var(--wk-accent);outline-offset:3px}
+#researchReader .wk-reader-toc{border:1px solid var(--wk-line);border-radius:16px;background:var(--wk-canvas);padding:0 18px;margin:24px 0 32px}
+#researchReader .wk-reader-toc summary{min-height:48px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:650;font-size:14px;list-style:none}
+#researchReader .wk-reader-toc summary::-webkit-details-marker{display:none}
+#researchReader .wk-reader-toc summary::after{content:'+';font-size:20px;color:var(--wk-accent);font-weight:400}
+#researchReader .wk-reader-toc[open] summary::after{content:'−'}
+#researchReader .wk-reader-toc .handbook-toc{padding:0 0 12px;background:transparent;margin:0;border:0}
+#researchReader .wk-reader-toc .handbook-toc strong{display:none}
+#researchReader .wk-reader-toc .handbook-toc ol{margin:0;padding-left:20px}
+#researchReader .wk-reader-toc a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:none}
+.wk-research-card .wk-research-read{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:14px;border-top:1px solid var(--wk-line);font-size:13px;color:var(--wk-accent);font-weight:600}
+@media(max-width:680px){.wk-reader-brand img:first-child{width:32px}.wk-reader-brand img+img{width:74px}#researchReader .handbook-markdown{font-size:16px;line-height:1.9}#researchReader .wk-reader-toc{padding:0 14px}}

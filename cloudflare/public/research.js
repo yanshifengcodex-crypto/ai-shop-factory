@@ -39,7 +39,7 @@
   }
   section.append(buttons,result);reader.append(section);if(choices.some(([v])=>v===local.vote))done(local.vote);
  }
- async function load(){more.disabled=true;try{const r=await get('/api/opportunities?offset='+next);for(const p of r.items){const a=el('a');a.href='/research?id='+encodeURIComponent(p.id);a.className='wk-research-card';const img=cover(p);if(img)a.append(img);a.append(el('small','外快原创研究'),el('h2',p.title),el('p',p.summary||''));const read=el('span','阅读研究');read.className='wk-research-read';const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);list.append(a)}next=r.next_offset;more.hidden=next===null;status.textContent=list.children.length?'已公开的研究文章':'暂无已审核发布的原创研究。'}catch{status.textContent='研究目录暂不可用，请稍后刷新。'}finally{more.disabled=false}}
+ async function load(){more.disabled=true;try{const r=await get('/api/opportunities?offset='+next);for(const p of r.items){const a=el('a');a.href='/research?id='+encodeURIComponent(p.id);a.className='wk-research-card';const tile=window.WaikuaiExperience?.editorialCover?.(p);if(tile)a.append(tile);a.append(el('small','外快原创研究'),el('h2',p.title),el('p',p.summary||''));const read=el('span','阅读研究');read.className='wk-research-read';const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);list.append(a)}next=r.next_offset;more.hidden=next===null;status.textContent=list.children.length?'已公开的研究文章':'暂无已审核发布的原创研究。'}catch{status.textContent='研究目录暂不可用，请稍后刷新。'}finally{more.disabled=false}}
  more.addEventListener('click',load);
  if(id){$('researchIntro').hidden=true;$('researchBack').hidden=false;reader.hidden=false;
  if(!/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(id)){status.textContent='文章不存在。';return}

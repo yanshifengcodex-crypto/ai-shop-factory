@@ -1,0 +1,91 @@
+{
+  "policy_version": 1,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-caption-qa-delivery",
+  "version": 1,
+  "digest": "db25f324af43028b208e6e33e8ddd36aaad81a09278b0a2fd8076dd9592cf0f6",
+  "request_sha256": "fb0a72873157c91a445de9ae0bcc9cc98b00e7cded6393c3948771bab3e07689",
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://subtitleedit.github.io/subtitleedit/features/speech-to-text.html",
+      "checked_day": "2026-12-14",
+      "finding": "官方转写文档支持语音识别；稿件没有宣称重新发明转写能力，也未声称测试该编辑器。"
+    },
+    {
+      "url": "https://subtitleedit.github.io/subtitleedit/features/sync-to-audio.html",
+      "checked_day": "2026-12-14",
+      "finding": "官方同步工具说明现有时间轴调整能力，支持竞争替代判断，不证明付费需求。"
+    },
+    {
+      "url": "https://github.com/SubtitleEdit/subtitleedit/discussions/13801",
+      "checked_day": "2026-12-14",
+      "finding": "单条真实公开问题用于发现线索；稿件明确它不是市场抽样或实际成交证据。"
+    },
+    {
+      "url": "https://support.google.com/youtube/answer/2734698?hl=en",
+      "checked_day": "2026-12-14",
+      "finding": "官方帮助列出基本SRT支持；稿件不将支持格式等同于实际播放验收。"
+    },
+    {
+      "url": "https://www.w3.org/TR/webvtt/",
+      "checked_day": "2026-12-14",
+      "finding": "时间文本轨道规范用于界定格式语境；单轨不重叠属于本篇约定，不宣称适用于所有字幕。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "修正版 SRT、术语表、修改记录、验收报告",
+      "finding": "提供交付边界、两份可复制文件和人工核对方法，用户可以开始练习；尚无真实客户验收包。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "现有工具也能解决许多同步问题",
+      "finding": "对比现有转写、同步和格式支持，包含否定性证据；仅一条公开反馈，未做市场访谈和报价调查。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "原稿4条字幕、3项发现；修订稿4条字幕、0项发现",
+      "finding": "原始SRT、规则源码和五项实际测试已归档；检查结果只覆盖合成文本，不等价于语义准确率。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不建议做另一个通用字幕生成器",
+      "finding": "从真实工具和问题推导较窄服务假设，制作独立实验，不复刻旧副业章节；该商业假设仍待验证。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "图表是依据本次合成样例时间区间制作的原创示意图",
+      "finding": "时间轴直接呈现重叠、反序和超时区别，资产SHA实际入库；图中文字偏小，尚需手机阅读检查。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "未验证实际音频语义、目标播放器、付费需求和商业收入",
+      "finding": "清晰说明实验边界、权限、复现及停止条件；尚缺真实授权音频和播放器体验，后续需补实验。"
+    }
+  },
+  "note": "本次为ChatGPT自身分阶段政策复核，不是独立人工或独立模型审核。正文明确为合成字幕教学实验，来源、实验和未验证商业假设分离；保留所有限制，按低风险试行出版。",
+  "improvement": "补充真实授权音频、播放器兼容性及自愿课程制作人的访谈，之后再评价商业机会；改进移动端图表可读性。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创时间轴图对照四条合成字幕，呈现实际规则发现；已取得图像入库回执，匿名发布后仍需校验SHA。"
+}

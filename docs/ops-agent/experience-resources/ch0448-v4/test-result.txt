@@ -1,0 +1,4 @@
+Local execution on 2026-12-14: python -m unittest -v
+7 tests passed. Sample review exit code 1, files=1, added_lines=4, findings at lines 1,2,3.
+review.py SHA256 40eb143da9d434e5d62c5ab76ed98b25943521c4b8831bc4984dc64d476826cd
+test_review.py SHA256 4de4ac94600157aeffacff864ed25b6291b72274089c3bfa73e309d9bbe2dcc5

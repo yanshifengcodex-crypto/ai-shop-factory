@@ -1,0 +1,13 @@
+{
+  "duration_seconds": 15,
+  "bytes": 11761537,
+  "checks": {
+    "video_h264": true,
+    "size_1280x720": true,
+    "audio_aac": true,
+    "duration_15s": true,
+    "full_decode": true
+  },
+  "passed": true,
+  "manual_player_check": "not performed"
+}

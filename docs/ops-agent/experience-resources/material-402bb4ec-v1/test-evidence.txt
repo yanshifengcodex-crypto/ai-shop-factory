@@ -1,0 +1,4 @@
+Local FFmpeg 7.1.5, 2026-12-14. good.mp4 exit 0, bad.mp4 exit 1. Full decode passed for both; no manual player check. Original binary samples not committed.
+verify_video.py SHA256 6f25b1fbba9f5925bf312a94f9fbf99d987032b77baa42c6eac5719a42b7735d
+good.mp4 SHA256 efd018f9bb3ae029d41e0832ee5583c1720c1f62779eda6e17d678808ff8c984
+bad.mp4 SHA256 e24dd0acb93a4bac078c97cced2b6b5049ebe160a549d896dbbb440d066d1e80

@@ -1,0 +1,17 @@
+{
+  "schema_version": 3,
+  "kind": "material",
+  "source_id": "material-402bb4ec-e2a5-426b-8ae1-cff02ab97135",
+  "source_sha": "9723f97b430cc6adcb7a93ae2ad330c158d9e2d289fe202d9c3d610ad18aac6d",
+  "source_url": "https://aiwaik.cn/p/402bb4ec-e2a5-426b-8ae1-cff02ab97135",
+  "editorial_version": 1,
+  "title": "视频交付验收实战：两段真实MP4，一次通过一次失败",
+  "summary": "实际生成合格与不合格样片，提供验收脚本、两份真实报告、可复现命令与客户规格卡。",
+  "tags": [
+    "视频交付",
+    "FFmpeg",
+    "真实实测",
+    "工具包"
+  ],
+  "markdown": "## 为什么“能播放”不等于客户验收合格？\n\n原始站内资料包针对一个明确交付合同：横屏1280×720、H.264视频、AAC音频、15秒时长。这次我们实际生成两份合成样片并跑检查脚本，展示如何把主观的“视频没问题”变成可核对的验收结果。\n\n**真正做出来的东西**：一份合格 MP4、一个故意不合格的 MP4、Python 验收脚本、两份 JSON 报告。使用 FFmpeg 7.1.5，本地实际运行，没有上传客户素材、没有付费模型调用。两段都是合成测试图，不是商业成片。\n\n## 01｜先看实际验收结果\n\n| 检查项 | 合格样片 good.mp4 | 不合格样片 bad.mp4 |\n| --- | --- | --- |\n| 时长 | 15.0秒 | 8.0秒 |\n| 分辨率 | 1280×720 | 640×360 |\n| 视频 | H.264 | H.264 |\n| 音频 | AAC | 无音轨 |\n| 文件字节 | 11,761,537 | 939,710 |\n| 完整解码 | 通过 | 通过 |\n| 本次约定规格 | 通过 | 不通过 |\n\n第二份文件仍能完整解码，却违反尺寸、音轨和时长三个约定。这就是“文件可播放”和“文件合格”之间的差别。报告并未验证肉眼画质、听感、同步、HDR、字幕、目标客户端兼容性或商业授权；两份样片都未执行人工播放器验收。\n\n## 02｜下载原创脚本并自己生成样片\n\n[打开原创验收代码与真实报告](https://github.com/yanshifengcodex-crypto/ai-shop-factory/tree/main/docs/ops-agent/experience-resources/material-402bb4ec-v1)。需要 FFmpeg、ffprobe 和 Python 3，FFmpeg 构建需要可用的 libx264 与 AAC 编码器。先进入新建空目录，下面命令使用 -n 避免覆盖现有文件；本次实测在新目录使用 -y，生成参数除此之外一致。不同构建或编码器设置下文件大小会变化，不能把上表大小当统一门槛。\n\n```bash\nffmpeg -version\nffprobe -version\nffmpeg -nostdin -v error -n -f lavfi -i \"testsrc2=size=1280x720:rate=30\" -f lavfi -i \"sine=frequency=440:sample_rate=48000\" -t 15 -c:v libx264 -preset ultrafast -crf 26 -c:a aac -movflags +faststart good.mp4\nffmpeg -nostdin -v error -n -i good.mp4 -t 8 -vf scale=640:360 -an -c:v libx264 -preset ultrafast -crf 28 bad.mp4\npython verify_video.py good.mp4\npython verify_video.py bad.mp4\n```\n\n脚本只接收本地文件，调用 ffprobe 获取尺寸、编码、音轨、时长及字节数，再使用 FFmpeg 完整解码。示例验收规则允许时长偏差不超过0.1秒；其他订单需先确认合同再修改规则。退出码0为通过，1为规则不合格，2为检查未完成。自动检查不能替代人工播放验收，也不是安全沙箱；只使用自有测试视频或获准处理的可信文件。\n\n## 03｜怎么把工具用到一个真实视频订单？\n\n收到订单时先填写规格卡，而不是直接承诺“全平台适配”：\n\n| 字段 | 示例填法 |\n| --- | --- |\n| 输出文件 | 15秒横屏 MP4 |\n| 视频轨道 | 1条 H.264 |\n| 音轨 | 1条 AAC |\n| 分辨率 | 1280×720 |\n| 时长容差 | ±0.1秒 |\n| 文件体积限制 | 双方确认，本文未设 |\n| 播放器及手机型号 | 客户实际指定 |\n| 原片与授权 | 仅使用确认可处理的素材 |\n| 是否包含字幕、剪辑、画质修复 | 另行约定 |\n\n从源文件另存转换输出，记录版本，不覆盖客户原始文件。先用脚本机械检查，再由人验证画面、音画同步、字幕和关键内容。没有目标设备就标“待客户验证”，不宣传通用兼容。\n\n## 04｜不合格文件怎么处理？\n\n案例中的 bad.mp4 需要恢复15秒和720p、音轨，但原文件只有8秒且无音轨。简单放大或补静音并不能恢复缺失内容，不能把形式符合当作实质合格。应返回原始合格素材重新生成，或与客户书面确认变更需求。不要虚构不存在的7秒内容。\n\n## 05｜可实际交付的文件及边界\n\n提供 verify_video.py、两份真实 JSON 报告及生成两段样片的命令。源代码与报告已在仓库归档；站内尚未新增完整二进制附件下载接口，GitHub 访问受权限和网络影响。完整样片在本次本地实测环境生成，未声称上传网盘。用户可以按命令复现。\n\n原始[站内视频验收资料](https://aiwaik.cn/p/402bb4ec-e2a5-426b-8ae1-cff02ab97135)仍保留，不覆盖原包。参考[FFmpeg 文档](https://ffmpeg.org/ffmpeg.html)与[ffprobe 文档](https://ffmpeg.org/ffprobe.html)。此篇为外快独立制作的合格／不合格样片与脚本实战。未测试真实客户视频或市场收费，未完成手动播放器测试或编码商用许可审查。"
+}

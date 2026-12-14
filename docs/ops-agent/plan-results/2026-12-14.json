@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "day": "2026-12-14",
+  "state": "review-required",
+  "published": false,
+  "results": [
+    {
+      "id": "radar-readback",
+      "state": "partial",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49183612307/job/151302033649"
+      ],
+      "observed": "slot49922 radar synced/activated，公开状态接口不可达，新增/过期/累计未核实，无推广授权",
+      "next_action": "下一轮核实当前实际增量及公开详情，不重抓上游"
+    },
+    {
+      "id": "picture-book",
+      "state": "partial",
+      "evidence": [
+        "https://github.com/XiaomingX/ai-money-maker-handbook/blob/eeefd456453de1bedadeab2d1e08a9ec5dc4f9e4/README.md",
+        "https://openai.com/academy/image-generation/",
+        "https://developers.openai.com/api/docs/guides/image-generation?api=responses",
+        "https://support.google.com/gemini/answer/14286560",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/1961f71c495f22a1be9ee8f448be7cc07c3dd34e/docs/ops-agent/daily/2026-12-14.md"
+      ],
+      "observed": "完成一份原创研究稿含三页文字和提示词；缺真实图片/PDF及商用权核验，hold，不计合格正式草稿",
+      "next_action": "实物试做并独立核验后决定投递"
+    },
+    {
+      "id": "catalog-review",
+      "state": "completed",
+      "evidence": [
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49183612307/job/151302033649",
+        "https://github.com/yanshifengcodex-crypto/ai-shop-factory/blob/1961f71c495f22a1be9ee8f448be7cc07c3dd34e/docs/ops-agent/daily/2026-12-14.md"
+      ],
+      "observed": "已读回同slot指令及6/6后端实际同步，未重复采集；检查历史进度及清单缺口，不计自然定时成功",
+      "next_action": "下一自然调度检查实际触发与内容产出"
+    }
+  ],
+  "metrics": {
+    "benefit_confirmed_new_users": null,
+    "drive_confirmed_new_users": null,
+    "settled_revenue_fen": null,
+    "verified_receipt_refs": []
+  },
+  "next_plan_inputs": [
+    "优先核对免费领实际增量及公开详情",
+    "完成绘本实物试稿与权利验证",
+    "保留同slot幂等，不将人工执行计入自然调度成功"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "opp-product-catalog-cleanup",
+  "title": "电商商品表格整理与异常预检",
+  "primary_url": "https://www.freelancer.com/projects/content-creation/Organize-Product-Inventory-Spreadsheet",
+  "discovered_day": "2026-12-14",
+  "evidence_urls": [
+    "https://www.freelancer.com/projects/content-creation/Organize-Product-Inventory-Spreadsheet",
+    "https://www.freelancer.com/projects/data-analysis/clean-product-csv",
+    "https://support.microsoft.com/en-au/excel/keeping-leading-zeros-and-large-numbers",
+    "https://support.microsoft.com/en-us/excel/find-and-remove-duplicates"
+  ],
+  "research_summary": "两条公开采购提出合并商品表、SKU冲突、格式及变更记录，已进行或关闭；另一个搜索结果实为模拟训练，剔除。微软官方文档说明前导零和不可逆删除风险。已对8条合成商品数据执行规则函数及10项测试，实际市场需求、国内成交及正式导入未验证。"
+}

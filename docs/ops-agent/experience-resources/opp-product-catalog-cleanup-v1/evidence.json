@@ -1,0 +1,24 @@
+{
+  "execution": "isolated JavaScript, same function embedded in HTML, browser UI not tested",
+  "tests": [
+    "8条输入全部归类",
+    "3条无冲突记录",
+    "1条完全重复",
+    "4条保留待核",
+    "保留SKU前导零",
+    "同SKU冲突不选任一行",
+    "缺价和负库存不进入交付",
+    "公式式商品名拒绝",
+    "异常记录阻止同SKU有效行自动放行",
+    "错误表头拒绝"
+  ],
+  "results": {
+    "input": 8,
+    "clean": 3,
+    "duplicate": 1,
+    "held": 4
+  },
+  "input_sha256": "89573162346ef7315c50e742148274ff98bec0f857522ff77a9416d20822e2bb",
+  "output_sha256": "ea3b65492d9c2b1f756ba7b6c4c1fa81f235cc1eb820e84f6d15f7df6035420b",
+  "html_sha256": "bcb998ae3d978ccf93ded11edf874c23a0226e6d87b1484e1c13626dc09d0f15"
+}

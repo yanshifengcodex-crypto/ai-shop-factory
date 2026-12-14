@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>商品表格预检实验</title><style>body{font:16px/1.65 system-ui,sans-serif;background:#f7f7fb;color:#252039;max-width:850px;margin:auto;padding:24px}textarea,pre{width:100%;box-sizing:border-box;overflow:auto;white-space:pre-wrap;padding:12px;border:1px solid #ded9e8;border-radius:8px;background:white}button{font:inherit;padding:10px 16px;background:#62439e;color:white;border:0;border-radius:8px}h1{font-size:26px}</style><h1>商品表格预检实验</h1><p>仅限本地演练：四列表头、每行一项、制表符分隔。不要粘贴客户隐私或未授权数据。直接复制表格四列（含表头），冲突只标记，不猜测。</p><textarea id="input" rows="11"></textarea><button id="run">执行预检</button><h2>预检结果</h2><pre id="summary"></pre><h2>暂时可交付的无冲突记录</h2><textarea id="output" rows="6" readonly></textarea><h2>待核及重复记录</h2><pre id="issues"></pre><script>function inspectTSV(input){
+ const lines=input.replace(/\r\n/g,"\n").replace(/\n$/,"").split("\n");
+ const header="SKU\t商品名\t价格\t库存";
+ if(lines.shift()!==header)throw Error("表头不匹配");
+ if(lines.length>1000)throw Error("仅支持1000行练习样例");
+ const records=lines.map((line,i)=>({row:i+2,fields:line.split("\t").map(x=>x.trim()),raw:line}));
+ const groups=new Map(),issues=[],clean=[],duplicates=[];
+ for(const x of records){const [sku,name,price,stock]=x.fields;
+  if(x.fields.length!==4||!sku||!name||!(/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/).test(sku)||/^[=+\-@]/.test(name)||/[\r\n\t]/.test(name)||!(/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/).test(price)||!(/^(?:0|[1-9]\d*)$/).test(stock)){issues.push({row:x.row,reason:"字段缺失、格式或负数异常，保留待核",raw:x.raw});}
+  if(sku){if(!groups.has(sku))groups.set(sku,[]);groups.get(sku).push(x);}
+ }
+ const bad=new Set(issues.map(x=>x.row));
+ for(const [sku,rows] of groups){
+  if(rows.some(x=>bad.has(x.row))||new Set(rows.map(x=>JSON.stringify(x.fields))).size>1){
+   for(const x of rows)if(!bad.has(x.row)){issues.push({row:x.row,reason:"同SKU存在冲突或异常记录，整组暂缓",raw:x.raw});bad.add(x.row)}
+   continue;
+  }
+  clean.push({row:rows[0].row,fields:rows[0].fields});
+  for(const x of rows.slice(1))duplicates.push({row:x.row,kept:rows[0].row,raw:x.raw});
+ }
+ const output=[header,...clean.map(x=>x.fields.join("\t"))].join("\n")+"\n";
+ return {input:records.length,clean:clean.length,duplicate:duplicates.length,held:issues.length,output,issues,duplicates};
+}
+const input=document.getElementById('input');input.value="SKU\t商品名\t价格\t库存\n00123\t桌面收纳盒\t29.90\t12\n00123\t桌面收纳盒\t29.90\t12\n00456\t笔记本\t19\t8\n00456\t笔记本\t21\t8\n00789\t便签\t\t10\n00901\t文件夹\t12\t-2\n01001\t笔筒\t15\t3\n01002\t资料袋\t6\t0\n";function run(){try{const r=inspectTSV(input.value);document.getElementById('summary').textContent='输入 '+r.input+' 条；无冲突 '+r.clean+' 条；完全重复 '+r.duplicate+' 条；待核 '+r.held+' 条。';document.getElementById('output').value=r.output;document.getElementById('issues').textContent=JSON.stringify({issues:r.issues,duplicates:r.duplicates},null,2)}catch(e){document.getElementById('summary').textContent=e.message;document.getElementById('output').value='';document.getElementById('issues').textContent=''}}document.getElementById('run').onclick=run;run();</script></html>

@@ -18,3 +18,6 @@ design-v4.css 曾统一 handbook/learn/benefit/explore 单列分隔线，handboo
 
 ## P0.2 增量
 副业库第一条垂直链路已实现代码：POST /api/research/experience（既有研究Bearer，只能保存稿件）；GET/POST /api/review/experience（必须已有独立且不同于研究的审核Bearer）；GET/POST /api/admin/experience（既有运营登录，POST同源）。审核提交 id/version/digest/decision/note/checks；四项通过才允许approve，reject/revoke独立记录。Git blob SHA-1 和 archive SHA-256 由数据库真实正文校验，源变更隐藏旧稿，版本不可覆盖。列表仅返回精简已审核字段，详情返回完整导读，保留原文；撤销不会恢复旧版本。审核后需实际公开读回；目前仅合成回归代码，真实样稿仍 research-only，暂未配置新凭据、没有改变采集调度。下一步补充真实稿件传输回执及福利独立权益层，审核后台可视化、截图与性能测试。
+
+## 2026-12-14 最新决策：ChatGPT 原生分析引擎
+唯一现有每10小时 ChatGPT 经营任务已实际更新成功。ChatGPT 本次推理负责全文理解、独立证据核验、用户价值筛选、事实/假设分离、原创实操导读、结构化内容和下一轮选题；不调用额外模型、API Key，不用 Worker AI 或 Actions 生成替代。后端规则只校验、去重、保存、授权审核、版本失效与查询，不宣称正则抽取属于 AI 加工。新旧库存分别统计实际深读、生成、归档、入库、审核、公开读回；无证据不补猜。先保证质量与真实采集回执，每轮争取3–5条真实加工；任务更新成功不等于新版任务执行成功。当前副业库接口代码已合入，其他类型待开发；无研究通道授权时仅归档，不直接写生产库，不自批。保留现有调度、全部原始信息与审核。

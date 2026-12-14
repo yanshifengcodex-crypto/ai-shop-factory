@@ -1,0 +1,78 @@
+"""Read public source fingerprints and release readiness. Never write, claim, or approve."""
+import json
+import re
+import time
+from pathlib import Path
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+
+ORIGIN="https://aiwaik.cn"
+OUT=Path("live-release-evidence")
+OUT.mkdir(exist_ok=True)
+
+def get(path):
+    req=Request(ORIGIN+path,headers={"User-Agent":"WAIKUAI-experience-readonly/1","Cache-Control":"no-cache"})
+    with urlopen(req,timeout=12) as response:
+        if not response.geturl().startswith(ORIGIN+"/"):
+            raise ValueError("unexpected redirect")
+        return response.read(2_000_000)
+
+def j(path):return json.loads(get(path))
+def source(kind,id):
+    data=j("/api/experience/source?"+urlencode({"kind":kind,"id":id}))
+    if data.get("kind")!=kind or data.get("source_id")!=id or not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}",data.get("source_sha","")):
+        raise ValueError("source fingerprint unavailable")
+    # Only exact public identifiers and version metadata. No full content or private delivery.
+    return {k:data[k] for k in ("kind","source_id","source_sha","source_url","next_editorial_version")}
+
+report={"state":"incomplete","origin":ORIGIN,"sources":{},"errors":{},"published_readback":{}}
+try:
+    for attempt in range(12):
+        h=j("/health")
+        if h.get("experience_content_revision",0)>=6 and h.get("experience_admin_revision",0)>=1:break
+        if attempt<11:time.sleep(5)
+    report["content_revision"]=h.get("experience_content_revision")
+    report["admin_revision"]=h.get("experience_admin_revision")
+    schema=j("/api/experience/schema")
+    report["kinds"]=schema.get("implemented_kinds")
+    assert set(report["kinds"] or [])=={"handbook","benefit","learn","material"}
+    assert report["content_revision"]>=6 and report["admin_revision"]>=1
+    # Access controls checked without a user session. Never inspect protected drafts.
+    body=get("/admin/experience").decode("utf-8")
+    assert "登录经营工作台" in body
+    for path in ("/api/admin/experience/inventory","/api/admin/experience/detail?id=ch0448.md&version=3"):
+        try:
+            get(path)
+            raise AssertionError("private endpoint unexpectedly accessible")
+        except HTTPError as ex:
+            assert ex.code==401,ex.code
+    report["unauthenticated_review_protected"]=True
+    catalogs={
+      "handbook":lambda:[("ch0448.md","")],
+      "benefit":lambda:[(x["id"],x.get("title","")) for x in j("/api/benefits?limit=5").get("items",[])][:3],
+      "learn":lambda:[("learn-"+x["id"],x.get("title","")) for x in j("/api/learn").get("lessons",[])][:3],
+      "material":lambda:[("material-"+x["id"],x.get("title","")) for x in j("/api/customer/catalog").get("goods",[]) if x.get("state")=="published"][:3]
+    }
+    for kind,lookup in catalogs.items():
+        report["sources"][kind]=[]
+        try:
+            for id,title in lookup():
+                try:
+                    item=source(kind,id)
+                    item["title"]=title
+                    report["sources"][kind].append(item)
+                except Exception as e:
+                    report["errors"][kind+":"+id]=type(e).__name__
+            if not report["sources"][kind]:report["errors"][kind]="no-current-source"
+        except Exception as e:report["errors"][kind]=type(e).__name__
+    detail=j("/api/handbook?id=ch0448.md")
+    experience=(detail.get("items") or [{}])[0].get("experience")
+    report["published_readback"]["ch0448.md"]={"visible":bool(experience),"version":experience.get("editorial_version") if experience else None}
+    report["state"]="sources-ready" if not report["errors"] else "partial"
+except Exception as e:
+    report["errors"]["release"]=type(e).__name__
+finally:
+    (OUT/"experience-public-inventory.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(report,ensure_ascii=False),flush=True)
+raise SystemExit(0 if report["state"]=="sources-ready" else 1)

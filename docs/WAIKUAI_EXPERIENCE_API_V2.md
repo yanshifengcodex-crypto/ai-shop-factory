@@ -1,3 +1,6 @@
+# 最新：运营审核工作台（experience_admin_revision 1）
+登录 /admin/evolution → AI 图文审核，或 /admin/experience。GET /api/admin/experience/inventory?kind=&state=pending&offset=0 返回私有分页摘要；GET /api/admin/experience/detail?id=...&version=... 返回原稿、审核和撤回记录；原 POST /api/admin/experience 保持四项核验和真实备注，未授权/跨域拒绝。公开读回核对版本、原始 Markdown 与实际图片SHA256，未读回不报发布成功。新公开只读库存检查输出 live-release-evidence/experience-public-inventory.json，供 ChatGPT 依据真实源版本投稿。真实首篇副业库稿已入库但尚未独立批准；不以研发人员自审冒充独立审核。
+
 # 最新增量：四栏目 Markdown 协议（runtime revision 6）
 原 schema_version=3 保持不变，仅新增 kind=learn/material。学点啥源ID=learn-<已审核公开lesson-id>；资料库源ID=material-<已发布资料uuid>。统一 GET /api/experience/source?kind=...&id=... 返回真实源记录、来源地址、SHA256快照、下一编辑版本。仅已审核开源教程目录和已发布公开资料包；不返回原内部basis、网盘密码或历史领取凭据。新归档为 learn-<lesson-id>-vN.json、material-<uuid>-vN.json。正文自由 Markdown，可选图片、摘要、标签、封面。旧源变更、资料撤回或教程不再匹配批准清单会隐藏分析。/api/learn、/api/customer/catalog 返回分析卡片摘要，/api/experience/public?id=... 返回已审核分析详情；原正文、资料下载、网盘领取权限不变。静态原创教程和独立SEO页 /p/ 暂未接入；资料分析在 /resources?kit=...。生产副业库v3 首次稿件与图片真实入库，未发布；新revision6与三栏目真实上架待验。
 

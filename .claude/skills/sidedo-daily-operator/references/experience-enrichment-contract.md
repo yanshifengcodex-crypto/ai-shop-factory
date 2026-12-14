@@ -1,3 +1,6 @@
+# 最新验收与审核边界
+已有生产 ch0448.md v3 图文草稿真实收据（49199871522），published=false。读取 /api/experience/source 获取真实ID、SHA、版本；无法从当前会话直连时可读取现有 Public preview smoke 的只读 experience-public-inventory.json 回执或日志，结合实际原文深读再投稿。运营审核中心 /admin/experience 仅独立审核或授权运营者实际核验后操作；研究者不得自行批准。不得把稿件入库当正式公开。不新增调度任务。
+
 # 最新接入：四栏目 Markdown（runtime revision>=6）
 沿用 schema_version:3，正文自由 Markdown。新增 kind=learn/material，source_id 分别为 learn-<真实已审核开源教程ID>、material-<真实已发布资料UUID>。从 /api/experience/source 获取当前真实 source_sha/source_url/version/原文，不猜ID、不分析未授权材料、不读或归档网盘凭据。按 learn-<id>-vN.json、material-<uuid>-vN.json 归档；原始内容与实际附件保持原样，分析另稿；已有定时任务不变。生产须验证 revision>=6、精确收据及独立审核，不将草稿或绿色CI当成已发布。
 

@@ -1,3 +1,6 @@
+## 2026-12-14 · 四栏目回归通过、运营审核中心
+c69694e 的 Cloudflare preview 49199871578、MVP 49199871585、China runtime 49199871603、生产直传 49199871522 均通过；job151354673452 精确读回 ch0448.md v3 已存草稿、duplicate=true、published=false。Public preview smoke 49199871573 仍未全绿，CONTENT BUSINESS GATE passed。92d3886 新增 /admin/experience（工作台入口）、四栏目及六种状态筛选、独立稿件详情/私有图文、真实依据及四项核验、批准/拒绝/撤回、公开 Markdown/图片SHA核对；UI批准不等于公网已验收。生产直传 49201336597/job151359381097 再次证实同稿真实收据，国内运行测试通过；最新Cloudflare UI待验。新增现有公网验收流程只读目录指纹检查，不新增任务，不自动审核。实际真实图文稿仍待独立审批，生产新管理页面尚待核验；直接网页工具未能访问站点，依赖真实CI日志。后续依据真实源ID与指纹加工其他三栏，不能猜测。
+
 ## 2026-12-14 · Markdown 四栏目统一接入及首次生产图文写入
 5f9459d 修复上版 schema 模块重复残留；Cloudflare preview 49199511574、MVP 49199511522、China runtime 49199511501 均成功。真实生产直传 49199511484/job151353472846 于北京时间10:36 记录 verified-private-drafts：ch0448.md v3、1张实际图片，database_verified=true、request_sha256 50b8cc1d83fefec0c797b63a9893aff4920f94e5eed446a4cf564023a5b83676、digest e4edbc1643d1c7ec93578c015bdc67e5b01eb766b1cdad3bc3f4b57bb92a2d5f、published=false。未确认独立审核或公网展示。c69694e 在 Markdown schema_version=3 不变的前提下接入已审核开源 Learn 与已发布资料包，runtime revision=6；ID使用 learn-<lesson-id>、material-<uuid> 区分原目录。共用草稿/审核/媒体/收据/渲染与归档relay，原内容/下载/领取权限独立，源版本变更或撤回自动隐藏分析。Learn 静态原创教程与资料独立SEO页 /p/ 暂未接入分析，已发布资料从 /resources?kit=... 进入；四栏目代码接入不代表都实际入库。新回归、生产 revision=6、其余三栏目真实样稿、运营审核UI、独立审核及浏览器实际读回仍待验。
 

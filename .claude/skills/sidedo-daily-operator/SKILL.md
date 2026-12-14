@@ -5,6 +5,9 @@ description: 多鱼 SideDo 的每日自主运营 Skill。用于定时发现 AI �
 
 # 多鱼每日自主经营
 
+## 2026-12-14 最新 V4：需求优先的自主研究（覆盖旧技术优先、数量考核及逐篇确认）
+先读 docs/WAIKUAI_DEMAND_RESEARCH_V4.md。仍由唯一 ChatGPT 任务每10小时执行，不新增模型Key、任务、固定文章模板。优先从买方实际问题、采购/外包需求、公开商品与客户反馈找到机会，而非从新工具反推赚钱故事。公开挂牌只是供给/报价证据，搜索摘要或下架商品不是有效报价，历史评价不是当期交易，不以店铺总销量推断单品。主动查反证、替代品、入门成本与可交付成果。研究状态分为探索（需求或付费仍未知）、有需求线索、商业证据支持、本人实测成交（只有真实到账才可称成交）；公开原文中准确标注，不把其他卖家的成交当本平台收益。普通人可执行方向优先，轮换人群和行业。每轮读真实反馈（无数据记未知），优先交付完整可用作品、真实图文、成本及适用限制；不要求人工逐篇审批。新独立副业研究审核包采用 policy_version:2 并补 demand_evidence（见V4合同），仍使用原自由Markdown与原精确版本/风险门禁。不要为填字段虚构证据。首批20篇仅为多样化探索目标，不为数量降低质量；未取得真实匿名公开读回不得称发布。旧 V1 审核包兼容，现有稿件不改写。
+
 
 ## 独立新选题出版适配（V3.1）
 kind=opportunity，ID 使用 opp- 开头的稳定主题 slug，不再借用旧目录。先把实际研究线索及证据归档 opportunity-research/*.md，再将 source JSON 保存 docs/ops-agent/opportunity-sources/<id>.json，字段 schema_version:1,id,title,primary_url,discovered_day,evidence_urls（2–12条真实HTTPS、含primary_url）,research_summary（30–2000字符，不含隐私或秘密）。source_sha 为该原始JSON文件精确字节SHA256；source_url=primary_url。投稿 docs/ops-agent/experience-drafts/<id>-vN.json 沿用原自由Markdown及图片协议。现有relay先注册私有不可覆盖源再投稿，验证真实回执；新源不能被公开查询，审核批准后 /api/opportunities 和 /research?id=<id> 免登录阅读。低风险AI审核包沿用原门禁；原始研究来源不自动证明真实性。不得伪造时间、证据、收益。新源及原稿不可改写，后续研究更新使用新文章版本，或真正不同的机会ID。正式出版仍需匿名正文与图像读回，真实部署前不能宣称成功。

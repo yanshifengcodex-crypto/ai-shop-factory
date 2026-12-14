@@ -14,3 +14,18 @@ test('autonomous policy holds risky, expired, fabricated or incomplete review',(
  assert.equal(evaluateAutonomousReview(packet(),{...d,kind:'benefit'},now).eligible,false);
  assert.equal(evaluateAutonomousReview(packet(),{...d,markdown:body+' 保证盈利'},now).eligible,false);
 });
+
+test('V4 separates tool capability, buyer signal, offer and transaction evidence',()=>{
+ const article={...d,kind:'opportunity',source_id:'opp-demand-example',markdown:body+'\n付费需求尚未验证。已有免费工具可以完成基础工作。'};
+ const p=packet();Object.assign(p,{policy_version:2,id:article.source_id});
+ const mk=(level,types)=>({...p,demand_evidence:{level,audience:'小型课程制作团队',problem:'需要把已生成的课程字幕核对后交付',excerpt:'付费需求尚未验证。',counterevidence:'已有免费工具可以完成基础工作。',signals:types.map((type,i)=>({type,url:p.evidence[i%2].url}))}});
+ assert.equal(evaluateAutonomousReview(p,article,now).reason,'demand-evidence-hold');
+ assert.equal(evaluateAutonomousReview(mk('exploration',['tool-capability']),article,now).eligible,true);
+ assert.equal(evaluateAutonomousReview(mk('demand-signal',['live-offer']),article,now).eligible,false);
+ assert.equal(evaluateAutonomousReview(mk('demand-signal',['buyer-problem']),article,now).eligible,true);
+ assert.equal(evaluateAutonomousReview(mk('commercial-evidence',['live-offer']),article,now).eligible,false);
+ assert.equal(evaluateAutonomousReview(mk('commercial-evidence',['live-offer','historical-feedback']),article,now).eligible,true);
+ assert.equal(evaluateAutonomousReview(mk('own-transaction',['transaction-record']),article,now).eligible,false);
+ const bad=mk('demand-signal',['buyer-problem']);bad.demand_evidence.signals[0].url='https://fake.example/';
+ assert.equal(evaluateAutonomousReview(bad,article,now).eligible,false);
+});

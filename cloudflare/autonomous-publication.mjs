@@ -10,9 +10,24 @@ const blocked=/(?:稳赚不赔|保证盈利|保证收益|保证成交|保证领�
 function httpsURL(s){
  try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!/^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|\[|\d+\.\d+\.\d+\.\d+$)/i.test(u.hostname)&&!/[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=/i.test(s)?u:null}catch{return null}
 }
+// V4 evidence category guard, not proof of facts or a market survey.
+function demandEvidenceOK(packet,body){
+ const d=packet.demand_evidence;
+ const types=['buyer-problem','purchase-request','live-offer','historical-feedback','transaction-record','tool-capability','counterevidence'];
+ if(!d||!['exploration','demand-signal','commercial-evidence'].includes(d.level)||!textOK(d.audience,4,200)||!textOK(d.problem,8,350)||!textOK(d.excerpt,8,240)||!body.includes(d.excerpt)||!textOK(d.counterevidence,8,240)||!body.includes(d.counterevidence)||!Array.isArray(d.signals)||!d.signals.length||d.signals.length>12)return false;
+ const urls=new Set(packet.evidence.map(x=>x.url)),seen=new Set(),signals=new Set();
+ for(const s of d.signals){
+  if(!s||!urls.has(s.url)||!types.includes(s.type)||seen.has(s.url+'|'+s.type))return false;
+  seen.add(s.url+'|'+s.type);signals.add(s.type);
+ }
+ const demand=['buyer-problem','purchase-request','historical-feedback','transaction-record'].some(x=>signals.has(x));
+ if(d.level==='exploration')return /(?:需求|付费|成交|市场|收入).{0,20}(?:未知|尚未|未验证|未核实|不确定)|(?:尚未|未验证|未核实).{0,20}(?:需求|付费|成交|市场|收入)/.test(d.excerpt);
+ if(d.level==='demand-signal')return demand;
+ return signals.has('transaction-record')||signals.has('live-offer')&&(signals.has('purchase-request')||signals.has('historical-feedback'));
+}
 export function evaluateAutonomousReview(packet,article,now=Date.now()){
  const fail=reason=>({eligible:false,reason});
- if(!packet||secrets.test(JSON.stringify(packet))||packet.policy_version!==1||packet.mode!=='ai-policy-review'||packet.decision!=='publish'||packet.id!==article?.source_id||packet.version!==article?.editorial_version||!hashOK(packet.digest)||!hashOK(packet.request_sha256))return fail('identity');
+ if(!packet||secrets.test(JSON.stringify(packet))||![1,2].includes(packet.policy_version)||packet.mode!=='ai-policy-review'||packet.decision!=='publish'||packet.id!==article?.source_id||packet.version!==article?.editorial_version||!hashOK(packet.digest)||!hashOK(packet.request_sha256))return fail('identity');
  if(article.schema_version!==3||!['handbook','learn','material','opportunity'].includes(article.kind))return fail('kind-hold');
  // Offers with expiry, financial, sensitive or otherwise uncertain claims stay in review.
  if(!exactKeys(packet.risk,flags)||flags.some(k=>packet.risk[k]!==false)||!Array.isArray(packet.unresolved)||packet.unresolved.length!==0)return fail('risk-hold');
@@ -27,6 +42,7 @@ export function evaluateAutonomousReview(packet,article,now=Date.now()){
   urls.add(e.url);domains.add(u.hostname.replace(/^www\./,''));
  }
  if(domains.size<2)return fail('source-diversity');
+ if(packet.policy_version===2&&article.kind==='opportunity'&&!demandEvidenceOK(packet,body))return fail('demand-evidence-hold');
  if(!exactKeys(packet.assessment,Object.keys(DIMENSIONS)))return fail('assessment');
  let score=0;const excerpts=new Set(),findings=new Set();
  for(const [k,max] of Object.entries(DIMENSIONS)){

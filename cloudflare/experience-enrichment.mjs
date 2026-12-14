@@ -12,7 +12,8 @@ const handbookID=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
 const benefitID=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s);
 const learnID=s=>typeof s==='string'&&/^learn-[a-z0-9][a-z0-9-]{1,79}$/.test(s);
 const materialID=s=>typeof s==='string'&&s.startsWith('material-')&&benefitID(s.slice(9));
-const extraID=s=>learnID(s)||materialID(s);
+const opportunityID=s=>typeof s==='string'&&/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(s);
+const extraID=s=>learnID(s)||materialID(s)||opportunityID(s);
 const idOK=s=>handbookID(s)||benefitID(s)||extraID(s);
 const textOK=(s,min=1,max=1000)=>typeof s==='string'&&s.trim().length>=min&&s.length<=max;
 const listOK=(a,min,max,cap=1000)=>Array.isArray(a)&&a.length>=min&&a.length<=max&&a.every(x=>textOK(x,3,cap));
@@ -22,10 +23,12 @@ export async function initExperience(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_reviews(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,decision TEXT NOT NULL,note TEXT NOT NULL,reviewed INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_ingest_receipts(id TEXT NOT NULL,version INTEGER NOT NULL,request_sha TEXT NOT NULL,digest TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version,request_sha))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_revocations(id TEXT NOT NULL,version INTEGER NOT NULL,note TEXT NOT NULL,revoked INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_opportunity_sources(id TEXT PRIMARY KEY,source_sha TEXT NOT NULL,url TEXT NOT NULL,record TEXT NOT NULL,created INTEGER NOT NULL)").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_auto_reviews(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,packet_sha TEXT NOT NULL,score INTEGER NOT NULL,reviewed INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
 }
 // Both archived SHA-256 and Git blob SHA-1 are checked against the actual stored body.
 async function source(db,id){
+ if(opportunityID(id)){const r=await q(db,'SELECT source_sha,url FROM sf_opportunity_sources WHERE id=?',id).first();return r?{url:r.url,read_sha:r.source_sha,opportunity_sha:r.source_sha}:null}
  if(extraID(id))return extraSource(db,id);
  if(benefitID(id)){await initBenefits(db);return q(db,'SELECT v.*,v.source AS url,'+benefitVersion('v')+' AS read_sha FROM sf_benefits v WHERE v.id=? AND '+benefitActive('v'),id).first()}
  await initHandbook(db);
@@ -45,13 +48,14 @@ const learnVersion=a=>'json_array('+a+'.source,'+a+'.sha,'+a+'.license,'+a+'.mar
 const materialVersion=a=>'json_array('+a+'.version,'+a+'.title,'+a+'.summary,'+a+'.payload)';
 const learnGuard="EXISTS(SELECT 1 FROM sf_learn_documents v WHERE 'learn-'||v.id=? AND "+learnEligible('v')+" AND "+learnVersion('v')+"=?)";
 const materialGuard="EXISTS(SELECT 1 FROM sf_goods v WHERE 'material-'||v.id=? AND v.state='published' AND "+materialVersion('v')+"=?)";
-const guardFor=id=>benefitID(id)?benefitGuard:learnID(id)?learnGuard:materialID(id)?materialGuard:handbookGuard;
-const currentSourceSQL=(id,version)=>"(EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name="+id+" AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha="+version+") OR EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id="+id+" AND "+benefitActive('v')+" AND "+benefitVersion('v')+"="+version+") OR EXISTS(SELECT 1 FROM sf_learn_documents v WHERE 'learn-'||v.id="+id+" AND "+learnEligible('v')+" AND "+learnVersion('v')+"="+version+") OR EXISTS(SELECT 1 FROM sf_goods v WHERE 'material-'||v.id="+id+" AND v.state='published' AND "+materialVersion('v')+"="+version+"))";
+const opportunityGuard='EXISTS(SELECT 1 FROM sf_opportunity_sources v WHERE v.id=? AND v.source_sha=?)';
+const guardFor=id=>opportunityID(id)?opportunityGuard:benefitID(id)?benefitGuard:learnID(id)?learnGuard:materialID(id)?materialGuard:handbookGuard;
+const currentSourceSQL=(id,version)=>"(EXISTS(SELECT 1 FROM sf_opportunity_sources v WHERE v.id="+id+" AND v.source_sha="+version+") OR EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name="+id+" AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha="+version+") OR EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id="+id+" AND "+benefitActive('v')+" AND "+benefitVersion('v')+"="+version+") OR EXISTS(SELECT 1 FROM sf_learn_documents v WHERE 'learn-'||v.id="+id+" AND "+learnEligible('v')+" AND "+learnVersion('v')+"="+version+") OR EXISTS(SELECT 1 FROM sf_goods v WHERE 'material-'||v.id="+id+" AND v.state='published' AND "+materialVersion('v')+"="+version+"))";
 const initSourceTables=async db=>{await initHandbook(db);await initBenefits(db);await initLearn(db);await initGoods(db)};
-const sourceHash=async row=>row.markdown===undefined?hash('SHA-256',row.read_sha):hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
+const sourceHash=async row=>row.opportunity_sha|| (row.markdown===undefined?hash('SHA-256',row.read_sha):hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown));
 const canonicalSource=(id)=>'https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
 function normalize(d){
- if(!d||!(d.kind==='handbook'&&handbookID(d.source_id)&&/^[a-f0-9]{40}$/.test(d.source_sha||'')&&d.source_url===canonicalSource(d.source_id)||d.kind==='benefit'&&d.schema_version===3&&benefitID(d.source_id)&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://')||(d.kind==='learn'&&learnID(d.source_id)||d.kind==='material'&&materialID(d.source_id))&&d.schema_version===3&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://'))||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
+ if(!d||!(d.kind==='handbook'&&handbookID(d.source_id)&&/^[a-f0-9]{40}$/.test(d.source_sha||'')&&d.source_url===canonicalSource(d.source_id)||d.kind==='benefit'&&d.schema_version===3&&benefitID(d.source_id)&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://')||(d.kind==='learn'&&learnID(d.source_id)||d.kind==='material'&&materialID(d.source_id)||d.kind==='opportunity'&&opportunityID(d.source_id))&&d.schema_version===3&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://'))||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
  if(d.schema_version===3){const out=normalizeMarkdownDraft(d);if(sensitive.test(JSON.stringify(out)))throw Error('sensitive-content');return out}
  const p=d.editorial_proposal;
  if(!p||!['audience','problem','deliverable','verification','stop_condition','cost','monetization'].every(k=>textOK(p[k],5,1000))||!listOK(p.steps,3,10,600)||!listOK(d.unknowns,1,10,600)||!Array.isArray(d.source_facts)||d.source_facts.length<1||d.source_facts.length>8||!d.source_facts.every(f=>textOK(f?.claim,5,600)&&textOK(f?.evidence,5,600)))throw Error('missing-evidence-or-action');
@@ -221,7 +225,7 @@ const reviewInventorySQL="SELECT d.id,d.version,d.digest,d.created,json_extract(
 export async function experienceAdminInventory(db,params,json){
  await initExperience(db);await initSourceTables(db);
  const kind=params.get('kind')||'',state=params.get('state')||'pending',offset=Number(params.get('offset')||0);
- if(!['','handbook','benefit','learn','material'].includes(kind)||!['all','pending','approved','rejected','stale','revoked','superseded'].includes(state)||!Number.isSafeInteger(offset)||offset<0||offset>10000)return json({error:'invalid-filter'},400);
+ if(!['','handbook','benefit','learn','material','opportunity'].includes(kind)||!['all','pending','approved','rejected','stale','revoked','superseded'].includes(state)||!Number.isSafeInteger(offset)||offset<0||offset>10000)return json({error:'invalid-filter'},400);
  const where=" WHERE (?='' OR kind=?) AND (?='all' OR state=?)",args=[kind,kind,state,state];
  const count=await q(db,'SELECT COUNT(*) AS n FROM ('+reviewInventorySQL+')'+where,...args).first();
  const rows=(await q(db,'SELECT * FROM ('+reviewInventorySQL+')'+where+' ORDER BY created DESC,id,version DESC LIMIT 20 OFFSET ?',...args,offset).all()).results;
@@ -236,4 +240,29 @@ export async function experienceAdminDetail(db,id,version,json){
  const review=await q(db,'SELECT decision,note,reviewed FROM sf_experience_reviews WHERE id=? AND version=?',id,version).first();
  const revocation=await q(db,'SELECT note,revoked FROM sf_experience_revocations WHERE id=? AND version=?',id,version).first();
  return json({...row,payload:JSON.parse(draft.payload),review:review||null,revocation:revocation||null});
+}
+
+function validOpportunityURL(s){
+ try{const u=new URL(s);return typeof s==='string'&&s.length<=2000&&u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.hash&&u.hostname.includes('.')&&!/^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|\[|\d+\.\d+\.\d+\.\d+$)/i.test(u.hostname)&&!sensitive.test(s)}catch{return false}
+}
+// Immutable private discovery record; not publication or proof of factual claims.
+export async function registerOpportunitySource(db,raw,json,now=Date.now()){
+ let d;try{d=JSON.parse(raw)}catch{return json({error:'invalid-opportunity-source'},400)}
+ const keys=['schema_version','id','title','primary_url','discovered_day','evidence_urls','research_summary'];
+ if(!d||Object.keys(d).length!==keys.length||!keys.every(k=>Object.hasOwn(d,k))||d.schema_version!==1||!opportunityID(d.id)||!textOK(d.title,5,120)||!validOpportunityURL(d.primary_url)||!textOK(d.research_summary,30,2000)||sensitive.test(raw)||!/^\d{4}-\d{2}-\d{2}$/.test(d.discovered_day||'')||!Array.isArray(d.evidence_urls)||d.evidence_urls.length<2||d.evidence_urls.length>12||!d.evidence_urls.every(validOpportunityURL)||new Set(d.evidence_urls).size!==d.evidence_urls.length||!d.evidence_urls.includes(d.primary_url))return json({error:'invalid-opportunity-source'},400);
+ const day=Date.parse(d.discovered_day+'T00:00:00Z');
+ if(!Number.isFinite(day)||new Date(day).toISOString().slice(0,10)!==d.discovered_day||day>now+86400000)return json({error:'invalid-discovery-date'},400);
+ await initExperience(db);
+ const fingerprint=await hash('SHA-256',raw);
+ await q(db,"INSERT INTO sf_opportunity_sources SELECT ?,?,?,?,? WHERE (SELECT COUNT(*) FROM sf_opportunity_sources)<10000 ON CONFLICT DO NOTHING",d.id,fingerprint,d.primary_url,JSON.stringify(d),Math.floor(now/1000)).run();
+ const row=await q(db,'SELECT source_sha,url FROM sf_opportunity_sources WHERE id=?',d.id).first();
+ if(row?.source_sha!==fingerprint||row.url!==d.primary_url)return json({error:'immutable-source-conflict'},409);
+ return json({state:'stored-private-source',source_id:d.id,source_sha:fingerprint,source_url:row.url,database_verified:true,published:false});
+}
+export async function publicOpportunityList(db,params,json){
+ await initExperience(db);
+ const offset=Number(params.get('offset')||0),limit=Number(params.get('limit')||20);
+ if(!Number.isSafeInteger(offset)||offset<0||offset>10000||!Number.isSafeInteger(limit)||limit<1||limit>40)return json({error:'invalid-page'},400);
+ const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed FROM sf_opportunity_sources s JOIN sf_experience_drafts d ON d.id=s.id AND d.source_version=s.source_sha JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.version=(SELECT MAX(n.version) FROM sf_experience_drafts n JOIN sf_experience_reviews nr ON nr.id=n.id AND nr.version=n.version AND nr.digest=n.digest AND nr.decision='approve' WHERE n.id=d.id AND n.source_version=s.source_sha) AND NOT EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) ORDER BY r.reviewed DESC,d.id LIMIT ? OFFSET ?",limit+1,offset).all()).results;
+ return json({items:rows.slice(0,limit).map(r=>({id:r.id,reviewed:r.reviewed,...publicMarkdownDraft(JSON.parse(r.payload),false)})),next_offset:rows.length>limit?offset+limit:null});
 }

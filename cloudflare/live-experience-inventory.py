@@ -49,7 +49,11 @@ try:
     report["admin_revision"]=h.get("experience_admin_revision")
     schema=j("/api/experience/schema")
     report["kinds"]=schema.get("implemented_kinds")
-    assert set(report["kinds"] or [])=={"handbook","benefit","learn","material"}
+    assert {"handbook","benefit","learn","material"}<=set(report["kinds"] or [])
+    if h.get("opportunity_research_revision",0)>=1:
+        assert "opportunity" in report["kinds"]
+        assert isinstance(j("/api/opportunities").get("items"),list)
+        report["opportunity_directory"]=True
     assert report["content_revision"]>=6 and report["admin_revision"]>=1
     # Access controls checked without a user session. Never inspect protected drafts.
     body=get("/admin/experience").decode("utf-8")

@@ -13,7 +13,7 @@ function httpsURL(s){
 export function evaluateAutonomousReview(packet,article,now=Date.now()){
  const fail=reason=>({eligible:false,reason});
  if(!packet||secrets.test(JSON.stringify(packet))||packet.policy_version!==1||packet.mode!=='ai-policy-review'||packet.decision!=='publish'||packet.id!==article?.source_id||packet.version!==article?.editorial_version||!hashOK(packet.digest)||!hashOK(packet.request_sha256))return fail('identity');
- if(article.schema_version!==3||!['handbook','learn','material'].includes(article.kind))return fail('kind-hold');
+ if(article.schema_version!==3||!['handbook','learn','material','opportunity'].includes(article.kind))return fail('kind-hold');
  // Offers with expiry, financial, sensitive or otherwise uncertain claims stay in review.
  if(!exactKeys(packet.risk,flags)||flags.some(k=>packet.risk[k]!==false)||!Array.isArray(packet.unresolved)||packet.unresolved.length!==0)return fail('risk-hold');
  if(!exactKeys(packet.checks,['source','claims','rights','quality'])||Object.values(packet.checks).some(v=>v!==true))return fail('checks');

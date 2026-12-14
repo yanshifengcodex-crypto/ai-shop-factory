@@ -6,6 +6,7 @@ on:
       - 'docs/ops-agent/inbox/**'
       - 'docs/ops-agent/material-inbox/**'
       - 'docs/ops-agent/experience-drafts/**'
+      - 'docs/ops-agent/opportunity-sources/**'
       - 'docs/ops-agent/experience-assets/**'
       - 'ops_agent/experience_sync.py'
       - 'cloudflare/experience-enrichment.mjs'

@@ -13,7 +13,7 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
     if not drafts.is_dir():return []
     latest={}
     for path in sorted(drafts.glob("*-v*.json")):
-        m=re.fullmatch(r"(ch[0-9]{4,6}|(?:benefit|material)-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79})-v([1-9][0-9]{0,3})\.json",path.name)
+        m=re.fullmatch(r"(ch[0-9]{4,6}|(?:benefit|material)-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79}|opp-[a-z0-9][a-z0-9-]{2,79})-v([1-9][0-9]{0,3})\.json",path.name)
         if not m:continue
         key=m[1][8:] if m[1].startswith("benefit-") else m[1]+".md" if m[1].startswith("ch") else m[1];version=int(m[2])
         if key not in latest or version>latest[key][0]:latest[key]=(version,path)
@@ -50,7 +50,15 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
         try:
             if path.stat().st_size>65536:raise ValueError("draft size")
             raw=path.read_bytes();d=json.loads(raw)
-            if d.get("kind")!=("handbook" if key.endswith(".md") else "learn" if key.startswith("learn-") else "material" if key.startswith("material-") else "benefit") or d.get("source_id")!=key or d.get("editorial_version")!=version or (d.get("schema_version")!=3 and d.get("review_status") not in ("research-only","review-required")):raise ValueError("draft identity")
+            if d.get("kind")!=("handbook" if key.endswith(".md") else "learn" if key.startswith("learn-") else "material" if key.startswith("material-") else "opportunity" if key.startswith("opp-") else "benefit") or d.get("source_id")!=key or d.get("editorial_version")!=version or (d.get("schema_version")!=3 and d.get("review_status") not in ("research-only","review-required")):raise ValueError("draft identity")
+            if key.startswith("opp-"):
+                src=root/"opportunity-sources"/(key+".json")
+                if src.stat().st_size>12000:raise ValueError("source size")
+                source_raw=src.read_bytes()
+                record=json.loads(source_raw)
+                if record.get("id")!=key or record.get("primary_url")!=d.get("source_url") or hashlib.sha256(source_raw).hexdigest()!=d.get("source_sha"):raise ValueError("source archive mismatch")
+                sr=request(token,"opportunity-source",source_raw)
+                if sr.get("state")!="stored-private-source" or sr.get("source_id")!=key or sr.get("source_sha")!=d.get("source_sha") or sr.get("source_url")!=d.get("source_url") or sr.get("database_verified") is not True or sr.get("published") is not False:raise ValueError("source receipt")
             p=d.get("presentation") or {}
             images=d.get("images",[]) if d.get("schema_version")==3 else [p.get("cover")]+[b.get("image") for b in p.get("blocks",[]) if b.get("type")=="image"]
             refs={i["asset_sha"] for i in images if i}

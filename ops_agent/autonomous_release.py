@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 ORIGIN = "https://ai-shop-factory.yanshifengcodex.workers.dev"
-ID = re.compile(r"(?:ch[0-9]{4,6}\.md|(?:material-)?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79})")
+ID = re.compile(r"(?:ch[0-9]{4,6}\.md|(?:material-)?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79}|opp-[a-z0-9][a-z0-9-]{2,79})")
 SHA = re.compile(r"[a-f0-9]{64}")
 
 def read_json(path, limit):
@@ -21,7 +21,7 @@ def read_json(path, limit):
 def artifact_name(id, version):
     if not ID.fullmatch(id) or type(version) is not int or not 1 <= version <= 1000:
         raise ValueError("identity")
-    name = id[:-3] if id.endswith(".md") else id if id.startswith(("learn-", "material-")) else "benefit-" + id
+    name = id[:-3] if id.endswith(".md") else id if id.startswith(("learn-", "material-", "opp-")) else "benefit-" + id
     return f"{name}-v{version}.json"
 
 def http(path, token=None, body=None):

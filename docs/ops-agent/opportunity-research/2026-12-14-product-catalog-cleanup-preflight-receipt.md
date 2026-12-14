@@ -1,0 +1,2 @@
+# 提前运行阶段回执
+手动触发原唯一ChatGPT任务（inline_run），不计自然调度。研究5个有效打开页面（其中1条模拟训练反证），1个报价详情不可访问，选题1，原创稿1，实际规则测试10通过，另做相同HTML SHA256的Chromium 390/1280宽度验收，各4项通过。实际生产投稿49274082750/job151599546751：stored-draft,database_verified=true,source_id=opp-product-catalog-cleanup,version=1,request_sha256=2915c1addb4c7f7934c639c5c8190001863ab67cec1a3442243d530b2fcb3de2,digest=a444dec841acc985d492b28b748cff31ccf9d408156e50f9e9a82adca1480e0b。发布前审核按V4 policy_version2，分数87，需真实匿名读回才能计公开。原两篇公开已核对49265707281；用户反馈直接网页访问失败，未推断最新数量。固定目录本轮未重新触发，未核实最新同slot采集，未虚报。旧日验收缺口保持原状。无付费、无账号权限变动、无新增任务；无需用户介入。

@@ -1,0 +1,17 @@
+{
+  "execution": "supplemental real Chromium browser via Playwright set_content; exact repository HTML bytes independently checked in Python",
+  "html_sha256": "bcb998ae3d978ccf93ded11edf874c23a0226e6d87b1484e1c13626dc09d0f15",
+  "output_sha256": "ea3b65492d9c2b1f756ba7b6c4c1fa81f235cc1eb820e84f6d15f7df6035420b",
+  "viewports": [
+    390,
+    1280
+  ],
+  "checks_per_viewport": [
+    "initial 8/3/1/4 counts",
+    "output SHA256 matches archive",
+    "no horizontal page overflow",
+    "wrong header via actual button clears output and displays error"
+  ],
+  "all_passed": true,
+  "limitations": "Synthetic data; not a real client, spreadsheet application, marketplace import or paid service. Supplemental record after article v1 was frozen. No article overwrite."
+}

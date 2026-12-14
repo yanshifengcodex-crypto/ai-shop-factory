@@ -1,0 +1,120 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-product-catalog-cleanup",
+  "version": 1,
+  "digest": "a444dec841acc985d492b28b748cff31ccf9d408156e50f9e9a82adca1480e0b",
+  "request_sha256": "2915c1addb4c7f7934c639c5c8190001863ab67cec1a3442243d530b2fcb3de2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://www.freelancer.com/projects/content-creation/Organize-Product-Inventory-Spreadsheet",
+      "checked_day": "2026-12-14",
+      "finding": "打开采购详情，页面显示进行中、约5天前发布、43份提案，预算每小时2–8美元；需求明确为商品表合并、异常核对、可复现流程与变更日志，未证明付款。"
+    },
+    {
+      "url": "https://www.freelancer.com/projects/data-analysis/clean-product-csv",
+      "checked_day": "2026-12-14",
+      "finding": "已关闭，页面显示约7天前发布、51份提案和750–1250印度卢比每小时预算，需要匹配目标导入模板；不是中国市场价格或成交。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-au/excel/keeping-leading-zeros-and-large-numbers",
+      "checked_day": "2026-12-14",
+      "finding": "官方说明Excel可能删除数字文本前导零，使用Power Query文本导入可保留商品编码；版本差异需注意。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/find-and-remove-duplicates",
+      "checked_day": "2026-12-14",
+      "finding": "官方说明先标记重复再判断、删除会永久移除记录，建议复制原数据；基础表格功能已构成免费或已有工具替代。"
+    },
+    {
+      "url": "https://www.freelancer.com/projects/data-management/excel-product-data-cleanup",
+      "checked_day": "2026-12-14",
+      "finding": "项目详情明确标注模拟训练，不计真实需求或付费证据；已在正文披露排除理由。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "输入8条，无冲突记录3条，完全重复1条，待核4条",
+      "finding": "完整原始数据、可复制清洗结果、异常清单、带交互的本地练习工具及可实施Excel路线；站内还不能直接下载。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "实际详情明确是模拟训练，因此剔除",
+      "finding": "两条公开采购详情与真实官方工具说明核对，主动排除模拟训练和打不开的报价；跨国预算不等于国内市场。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "编码00123保持原样；00456两条价格不同，不自动保留其中任意一条。",
+      "finding": "10项实际规则测试、精确生产入库回执；随后同哈希HTML在390和1280宽度验证输出哈希、错误输入和无溢出，另存补充验收。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "真正的价值不是把表格变好看，而是保留商品编码、识别冲突、提供可追溯记录。",
+      "finding": "原创数据及规则工具、追溯清洗案例；已有大量同类工具和低价竞争，差异性不保证商业成立。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "下面是原创合成数据。SKU是商品唯一编码",
+      "finding": "数据表逐行展示原始异常和处理，三行结果可复制，适合文字和表格，不需要装饰图；后续可加入实际工作簿预览。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "实际演示来自规则函数",
+      "finding": "说明软件、浏览器、实际导入验证边界，给出合理获客验证及成本情景；文章版本保守地描述当时尚未验证UI，后续补充证据不改原稿。"
+    }
+  },
+  "note": "本轮为现有经营任务手动提前执行。复核两个采购、两份官方资料及模拟训练反证；核对精确生产收据和真实原创数据测试。仅批准需求线索级教学研究，不宣称已获订单、真实收益或商城导入。",
+  "improvement": "后续优先制作实际可下载的XLSX工作簿、增加真实授权导入测试，并收集普通用户对异常清单是否实用的反馈。",
+  "visual_mode": "text-sufficient",
+  "visual_reason": "原始行、价格冲突和清洗结果以表格及可复制文本呈现，数据内容比装饰图更直观。",
+  "demand_evidence": {
+    "level": "demand-signal",
+    "audience": "需定期合并供应商商品表及库存目录的小商家",
+    "problem": "保留商品编码、去除完全重复记录、标记冲突和错误并输出可追溯目录",
+    "excerpt": "有公开需求线索，但国内付费需求尚未验证。",
+    "signals": [
+      {
+        "type": "purchase-request",
+        "url": "https://www.freelancer.com/projects/content-creation/Organize-Product-Inventory-Spreadsheet"
+      },
+      {
+        "type": "purchase-request",
+        "url": "https://www.freelancer.com/projects/data-analysis/clean-product-csv"
+      },
+      {
+        "type": "tool-capability",
+        "url": "https://support.microsoft.com/en-au/excel/keeping-leading-zeros-and-large-numbers"
+      },
+      {
+        "type": "counterevidence",
+        "url": "https://support.microsoft.com/en-us/excel/find-and-remove-duplicates"
+      },
+      {
+        "type": "counterevidence",
+        "url": "https://www.freelancer.com/projects/data-management/excel-product-data-cleanup"
+      }
+    ],
+    "counterevidence": "公开采购不是成交；在现有工具和低价竞争下，只有能减少返工、保留正确事实的服务才值得验证。"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-menu-update-service",
+  "version": 1,
+  "digest": "1bfbf72d2f3ba31d69228f954b4ebac03a9053664926c6ec69a55d811e98416c",
+  "request_sha256": "2d56a05909347b223fe1b012464a1d05439655811a29b8c07480492aef03da0c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://www.freelancer.com/projects/menu-design/Freelance-Graphic-Designer-for-Menu",
+      "checked_day": "2026-12-14",
+      "finding": "重新打开采购详情：已关闭，约一个月前发布，预算30–250美元、215份提案；确实要求菜单更新、印刷文件和可编辑源文件，不能证明成交。"
+    },
+    {
+      "url": "https://www.zbj.com/fw/2395095.html",
+      "checked_day": "2026-12-14",
+      "finding": "实际页面显示50、100、300元套餐及近半年销量0；标准套餐列可打印文件和源文件，供给证据不代表国内客户成交。"
+    },
+    {
+      "url": "https://www.canva.cn/price-list/",
+      "checked_day": "2026-12-14",
+      "finding": "官方说明可通过价目表模板编辑价格、导出打印PDF，店主具备自行制作替代方案；具体模板权益未实测。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "单页菜单、可编辑源文件、经确认的打印/手机版本、价格核对表",
+      "finding": "有完整事实表、修改方式、可编辑样品、交付验收与停止条件；实际印刷和普通用户使用仍需验证。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "公开需求与国内挂牌来自不同市场，不能相互替代。",
+      "finding": "复查三个不同来源，确认为历史采购、未成交挂牌和免费替代；未做国内买家访谈或规模估算。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "使用浏览器键盘修改拿铁为27元，其他五项不变",
+      "finding": "实际制作与浏览器检查记录已归档，原HTML及图片本地SHA核对吻合，生产投稿回执确认一张图片；未完成实体印刷。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "客户是否愿意付费换取准确的菜单、修改便利和减少沟通返工",
+      "finding": "将原始市场线索转为具体服务边界及原创虚构门店样品，非已有教程改写；基本排版仍为成熟工具可替代的能力。"
+    },
+    "visual": {
+      "score": 7,
+      "excerpt": "图为本次真实生成的HTML样品的手机端渲染截图",
+      "finding": "实际查看250×420像素资产，能看出菜单和改后价格，图像分辨率及对比度有限，未达到专业商用设计展示水平。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "尚未导出PDF、试印、核实特定印刷厂出血和色彩规范",
+      "finding": "包含三类成本演练、可复制提示、用户验证与明确不足；仓库附件尚非站内直下，尚未验证真实客户交付。"
+    }
+  },
+  "note": "本次重新读取公开来源、真实入库正文及原创实验证据。只按需求线索级低风险教育研究审核，不宣称当前订单、实际成交、收益或印刷成品。",
+  "improvement": "下一轮优先提供更清晰可下载成品和实际印刷预检，并通过自愿客户反馈验证是否有重复改价需求。",
+  "visual_mode": "evidence-assets",
+  "visual_reason": "原创真实浏览器截图显示实际编辑效果，非客户实物或AI伪造证据；小图阅读清晰度仍需提高。",
+  "demand_evidence": {
+    "level": "demand-signal",
+    "audience": "需要反复修改菜单或价目表的小店经营者",
+    "problem": "将确认后的菜品和价格更新为可编辑、可打印及手机可读的菜单",
+    "excerpt": "本研究有公开需求线索，国内付费需求尚未验证。",
+    "signals": [
+      {
+        "type": "purchase-request",
+        "url": "https://www.freelancer.com/projects/menu-design/Freelance-Graphic-Designer-for-Menu"
+      },
+      {
+        "type": "live-offer",
+        "url": "https://www.zbj.com/fw/2395095.html"
+      },
+      {
+        "type": "counterevidence",
+        "url": "https://www.canva.cn/price-list/"
+      }
+    ],
+    "counterevidence": "店主可自行解决基础排版，不能把简单套模板当成独有能力"
+  }
+}

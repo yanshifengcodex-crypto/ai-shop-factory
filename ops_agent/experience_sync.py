@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from pathlib import Path
 from ops_agent.content_sync import send_with_playwright, SyncHTTPError
 
@@ -26,8 +27,8 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
                 if path.stat().st_size>65536:raise ValueError("draft size")
                 wanted.append({"id":key,"version":version,"request_sha256":hashlib.sha256(path.read_bytes()).hexdigest()})
             known={}
-            for i in range(0,len(wanted),100):
-                batch=wanted[i:i+100]
+            for i in range(0,len(wanted),40):
+                batch=wanted[i:i+40]
                 response=request(token,"experience-receipts",json.dumps({"items":batch}).encode())
                 if response.get("scope")!="ingestion-only" or not isinstance(response.get("items"),list):raise ValueError("receipt query")
                 for r in response["items"]:
@@ -79,8 +80,14 @@ def main():
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    rows=sync(a.root,os.environ.get("SHOP_RESEARCH_TOKEN",""),check_receipts=True)
-    result={"state":"verified-private-drafts" if rows and all(r["state"] in ("stored-draft","stored-stale") for r in rows) else "incomplete" if rows else "no-eligible-drafts","records":rows,"published":False}
+    def ready_transport(token,track,raw):
+        for i in range(5):
+            try:return send_with_playwright(token,track,raw)
+            except RuntimeError as e:
+                if str(e)!="experience-deployment-not-ready" or i==4:raise
+                time.sleep(12)
+    rows=sync(a.root,os.environ.get("SHOP_RESEARCH_TOKEN",""),request=ready_transport,check_receipts=True)
+    result={"state":("verified-archive-receipts-with-stale" if any(r["state"]=="stored-stale" for r in rows) else "verified-private-drafts") if rows and all(r["state"] in ("stored-draft","stored-stale") for r in rows) else "incomplete" if rows else "no-eligible-drafts","records":rows,"published":False}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))

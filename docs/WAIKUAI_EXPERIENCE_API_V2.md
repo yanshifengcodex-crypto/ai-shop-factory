@@ -14,3 +14,5 @@ ChatGPT使用现有 GitHub 连接器写 docs/ops-agent/experience-drafts/chNNNN-
 副业列表返回精简 summary/tags/cover，详情返回完整 blocks/links/来源证据，原文独立保留。图片撤回/源变化后不再公开。新回归覆盖合成PNG字节、非法链接/HTML组件、私有图、未审草稿、批准后完整读回和撤回。合成样本非生产成果；当前生产读回、审核界面、其他栏目适配、真实媒体样稿及全量浏览器截图待验。
 
 真实V2样稿：docs/ops-agent/experience-drafts/ch0448-v2.json，实际原创PNG归档于 experience-assets/be31631696706737a896ee7118dd38fb3c590c8d9c04006e86a252250576b430.json，图示不是软件截图。生产是否入库只看匹配 exact SHA 的真实收据，不自动发布。
+
+部署代际补充：schema_version 仍为2；experience_content_revision>=3 表示精确收据查询已部署。relay 收据查询每组40条避免响应上限，短时有界等待新生产版本，未达版本绝不向旧接口提交。历史 stale 收据单独报告，不作为当前稿件有效性或公开发布证明。

@@ -43,7 +43,7 @@
 .sf-public[data-store-view=home] .wk-v8-feature-link{display:flex;align-items:center;justify-content:space-between;gap:12px;color:white;background:#ffffff0c;border:1px solid #ffffff26;border-radius:16px;padding:14px 16px;min-height:52px;text-decoration:none;font-size:14px;margin-top:16px}
 .sf-public[data-store-view=home] .wk-v8-feature-link:hover{background:#ffffff16}
 .sf-public[data-store-view=home] .sf-home-quicklinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 48px}
-.sf-public[data-store-view=home] .sf-home-quicklinks a{background:var(--wk-paper);border:0;border-radius:16px;color:var(--wk-ink);min-height:60px;font-weight:600;transition:background var(--wk-fast),transform var(--wk-fast) var(--wk-ease)}
+.sf-public[data-store-view=home] .sf-home-quicklinks a{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--wk-paper);border:0;border-radius:16px;color:var(--wk-ink);min-height:60px;font-weight:600;transition:background var(--wk-fast),transform var(--wk-fast) var(--wk-ease)}
 .sf-public[data-store-view=home] .sf-home-quicklinks a:hover{background:#ebebef}
 .sf-public[data-store-view=home] .intel-home .section-head{align-items:flex-end;gap:16px;margin:0 0 20px}
 .sf-public[data-store-view=home] .intel-home .section-head h2{border:0;padding:0;font-size:clamp(28px,3vw,40px);letter-spacing:-.035em;line-height:1.2;font-weight:700}

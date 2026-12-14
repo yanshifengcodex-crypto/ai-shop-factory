@@ -328,7 +328,7 @@ def main():
         expect(a.locator('.sf-home-quicklinks a')).to_have_text(['副业库', '免费领', '学点啥', '实用工具', '我的收藏'])
         assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide','/tools','/favorites']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
-        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-hero.svg?v=7'")
+        assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-v8-art.svg?v=8.1'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
@@ -341,10 +341,10 @@ def main():
                     return
                 a.wait_for_timeout(100)
             raise AssertionError(f'Hero image did not decode expected {suffix}: {state}')
-        expect_hero_source('/waikuai-hero.svg?v=7')
+        expect_hero_source('/waikuai-v8-art.svg?v=8.1')
         capture(a,'home-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
-        expect_hero_source('/waikuai-art-crop.webp?v=7.2', 240)
+        expect_hero_source('/waikuai-v8-art.svg?v=8.1', 760)
         capture(a,'home-desktop.png')
         assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         a.locator('.intel-home-item a').first.click()

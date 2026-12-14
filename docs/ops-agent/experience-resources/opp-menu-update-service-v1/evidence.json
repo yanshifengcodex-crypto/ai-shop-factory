@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-14",
+  "environment": "isolated Chromium via Playwright set_content",
+  "html_sha256": "3e8e94a1d838b3d40cd502fa072f45ad26602f37d95fb11eeaa3e72ab58ada30",
+  "original_prices": [
+    18,
+    26,
+    28,
+    20,
+    24,
+    16
+  ],
+  "after_keyboard_edit": [
+    18,
+    27,
+    28,
+    20,
+    24,
+    16
+  ],
+  "mobile_width": 390,
+  "desktop_width": 1280,
+  "horizontal_overflow": false,
+  "print_button_hidden": true,
+  "print_css_dimensions_px": [
+    793.6875,
+    1122.515625
+  ],
+  "preview_sha256": "909c8ff59c05e1092cedb15b87f95fb236444dfed629a477fe6753f703c30ba8",
+  "limitations": "Synthetic menu. No PDF export, actual printing, client, price validation, revenue. File URL blocked by browser sandbox; tested identical HTML text with set_content."
+}

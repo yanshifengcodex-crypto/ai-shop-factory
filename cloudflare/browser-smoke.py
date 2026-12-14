@@ -1,5 +1,6 @@
 """Exercise actual Chromium form POST, cookie, API write, refresh and logout."""
 import re
+import json
 from playwright.sync_api import sync_playwright,expect
 BASE='http://127.0.0.1:18765'
 def capture(page,path):
@@ -991,7 +992,6 @@ def main():
         expect(card).to_contain_text('已停止新领取')
         print('PASS operator browser creates, reviews, publishes and withdraws original material')
         # V8 research UI fixture: intercept only this isolated browser, never create public records.
-        import json
         research=browser.new_page(viewport={'width':390,'height':844})
         item={'id':'opp-ci-visual-reader','title':'验收用研究：从问题到可交付成果','summary':'仅用于本地浏览器布局及反馈测试，不代表真实副业机会。','editorial_version':1,'markdown':'## 实操过程\n\n第一步：核对需求。\n\n## 使用边界\n\n此内容仅为测试。','images':[]}
         research.route('**/api/opportunities?offset=*',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[item],'next_offset':None})))

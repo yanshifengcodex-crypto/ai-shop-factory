@@ -23,3 +23,22 @@ class ExperienceRelay(unittest.TestCase):
             self.assertEqual(result[0]["state"],"stored-draft")
             self.assertFalse(result[0]["published"])
             self.assertEqual(sync(root,"",lambda *_:{"published":True})[0]["state"],"sync-failed")
+
+    def test_receipts_advance_large_backlog(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);(root/"experience-drafts").mkdir()
+            for i in range(1,15):
+                key=f"ch{i:04d}"
+                (root/"experience-drafts"/(key+"-v1.json")).write_text(json.dumps({"kind":"handbook","source_id":key+".md","editorial_version":1,"review_status":"research-only"}))
+            saved={}
+            def send(token,track,raw):
+                d=json.loads(raw)
+                if track=="experience-receipts":
+                    return {"scope":"ingestion-only","items":[saved[x["id"]] for x in d["items"] if x["id"] in saved]}
+                r={"state":"stored-draft","id":d["source_id"],"version":1,"request_sha256":hashlib.sha256(raw).hexdigest(),"digest":"b"*64,"database_verified":True,"published":False}
+                saved[d["source_id"]]=r
+                return r
+            first=sync(root,"",send,check_receipts=True)
+            self.assertEqual(len(saved),12);self.assertEqual(first[0]["deferred"],2)
+            second=sync(root,"",send,check_receipts=True)
+            self.assertEqual(len(saved),14);self.assertTrue(all(x["state"]=="stored-draft" for x in second))

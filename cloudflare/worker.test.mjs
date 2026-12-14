@@ -2220,6 +2220,7 @@ test('V2 rich contract stores and serves actual image bytes only after source-bo
   assert.equal((await request('/api/research/experience',{...d,presentation:{...d.presentation,links:[{...link,url:'javascript:alert(1)'}]}},research)).status,400);
   assert.equal((await request('/api/research/experience',{...d,presentation:{...d.presentation,blocks:[{type:'html',text:'<b>raw</b>'},...d.presentation.blocks]}},research)).status,400);
   const stored=await(await request('/api/research/experience',d,research)).json();assert.equal(stored.database_verified,true);assert.equal(stored.request_sha256,await hash('SHA-256',enc.encode(JSON.stringify(d))));
+  const query={items:[{id,version:1,request_sha256:stored.request_sha256}]};assert.equal((await request('/api/research/experience/receipts',query)).status,401);const receipts=await(await request('/api/research/experience/receipts',query,research)).json();assert.equal(receipts.items[0].digest,stored.digest);assert.equal(receipts.items[0].state,'stored-draft');
   const reviewBody={id,version:1,digest:stored.digest,decision:'approve',note:'Synthetic local review',checks:{source:true,claims:true,rights:true,quality:true}};
   assert.equal((await request('/api/review/experience',reviewBody,review)).status,200);
   const detail=(await(await request('/api/handbook?id='+id)).json()).items[0];assert.equal(detail.experience.presentation.blocks[0].text,d.presentation.blocks[0].text);assert.equal(detail.experience.presentation.cover.url,imagePath);assert.equal(detail.markdown,md);

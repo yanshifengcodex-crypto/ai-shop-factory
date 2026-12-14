@@ -9,6 +9,8 @@ POST /api/research/experience/image：{sha256,mime,base64}，实际 PNG/JPEG/Web
 ## 外链
 {label,url,role,description}；role=official/tool/reference/evidence；仅HTTPS且禁止凭据和本地网络地址，不做后端任意URL请求。现有合法推广/福利领取链接不通过这里替换。正文使用 DOM textContent，链接另行构造，图片同源 URL，不使用 innerHTML。
 ## GitHub直传
-ChatGPT使用现有 GitHub 连接器写 docs/ops-agent/experience-drafts/chNNNN-vN.json 与 experience-assets/<sha>.json（只归档获权公开素材，不得存私密文件）。原有 sidedo-content-sync.yml 新增 relay 步骤，既有 Bearer/OIDC 写草稿，读回 request_sha256、数据库存储digest、版本与 published:false；实际图片先提交并校验回执。无有效身份或源变化则报告失败，不自动审批、不重部署日常内容。当前 relay 每轮至多12个不同源最新稿，超过显式阻塞；待增量游标与分批队列扩展，避免无限扫描。旧归档不覆盖。
+ChatGPT使用现有 GitHub 连接器写 docs/ops-agent/experience-drafts/chNNNN-vN.json 与 experience-assets/<sha>.json（只归档获权公开素材，不得存私密文件）。原有 sidedo-content-sync.yml 新增 relay 步骤，既有 Bearer/OIDC 写草稿，读回 request_sha256、数据库存储digest、版本与 published:false；实际图片先提交并校验回执。无有效身份或源变化则报告失败，不自动审批、不重部署日常内容。每轮先 POST /api/research/experience/receipts 批量查询每个原始请求SHA256的真实收据，跳过已入库稿件，对剩余每轮最多12条依次处理；其余明确记录 backlog-deferred，下轮继续。源已变更的旧收据为 stored-stale，不代表当前公开。必须先验证 health experience_content_revision>=2，防止旧接口吞掉富内容。旧归档不覆盖。
 ## 展示及验证
 副业列表返回精简 summary/tags/cover，详情返回完整 blocks/links/来源证据，原文独立保留。图片撤回/源变化后不再公开。新回归覆盖合成PNG字节、非法链接/HTML组件、私有图、未审草稿、批准后完整读回和撤回。合成样本非生产成果；当前生产读回、审核界面、其他栏目适配、真实媒体样稿及全量浏览器截图待验。
+
+真实V2样稿：docs/ops-agent/experience-drafts/ch0448-v2.json，实际原创PNG归档于 experience-assets/be31631696706737a896ee7118dd38fb3c590c8d9c04006e86a252250576b430.json，图示不是软件截图。生产是否入库只看匹配 exact SHA 的真实收据，不自动发布。

@@ -10,6 +10,7 @@ const sensitive=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{2
 export async function initExperience(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_drafts(id TEXT NOT NULL,version INTEGER NOT NULL,source_version TEXT NOT NULL,digest TEXT NOT NULL,payload TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_reviews(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,decision TEXT NOT NULL,note TEXT NOT NULL,reviewed INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_ingest_receipts(id TEXT NOT NULL,version INTEGER NOT NULL,request_sha TEXT NOT NULL,digest TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version,request_sha))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_revocations(id TEXT NOT NULL,version INTEGER NOT NULL,note TEXT NOT NULL,revoked INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
 }
 // Both archived SHA-256 and Git blob SHA-1 are checked against the actual stored body.
@@ -87,4 +88,18 @@ export async function publicExperienceImage(db,id,version,sha,headers){
  const r=await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
  try{const d=JSON.parse(r?.experience||'null');if(d?.editorial_version===version&&imageRefs(d.presentation).includes(sha))return await experienceImageResponse(db,sha,headers)}catch{}
  return new Response(null,{status:404,headers});
+}
+
+export async function recordExperienceReceipt(db,r,requestSHA){
+ const existing=await q(db,'SELECT digest FROM sf_experience_drafts WHERE id=? AND version=?',r.id,r.version).first();
+ if(existing?.digest!==r.digest)throw Error('draft-readback-mismatch');
+ await q(db,'INSERT INTO sf_experience_ingest_receipts VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING',r.id,r.version,requestSHA,r.digest,Math.floor(Date.now()/1000)).run();
+ const saved=await q(db,'SELECT digest FROM sf_experience_ingest_receipts WHERE id=? AND version=? AND request_sha=?',r.id,r.version,requestSHA).first();
+ if(saved?.digest!==r.digest)throw Error('receipt-readback-mismatch');
+}
+export async function experienceReceiptStatus(db,d,json){
+ if(!Array.isArray(d?.items)||!d.items.length||d.items.length>100||!d.items.every(x=>idOK(x?.id)&&Number.isSafeInteger(x.version)&&x.version>=1&&x.version<=1000&&/^[a-f0-9]{64}$/.test(x.request_sha256||'')))return json({error:'invalid-receipt-query'},400);
+ await initExperience(db);
+ const rows=(await q(db,"SELECT x.id,x.version,x.request_sha AS request_sha256,x.digest,CASE WHEN EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=d.id AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha=d.source_version) THEN 'stored-draft' ELSE 'stored-stale' END AS state FROM sf_experience_ingest_receipts x JOIN sf_experience_drafts d ON d.id=x.id AND d.version=x.version AND d.digest=x.digest JOIN json_each(?) j ON x.id=json_extract(j.value,'$.id') AND x.version=json_extract(j.value,'$.version') AND x.request_sha=json_extract(j.value,'$.request_sha256')",JSON.stringify(d.items)).all()).results;
+ return json({items:rows,scope:'ingestion-only'});
 }

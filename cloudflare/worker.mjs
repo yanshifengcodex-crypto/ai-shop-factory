@@ -1,7 +1,7 @@
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
-import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage} from './experience-enrichment.mjs';
+import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus} from './experience-enrichment.mjs';
 import {experienceSchema,uploadExperienceImage,experienceImageResponse} from './experience-presentation.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus} from './freebie-radar.mjs';
 import {collectionStatus,pullCollectionRequest} from './chatgpt-collection.mjs';
@@ -220,7 +220,7 @@ export default {async fetch(req,env,ctx){
    return json({error:'旧福利单独触发已停用，请使用统一采集接口'},410);
   }
   if(path.startsWith('/api/research/')){
-   const manifest=req.method==='POST'&&['/api/research/inbox','/api/research/material-inbox','/api/research/experience','/api/research/experience/image'].includes(path);
+   const manifest=req.method==='POST'&&['/api/research/inbox','/api/research/material-inbox','/api/research/experience','/api/research/experience/image','/api/research/experience/receipts'].includes(path);
    let oidcStage='';
    if(!env.DB||!await researchAuth(req,env)&&!(manifest&&env.SHOP_CONTENT_OIDC==='1'&&await contentOIDC(req,fetch,Math.floor(Date.now()/1000),code=>{oidcStage=code}))){
     // No token or claim values in logs. Public response only distinguishes temporary verifier outage.
@@ -233,8 +233,9 @@ export default {async fetch(req,env,ctx){
     if(file&&req.method==='PUT'){const target=new URL('/api/admin/library/file/'+file[1],req.url);return await adminLibrary(new Request(target,req),env,json,researchBody)}
     if(req.method!=='POST')return json({error:'仅支持研究入库'},405);
     if(path==='/api/research/inbox'||path==='/api/research/material-inbox')return await ingestResearchManifest(env.DB,req,path.endsWith('/material-inbox')?'material':'editorial',json,Date.now(),env.SHOP_CONTENT_QUALITY_V2==='1');
+    if(path==='/api/research/experience/receipts')return await experienceReceiptStatus(env.DB,await researchBody(req),json);
     if(path==='/api/research/experience/image')return await uploadExperienceImage(env.DB,JSON.parse(await readResearchRaw(req,120000)),json);
-    if(path==='/api/research/experience'){const raw=await readResearchRaw(req,65536),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');const response=await submitExperience(env.DB,JSON.parse(raw),json);if(!response.ok)return response;return json({...await response.json(),request_sha256:digest});}
+    if(path==='/api/research/experience'){const raw=await readResearchRaw(req,65536),digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))),x=>x.toString(16).padStart(2,'0')).join('');const response=await submitExperience(env.DB,JSON.parse(raw),json);if(!response.ok)return response;const r=await response.json();await recordExperienceReceipt(env.DB,r,digest);return json({...r,request_sha256:digest});}
     return await ingestResearch(env.DB,path,await researchBody(req),json);
    }catch{return json({error:'研究同步失败'},400)}
   }

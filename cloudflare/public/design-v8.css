@@ -3,7 +3,7 @@
  --wk-paper:#fff;--wk-canvas:#f5f5f7;--wk-ink:#1d1d1f;--wk-muted:#626267;--wk-line:#dedee3;--wk-accent:#6945a5;--wk-soft:#efebf5;
  --wk-radius:24px;--wk-space:24px;--wk-ease:cubic-bezier(.22,.8,.24,1);--wk-fast:160ms;--wk-medium:340ms;
  --sf-canvas:var(--wk-canvas);--sf-paper:var(--wk-paper);--sf-ink:var(--wk-ink);--sf-muted:var(--wk-muted);--sf-primary:var(--wk-ink);--sf-border:var(--wk-line);--sd-accent:var(--wk-accent);--sd-accent-dark:var(--wk-accent);--sd-selected:var(--wk-soft);--sd-line:var(--wk-line);--sd-muted:var(--wk-muted);--sd-ink:var(--wk-ink);
- background:var(--wk-canvas);color:var(--wk-ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ background:var(--wk-canvas);color:var(--wk-ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 }
 .sf-public[data-store-view=home] .sd-rail{display:none}
 .sf-public[data-store-view=home] .sd-rail+main{width:auto;max-width:1240px!important;margin:0 auto;padding:0 clamp(20px,4vw,48px) 64px}

@@ -50,9 +50,9 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
         try:
             if path.stat().st_size>65536:raise ValueError("draft size")
             raw=path.read_bytes();d=json.loads(raw)
-            if d.get("kind")!="handbook" or d.get("source_id")!=key or d.get("editorial_version")!=version or d.get("review_status") not in ("research-only","review-required"):raise ValueError("draft identity")
+            if d.get("kind")!="handbook" or d.get("source_id")!=key or d.get("editorial_version")!=version or (d.get("schema_version")!=3 and d.get("review_status") not in ("research-only","review-required")):raise ValueError("draft identity")
             p=d.get("presentation") or {}
-            images=[p.get("cover")]+[b.get("image") for b in p.get("blocks",[]) if b.get("type")=="image"]
+            images=d.get("images",[]) if d.get("schema_version")==3 else [p.get("cover")]+[b.get("image") for b in p.get("blocks",[]) if b.get("type")=="image"]
             refs={i["asset_sha"] for i in images if i}
             if len(refs)>6:raise ValueError("image count")
             for sha in sorted(refs):

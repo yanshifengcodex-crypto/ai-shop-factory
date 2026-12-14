@@ -370,3 +370,5 @@
 .sf-public .wk-tone-warning{background:#fff4e1;border-color:#a76a20}
 .sf-public .wk-rich-link{background:#fff;border:1px solid var(--sd-line);border-radius:8px;padding:10px;display:grid;gap:4px}
 .sf-public .wk-rich-link a{font-weight:650;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}
+
+.sf-public .wk-md-image{display:block;margin:12px 0;max-width:100%;overflow-wrap:anywhere}.sf-public .wk-md-image img{display:block;width:auto;max-width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:8px}.sf-public .wk-md-image small{display:block;color:var(--sd-muted);font-size:12px;margin:6px 0}.sf-public .wk-curated-detail .handbook-markdown a{overflow-wrap:anywhere;color:var(--sd-accent-dark);text-decoration:underline}

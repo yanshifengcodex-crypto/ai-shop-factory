@@ -19,7 +19,7 @@ const link=obj({label:string(80),url:props.url,role:{enum:linkRoles},description
 const block=(type,p)=>obj({type:{const:type},...p});
 const blocks=[block('heading',{text:string(100)}),block('paragraph',{text:string(2000)}),block('list',{items:array(string(500),1,12)}),block('steps',{items:array(string(500),1,12)}),block('table',{headers:array(string(80),2,5),rows:array(array(string(300),2,5),1,10)}),block('code',{language:string(30),text:string(2500)}),block('callout',{tone:{enum:['note','warning','tip']},text:string(600)}),block('image',{image}),block('link',{link})];
 export const presentationSchema=obj({summary:string(280,10),tags:array(string(24),1,8),cover:{oneOf:[image,{type:'null'}]},blocks:array({oneOf:blocks},2,24),links:array(link,1,8)});
-export const experienceSchema={
+const legacyExperienceSchema={
  schema_version:2,implemented_kinds:['handbook'],planned_kinds:['benefit','learn','material'],
  submit:{method:'POST',path:'/api/research/experience',auth:'existing research bearer or designated main workflow OIDC',max_bytes:65536},
  image_upload:{method:'POST',path:'/api/research/experience/image',auth:'same as draft',max_binary_bytes:81920,body:obj({sha256:props.sha,mime:{enum:imageKinds},base64:string(109228)})},
@@ -96,4 +96,29 @@ export function publicPresentation(p,id,version,detail){
  const image=i=>i?{...i,url:'/api/experience/image/'+id+'/'+version+'/'+i.asset_sha}:null;
  const basic={summary:p.summary,tags:p.tags,cover:image(p.cover)};
  return detail?{...basic,links:p.links,blocks:p.blocks.map(b=>b.type==='image'?{...b,image:image(b.image)}:b)}:basic;
+}
+
+// Markdown-first authoring. Keep media metadata separate from prose; legacy v1/v2 remain readable.
+export const experienceSchema={...legacyExperienceSchema,schema_version:3,preferred_format:'markdown',accepted_schema_versions:[1,2,3],draft:obj({
+ schema_version:{const:3},kind:{const:'handbook'},source_id:{type:'string',pattern:'^ch[0-9]{4,6}\\.md$'},source_sha:{type:'string',pattern:'^[a-f0-9]{40}$'},source_url:props.url,editorial_version:{type:'integer',minimum:1,maximum:1000},title:string(120,5),markdown:string(50000,20),summary:string(280),tags:array(string(24),0,8),cover:{oneOf:[props.sha,{type:'null'}]},images:array(image,0,6)
+},['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown']),legacy_v2_draft:legacyExperienceSchema.draft,notes:['Write free-form Markdown. No required headings, analysis fields or block arrays.','Standard headings, lists, emphasis, tables, quotes, fenced code, HTTPS links. Raw HTML is displayed as text; unsupported constructs remain text.','Use ![alt](asset:<sha256>) for uploaded pictures. images contains rights/credit/caption metadata only. Optional cover is an uploaded image SHA. No hotlinks or arbitrary network requests.','Source and verification context belong naturally in Markdown. Missing facts must not be invented. All drafts remain private until independent review.']};
+export function normalizeMarkdownDraft(d){
+ if(!keys(d,['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown','summary','tags','cover','images','review_status'])||!text(d.markdown,50000,20)||enc.encode(d.markdown).length>50000||secret.test(d.markdown))throw Error('invalid-markdown');
+ if(d.review_status!==undefined&&!['research-only','review-required'].includes(d.review_status))throw Error('invalid-state');
+ if(d.summary!==undefined&&!text(d.summary,280)||d.tags!==undefined&&!strArray(d.tags,0,8,24))throw Error('invalid-card');
+ const images=d.images===undefined?[]:d.images;
+ if(!Array.isArray(images)||images.length>6)throw Error('invalid-images');
+ const normalized=images.map(normalizeImage),ids=new Set(normalized.map(x=>x.asset_sha));
+ if(ids.size!==normalized.length)throw Error('duplicate-image');
+ const cover=d.cover??null;if(cover!==null&&!ids.has(cover))throw Error('missing-cover');
+ const refs=[...d.markdown.matchAll(/!\[[^\]\n]*\]\(asset:([a-f0-9]{64})\)/g)].map(m=>m[1]);
+ if(refs.some(x=>!ids.has(x)))throw Error('missing-image-metadata');
+ // Preserve Markdown bytes as authored. Do not rewrite or infer missing content.
+ return {schema_version:3,kind:d.kind,source_id:d.source_id,source_sha:d.source_sha,source_url:d.source_url,editorial_version:d.editorial_version,title:d.title,markdown:d.markdown,summary:d.summary??'',tags:d.tags??[],cover,images:normalized};
+}
+export const markdownImages=d=>d.schema_version===3?{cover:null,blocks:d.images.map(image=>({type:'image',image}))}:d.presentation;
+export function publicMarkdownDraft(d,detail){
+ const images=d.images.map(i=>({...i,url:'/api/experience/image/'+d.source_id+'/'+d.editorial_version+'/'+i.asset_sha}));
+ const basic={schema_version:3,title:d.title,editorial_version:d.editorial_version,summary:d.summary,tags:d.tags,cover:images.find(i=>i.asset_sha===d.cover)||null};
+ return detail?{...basic,markdown:d.markdown,images}:basic;
 }

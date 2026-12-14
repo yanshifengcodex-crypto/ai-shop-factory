@@ -1,3 +1,6 @@
+# 最新用户决策：2026-12-14 Markdown-first（覆盖下文强制结构化字段/块协议）
+ChatGPT 自由分析并输出 Markdown，不强制章节、九种 JSON 组件或表格字段。仅以 source_id、source_sha、source_url、editorial_version、kind、title、markdown、schema_version:3 作为投稿元数据；summary/tags/cover/images 可选。真实图片上传后以 ![说明](asset:<sha256>) 引用，普通外链用 Markdown。读 /api/experience/schema 确认生产 revision>=4；旧版兼容。分析/核验质量要求保持，但不是形式模板。其他栏目适配待完成，不能假报生产接通。
+
 # 外快二次加工合同 · 2026-12-14
 用户明确授权从直采展示升级至二次内容编辑。仅使用现有唯一经营 Agent，保持每10小时调度、六源采集和原文不变，不增加模型密钥、任务、自动发布权限。每轮在真实采集和独立原创经营之外，选有价值的新条目及旧库存，优先去重、深读来源与必要官方资料。尽量完成3–5条高质量加工，无法核实宁少；不替代真实采集回执。未获现有安全写入通道支持前，将稿件以独立版本保存 docs/ops-agent/experience-drafts/，不修改应用或工作流来日常发稿、不覆盖成功日报或源清单。
 每条记录必含 kind、source_id、source_sha 或来源版本、source_url、editorial_version、review_status、source_facts、editorial_proposal、unknowns、证据和核验范围。源事实与编辑建议分开，未知不补猜。副业：服务对象、问题、最小可交付成果、步骤、验证条件、停止条件、成本/风险；福利：具体权益、来源日期、资格、绑卡/续费/超额/地区/截止及官方入口，未知逐项明示，不把原帖当官方核验；教程：前置、实操、产物、验证、样例、错误；资料：真实预览、许可、实际交付状态。不要用未经验证的收益、虚构下载、AI生成的证据或模糊摘要。

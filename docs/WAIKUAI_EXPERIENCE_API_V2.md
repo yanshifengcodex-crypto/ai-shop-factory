@@ -1,3 +1,6 @@
+# 最新用户决策（2026-12-14）：Markdown-first V3
+旧 V2 块协议仅兼容，不再作为新稿要求。新稿最小 JSON：schema_version:3、kind、source_id、source_sha、source_url、editorial_version、title、markdown。正文自由编写，不要求固定标题、字段或分析模板。可选 summary/tags/cover/images，图片以 ![说明](asset:<sha256>) 引用；images 为旧图片权利/来源/说明记录，先上传真实字节。普通 HTTPS 外链直接写 Markdown，禁止原始 HTML 执行和远程图片热链。现有研究写入、精确收据、独立审核及公开读回不变。GET /api/experience/schema 为当前机器规范，health experience_content_revision>=4；只接入副业库，其他栏目的相同协议适配待开发。示例 docs/ops-agent/experience-drafts/ch0448-v3.json。
+
 # 外快 ChatGPT 富内容接口 V2
 用户确认：分析由 ChatGPT 自身完成，接口提供承载能力，不运行额外模型、不在访问时生成。
 ## 机器可读协议

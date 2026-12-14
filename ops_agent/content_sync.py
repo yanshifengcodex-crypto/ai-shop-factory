@@ -71,7 +71,7 @@ def send_with_playwright(token,track,raw):
             if not health.ok:raise SyncHTTPError(health.status,health.headers)
             status=health.json()
             if status.get("content_ingest_revision",0)<2:raise RuntimeError("HTTP 503")
-            if track in EXPERIENCE_TRACKS and status.get("experience_content_revision",0)<(3 if track=="experience-receipts" else 2):raise RuntimeError("experience-deployment-not-ready")
+            if track in EXPERIENCE_TRACKS and status.get("experience_content_revision",0)<4:raise RuntimeError("experience-deployment-not-ready")
             print(json.dumps({"identity":"scoped-secret" if not token.count(".")==2 else "oidc","production_oidc_enabled":status.get("content_oidc_enabled"),"ingest_revision":status.get("content_ingest_revision"),"production_research_secret_ready":status.get("research_secret_ready"),"runner_secret_ready":32<=len(token)<=256 if not token.count(".")==2 else None}),flush=True)
             res=ctx.post(endpoint,data=raw,headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},max_redirects=0)
             if not res.ok:

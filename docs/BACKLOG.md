@@ -1,3 +1,6 @@
+## 2026-12-14 · 用户确认 Markdown-first 协议
+用户明确不要复杂内容块协议，改为自由 Markdown 正文 + 必要来源/版本/标题字段，摘要标签封面可选，图片仅保留上传SHA及授权说明。V1/V2兼容，不新增调度；第一份 ch0448-v3.json 已归档，旧版不覆盖。后端 V3 校验、持久化、审核、公开读回及副业库 Markdown 渲染已提交，其他栏目接入待完成。上一版 Cloudflare preview 是本地 wrangler 测试而非生产 deploy；04a23cb 直传 49195674642 失败 experience-deployment-not-ready。须确认实际 Cloudflare 部署 health revision>=4，不把绿CI当部署。V3真实入库、图片校验、浏览器验收均待证据。
+
 ## 2026-12-14 · 富内容生产直传修复与真实样稿
 26b995a Cloudflare npm test 通过，MVP/China通过，直传 49195143796/job151339209383 旧版回执不完整失败；不认定入库。补 experience_content_revision>=2 预检（避免旧接口静默丢字段）、原始请求SHA256独立收据与批量查验、每轮12条逐步消化积压。新增 ch0448-v2 真实深读稿与原创440×150 PNG流程图（1599字节，SHA256 be31631696706737a896ee7118dd38fb3c590c8d9c04006e86a252250576b430），含3个真实来源入口、表格、示意JSON、步骤；非实测截图、非已发布。实际直传与独立审核仍需回执。
 

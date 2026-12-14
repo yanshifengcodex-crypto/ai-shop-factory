@@ -1,5 +1,5 @@
 // Handbook first vertical slice; reusable rich presentation contract. Original catalog stays authoritative.
-import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation} from './experience-presentation.mjs';
+import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation,normalizeMarkdownDraft,markdownImages,publicMarkdownDraft} from './experience-presentation.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const enc=new TextEncoder();
 const hash=async (alg,text)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,enc.encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
@@ -20,7 +20,8 @@ async function source(db,id){
 const currentGuard="EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha AND i.read_sha=?)";
 const canonicalSource=(id)=>'https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
 function normalize(d){
- if(!d||d.kind!=='handbook'||!idOK(d.source_id)||!(/^[a-f0-9]{40}$/.test(d.source_sha||''))||d.source_url!==canonicalSource(d.source_id)||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
+ if(!d||d.kind!=='handbook'||!idOK(d.source_id)||!(/^[a-f0-9]{40}$/.test(d.source_sha||''))||d.source_url!==canonicalSource(d.source_id)||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
+ if(d.schema_version===3){const out=normalizeMarkdownDraft(d);if(sensitive.test(JSON.stringify(out)))throw Error('sensitive-content');return out}
  const p=d.editorial_proposal;
  if(!p||!['audience','problem','deliverable','verification','stop_condition','cost','monetization'].every(k=>textOK(p[k],5,1000))||!listOK(p.steps,3,10,600)||!listOK(d.unknowns,1,10,600)||!Array.isArray(d.source_facts)||d.source_facts.length<1||d.source_facts.length>8||!d.source_facts.every(f=>textOK(f?.claim,5,600)&&textOK(f?.evidence,5,600)))throw Error('missing-evidence-or-action');
  const out={kind:'handbook',source_id:d.source_id,source_sha:d.source_sha,source_url:d.source_url,editorial_version:d.editorial_version,title:d.title,source_facts:d.source_facts.map(f=>({claim:f.claim,evidence:f.evidence})),editorial_proposal:{audience:p.audience,problem:p.problem,deliverable:p.deliverable,steps:p.steps,verification:p.verification,stop_condition:p.stop_condition,cost:p.cost,monetization:p.monetization},unknowns:d.unknowns};
@@ -36,7 +37,7 @@ export async function submitExperience(db,d,json,now=Date.now()){
  const git=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
  const archive='archive:'+await hash('SHA-256',row.markdown);
  if(git!==v.source_sha||![git,archive].includes(row.read_sha)||row.url!==v.source_url)return json({error:'source-version-mismatch'},409);
- if(!await ensureExperienceImages(db,v.presentation))return json({error:'missing-image-assets'},409);
+ if(!await ensureExperienceImages(db,markdownImages(v)))return json({error:'missing-image-assets'},409);
  const payload=JSON.stringify(v),digest=await hash('SHA-256',payload);
  const prior=await q(db,'SELECT digest FROM sf_experience_drafts WHERE id=? AND version=?',v.source_id,v.editorial_version).first();
  if(prior)return prior.digest===digest?json({state:'stored-draft',duplicate:true,id:v.source_id,version:v.editorial_version,digest,published:false,database_verified:true}):json({error:'version-already-used'},409);
@@ -71,7 +72,7 @@ export const experienceColumn="(SELECT CASE WHEN EXISTS(SELECT 1 FROM sf_experie
 export function withExperience(row,detail=false){
  const {experience,...rest}=row;
  if(!experience)return rest;
- try{const d=JSON.parse(experience),p=d.editorial_proposal,presentation=publicPresentation(d.presentation,d.source_id,d.editorial_version,detail);return {...rest,experience:detail?{...d,...(presentation?{presentation}:{})}:{title:d.title,editorial_version:d.editorial_version,audience:p.audience,deliverable:p.deliverable,cost:p.cost,...(presentation?{presentation}:{})}}}catch{return rest}
+ try{const d=JSON.parse(experience);if(d.schema_version===3)return {...rest,experience:publicMarkdownDraft(d,detail)};const p=d.editorial_proposal,presentation=publicPresentation(d.presentation,d.source_id,d.editorial_version,detail);return {...rest,experience:detail?{...d,...(presentation?{presentation}:{})}:{title:d.title,editorial_version:d.editorial_version,audience:p.audience,deliverable:p.deliverable,cost:p.cost,...(presentation?{presentation}:{})}}}catch{return rest}
 }
 
 export async function experienceSource(db,id,json){
@@ -86,7 +87,7 @@ export async function publicExperienceImage(db,id,version,sha,headers){
  if(!idOK(id)||!Number.isSafeInteger(version)||version<1)return new Response(null,{status:404,headers});
  await initExperience(db);
  const r=await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
- try{const d=JSON.parse(r?.experience||'null');if(d?.editorial_version===version&&imageRefs(d.presentation).includes(sha))return await experienceImageResponse(db,sha,headers)}catch{}
+ try{const d=JSON.parse(r?.experience||'null');if(d?.editorial_version===version&&imageRefs(markdownImages(d)).includes(sha))return await experienceImageResponse(db,sha,headers)}catch{}
  return new Response(null,{status:404,headers});
 }
 

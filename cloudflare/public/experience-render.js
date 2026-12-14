@@ -59,7 +59,7 @@ function markdownBody(md,rich=null){
   const prefix='/api/experience/image/'+id+'/'+version+'/';
   if(!u.startsWith(prefix)||!/^[a-f0-9]{64}$/.test(u.slice(prefix.length)))return tile;
   const img=el('img');img.alt=typeof p.cover.alt==='string'?p.cover.alt:'';img.loading='lazy';img.decoding='async';img.width=640;img.height=360;
-  img.hidden=true;img.addEventListener('load',()=>{fallback.hidden=true;img.hidden=false},{once:true});img.addEventListener('error',()=>{img.remove();fallback.hidden=false},{once:true});tile.append(img);img.src=u;return tile
+  img.dataset.pending='true';img.setAttribute('aria-hidden','true');img.addEventListener('load',()=>{fallback.hidden=true;delete img.dataset.pending;img.removeAttribute('aria-hidden')},{once:true});img.addEventListener('error',()=>{img.remove();fallback.hidden=false},{once:true});tile.append(img);img.src=u;return tile
  }
  return {summary,render,markdown:markdownBody,appendAnalysis,editorialCover};
 })();

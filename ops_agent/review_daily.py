@@ -64,6 +64,13 @@ def run(root,days,token,request=playwright_http):
             rows.append({"day":day,"track":track,**result})
     return rows
 
+def outcome(rows):
+    # Nothing queued on this legacy track is a no-op, not a publication success.
+    if not rows:return "no-manifest"
+    if all(x["state"]=="review-missing" for x in rows):return "no-review"
+    if any(x["state"] not in ("processed","review-only","historical-operator-public-verified") for x in rows):return "incomplete"
+    return "verified"
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
@@ -78,10 +85,10 @@ def main():
     except Exception as exc:preflight["error_type"]=type(exc).__name__
     print(json.dumps({"release_preflight":preflight}),flush=True)
     rows=run(a.root,[(today-timedelta(days=i)).isoformat() for i in range(2)],token)
-    state="no-review" if not rows or all(x["state"]=="review-missing" for x in rows) else "incomplete" if any(x["state"] not in ("processed","review-only","historical-operator-public-verified") for x in rows) else "verified"
+    state=outcome(rows)
     result={"state":state,"preflight":preflight,"records":rows}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
-    return int(state!="verified")
+    return int(state not in ("verified","no-manifest"))
 if __name__=="__main__":raise SystemExit(main())

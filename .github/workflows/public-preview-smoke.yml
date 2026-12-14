@@ -41,6 +41,9 @@ jobs:
       - name: Verify deployed release and actual guest journey
         if: always()
         run: python cloudflare/live-release-smoke.py --availability-only
+      - name: Verify first autonomous article on custom domain (read-only)
+        if: always()
+        run: python cloudflare/live-opportunity-reader-smoke.py
       - name: Strict daily operating and publication acceptance
         if: always()
         run: python cloudflare/content_acceptance.py --report live-release-evidence/report.json

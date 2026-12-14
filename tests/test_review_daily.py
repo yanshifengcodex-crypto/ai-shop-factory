@@ -57,3 +57,10 @@ class ReviewDailyTests(unittest.TestCase):
             revision.write_text(json.dumps(r))
             with self.assertRaises(ValueError):select_review(p,raw,"material")
             self.assertEqual(p.read_bytes(),original)
+
+    def test_empty_legacy_queue_not_confused_with_missing_reviews(self):
+        from ops_agent.review_daily import outcome
+        self.assertEqual(outcome([]),"no-manifest")
+        self.assertEqual(outcome([{"state":"review-missing"}]),"no-review")
+        self.assertEqual(outcome([{"state":"processed"},{"state":"review-missing"}]),"incomplete")
+        self.assertEqual(outcome([{"state":"processed"}]),"verified")

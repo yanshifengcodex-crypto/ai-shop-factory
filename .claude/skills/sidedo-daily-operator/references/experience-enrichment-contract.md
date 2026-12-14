@@ -6,3 +6,5 @@
 副业库专用待审通道代码已实现：有既有安全研究授权时 POST /api/research/experience，发送完整稿件 JSON，核对 stored-draft/id/version/digest/published:false。使用实际 Git blob SHA-1 与 canonical 原文 URL；数据库会比对原文双指纹。无授权或失败则继续保存独立 GitHub 样稿，不假装入库；独立审核由已有独立审核身份（必须与研究身份不同）或已登录运营者完成，禁止研究 Agent 自批。生产上线与真实收录回执未验证前不宣称可用。不要修改代码或工作流日常发稿。
 
 最新用户确认（2026-12-14）：二次加工主体严格限定为本次 ChatGPT 自身分析能力，不以程序摘要、固定模板、正则、Worker AI、第三方模型 API 或 GitHub Actions 模型生成替代。原文不改写，独立输出中文原创导读、事实与假设、来源定位、可执行步骤和交付验收。每轮精选新条目和旧库存，真实加工3–5条为努力目标，按质量调整，分别报告实际读源、深读、合格稿、归档、入库、审核、公开读回；不把提取字段当作分析。已有调度已实际更新，仍需新版运行回执验证。
+
+2026-12-14 最新接口：先 GET /api/experience/schema 与 /api/experience/source?kind=handbook&id=...，以实际生产版本为准；参阅 docs/WAIKUAI_EXPERIENCE_API_V2.md。新稿必须由 ChatGPT 自身按 schema_version:2 生成，可写封面、标签、正文段落/列表/步骤/表格/代码/图片/链接/提示和带日期URL的证据。图片仅限有合法权利且真实获取的PNG/JPEG/WebP实际字节；先按SHA256归档 experience-assets/<sha>.json 或私有上传，再提交 experience-drafts/chNNNN-vN.json。没有合法图片用 cover:null，不生成虚假链接。现有GitHub直传工作流 relay 新稿件与图像，不需新Key、不改代码日常上新。当前仅副业库支持生产接口，其他栏目不假称接通；有待审草稿不算已发布。

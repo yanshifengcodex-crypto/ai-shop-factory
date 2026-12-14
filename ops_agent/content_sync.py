@@ -18,6 +18,8 @@ ORIGIN="https://ai-shop-factory.yanshifengcodex.workers.dev"
 TRACKS={"editorial":("inbox","/api/research/inbox",("editorial","benefits","materials")),"material":("material-inbox","/api/research/material-inbox",("sources","materials","awaiting_files"))}
 
 AUDIENCE=ORIGIN+"/api/research/content-sync"
+# Reuse the exact scoped transport only; legacy manifest selection remains unchanged.
+EXPERIENCE_TRACKS={"experience":("experience-drafts","/api/research/experience",()),"experience-image":("experience-assets","/api/research/experience/image",())}
 
 class SyncHTTPError(RuntimeError):
     """Sanitized diagnosis: never retain body, request headers or credentials."""
@@ -61,7 +63,7 @@ def send_with_playwright(token,track,raw):
     from playwright.sync_api import sync_playwright
     token=token or oidc_token()
     if not token:raise RuntimeError("identity unavailable")
-    _,endpoint,_=TRACKS[track]
+    _,endpoint,_=(TRACKS|EXPERIENCE_TRACKS)[track]
     with sync_playwright() as p:
         ctx=p.request.new_context(base_url=ORIGIN,timeout=45000)
         try:
@@ -90,7 +92,7 @@ def send_with_playwright(token,track,raw):
 def send(token,track,raw):
     token=token or oidc_token()
     if not token:raise RuntimeError('identity unavailable')
-    _,endpoint,_=TRACKS[track]
+    _,endpoint,_=(TRACKS|EXPERIENCE_TRACKS)[track]
     req=Request(ORIGIN+endpoint,data=raw,method="POST",headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
     try:
         with build_opener(NoRedirect()).open(req,timeout=45) as res:

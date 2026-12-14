@@ -5,6 +5,12 @@ on:
     paths:
       - 'docs/ops-agent/inbox/**'
       - 'docs/ops-agent/material-inbox/**'
+      - 'docs/ops-agent/experience-drafts/**'
+      - 'docs/ops-agent/experience-assets/**'
+      - 'ops_agent/experience_sync.py'
+      - 'cloudflare/experience-enrichment.mjs'
+      - 'cloudflare/experience-presentation.mjs'
+      - 'tests/test_experience_sync.py'
       - 'docs/ops-agent/collection-control/latest.json'
       - 'ops_agent/catalog_sync.py'
       - 'cloudflare/chatgpt-catalogs.mjs'
@@ -59,6 +65,13 @@ jobs:
         env:
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
         run: python -m ops_agent.catalog_sync --output content-sync-evidence/catalog-receipts.json
+      - name: Relay ChatGPT rich experience drafts and actual image bytes
+        if: always()
+        env:
+          SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
+        run: |
+          python -m unittest discover -s tests -p test_experience_sync.py -v
+          python -m ops_agent.experience_sync --output content-sync-evidence/experience-receipts.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

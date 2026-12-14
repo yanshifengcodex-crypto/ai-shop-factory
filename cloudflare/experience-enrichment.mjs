@@ -1,4 +1,5 @@
-// Handbook-only first vertical slice. Original catalog stays authoritative.
+// Handbook first vertical slice; reusable rich presentation contract. Original catalog stays authoritative.
+import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation} from './experience-presentation.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const enc=new TextEncoder();
 const hash=async (alg,text)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,enc.encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
@@ -22,6 +23,7 @@ function normalize(d){
  const p=d.editorial_proposal;
  if(!p||!['audience','problem','deliverable','verification','stop_condition','cost','monetization'].every(k=>textOK(p[k],5,1000))||!listOK(p.steps,3,10,600)||!listOK(d.unknowns,1,10,600)||!Array.isArray(d.source_facts)||d.source_facts.length<1||d.source_facts.length>8||!d.source_facts.every(f=>textOK(f?.claim,5,600)&&textOK(f?.evidence,5,600)))throw Error('missing-evidence-or-action');
  const out={kind:'handbook',source_id:d.source_id,source_sha:d.source_sha,source_url:d.source_url,editorial_version:d.editorial_version,title:d.title,source_facts:d.source_facts.map(f=>({claim:f.claim,evidence:f.evidence})),editorial_proposal:{audience:p.audience,problem:p.problem,deliverable:p.deliverable,steps:p.steps,verification:p.verification,stop_condition:p.stop_condition,cost:p.cost,monetization:p.monetization},unknowns:d.unknowns};
+ if(d.schema_version===2){const allowed=['schema_version','kind','source_id','source_sha','source_url','editorial_version','review_status','title','source_facts','editorial_proposal','unknowns','presentation'];if(Object.keys(d).some(k=>!allowed.includes(k))||Object.keys(p).some(k=>!['audience','problem','deliverable','verification','stop_condition','cost','monetization','steps'].includes(k)))throw Error('unknown-fields');out.schema_version=2;out.source_facts=d.source_facts.map(normalizeEvidence);out.presentation=normalizePresentation(d.presentation)}else if(d.schema_version!==undefined||d.presentation!==undefined)throw Error('unsupported-schema');
  if(sensitive.test(JSON.stringify(out)))throw Error('sensitive-content');
  return out;
 }
@@ -33,11 +35,13 @@ export async function submitExperience(db,d,json,now=Date.now()){
  const git=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
  const archive='archive:'+await hash('SHA-256',row.markdown);
  if(git!==v.source_sha||![git,archive].includes(row.read_sha)||row.url!==v.source_url)return json({error:'source-version-mismatch'},409);
+ if(!await ensureExperienceImages(db,v.presentation))return json({error:'missing-image-assets'},409);
  const payload=JSON.stringify(v),digest=await hash('SHA-256',payload);
  const prior=await q(db,'SELECT digest FROM sf_experience_drafts WHERE id=? AND version=?',v.source_id,v.editorial_version).first();
- if(prior)return prior.digest===digest?json({state:'stored-draft',duplicate:true,id:v.source_id,version:v.editorial_version,digest,published:false}):json({error:'version-already-used'},409);
+ if(prior)return prior.digest===digest?json({state:'stored-draft',duplicate:true,id:v.source_id,version:v.editorial_version,digest,published:false,database_verified:true}):json({error:'version-already-used'},409);
  const r=await q(db,"INSERT INTO sf_experience_drafts SELECT ?,?,?,?,?,? WHERE "+currentGuard+" AND (SELECT COUNT(*) FROM sf_experience_drafts)<10000 AND COALESCE((SELECT MAX(version) FROM sf_experience_drafts WHERE id=?),0)<? ON CONFLICT DO NOTHING",v.source_id,v.editorial_version,row.read_sha,digest,payload,Math.floor(now/1000),v.source_id,row.read_sha,v.source_id,v.editorial_version).run();
- return r.meta.changes===1?json({state:'stored-draft',id:v.source_id,version:v.editorial_version,digest,published:false}):json({error:'stale-or-capacity'},409);
+ const saved=await q(db,'SELECT digest,payload FROM sf_experience_drafts WHERE id=? AND version=?',v.source_id,v.editorial_version).first();
+ return r.meta.changes===1&&saved?.digest===digest&&saved.payload===payload?json({state:'stored-draft',id:v.source_id,version:v.editorial_version,digest,published:false,database_verified:true}):json({error:'stale-or-capacity'},409);
 }
 export async function experienceReviewQueue(db,json){
  await initExperience(db);
@@ -66,5 +70,21 @@ export const experienceColumn="(SELECT CASE WHEN EXISTS(SELECT 1 FROM sf_experie
 export function withExperience(row,detail=false){
  const {experience,...rest}=row;
  if(!experience)return rest;
- try{const d=JSON.parse(experience),p=d.editorial_proposal;return {...rest,experience:detail?d:{title:d.title,editorial_version:d.editorial_version,audience:p.audience,deliverable:p.deliverable,cost:p.cost}}}catch{return rest}
+ try{const d=JSON.parse(experience),p=d.editorial_proposal,presentation=publicPresentation(d.presentation,d.source_id,d.editorial_version,detail);return {...rest,experience:detail?{...d,...(presentation?{presentation}:{})}:{title:d.title,editorial_version:d.editorial_version,audience:p.audience,deliverable:p.deliverable,cost:p.cost,...(presentation?{presentation}:{})}}}catch{return rest}
+}
+
+export async function experienceSource(db,id,json){
+ if(!idOK(id))return json({error:'invalid-source'},400);
+ await initExperience(db);
+ const row=await source(db,id);if(!row)return json({error:'source-not-current'},404);
+ const git=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
+ const latest=await q(db,'SELECT COALESCE(MAX(version),0) AS latest FROM sf_experience_drafts WHERE id=?',id).first();
+ return json({kind:'handbook',source_id:id,source_sha:git,source_url:row.url,markdown:row.markdown,next_editorial_version:latest.latest+1});
+}
+export async function publicExperienceImage(db,id,version,sha,headers){
+ if(!idOK(id)||!Number.isSafeInteger(version)||version<1)return new Response(null,{status:404,headers});
+ await initExperience(db);
+ const r=await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
+ try{const d=JSON.parse(r?.experience||'null');if(d?.editorial_version===version&&imageRefs(d.presentation).includes(sha))return await experienceImageResponse(db,sha,headers)}catch{}
+ return new Response(null,{status:404,headers});
 }

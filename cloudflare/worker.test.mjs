@@ -2195,3 +2195,36 @@ test('Handbook enrichment is private until separate review, source-bound, immuta
   assert.equal((await (await post('/api/review/experience',{...decision,decision:'revoke'},review)).json()).state,'revoked');assert.equal((await get()).items[0].experience,undefined);
  }finally{DB.close()}
 });
+
+test('V2 rich contract stores and serves actual image bytes only after source-bound review, and rejects invalid blocks and links',async()=>{
+ const DB=openDB(':memory:'),research='test-research-token-rich-123456789012345',review='test-review-token-rich-12345678901234567',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1',SHOP_HANDBOOK:'1'};
+ const id='ch0001.md',md='# Test only\n\nSynthetic original content.',hash=async(alg,b)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,b)),x=>x.toString(16).padStart(2,'0')).join(''),enc=new TextEncoder(),git=await hash('SHA-1',enc.encode('blob '+enc.encode(md).length+'\0'+md)),source='https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
+ const base64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP6sAAAAASUVORK5CYII=',bytes=Uint8Array.from(atob(base64),c=>c.charCodeAt(0)),sha=await hash('SHA-256',bytes);
+ const request=(path,body,token)=>worker.fetch(new Request(url+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
+ const img={asset_sha:sha,alt:'Synthetic pixel',caption:'Test image',credit:'Local test fixture',rights:'original',source_url:null},link={label:'Test source',url:source,role:'evidence',description:'Synthetic local fixture'};
+ const d={schema_version:2,kind:'handbook',source_id:id,source_sha:git,source_url:source,editorial_version:1,review_status:'review-required',title:'Synthetic rich editorial',source_facts:[{claim:'Synthetic claim',evidence:'Synthetic fixture',url:source,checked_day:new Date().toISOString().slice(0,10)}],editorial_proposal:{audience:'Synthetic audience',problem:'Synthetic problem',deliverable:'Synthetic output',steps:['Step one','Step two','Step three'],verification:'Synthetic check',stop_condition:'Synthetic stop',cost:'Unknown cost',monetization:'Unknown demand'},unknowns:['No real market evidence'],presentation:{summary:'Synthetic rich presentation summary',tags:['AI','Test'],cover:img,blocks:[{type:'paragraph',text:'<script>alert(1)</script> literal text'},{type:'image',image:img},{type:'table',headers:['A','B'],rows:[['one','two']]},{type:'steps',items:['one','two']},{type:'link',link}],links:[link]}};
+ const imagePath='/api/experience/image/'+id+'/1/'+sha;
+ try{
+  const schema=await(await request('/api/experience/schema')).json();assert.equal(schema.schema_version,2);assert.ok(schema.draft.properties.presentation.properties.blocks);
+  await request('/api/handbook');
+  await DB.prepare("INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,category,url) VALUES(?,?,?,1,1,1,'Synthetic','Source','tech',?)").bind(id,git,git,source).run();
+  await DB.prepare('INSERT INTO sf_handbook_body VALUES(?,?,?)').bind(id,git,md).run();
+  const current=await(await request('/api/experience/source?kind=handbook&id='+id)).json();assert.equal(current.source_sha,git);assert.equal(current.next_editorial_version,1);
+  assert.equal((await request('/api/research/experience',d,research)).status,409);
+  assert.equal((await request('/api/research/experience/image',{sha256:sha,mime:'image/png',base64})).status,401);
+  assert.equal((await request('/api/research/experience/image',{sha256:sha,mime:'image/svg+xml',base64},research)).status,400);
+  const asset=await(await request('/api/research/experience/image',{sha256:sha,mime:'image/png',base64},research)).json();assert.equal(asset.database_verified,true);
+  assert.equal((await request(imagePath)).status,404);
+  assert.equal((await request('/api/review/experience/image/'+sha,undefined,research)).status,401);
+  assert.equal((await request('/api/review/experience/image/'+sha,undefined,review)).status,200);
+  assert.equal((await request('/api/research/experience',{...d,presentation:{...d.presentation,links:[{...link,url:'javascript:alert(1)'}]}},research)).status,400);
+  assert.equal((await request('/api/research/experience',{...d,presentation:{...d.presentation,blocks:[{type:'html',text:'<b>raw</b>'},...d.presentation.blocks]}},research)).status,400);
+  const stored=await(await request('/api/research/experience',d,research)).json();assert.equal(stored.database_verified,true);assert.equal(stored.request_sha256,await hash('SHA-256',enc.encode(JSON.stringify(d))));
+  const reviewBody={id,version:1,digest:stored.digest,decision:'approve',note:'Synthetic local review',checks:{source:true,claims:true,rights:true,quality:true}};
+  assert.equal((await request('/api/review/experience',reviewBody,review)).status,200);
+  const detail=(await(await request('/api/handbook?id='+id)).json()).items[0];assert.equal(detail.experience.presentation.blocks[0].text,d.presentation.blocks[0].text);assert.equal(detail.experience.presentation.cover.url,imagePath);assert.equal(detail.markdown,md);
+  const list=(await(await request('/api/handbook')).json()).items[0];assert.equal(list.experience.presentation.blocks,undefined);assert.equal(list.experience.presentation.cover.url,imagePath);
+  const actual=await request(imagePath);assert.equal(actual.status,200);assert.equal(actual.headers.get('Content-Type'),'image/png');assert.equal(await hash('SHA-256',new Uint8Array(await actual.arrayBuffer())),sha);
+  assert.equal((await request('/api/review/experience',{...reviewBody,decision:'revoke'},review)).status,200);assert.equal((await request(imagePath)).status,404);
+ }finally{DB.close()}
+});

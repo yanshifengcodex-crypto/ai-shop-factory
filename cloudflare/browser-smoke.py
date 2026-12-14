@@ -1058,6 +1058,8 @@ def main():
         goodcard=shelf.locator('.wk-home-research-card').nth(1)
         goodcard.scroll_into_view_if_needed()
         expect(goodcard.locator('img')).to_be_visible()
+        expect(goodcard.locator('img')).not_to_have_attribute('data-pending','true')
+        assert goodcard.locator('img').evaluate('n=>n.complete&&n.naturalWidth>0')
         expect(goodcard.locator('.wk-editorial-type')).to_be_hidden()
         badcard=shelf.locator('.wk-home-research-card').nth(2)
         badcard.scroll_into_view_if_needed()

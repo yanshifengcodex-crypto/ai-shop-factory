@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-14",
+  "environment": "ChatGPT local isolated compute, Python standard library and Git",
+  "unit_tests_passed": 7,
+  "fixture": {
+    "files": 1,
+    "additions": 1,
+    "deletions": 1,
+    "recognized_test_path": false,
+    "dependency_manifest": false,
+    "hints": [
+      "No recognized test path changed; confirm whether tests are needed."
+    ],
+    "verdict": "human-review-required",
+    "staged_diff_and_status_unchanged": true,
+    "diff_bytes": 155
+  },
+  "local_source_sha256": {
+    "review_diff.py": "a91fde532034279cffa6ed0ac64c5add52f869ce68de362cc3681a905156e080",
+    "test_review_diff.py": "8bf5bbf6199b2d475d9bcd2c6bb73e4b7fdd65890d92f3d8bdc1ed11f547f914"
+  },
+  "limitations": "Synthetic repository; no model API, security assessment, production repository, market validation or customer payment."
+}

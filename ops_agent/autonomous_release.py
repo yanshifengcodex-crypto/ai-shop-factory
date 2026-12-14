@@ -1,0 +1,120 @@
+"""Release explicitly archived AI-policy reviews; no model, no credential fallback.
+Only existing scoped review credential is permitted. Public readback is mandatory."""
+import argparse
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+from urllib.parse import quote
+
+ORIGIN = "https://ai-shop-factory.yanshifengcodex.workers.dev"
+ID = re.compile(r"(?:ch[0-9]{4,6}\.md|(?:material-)?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79})")
+SHA = re.compile(r"[a-f0-9]{64}")
+
+def read_json(path, limit):
+    raw = path.read_bytes()
+    if len(raw) > limit:
+        raise ValueError("size")
+    return raw, json.loads(raw)
+
+def artifact_name(id, version):
+    if not ID.fullmatch(id) or type(version) is not int or not 1 <= version <= 1000:
+        raise ValueError("identity")
+    name = id[:-3] if id.endswith(".md") else id if id.startswith(("learn-", "material-")) else "benefit-" + id
+    return f"{name}-v{version}.json"
+
+def http(path, token=None, body=None):
+    from playwright.sync_api import sync_playwright
+    if token and path != "/api/review/experience/auto":
+        raise ValueError("credential scope")
+    if path not in ("/health", "/api/review/experience/auto") and not re.fullmatch(r"/api/(?:handbook|benefits|experience/public)\?id=[a-z0-9.%-]+|/api/experience/image/[a-z0-9.-]+/[1-9][0-9]{0,3}/[a-f0-9]{64}",path):
+        raise ValueError("route")
+    with sync_playwright() as p:
+        ctx = p.request.new_context(base_url=ORIGIN, timeout=40000)
+        try:
+            headers = {"Accept":"application/json"}
+            if token:
+                headers.update(Authorization="Bearer "+token)
+                headers["Content-Type"]="application/json"
+            r=ctx.fetch(path,method="POST" if body is not None else "GET",data=body,headers=headers,max_redirects=0)
+            if not r.ok:
+                raise RuntimeError("HTTP "+str(r.status))
+            raw=r.body()
+            if len(raw)>2*1024*1024:
+                raise ValueError("response-size")
+            return raw if path.startswith("/api/experience/image/") else json.loads(raw)
+        finally:
+            ctx.dispose()
+
+def verify_public(draft, request):
+    id=draft["source_id"]
+    kind=draft["kind"]
+    path=("/api/handbook?id=" if kind=="handbook" else "/api/benefits?id=" if kind=="benefit" else "/api/experience/public?id=")+quote(id,safe="")
+    data=request(path)
+    article=data.get("experience")
+    if article is None:
+        article=next((x.get("experience") for x in data.get("items",[]) if x.get("name")==id or x.get("id")==id),None)
+    if not article or any(article.get(k)!=draft.get(k) for k in ("title","editorial_version","markdown")):
+        return False
+    expected={i["asset_sha"] for i in draft.get("images",[])}
+    actual={i["asset_sha"] for i in article.get("images",[])}
+    if expected!=actual:
+        return False
+    return all(hashlib.sha256(request("/api/experience/image/"+id+"/"+str(draft["editorial_version"])+"/"+sha)).hexdigest()==sha for sha in expected)
+
+def run(root,token,request=http):
+    folder=root/"autonomous-reviews"
+    rows=[]
+    # At most three explicit latest review artifacts per release, not blanket approval.
+    paths=sorted(folder.glob("*-v*.json"),key=lambda p:(p.stat().st_mtime,p.name),reverse=True)
+    if not paths:
+        return {"state":"no-review","records":[]}
+    if not 32<=len(token)<=256:
+        return {"state":"blocked-review-credential","records":[]}
+    health=request("/health")
+    if health.get("autonomous_publication_enabled") is not True:
+        return {"state":"blocked-deployment-or-policy","records":[]}
+    # Existing successful public readback is harmless. Skip already published
+    # exact versions before consuming the three-item budget.
+    attempts=0
+    for path in paths:
+        try:
+            raw,p=read_json(path,32768)
+            id,version=p["id"],p["version"]
+            name=artifact_name(id,version)
+            if name!=path.name or p.get("mode")!="ai-policy-review" or p.get("decision")!="publish" or not SHA.fullmatch(p.get("digest","")):
+                raise ValueError("review identity")
+            draft_raw,d=read_json(root/"experience-drafts"/name,65536)
+            if hashlib.sha256(draft_raw).hexdigest()!=p["request_sha256"] or d.get("source_id")!=id or d.get("editorial_version")!=version:
+                raise ValueError("exact archive mismatch")
+            # Do not count existing public articles as new autonomous releases.
+            if verify_public(d,request):
+                rows.append({"id":id,"version":version,"state":"existing-public-verified","published":True})
+                continue
+            if attempts>=3:
+                rows.append({"id":id,"version":version,"state":"deferred-budget","published":False})
+                continue
+            attempts+=1
+            receipt=request("/api/review/experience/auto",token,raw)
+            if receipt.get("state") not in ("approved","already-approved") or receipt.get("mode")!="ai-policy-review" or any(receipt.get(k)!=p[k] for k in ("id","version","digest")):
+                raise ValueError("receipt")
+            ok=verify_public(d,request)
+            rows.append({"id":id,"version":version,"state":"public-readback-verified" if ok else "approved-readback-unverified","published":ok,"score":receipt.get("score")})
+        except Exception as exc:
+            rows.append({"file":path.name,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__})
+    states={x["state"] for x in rows}
+    return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","deferred-budget"} else "verified","records":rows}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
+    p.add_argument("--output",type=Path,required=True)
+    a=p.parse_args()
+    try: result=run(a.root,os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN",""))
+    except Exception as exc: result={"state":"unverified","records":[],"error":type(exc).__name__}
+    a.output.parent.mkdir(parents=True,exist_ok=True)
+    a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps(result,ensure_ascii=False))
+    return int(result["state"] not in ("verified","no-review"))
+if __name__=="__main__":raise SystemExit(main())

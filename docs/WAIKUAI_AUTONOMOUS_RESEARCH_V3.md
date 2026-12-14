@@ -1,0 +1,21 @@
+# 外快自主研究与出版系统 V3.0
+
+用户2026-12-14授权开始实现，不逐篇依赖人工审批。沿用唯一ChatGPT定时任务（每10小时）、现有GitHub及Worker，不新增模型API、任务、密钥。本文定义阶段一实现及尚未实现边界。
+
+## 研究档案与选题机制
+
+每轮读取近期研究档案、现有文章与真实反馈，主动发现公开商业机会。固定源只是线索，不是研究边界。允许GitHub、产品榜单、公开社区、官方文档和合法公开报价。禁止绕过平台限制、隐私抓取、编造需求与收入。
+
+以 docs/ops-agent/opportunity-research/YYYY-MM-DD-主题.md 自由Markdown保存真实研究。建议记录：机会来源、具体用户问题、独立证据与反证、竞品和收费边界、可验证假设、实际实验/成果、失败及风险、下一步。非机械模板，不追求篇数。用规范化主题与来源链接检查重复，保留否定结论；新主题不能伪造现有 source_id。新独立主题接入公共目录是下一阶段。
+
+## 低风险自动出版 V1
+
+现有研究权限只入库，禁止通用批准。单独 /api/review/experience/auto 只接受已有独立审核凭据，不接受研究Token或GitHub OIDC研究身份。SHOP_AUTONOMOUS_PUBLISH 为紧急关闭开关。只接受与当前来源、精确投稿字节及存储摘要匹配的当前最新Markdown。现有旧审核、拒绝、撤回不能被覆盖。首期只允许 handbook/learn/material；免费权益及高风险类全部暂缓。审批事件标记 ai-policy-review，不冒充独立人工审核。
+
+审核包归档 docs/ops-agent/autonomous-reviews/，文件名与投稿归档相同。必须有 policy_version:1,mode:ai-policy-review,decision:publish,id,version,digest,request_sha256。evidence 至少2个不同域名、日期有效、URL出现在真实正文，注明核查发现。assessment 六项为 utility(25),research(20),evidence(20),originality(15),visual(10),completeness(10)，每项 score,excerpt（原文确切摘录）,finding（独立具体理由），合计>=85且每项>=60%。这些是AI政策判断，不代表后端已验证事实真伪；没有证据宁可hold。checks:source/claims/rights/quality 均真。risk 显式包含 financial-advice,medical,legal-advice,identity-data,unsafe-instructions,unverified-income,copyright-uncertain,paid-claim,sensitive-operation,unverified-offer，全为false才有资格；unresolved 必须空。note/improvement/visual_mode/visual_reason 必填。视觉模式 original-assets/evidence-assets/text-sufficient，图必须是真实已入库资产。质量与来源规则无法代替人工风险识别，严禁把评分硬凑至85。
+
+现有 reviewed-release 工作流新增发布步骤，沿用现有审核凭据，不新增调度。提交前先取得真实入库回执，重新阅读证据与正文评估；无合格稿不生成审核包。每次最多3次审批；无需审批旧稿。公开匿名读回必须核对标题、版本、全文及图像SHA。记录已审批、已公开分别计数。紧急停用开关仅阻止新自动发布，撤回需现有授权运营接口。
+
+## 进度与验收
+
+本阶段实现低风险现有目录自动出版门禁、可审计研究档案协议、现有发布流水线接入。下一阶段需要实际独立新选题数据模型、全文公开索引、图像及可编辑附件正式交付、可读反馈循环，并在真实运行环境验证现有ChatGPT任务能够读取最新Skill与提交合格审核包。无连续真实运行记录不得宣称无人值守已完成。上线前必须核验拒绝错误凭据、旧版本、低分、风险、缺证据和重放，正式发布以匿名读回为准。

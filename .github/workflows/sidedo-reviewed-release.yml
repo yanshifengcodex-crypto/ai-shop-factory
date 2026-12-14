@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'docs/ops-agent/independent-reviews/**'
+      - 'docs/ops-agent/autonomous-reviews/**'
+      - 'ops_agent/autonomous_release.py'
+      - 'tests/test_autonomous_release.py'
+      - 'cloudflare/autonomous-publication.mjs'
       - 'ops_agent/review_release.py'
       - 'ops_agent/review_daily.py'
       - 'tests/test_review_release.py'
@@ -35,6 +39,11 @@ jobs:
           SHOP_RESEARCH_TOKEN: ${{ secrets.SHOP_RESEARCH_TOKEN }}
           SHOP_INDEPENDENT_REVIEW_TOKEN: ${{ secrets.SHOP_INDEPENDENT_REVIEW_TOKEN }}
         run: python -m ops_agent.review_daily --output review-release-evidence/receipts.json
+      - name: Publish low-risk AI-reviewed articles and verify anonymous readback
+        if: always()
+        env:
+          SHOP_INDEPENDENT_REVIEW_TOKEN: ${{ secrets.SHOP_INDEPENDENT_REVIEW_TOKEN }}
+        run: python -m ops_agent.autonomous_release --output review-release-evidence/autonomous-receipts.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

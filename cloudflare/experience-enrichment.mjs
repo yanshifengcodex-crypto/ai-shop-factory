@@ -1,6 +1,7 @@
 // Handbook first vertical slice; reusable rich presentation contract. Original catalog stays authoritative.
 import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation,normalizeMarkdownDraft,markdownImages,publicMarkdownDraft} from './experience-presentation.mjs';
 import {initHandbook} from './handbook.mjs';
+import {evaluateAutonomousReview} from './autonomous-publication.mjs';
 import {initBenefits} from './benefits.mjs';
 import {initLearn,SOURCES} from './learn-sources.mjs';
 import {initGoods,validateKit} from './goods.mjs';
@@ -21,6 +22,7 @@ export async function initExperience(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_reviews(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,decision TEXT NOT NULL,note TEXT NOT NULL,reviewed INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_ingest_receipts(id TEXT NOT NULL,version INTEGER NOT NULL,request_sha TEXT NOT NULL,digest TEXT NOT NULL,created INTEGER NOT NULL,PRIMARY KEY(id,version,request_sha))").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_revocations(id TEXT NOT NULL,version INTEGER NOT NULL,note TEXT NOT NULL,revoked INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
+ await db.prepare("CREATE TABLE IF NOT EXISTS sf_experience_auto_reviews(id TEXT NOT NULL,version INTEGER NOT NULL,digest TEXT NOT NULL,packet_sha TEXT NOT NULL,score INTEGER NOT NULL,reviewed INTEGER NOT NULL,PRIMARY KEY(id,version))").run();
 }
 // Both archived SHA-256 and Git blob SHA-1 are checked against the actual stored body.
 async function source(db,id){
@@ -96,6 +98,35 @@ export async function decideExperience(db,d,json,now=Date.now()){
  const result=await q(db,'INSERT INTO sf_experience_reviews SELECT ?,?,?,?,?,?'+guard+' ON CONFLICT DO NOTHING',d.id,d.version,d.digest,d.decision,d.note,t,...args).run();
  return result.meta.changes?json({state:d.decision==='approve'?'approved':'rejected',approved:d.decision==='approve',public_readback_required:d.decision==='approve'}):json({error:'stale-or-already-reviewed'},409);
 }
+
+// Separate scope and exact immutable receipt. No arbitrary author-side approval.
+export async function autoPublishExperience(db,p,json,now=Date.now()){
+ if(!idOK(p?.id)||!Number.isSafeInteger(p.version)||p.version<1||p.version>1000||!/^[a-f0-9]{64}$/.test(p.digest||'')||!/^[a-f0-9]{64}$/.test(p.request_sha256||''))return json({error:'invalid-auto-review'},400);
+ await initExperience(db);await initSourceTables(db);
+ const row=await q(db,'SELECT d.payload,d.source_version,d.digest FROM sf_experience_drafts d JOIN sf_experience_ingest_receipts x ON x.id=d.id AND x.version=d.version AND x.digest=d.digest WHERE d.id=? AND d.version=? AND d.digest=? AND x.request_sha=?',p.id,p.version,p.digest,p.request_sha256).first();
+ if(!row)return json({error:'exact-receipt-required'},409);
+ const article=JSON.parse(row.payload),verdict=evaluateAutonomousReview(p,article,now);
+ if(!verdict.eligible)return json({state:'held',reason:verdict.reason,published:false},409);
+ const packetSHA=await hash('SHA-256',JSON.stringify(p)),t=Math.floor(now/1000);
+ if(!await ensureExperienceImages(db,markdownImages(article)))return json({error:'missing-image-assets'},409);
+ const guard=guardFor(p.id);
+ // One atomic D1 batch; existing rejection, revocation and newer version block
+ // automated publication. Never change a human decision or resurrect a revoked draft.
+ const prior=await q(db,'SELECT a.packet_sha,r.decision,z.revoked FROM sf_experience_auto_reviews a JOIN sf_experience_reviews r ON r.id=a.id AND r.version=a.version AND r.digest=a.digest LEFT JOIN sf_experience_revocations z ON z.id=a.id AND z.version=a.version WHERE a.id=? AND a.version=?',p.id,p.version).first();
+ if(prior){
+  const current=await q(db,'SELECT 1 AS ok WHERE '+guard,p.id,row.source_version).first();
+  const newer=await q(db,'SELECT 1 AS ok FROM sf_experience_drafts WHERE id=? AND version>? LIMIT 1',p.id,p.version).first();
+  return prior.packet_sha===packetSHA&&prior.decision==='approve'&&prior.revoked==null&&current?.ok&&!newer?json({state:'already-approved',id:p.id,version:p.version,digest:p.digest,score:verdict.score,mode:'ai-policy-review',public_readback_required:true}):json({error:'review-conflict'},409);
+ }
+ const conditions=guard+" AND NOT EXISTS(SELECT 1 FROM sf_experience_drafts WHERE id=? AND version>?) AND NOT EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version=?) AND NOT EXISTS(SELECT 1 FROM sf_experience_revocations WHERE id=? AND version=?)";
+ const args=[p.id,row.source_version,p.id,p.version,p.id,p.version,p.id,p.version];
+ const a=q(db,"INSERT INTO sf_experience_auto_reviews SELECT ?,?,?,?,?,? WHERE "+conditions+" ON CONFLICT DO NOTHING",p.id,p.version,p.digest,packetSHA,verdict.score,t,...args);
+ const b=q(db,"INSERT INTO sf_experience_reviews SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM sf_experience_auto_reviews WHERE id=? AND version=? AND digest=? AND packet_sha=?) ON CONFLICT DO NOTHING",p.id,p.version,p.digest,'approve','AI policy review v1: '+p.note,t,p.id,p.version,p.digest,packetSHA);
+ const results=await db.batch([a,b]);
+ if(results[0]?.meta?.changes!==1||results[1]?.meta?.changes!==1)return json({error:'review-conflict'},409);
+ return json({state:'approved',id:p.id,version:p.version,digest:p.digest,score:verdict.score,mode:'ai-policy-review',public_readback_required:true});
+}
+
 // Only most recent approved version for exact current source; revocation never
 // silently resurrects an earlier version. No draft/review notes are public.
 export const experienceColumn="(SELECT CASE WHEN EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) THEN NULL ELSE d.payload END FROM sf_experience_drafts d JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.id=i.name AND d.source_version=i.read_sha AND i.read_sha=i.sha AND b.sha=i.read_sha ORDER BY d.version DESC LIMIT 1) AS experience";

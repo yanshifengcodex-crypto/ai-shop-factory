@@ -8,6 +8,7 @@ on:
       - 'ops_agent/autonomous_release.py'
       - 'tests/test_autonomous_release.py'
       - 'cloudflare/autonomous-publication.mjs'
+      - 'cloudflare/content-oidc.mjs'
       - 'ops_agent/review_release.py'
       - 'ops_agent/review_daily.py'
       - 'tests/test_review_release.py'
@@ -19,6 +20,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: sidedo-reviewed-release
   cancel-in-progress: false

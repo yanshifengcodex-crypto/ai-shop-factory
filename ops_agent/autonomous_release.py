@@ -1,5 +1,5 @@
-"""Release explicitly archived AI-policy reviews; no model, no credential fallback.
-Only existing scoped review credential is permitted. Public readback is mandatory."""
+"""Release exact archived AI-policy reviews through dedicated reviewer token or publication OIDC.
+Research credentials are never substituted; public readback is mandatory."""
 import argparse
 import hashlib
 import json
@@ -7,8 +7,12 @@ import os
 import re
 from pathlib import Path
 from urllib.parse import quote
+import time
+from ops_agent.content_sync import oidc_token
 
 ORIGIN = "https://ai-shop-factory.yanshifengcodex.workers.dev"
+PUBLICATION_AUDIENCE=ORIGIN+"/api/review/experience/auto"
+PUBLICATION_WORKFLOW="yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-reviewed-release.yml@refs/heads/main"
 ID = re.compile(r"(?:ch[0-9]{4,6}\.md|(?:material-)?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79}|opp-[a-z0-9][a-z0-9-]{2,79})")
 SHA = re.compile(r"[a-f0-9]{64}")
 
@@ -70,10 +74,11 @@ def run(root,token,request=http):
     paths=sorted(folder.glob("*-v*.json"),key=lambda p:p.name,reverse=True)
     if not paths:
         return {"state":"no-review","records":[]}
-    if not 32<=len(token)<=256:
+    is_oidc=bool(re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",token)) and 32<=len(token)<=8185
+    if not is_oidc and not 32<=len(token)<=256:
         return {"state":"blocked-review-credential","records":[]}
     health=request("/health")
-    if health.get("autonomous_publication_enabled") is not True:
+    if health.get("autonomous_publication_enabled") is not True or is_oidc and health.get("autonomous_publication_oidc_enabled") is not True:
         return {"state":"blocked-deployment-or-policy","records":[]}
     # Existing successful public readback is harmless. Skip already published
     # exact versions before consuming the three-item budget.
@@ -111,7 +116,16 @@ def main():
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args()
-    try: result=run(a.root,os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN",""))
+    try:
+        token=os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN","")
+        # Wait only for a concurrently deployed version. No fallback to research.
+        if not token and any((a.root/"autonomous-reviews").glob("*-v*.json")):
+            for i in range(12):
+                health=http("/health")
+                if health.get("autonomous_publication_oidc_enabled") is True and health.get("autonomous_publication_enabled") is True:break
+                if i<11:time.sleep(5)
+            token=oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
+        result=run(a.root,token)
     except Exception as exc: result={"state":"unverified","records":[],"error":type(exc).__name__}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

@@ -22,3 +22,6 @@
 
 ## 独立新选题出版适配（V3.1）
 kind=opportunity，ID 使用 opp- 开头的稳定主题 slug，不再借用旧目录。先把实际研究线索及证据归档 opportunity-research/*.md，再将 source JSON 保存 docs/ops-agent/opportunity-sources/<id>.json，字段 schema_version:1,id,title,primary_url,discovered_day,evidence_urls（2–12条真实HTTPS、含primary_url）,research_summary（30–2000字符，不含隐私或秘密）。source_sha 为该原始JSON文件精确字节SHA256；source_url=primary_url。投稿 docs/ops-agent/experience-drafts/<id>-vN.json 沿用原自由Markdown及图片协议。现有relay先注册私有不可覆盖源再投稿，验证真实回执；新源不能被公开查询，审核批准后 /api/opportunities 和 /research?id=<id> 免登录阅读。低风险AI审核包沿用原门禁；原始研究来源不自动证明真实性。不得伪造时间、证据、收益。新源及原稿不可改写，后续研究更新使用新文章版本，或真正不同的机会ID。正式出版仍需匿名正文与图像读回，真实部署前不能宣称成功。
+
+## 自动出版身份补齐（V3.2）
+首次生产审核包被真实拒绝，GitHub发布任务未配置独立审核Secret。新增独立的短期GitHub OIDC身份，只接受固定仓库ID、main、GitHub托管runner、sidedo-reviewed-release.yml工作流和专用 /api/review/experience/auto audience，RS256及有效期严格检查。研究OIDC和研究Secret均不允许使用出版路径；出版OIDC不能访问采集、后台、一般审核或撤回接口。不新增定时任务及长期Secret。保留自动出版总开关及OIDC单独开关。生产未核实身份前不得计发布。

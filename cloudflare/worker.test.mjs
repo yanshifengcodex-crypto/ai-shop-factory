@@ -1551,7 +1551,7 @@ test('direct content manifests import without publishing; exact snapshot operato
  }finally{DB.close()}
 });
 
-import {contentOIDC,AUDIENCE} from './content-oidc.mjs';
+import {contentOIDC,AUDIENCE,autonomousPublicationOIDC,PUBLICATION_AUDIENCE} from './content-oidc.mjs';
 test('OIDC draft-only identity verifies signature and exact immutable repository/workflow claims',async()=>{
  const now=1796865000;
  const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
@@ -1562,6 +1562,15 @@ test('OIDC draft-only identity verifies signature and exact immutable repository
  async function sign(patch={},header={}){const h=b64(JSON.stringify({alg:'RS256',kid:'ci-key',...header})),p=b64(JSON.stringify({...base,...patch})),sig=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,new TextEncoder().encode(h+'.'+p));return h+'.'+p+'.'+b64(sig)}
  const req=token=>new Request(url+'/api/research/inbox',{headers:{Authorization:'Bearer '+token}});
  const good=await sign();assert.equal(await contentOIDC(req(good),fake,now),true);
+ const reviewReq=token=>new Request(url+'/api/review/experience/auto',{method:'POST',headers:{Authorization:'Bearer '+token}});
+ const pubClaims={aud:PUBLICATION_AUDIENCE,workflow_ref:'yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-reviewed-release.yml@refs/heads/main'};
+ const pub=await sign(pubClaims);
+ assert.equal(await autonomousPublicationOIDC(reviewReq(pub),fake,now),true);
+ assert.equal(await autonomousPublicationOIDC(reviewReq(good),fake,now),false);
+ assert.equal(await contentOIDC(req(pub),fake,now),false);
+ assert.equal(await autonomousPublicationOIDC(req(pub),fake,now),false);
+ assert.equal(await autonomousPublicationOIDC(reviewReq(await sign({aud:PUBLICATION_AUDIENCE})),fake,now),false);
+ assert.equal(await autonomousPublicationOIDC(reviewReq(await sign({...pubClaims,ref:'refs/heads/other'})),fake,now),false);
  const stages=[];assert.equal(await contentOIDC(req(good),async()=>{throw Error('network')},now,x=>stages.push(x)),false);assert.deepEqual(stages,['jwks-transport-fetch']);
  let reads=0;const rotating=async()=>Response.json({keys:++reads===1?[]:[{...jwk,x5c:['ignored-metadata']}]});assert.equal(await contentOIDC(req(good),rotating,now),true);assert.equal(reads,2);
  for(const patch of [{aud:'wrong'},{repository_id:'1'},{repository_owner_id:'2'},{ref:'refs/heads/other'},{workflow_ref:'wrong'},{event_name:'pull_request'},{runner_environment:'self-hosted'},{exp:now},{iat:now+500}])assert.equal(await contentOIDC(req(await sign(patch)),fake,now),false);

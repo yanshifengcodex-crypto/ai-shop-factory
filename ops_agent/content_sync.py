@@ -31,13 +31,13 @@ class SyncHTTPError(RuntimeError):
         self.diagnostic["layer_hint"]="edge-challenge" if self.diagnostic["challenge"] else "non-json-forbidden" if status==403 and self.diagnostic["response_type"]!="json" else "undetermined"
 
 
-def oidc_token():
+def oidc_token(audience=AUDIENCE,workflow="yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-content-sync.yml@refs/heads/main"):
     raw=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL","")
     credential=os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN","")
     if not raw or not credential:return ""
     u=urlsplit(raw)
     if u.scheme!="https" or not u.hostname or u.username or u.password or u.fragment:raise ValueError("invalid runtime identity endpoint")
-    query=[(k,v) for k,v in parse_qsl(u.query) if k!="audience"]+[("audience",AUDIENCE)]
+    query=[(k,v) for k,v in parse_qsl(u.query) if k!="audience"]+[("audience",audience)]
     req=Request(urlunsplit((u.scheme,u.netloc,u.path,urlencode(query),"")),headers={"Authorization":"Bearer "+credential})
     with build_opener(NoRedirect()).open(req,timeout=20) as r:
         obj=json.loads(r.read(16384))
@@ -49,7 +49,7 @@ def oidc_token():
         middle=token.split(".")[1]
         claims=json.loads(base64.urlsafe_b64decode(middle+"="*((-len(middle))%4)))
         now=int(time.time())
-        expected={"iss":"https://token.actions.githubusercontent.com","aud":AUDIENCE,"repository":"yanshifengcodex-crypto/ai-shop-factory","repository_id":"1485292968","repository_owner_id":"362168734","ref":"refs/heads/main","workflow_ref":"yanshifengcodex-crypto/ai-shop-factory/.github/workflows/sidedo-content-sync.yml@refs/heads/main","runner_environment":"github-hosted"}
+        expected={"iss":"https://token.actions.githubusercontent.com","aud":audience,"repository":"yanshifengcodex-crypto/ai-shop-factory","repository_id":"1485292968","repository_owner_id":"362168734","ref":"refs/heads/main","workflow_ref":workflow,"runner_environment":"github-hosted"}
         failures=[k for k,v in expected.items() if claims.get(k)!=v]
         if claims.get("event_name") not in ("push","schedule","workflow_dispatch"):failures.append("event_name")
         if not all(type(claims.get(k)) is int for k in ("iat","nbf","exp")) or not (now-600<=claims["iat"]<=now+30 and claims["nbf"]<=now+30 and now<claims["exp"]<=claims["iat"]+600):failures.append("lifetime")

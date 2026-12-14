@@ -52,7 +52,7 @@ try:
         for host in (NEW, OLD):
             for path in ("/", "/account", "/resources", "/tools", "/orders", "/request", "/source-links", "/benefits", "/insights", "/search", "/favorites"):
                 html = get(host, path).decode("utf-8")
-                assert "/v8-core.css" in html and "/design-v8.css" in html, (host, path, "V8 stylesheet missing")
+                assert "/v8-core.css?v=8.6" in html and "/design-v8.css" in html, (host, path, "V8 stylesheet missing")
                 assert not re.search(r'href="/(?:design-v1|design-v4|store|insights)\.css(?:\?|")', html), (host, path, "legacy CSS")
             home = get(host, "/").decode("utf-8")
             assert "/waikuai-v8-art.svg" in home and "让创意，" in home and 'id="homeResearchCards"' in home, (host, "V8 home")

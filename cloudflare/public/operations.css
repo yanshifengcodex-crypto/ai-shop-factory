@@ -99,3 +99,32 @@
 
 
 .sf-review-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.sf-review-table{overflow-x:auto;max-width:100%;margin:8px 0}.sf-review-table table{width:100%;min-width:520px;border-collapse:collapse;font-size:13px}.sf-review-table th,.sf-review-table td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #dce1e7;overflow-wrap:anywhere}.sf-review-table th{font-weight:650}.sf-review-table:focus-visible{outline:2px solid #1670c9;outline-offset:2px}
+
+/* V8 operator visual migration: existing workspace, neutral material and clearer real metrics. */
+.ops-shell.sf-v1{--ink:#1d1d1f;--muted:#626267;--accent:#6945a5;--line:#dedee3;--paper:#fff;--surface:#f5f5f7;--sf-primary:#1d1d1f;--sf-sage:#efebf5;background:var(--surface);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+.ops-shell.sf-v1 .ops-topbar{background:#fafafc;border-color:var(--line)}
+@supports(backdrop-filter:blur(20px)){.ops-shell.sf-v1 .ops-topbar{background:#fafafcd9;backdrop-filter:blur(20px) saturate(135%)}}
+.ops-shell.sf-v1 .ops-sidebar{background:#fafafc;border-color:var(--line)}
+.ops-shell.sf-v1 .ops-sidebar nav a{color:var(--muted);min-height:44px;border-radius:12px}
+.ops-shell.sf-v1 .ops-sidebar nav a[aria-current=page]{color:var(--ink);background:#e9e9ed;box-shadow:none}
+.ops-shell.sf-v1 .ops-sidebar nav a[aria-current=page] .sf-ops-icon{color:var(--accent)}
+.ops-shell.sf-v1 .ops-side-note .sf-side-plant{display:none}
+.ops-shell.sf-v1 .ops-page-heading h1{font-size:clamp(28px,3vw,38px);letter-spacing:-.04em;color:var(--ink)}
+.ops-shell.sf-v1 .ops-hero{background:#fff;border:1px solid #e9e9ed;border-radius:24px;padding:26px}
+.ops-shell.sf-v1 .ops-kpi{background:#1d1d1f;color:white;border-radius:20px}
+.ops-shell.sf-v1 .ops-metrics>div,.ops-shell.sf-v1 .ops-loop,.ops-shell.sf-v1 .ops-dashboard .panel,.ops-shell.sf-v1 .ops-channel-grid>div{background:#fff;border:1px solid #e9e9ed;border-radius:20px;box-shadow:none}
+.ops-shell.sf-v1 .ops-metrics strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.ops-shell.sf-v1 .ops-loop h2{color:var(--ink)}
+.ops-shell.sf-v1 .ops-loop .sf-loop-emblem{background:var(--ink);box-shadow:none}
+.ops-shell.sf-v1 .ops-tag,.ops-shell.sf-v1 .ops-link,.ops-shell.sf-v1 .ops-state{color:var(--accent)!important}
+.ops-shell.sf-v1 .ops-dashboard .primary{background:#1d1d1f;border-color:#1d1d1f;color:white;border-radius:999px;min-height:44px}
+.ops-shell.sf-v1 .ops-dashboard .primary:hover{background:#38383d}
+.ops-shell.sf-v1 .ops-dashboard .secondary,.ops-shell.sf-v1 .ops-top-actions button{border-color:var(--line);border-radius:999px;color:var(--ink);min-height:44px}
+.ops-shell.sf-v1 .ops-dashboard :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-color:var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.ops-shell.sf-v1 :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ops-shell.sf-v1 .ops-evidence-grid article{background:#f5f5f7;border-color:var(--line);border-radius:14px}
+.ops-shell.sf-v1 .ops-file-icon{background:var(--sf-sage);color:var(--accent)}
+.ops-shell.sf-v1 .ops-footer{background:#fafafc}
+@media(max-width:850px){.ops-shell.sf-v1 .ops-hero,.ops-shell.sf-v1 .ops-dashboard .panel{padding:18px;border-radius:20px}.ops-shell.sf-v1 .ops-metrics>div{border-radius:16px}.ops-shell.sf-v1 .ops-top-actions button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.ops-shell *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.ops-shell.sf-v1 .ops-topbar{background:#fff;backdrop-filter:none}}

@@ -107,6 +107,7 @@ def main():
         expect(page.locator('#opsNet')).not_to_have_text('—')
         expect(page.locator('.ops-run-evidence')).to_be_visible()
         expect(page.locator('.ops-loop')).to_have_count(2)
+        assert page.locator('.ops-shell .ops-sidebar').evaluate("n=>getComputedStyle(n).backgroundColor")=='rgb(250, 250, 252)'
         expect(page.locator('.sf-step-icon svg')).to_have_count(12)
         expect(page.locator('.sf-metric-icon svg')).to_have_count(4)
         expect(page.locator('.v2-ops-status-title')).to_have_text('运行状态')

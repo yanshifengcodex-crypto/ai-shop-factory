@@ -63,3 +63,26 @@ class ExperienceRelay(unittest.TestCase):
                 d=json.loads(raw)
                 return {"state":"stored-draft","id":d["source_id"],"version":1,"request_sha256":hashlib.sha256(raw).hexdigest(),"digest":"b"*64,"database_verified":True,"published":False}
             self.assertEqual({x["source_id"]:x["state"] for x in sync(root,"",send)},{k:"stored-draft" for k in ids})
+
+    def test_independent_opportunity_source_precedes_draft(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            for folder in ("experience-drafts","opportunity-sources"):(root/folder).mkdir()
+            key="opp-caption-quality"
+            src={"id":key,"primary_url":"https://example.org/"}
+            raw=json.dumps(src).encode()
+            (root/"opportunity-sources"/(key+".json")).write_bytes(raw)
+            sha=hashlib.sha256(raw).hexdigest()
+            d={"schema_version":3,"kind":"opportunity","source_id":key,"source_sha":sha,"source_url":src["primary_url"],"editorial_version":1,"markdown":"synthetic test"}
+            (root/"experience-drafts"/(key+"-v1.json")).write_text(json.dumps(d))
+            calls=[]
+            def send(token,track,raw):
+                calls.append(track)
+                if track=="opportunity-source":return {"state":"stored-private-source","source_id":key,"source_sha":sha,"source_url":src["primary_url"],"database_verified":True,"published":False}
+                return {"state":"stored-draft","id":key,"version":1,"request_sha256":hashlib.sha256(raw).hexdigest(),"digest":"b"*64,"database_verified":True,"published":False}
+            self.assertEqual(sync(root,"",send)[0]["state"],"stored-draft")
+            self.assertEqual(calls,["opportunity-source","experience"])
+            (root/"opportunity-sources"/(key+".json")).write_text("{}")
+            calls.clear()
+            self.assertEqual(sync(root,"",send)[0]["state"],"sync-failed")
+            self.assertEqual(calls,[])

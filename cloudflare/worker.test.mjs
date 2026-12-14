@@ -2347,3 +2347,25 @@ test('Autonomous publication exact receipt, separate scope, risk gate, version a
   assert.equal((await send(path,p,review)).status,409);
  }finally{DB.close()}
 });
+
+test('Independent opportunity source is immutable and private until approved; public index honors revocation',async()=>{
+ const DB=openDB(':memory:'),research='test-opportunity-research-token-123456789',review='test-opportunity-review-token-1234567890',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1'};
+ const id='opp-synthetic-caption-delivery',primary='https://www.w3.org/TR/webvtt/',record={schema_version:1,id,title:'Synthetic caption research',primary_url:primary,discovered_day:new Date().toISOString().slice(0,10),evidence_urls:[primary,'https://ffmpeg.org/ffmpeg.html'],research_summary:'Synthetic independent discovery fixture. No real users or market evidence.'};
+ const send=(path,d,token)=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(d===undefined?{}:{body:JSON.stringify(d)})}),env);
+ try{
+  assert.equal((await send('/api/research/opportunity-source',record)).status,401);
+  const r=await(await send('/api/research/opportunity-source',record,research)).json();assert.equal(r.state,'stored-private-source');assert.equal(r.published,false);assert.equal(r.source_id,id);
+  assert.equal((await send('/api/research/opportunity-source',{...record,title:'Changed immutable record'},research)).status,409);
+  const draft={schema_version:3,kind:'opportunity',source_id:id,source_sha:r.source_sha,source_url:primary,editorial_version:1,title:'Synthetic research article',markdown:'## Example\n\nAn isolated research fixture without any real customer.'};
+  const saved=await(await send('/api/research/experience',draft,research)).json();assert.equal(saved.state,'stored-draft');
+  const read=async()=>(await(await send('/api/experience/public?id='+id)).json()).experience;
+  const list=async()=>(await(await send('/api/opportunities')).json()).items;
+  assert.equal(await read(),null);assert.deepEqual(await list(),[]);
+  assert.equal((await send('/api/experience/source?kind=opportunity&id='+id)).status,400);
+  const p={id,version:1,digest:saved.digest,decision:'approve',note:'Synthetic isolated local approval',checks:{source:true,claims:true,rights:true,quality:true}};
+  assert.equal((await send('/api/review/experience',p,research)).status,401);
+  assert.equal((await send('/api/review/experience',p,review)).status,200);
+  assert.equal((await read()).markdown,draft.markdown);assert.equal((await list())[0].id,id);assert.equal((await list())[0].markdown,undefined);
+  assert.equal((await send('/api/review/experience',{...p,decision:'revoke'},review)).status,200);assert.equal(await read(),null);assert.deepEqual(await list(),[]);
+ }finally{DB.close()}
+});

@@ -19,3 +19,6 @@
 ## 进度与验收
 
 本阶段实现低风险现有目录自动出版门禁、可审计研究档案协议、现有发布流水线接入。下一阶段需要实际独立新选题数据模型、全文公开索引、图像及可编辑附件正式交付、可读反馈循环，并在真实运行环境验证现有ChatGPT任务能够读取最新Skill与提交合格审核包。无连续真实运行记录不得宣称无人值守已完成。上线前必须核验拒绝错误凭据、旧版本、低分、风险、缺证据和重放，正式发布以匿名读回为准。
+
+## 独立新选题出版适配（V3.1）
+kind=opportunity，ID 使用 opp- 开头的稳定主题 slug，不再借用旧目录。先把实际研究线索及证据归档 opportunity-research/*.md，再将 source JSON 保存 docs/ops-agent/opportunity-sources/<id>.json，字段 schema_version:1,id,title,primary_url,discovered_day,evidence_urls（2–12条真实HTTPS、含primary_url）,research_summary（30–2000字符，不含隐私或秘密）。source_sha 为该原始JSON文件精确字节SHA256；source_url=primary_url。投稿 docs/ops-agent/experience-drafts/<id>-vN.json 沿用原自由Markdown及图片协议。现有relay先注册私有不可覆盖源再投稿，验证真实回执；新源不能被公开查询，审核批准后 /api/opportunities 和 /research?id=<id> 免登录阅读。低风险AI审核包沿用原门禁；原始研究来源不自动证明真实性。不得伪造时间、证据、收益。新源及原稿不可改写，后续研究更新使用新文章版本，或真正不同的机会ID。正式出版仍需匿名正文与图像读回，真实部署前不能宣称成功。

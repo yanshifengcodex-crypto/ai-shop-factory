@@ -1,3 +1,7 @@
+
+## 独立新选题出版适配（V3.1）
+kind=opportunity，ID 使用 opp- 开头的稳定主题 slug，不再借用旧目录。先把实际研究线索及证据归档 opportunity-research/*.md，再将 source JSON 保存 docs/ops-agent/opportunity-sources/<id>.json，字段 schema_version:1,id,title,primary_url,discovered_day,evidence_urls（2–12条真实HTTPS、含primary_url）,research_summary（30–2000字符，不含隐私或秘密）。source_sha 为该原始JSON文件精确字节SHA256；source_url=primary_url。投稿 docs/ops-agent/experience-drafts/<id>-vN.json 沿用原自由Markdown及图片协议。现有relay先注册私有不可覆盖源再投稿，验证真实回执；新源不能被公开查询，审核批准后 /api/opportunities 和 /research?id=<id> 免登录阅读。低风险AI审核包沿用原门禁；原始研究来源不自动证明真实性。不得伪造时间、证据、收益。新源及原稿不可改写，后续研究更新使用新文章版本，或真正不同的机会ID。正式出版仍需匿名正文与图像读回，真实部署前不能宣称成功。
+
 ## 2026-12-14 最新用户授权：自主发现、深度研究、原创图文与受控自动出版 V3
 先读 docs/WAIKUAI_AUTONOMOUS_RESEARCH_V3.md 与 docs/WAIKUAI_CONTENT_QUALITY_V2.md。本任务是唯一ChatGPT研究经营主体，每10小时不变，不另增Agent、任务或模型Key。自主选题不局限固定GitHub源：使用公开合法网页与官方资料探索真实需求、工具、产品与收费；记录不同来源、反证、未知项、实测边界及下一轮计划。先找值得研究的机会，再做原创图文、实际可用成果。新独立选题档案保存在 docs/ops-agent/opportunity-research/；不得伪造旧目录ID或源指纹。新选题独立Markdown出版适配尚未完成；既有四栏来源继续使用现有接口。低风险文章的自动出版必须通过单独的AI政策审核包和现有独立审核凭据通道，禁止把同模型复核称作独立专家审核；福利、高风险、证据冲突、未知权益暂缓。评分须绑定实际正文摘录、具体理由、真实证据和精确入库回执。没有真实匿名正文及图片读回不计发布。无需用户逐篇审批；异常走返工或暂停。原始版本永不覆盖。
  

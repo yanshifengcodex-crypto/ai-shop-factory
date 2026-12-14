@@ -42,3 +42,13 @@ class ExperienceRelay(unittest.TestCase):
             self.assertEqual(len(saved),12);self.assertEqual(first[0]["deferred"],2)
             second=sync(root,"",send,check_receipts=True)
             self.assertEqual(len(saved),14);self.assertTrue(all(x["state"]=="stored-draft" for x in second))
+
+    def test_benefit_markdown_relay(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);(root/"experience-drafts").mkdir()
+            key="12345678-1234-1234-1234-123456789abc"
+            (root/"experience-drafts"/("benefit-"+key+"-v1.json")).write_text(json.dumps({"schema_version":3,"kind":"benefit","source_id":key,"editorial_version":1,"markdown":"synthetic test"}))
+            def send(token,track,raw):
+                self.assertEqual(track,"experience")
+                return {"state":"stored-draft","id":key,"version":1,"request_sha256":hashlib.sha256(raw).hexdigest(),"digest":"b"*64,"database_verified":True,"published":False}
+            self.assertEqual(sync(root,"",send)[0]["state"],"stored-draft")

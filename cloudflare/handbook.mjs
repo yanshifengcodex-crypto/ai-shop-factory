@@ -31,6 +31,7 @@ export function parseHandbookChapter(md,name){
  }
  return {title,summary:intro,audience:validation,risk,category,url:fileURL(name),sections};
 }
+export {init as initHandbook};
 async function init(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_index(name TEXT PRIMARY KEY,sha TEXT NOT NULL,read_sha TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,discovered INTEGER NOT NULL,read_at INTEGER NOT NULL DEFAULT 0,title TEXT NOT NULL DEFAULT '',summary TEXT NOT NULL DEFAULT '',audience TEXT NOT NULL DEFAULT '',risk TEXT NOT NULL DEFAULT '',category TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '')").run();
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_handbook_sections(name TEXT PRIMARY KEY,sha TEXT NOT NULL,sections TEXT NOT NULL)").run();

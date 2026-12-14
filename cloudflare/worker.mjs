@@ -1,7 +1,7 @@
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
-import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus} from './experience-enrichment.mjs';
+import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus,attachBenefitExperience} from './experience-enrichment.mjs';
 import {experienceSchema,uploadExperienceImage,experienceImageResponse} from './experience-presentation.mjs';
 import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus} from './freebie-radar.mjs';
 import {collectionStatus,pullCollectionRequest} from './chatgpt-collection.mjs';
@@ -124,7 +124,7 @@ export default {async fetch(req,env,ctx){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v7-waikuai-art-r3',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:4,awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v7-waikuai-art-r3',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:5,awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -150,7 +150,8 @@ export default {async fetch(req,env,ctx){
    if(!env.DB)return json({error:'福利目录暂不可用'},503);
    try{
     const useRadar=env.SHOP_RADAR_BENEFITS==='1';
-    return await publicBenefits(env.DB,json,undefined,u.searchParams.get('offset'),u.searchParams.get('id'),u.searchParams.get('q')||'',u.searchParams.get('category')||'',useRadar?RADAR_ORIGIN:'',{kind:u.searchParams.get('kind'),period:u.searchParams.get('period'),sort:u.searchParams.get('sort'),limit:u.searchParams.get('limit'),ids:u.searchParams.get('ids'),channel:u.searchParams.get('channel'),tag:u.searchParams.get('tag')});
+    const response=await publicBenefits(env.DB,json,undefined,u.searchParams.get('offset'),u.searchParams.get('id'),u.searchParams.get('q')||'',u.searchParams.get('category')||'',useRadar?RADAR_ORIGIN:'',{kind:u.searchParams.get('kind'),period:u.searchParams.get('period'),sort:u.searchParams.get('sort'),limit:u.searchParams.get('limit'),ids:u.searchParams.get('ids'),channel:u.searchParams.get('channel'),tag:u.searchParams.get('tag')});
+    if(!response.ok)return response;const data=await response.json();return json(await attachBenefitExperience(env.DB,data,u.searchParams.has('id')));
    }catch{return json({error:'福利目录暂不可用'},503)}
   }
   if(req.method==='GET'&&path==='/orders'&&env.SHOP_PUBLIC_REFRESH==='1')return new Response(null,{status:302,headers:{...security,Location:'/account'}});
@@ -168,9 +169,9 @@ export default {async fetch(req,env,ctx){
   }
   if((req.method==='GET'||req.method==='HEAD')&&['/awesome.js','/awesome.css','/learn.js','/learn.css','/learn-lessons-v1.json'].includes(path))return asset(req,env,path);
   if(req.method==='GET'&&path==='/api/experience/schema')return json(experienceSchema);
-  if(req.method==='GET'&&path==='/api/experience/source'){if(!env.DB||env.SHOP_HANDBOOK!=='1')return json({error:'source unavailable'},503);try{await publicHandbook(env.DB,new URLSearchParams({id:u.searchParams.get('id')||''}));return u.searchParams.get('kind')==='handbook'?await experienceSource(env.DB,u.searchParams.get('id'),json):json({error:'unsupported kind'},400)}catch{return json({error:'source unavailable'},503)}}
-  const experienceImage=path.match(/^\/api\/experience\/image\/(ch[0-9]{4,6}\.md)\/([1-9][0-9]{0,3})\/([a-f0-9]{64})$/);
-  if(req.method==='GET'&&experienceImage){if(!env.DB||env.SHOP_HANDBOOK!=='1')return new Response(null,{status:404,headers:security});try{return await publicExperienceImage(env.DB,experienceImage[1],Number(experienceImage[2]),experienceImage[3],security)}catch{return new Response(null,{status:404,headers:security})}}
+  if(req.method==='GET'&&path==='/api/experience/source'){const kind=u.searchParams.get('kind');if(!env.DB||kind==='handbook'&&env.SHOP_HANDBOOK!=='1')return json({error:'source unavailable'},503);try{return await experienceSource(env.DB,u.searchParams.get('id'),json,kind,env.SHOP_RADAR_BENEFITS==='1'?RADAR_ORIGIN:'')}catch{return json({error:'source unavailable'},503)}}
+  const experienceImage=path.match(/^\/api\/experience\/image\/(ch[0-9]{4,6}\.md|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\/([1-9][0-9]{0,3})\/([a-f0-9]{64})$/);
+  if(req.method==='GET'&&experienceImage){if(!env.DB||experienceImage[1].endsWith('.md')&&env.SHOP_HANDBOOK!=='1')return new Response(null,{status:404,headers:security});try{return await publicExperienceImage(env.DB,experienceImage[1],Number(experienceImage[2]),experienceImage[3],security,env.SHOP_RADAR_BENEFITS==='1'?RADAR_ORIGIN:'')}catch{return new Response(null,{status:404,headers:security})}}
   if(req.method==='GET'&&path==='/experience-render.js')return asset(req,env,path);
   if(req.method==='GET'&&['/api/handbook','/api/handbook/status'].includes(path)){
    if(!env.DB||env.SHOP_HANDBOOK!=='1')return json({error:'副业来源目录暂不可用'},503);

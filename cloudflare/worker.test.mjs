@@ -2245,3 +2245,25 @@ test('Markdown-first analysis preserves free-form prose, optional image assets a
  const list=(await(await send('/api/handbook')).json()).items[0];assert.equal(list.experience.markdown,undefined);assert.equal(list.experience.title,draft.title);
  }finally{DB.close()}
 });
+
+test('Benefit Markdown uses source snapshot, keeps official claim and suppresses changed or expired offers',async()=>{
+ const DB=openDB(':memory:'),research='test-benefit-research-token-1234567890',review='test-benefit-review-token-123456789012',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1'};
+ const id='12345678-1234-1234-1234-123456789abc',claim='https://example.org/claim',source='https://example.org/terms',now=Math.floor(Date.now()/1000);
+ const send=(path,d,token)=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(d===undefined?{}:{body:JSON.stringify(d)})}),env);
+ try{const {initBenefits}=await import('./benefits.mjs');await initBenefits(DB);await DB.prepare("INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)").bind(id,'Test offer','Test provider','Synthetic summary','Synthetic conditions','ai',source,claim,0,now+3600,now).run();
+ const base=await(await send('/api/experience/source?kind=benefit&id='+id)).json();assert.equal(base.kind,'benefit');assert.match(base.source_sha,/^[a-f0-9]{64}$/);assert.equal(base.source_record.claim,claim);
+ const draft={schema_version:3,kind:'benefit',source_id:id,source_sha:base.source_sha,source_url:base.source_url,editorial_version:1,title:'Synthetic offer analysis',markdown:'## Test offer analysis\n\nCheck the [official terms]('+source+').',summary:'Synthetic analysis'};
+ const r=await(await send('/api/research/experience',draft,research)).json();assert.equal(r.state,'stored-draft');
+ const detail=async()=>(await(await send('/api/benefits?id='+id)).json()).items[0];
+ assert.equal((await detail()).experience,undefined);
+ const approval={id,version:1,digest:r.digest,decision:'approve',note:'Synthetic offer review only',checks:{source:true,claims:true,rights:true,quality:true}};
+ assert.equal((await send('/api/review/experience',approval,review)).status,200);
+ assert.equal((await detail()).experience.markdown,draft.markdown);assert.equal((await detail()).claim,claim);
+ const list=(await(await send('/api/benefits')).json()).items[0];assert.equal(list.experience.title,draft.title);assert.equal(list.experience.markdown,undefined);
+ await DB.prepare('UPDATE sf_benefits SET reviewed=? WHERE id=?').bind(now+1,id).run();assert.equal((await detail()).experience.title,draft.title);
+ await DB.prepare('UPDATE sf_benefits SET conditions=? WHERE id=?').bind('New conditions',id).run();assert.equal((await detail()).experience,undefined);
+ assert.equal((await send('/api/research/experience',{...draft,editorial_version:2},research)).status,409);
+ const rec=await(await send('/api/research/experience/receipts',{items:[{id,version:1,request_sha256:r.request_sha256}]},research)).json();assert.equal(rec.items[0].state,'stored-stale');
+ await DB.prepare('UPDATE sf_benefits SET expires=? WHERE id=?').bind(now-1,id).run();assert.equal(await detail(),undefined);
+ }finally{DB.close()}
+});

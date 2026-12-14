@@ -1,9 +1,13 @@
 // Handbook first vertical slice; reusable rich presentation contract. Original catalog stays authoritative.
 import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation,normalizeMarkdownDraft,markdownImages,publicMarkdownDraft} from './experience-presentation.mjs';
+import {initHandbook} from './handbook.mjs';
+import {initBenefits} from './benefits.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const enc=new TextEncoder();
 const hash=async (alg,text)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,enc.encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
-const idOK=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
+const handbookID=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
+const benefitID=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s);
+const idOK=s=>handbookID(s)||benefitID(s);
 const textOK=(s,min=1,max=1000)=>typeof s==='string'&&s.trim().length>=min&&s.length<=max;
 const listOK=(a,min,max,cap=1000)=>Array.isArray(a)&&a.length>=min&&a.length<=max&&a.every(x=>textOK(x,3,cap));
 const sensitive=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i;
@@ -15,12 +19,22 @@ export async function initExperience(db){
 }
 // Both archived SHA-256 and Git blob SHA-1 are checked against the actual stored body.
 async function source(db,id){
+ if(benefitID(id)){await initBenefits(db);return q(db,'SELECT v.*,v.source AS url,'+benefitVersion('v')+' AS read_sha FROM sf_benefits v WHERE v.id=? AND '+benefitActive('v'),id).first()}
+ await initHandbook(db);
  return q(db,"SELECT i.name,i.url,i.read_sha,b.markdown FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha",id).first();
 }
-const currentGuard="EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha AND i.read_sha=?)";
+const handbookGuard="EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha AND i.read_sha=?)";
+const benefitFields=['title','provider','summary','conditions','category','source','claim','promoted','expires'];
+const benefitVersion=a=>'json_array('+benefitFields.map(k=>a+'.'+k).join(',')+')';
+const benefitActive=a=>a+".active=1 AND ("+a+".expires IS NULL OR "+a+".expires>CAST(strftime('%s','now') AS INTEGER))";
+const benefitGuard="EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id=? AND "+benefitActive('v')+" AND "+benefitVersion('v')+"=?)";
+const guardFor=id=>benefitID(id)?benefitGuard:handbookGuard;
+const currentSourceSQL=(id,version)=>"(EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name="+id+" AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha="+version+") OR EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id="+id+" AND "+benefitActive('v')+" AND "+benefitVersion('v')+"="+version+"))";
+const initSourceTables=async db=>{await initHandbook(db);await initBenefits(db)};
+const sourceHash=async row=>row.markdown===undefined?hash('SHA-256',row.read_sha):hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
 const canonicalSource=(id)=>'https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
 function normalize(d){
- if(!d||d.kind!=='handbook'||!idOK(d.source_id)||!(/^[a-f0-9]{40}$/.test(d.source_sha||''))||d.source_url!==canonicalSource(d.source_id)||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
+ if(!d||!(d.kind==='handbook'&&handbookID(d.source_id)&&/^[a-f0-9]{40}$/.test(d.source_sha||'')&&d.source_url===canonicalSource(d.source_id)||d.kind==='benefit'&&d.schema_version===3&&benefitID(d.source_id)&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://'))||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
  if(d.schema_version===3){const out=normalizeMarkdownDraft(d);if(sensitive.test(JSON.stringify(out)))throw Error('sensitive-content');return out}
  const p=d.editorial_proposal;
  if(!p||!['audience','problem','deliverable','verification','stop_condition','cost','monetization'].every(k=>textOK(p[k],5,1000))||!listOK(p.steps,3,10,600)||!listOK(d.unknowns,1,10,600)||!Array.isArray(d.source_facts)||d.source_facts.length<1||d.source_facts.length>8||!d.source_facts.every(f=>textOK(f?.claim,5,600)&&textOK(f?.evidence,5,600)))throw Error('missing-evidence-or-action');
@@ -34,20 +48,20 @@ export async function submitExperience(db,d,json,now=Date.now()){
  await initExperience(db);
  const row=await source(db,v.source_id);
  if(!row)return json({error:'source-not-current'},409);
- const git=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
- const archive='archive:'+await hash('SHA-256',row.markdown);
- if(git!==v.source_sha||![git,archive].includes(row.read_sha)||row.url!==v.source_url)return json({error:'source-version-mismatch'},409);
+ const fingerprint=await sourceHash(row);
+ const versionOK=v.kind==='benefit'||[fingerprint,'archive:'+await hash('SHA-256',row.markdown)].includes(row.read_sha);
+ if(fingerprint!==v.source_sha||!versionOK||row.url!==v.source_url)return json({error:'source-version-mismatch'},409);
  if(!await ensureExperienceImages(db,markdownImages(v)))return json({error:'missing-image-assets'},409);
  const payload=JSON.stringify(v),digest=await hash('SHA-256',payload);
  const prior=await q(db,'SELECT digest FROM sf_experience_drafts WHERE id=? AND version=?',v.source_id,v.editorial_version).first();
  if(prior)return prior.digest===digest?json({state:'stored-draft',duplicate:true,id:v.source_id,version:v.editorial_version,digest,published:false,database_verified:true}):json({error:'version-already-used'},409);
- const r=await q(db,"INSERT INTO sf_experience_drafts SELECT ?,?,?,?,?,? WHERE "+currentGuard+" AND (SELECT COUNT(*) FROM sf_experience_drafts)<10000 AND COALESCE((SELECT MAX(version) FROM sf_experience_drafts WHERE id=?),0)<? ON CONFLICT DO NOTHING",v.source_id,v.editorial_version,row.read_sha,digest,payload,Math.floor(now/1000),v.source_id,row.read_sha,v.source_id,v.editorial_version).run();
+ const r=await q(db,"INSERT INTO sf_experience_drafts SELECT ?,?,?,?,?,? WHERE "+guardFor(v.source_id)+" AND (SELECT COUNT(*) FROM sf_experience_drafts)<10000 AND COALESCE((SELECT MAX(version) FROM sf_experience_drafts WHERE id=?),0)<? ON CONFLICT DO NOTHING",v.source_id,v.editorial_version,row.read_sha,digest,payload,Math.floor(now/1000),v.source_id,row.read_sha,v.source_id,v.editorial_version).run();
  const saved=await q(db,'SELECT digest,payload FROM sf_experience_drafts WHERE id=? AND version=?',v.source_id,v.editorial_version).first();
  return r.meta.changes===1&&saved?.digest===digest&&saved.payload===payload?json({state:'stored-draft',id:v.source_id,version:v.editorial_version,digest,published:false,database_verified:true}):json({error:'stale-or-capacity'},409);
 }
 export async function experienceReviewQueue(db,json){
- await initExperience(db);
- const rows=(await db.prepare("SELECT d.id,d.version,d.digest,d.payload,d.created FROM sf_experience_drafts d JOIN sf_handbook_index i ON i.name=d.id AND i.read_sha=d.source_version AND i.sha=i.read_sha AND i.active=1 JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha LEFT JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version WHERE r.id IS NULL ORDER BY d.created,d.id,d.version LIMIT 30").all()).results;
+ await initExperience(db);await initSourceTables(db);
+ const rows=(await db.prepare("SELECT d.id,d.version,d.digest,d.payload,d.created FROM sf_experience_drafts d LEFT JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version WHERE r.id IS NULL AND "+currentSourceSQL('d.id','d.source_version')+" ORDER BY d.created,d.id,d.version LIMIT 30").all()).results;
  return json({items:rows.map(x=>({...x,payload:JSON.parse(x.payload)})),limit:30});
 }
 export async function decideExperience(db,d,json,now=Date.now()){
@@ -61,7 +75,8 @@ export async function decideExperience(db,d,json,now=Date.now()){
   const result=await q(db,"INSERT INTO sf_experience_revocations SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version=? AND decision='approve') ON CONFLICT DO NOTHING",d.id,d.version,d.note,t,d.id,d.version).run();
   return result.meta.changes?json({state:'revoked',published:false}):json({error:'not-approved-or-already-revoked'},409);
  }
- const guard=d.decision==='approve'?' WHERE '+currentGuard+' AND NOT EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version>? AND decision=\'approve\')':'';
+ await initSourceTables(db);
+ const guard=d.decision==='approve'?' WHERE '+guardFor(d.id)+' AND NOT EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version>? AND decision=\'approve\')':'';
  const args=d.decision==='approve'?[d.id,row.source_version,d.id,d.version]:[];
  const result=await q(db,'INSERT INTO sf_experience_reviews SELECT ?,?,?,?,?,?'+guard+' ON CONFLICT DO NOTHING',d.id,d.version,d.digest,d.decision,d.note,t,...args).run();
  return result.meta.changes?json({state:d.decision==='approve'?'approved':'rejected',approved:d.decision==='approve',public_readback_required:d.decision==='approve'}):json({error:'stale-or-already-reviewed'},409);
@@ -75,18 +90,18 @@ export function withExperience(row,detail=false){
  try{const d=JSON.parse(experience);if(d.schema_version===3)return {...rest,experience:publicMarkdownDraft(d,detail)};const p=d.editorial_proposal,presentation=publicPresentation(d.presentation,d.source_id,d.editorial_version,detail);return {...rest,experience:detail?{...d,...(presentation?{presentation}:{})}:{title:d.title,editorial_version:d.editorial_version,audience:p.audience,deliverable:p.deliverable,cost:p.cost,...(presentation?{presentation}:{})}}}catch{return rest}
 }
 
-export async function experienceSource(db,id,json){
- if(!idOK(id))return json({error:'invalid-source'},400);
+export async function experienceSource(db,id,json,kind='handbook',sourceFilter=''){
+ if(!(kind==='handbook'&&handbookID(id)||kind==='benefit'&&benefitID(id)))return json({error:'invalid-source'},400);
  await initExperience(db);
- const row=await source(db,id);if(!row)return json({error:'source-not-current'},404);
- const git=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
+ const row=await source(db,id);if(!row||kind==='benefit'&&sourceFilter&&row.source!==sourceFilter)return json({error:'source-not-current'},404);
+ const fingerprint=await sourceHash(row);
  const latest=await q(db,'SELECT COALESCE(MAX(version),0) AS latest FROM sf_experience_drafts WHERE id=?',id).first();
- return json({kind:'handbook',source_id:id,source_sha:git,source_url:row.url,markdown:row.markdown,next_editorial_version:latest.latest+1});
+ return json({kind,source_id:id,source_sha:fingerprint,source_url:row.url,...(kind==='handbook'?{markdown:row.markdown}:{source_record:Object.fromEntries(benefitFields.map(k=>[k,row[k]]))}),next_editorial_version:latest.latest+1});
 }
-export async function publicExperienceImage(db,id,version,sha,headers){
+export async function publicExperienceImage(db,id,version,sha,headers,sourceFilter=''){
  if(!idOK(id)||!Number.isSafeInteger(version)||version<1)return new Response(null,{status:404,headers});
  await initExperience(db);
- const r=await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
+ const r=benefitID(id)?await benefitImageRow(db,id,sourceFilter):await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
  try{const d=JSON.parse(r?.experience||'null');if(d?.editorial_version===version&&imageRefs(markdownImages(d)).includes(sha))return await experienceImageResponse(db,sha,headers)}catch{}
  return new Response(null,{status:404,headers});
 }
@@ -100,7 +115,18 @@ export async function recordExperienceReceipt(db,r,requestSHA){
 }
 export async function experienceReceiptStatus(db,d,json){
  if(!Array.isArray(d?.items)||!d.items.length||d.items.length>100||!d.items.every(x=>idOK(x?.id)&&Number.isSafeInteger(x.version)&&x.version>=1&&x.version<=1000&&/^[a-f0-9]{64}$/.test(x.request_sha256||'')))return json({error:'invalid-receipt-query'},400);
- await initExperience(db);
- const rows=(await q(db,"SELECT x.id,x.version,x.request_sha AS request_sha256,x.digest,CASE WHEN EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=d.id AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha=d.source_version) THEN 'stored-draft' ELSE 'stored-stale' END AS state FROM sf_experience_ingest_receipts x JOIN sf_experience_drafts d ON d.id=x.id AND d.version=x.version AND d.digest=x.digest JOIN json_each(?) j ON x.id=json_extract(j.value,'$.id') AND x.version=json_extract(j.value,'$.version') AND x.request_sha=json_extract(j.value,'$.request_sha256')",JSON.stringify(d.items)).all()).results;
+ await initExperience(db);await initSourceTables(db);
+ const rows=(await q(db,"SELECT x.id,x.version,x.request_sha AS request_sha256,x.digest,CASE WHEN "+currentSourceSQL('d.id','d.source_version')+" THEN 'stored-draft' ELSE 'stored-stale' END AS state FROM sf_experience_ingest_receipts x JOIN sf_experience_drafts d ON d.id=x.id AND d.version=x.version AND d.digest=x.digest JOIN json_each(?) j ON x.id=json_extract(j.value,'$.id') AND x.version=json_extract(j.value,'$.version') AND x.request_sha=json_extract(j.value,'$.request_sha256')",JSON.stringify(d.items)).all()).results;
  return json({items:rows,scope:'ingestion-only'});
+}
+
+const benefitExperienceColumn="(SELECT CASE WHEN EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) THEN NULL ELSE d.payload END FROM sf_experience_drafts d JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.id=v.id AND d.source_version="+benefitVersion('v')+" ORDER BY d.version DESC LIMIT 1) AS experience";
+async function benefitImageRow(db,id,filter){await initBenefits(db);return q(db,'SELECT '+benefitExperienceColumn+' FROM sf_benefits v WHERE v.id=? AND '+benefitActive('v')+" AND (?='' OR v.source=?)",id,filter,filter).first()}
+export async function attachBenefitExperience(db,data,detail=false){
+ if(!Array.isArray(data?.items)||!data.items.length)return data;
+ await initExperience(db);
+ const ids=JSON.stringify(data.items.map(x=>x.id).filter(benefitID));
+ const rows=(await q(db,'SELECT v.id,'+benefitExperienceColumn+' FROM sf_benefits v WHERE '+benefitActive('v')+' AND v.id IN (SELECT value FROM json_each(?))',ids).all()).results;
+ const lookup=new Map(rows.map(x=>[x.id,x.experience]));
+ return {...data,items:data.items.map(x=>lookup.get(x.id)?withExperience({...x,experience:lookup.get(x.id)},detail):x)};
 }

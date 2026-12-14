@@ -11,41 +11,7 @@ function updateSaves(){$('handbookSavedCount').textContent=saved.length;document
 function saveButton(id){const b=el('button',saved.includes(id)?'已收藏':'收藏','handbook-save');b.type='button';b.dataset.saveArticle=id;b.setAttribute('aria-pressed',String(saved.includes(id)));b.onclick=()=>setSaved(id);return b}
 function sourceLink(x){const a=el('a','原始来源 ↗','handbook-link');try{const u=new URL(x.url);if(u.protocol==='https:'&&u.hostname==='github.com'&&u.pathname.startsWith('/XiaomingX/ai-money-maker-handbook/blob/main/')){a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a}}catch{}return null}
 // Render untrusted Markdown as DOM text. Never use innerHTML or execute raw HTML.
-function inline(parent,s,rich=null){
- const pattern=rich?/(!\[[^\]\n]*\]\(asset:[a-f0-9]{64}\)|\[[^\]\n]+\]\(https:\/\/[^\s)]+\)|`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g:/(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
- let cursor=0;for(const match of s.matchAll(pattern)){parent.append(document.createTextNode(s.slice(cursor,match.index)));const v=match[0];
- if(v.startsWith('`'))parent.append(el('code',v.slice(1,-1)));else if(v.startsWith('**'))parent.append(el('strong',v.slice(2,-2)));else if(rich&&v.startsWith('*'))parent.append(el('em',v.slice(1,-1)));else if(rich&&v.startsWith('![')){const m=/^!\[([^\]]*)\]\(asset:([a-f0-9]{64})\)$/.exec(v),asset=rich.images.find(i=>i.asset_sha===m?.[2]);if(asset&&/^\/api\/experience\/image\/ch[0-9]{4,6}\.md\/[1-9][0-9]{0,3}\/[a-f0-9]{64}$/.test(asset.url)){const wrap=el('span','','wk-md-image'),img=el('img');img.alt=m[1]||asset.alt;img.loading='lazy';img.decoding='async';img.src=asset.url;img.addEventListener('error',()=>{img.remove();wrap.prepend(el('span','图片暂不可用：'+img.alt))},{once:true});wrap.append(img,el('small',asset.caption+' · '+asset.credit));parent.append(wrap)}else parent.append(document.createTextNode(v))}
- else if(rich&&v.startsWith('[')){const m=/^\[([^\]]+)\]\(([^)]+)\)$/.exec(v);try{const u=new URL(m[2]);if(u.protocol!=='https:'||u.username||u.password||u.port)throw Error();const a=el('a',m[1]);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer nofollow';parent.append(a)}catch{parent.append(document.createTextNode(v))}}
- else parent.append(document.createTextNode(v));cursor=match.index+v.length}parent.append(document.createTextNode(s.slice(cursor)));
-}
-function markdownBody(md,rich=null){
- const root=el('div','','handbook-markdown');let fence=false,code=[],stack=[],para=null,headingCount=0,first=true;
- const toc=el('nav','','handbook-toc');toc.setAttribute('aria-label','文章目录');const tocList=el('ol');toc.append(el('strong','文章目录'),tocList);
- const lines=md.replace(/\r\n/g,'\n').split('\n');
- function flushCode(){const pre=el('pre');pre.append(el('code',code.join('\n')));root.append(pre);code=[]}
- function clear(){stack=[];para=null}
- function cells(line){return line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(x=>x.trim())}
- function row(table,line,head){const tr=el('tr');for(const s of cells(line)){const cell=el(head?'th':'td');if(head)cell.scope='col';inline(cell,s,rich);tr.append(cell)}table.append(tr)}
- for(let i=0;i<lines.length;i++){
-  const line=lines[i];
-  if(/^\s*```/.test(line)){if(fence)flushCode();fence=!fence;clear();continue}
-  if(fence){code.push(line);continue}
-  if(!line.trim()){clear();continue}
-  const heading=/^(#{1,6})\s+(.+)$/.exec(line);
-  if(heading){if(!rich&&first&&heading[1]==='#'){first=false;clear();continue}first=false;const h=el('h'+Math.min(6,Math.max(2,heading[1].length)));h.id=(rich?'wk-analysis-section-':'handbook-section-')+(++headingCount);inline(h,heading[2],rich);root.append(h);if(heading[1].length<=3){const li=el('li'),link=el('a',h.textContent);link.href='#'+h.id;link.onclick=e=>{e.preventDefault();h.tabIndex=-1;h.focus({preventScroll:true});h.scrollIntoView({block:'start'})};li.append(link);tocList.append(li)}clear();continue}
-  first=false;
-  if(/^\s*(?:---+|\*\*\*+)\s*$/.test(line)){root.append(el('hr'));clear();continue}
-  if(line.includes('|')&&i+1<lines.length&&/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i+1])){
-   const wrap=el('div','','handbook-table-wrap'),table=el('table'),head=el('thead'),body=el('tbody');row(head,line,true);table.append(head,body);i++;while(i+1<lines.length&&lines[i+1].trim()&&lines[i+1].includes('|'))row(body,lines[++i],false);wrap.append(table);wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label','文章表格，可横向滚动');root.append(wrap);clear();continue
-  }
-  const item=/^(\s*)([-*+]\s+|\d+\.\s+)(.*)$/.exec(line);
-  if(item){const indent=item[1].replace(/\t/g,'    ').length,type=/^\d/.test(item[2])?'ol':'ul';while(stack.length&&stack.at(-1).indent>indent)stack.pop();let top=stack.at(-1);if(!top||top.indent<indent||top.type!==type){if(top&&top.indent===indent){stack.pop();top=stack.at(-1)}const list=el(type);(top?.last||root).append(list);top={indent,type,list,last:null};stack.push(top)}const li=el('li');inline(li,item[3],rich);top.list.append(li);top.last=li;para=null;continue}
-  stack=[];const quote=/^>\s?(.*)$/.exec(line);
-  if(quote){const q=el('blockquote');inline(q,quote[1],rich);root.append(q);para=null;continue}
-  if(!para){para=el('p');root.append(para)}else para.append(el('br'));inline(para,line,rich);
- }
- if(fence&&code.length)flushCode();if(tocList.children.length>1)root.prepend(toc);return root
-}
+function markdownBody(md,rich=null){return window.WaikuaiExperience.markdown(md,rich)}
 function listUrl(){const p=new URLSearchParams();if(category)p.set('category',category);if($('handbookSearch').value.trim())p.set('q',$('handbookSearch').value.trim());if(savedOnly)p.set('view','saved');if(sort!=='latest')p.set('sort',sort);return '/source-links'+(p.size?'?'+p:'')}
 function setListState(){const p=new URLSearchParams(location.search);category=Object.hasOwn(labels,p.get('category'))?p.get('category'):'';savedOnly=p.get('view')==='saved';sort=p.get('sort')==='chapter'?'chapter':'latest';$('handbookSearch').value=(p.get('q')||'').slice(0,100);$('handbookSort').value=sort;document.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===category)));$('handbookSaved').setAttribute('aria-pressed',String(savedOnly))}
 function saveState(){history.replaceState(null,'',listUrl())}

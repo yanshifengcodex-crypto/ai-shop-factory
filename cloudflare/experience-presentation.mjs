@@ -99,8 +99,52 @@ export function publicPresentation(p,id,version,detail){
 }
 
 // Markdown-first authoring. Keep media metadata separate from prose; legacy v1/v2 remain readable.
-export const experienceSchema={...legacyExperienceSchema,schema_version:3,preferred_format:'markdown',accepted_schema_versions:[1,2,3],draft:obj({
- schema_version:{const:3},kind:{const:'handbook'},source_id:{type:'string',pattern:'^ch[0-9]{4,6}\\.md$'},source_sha:{type:'string',pattern:'^[a-f0-9]{40}$'},source_url:props.url,editorial_version:{type:'integer',minimum:1,maximum:1000},title:string(120,5),markdown:string(50000,20),summary:string(280),tags:array(string(24),0,8),cover:{oneOf:[props.sha,{type:'null'}]},images:array(image,0,6)
+export const experienceSchema={...legacyExperienceSchema,schema_version:3,preferred_format:'markdown',implemented_kinds:['handbook','benefit'],planned_kinds:['learn','material'],accepted_schema_versions:[1,2,3],draft:obj({
+ schema_version:{const:3},kind:{enum:['handbook','benefit']},source_id:{type:'string',pattern:'^(?:ch[0-9]{4,6}\\.md|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}),source_url:props.url,editorial_version:{type:'integer',minimum:1,maximum:1000},title:string(120,5),markdown:string(50000,20),summary:string(280),tags:array(string(24),0,8),cover:{oneOf:[props.sha,{type:'null'}]},images:array(image,0,6)
+},['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown']),legacy_v2_draft:legacyExperienceSchema.draft,notes:['Write free-form Markdown. No required headings, analysis fields or block arrays.','Standard headings, lists, emphasis, tables, quotes, fenced code, HTTPS links. Raw HTML is displayed as text; unsupported constructs remain text.','Use ![alt](asset:<sha256>) for uploaded pictures. images contains rights/credit/caption metadata only. Optional cover is an uploaded image SHA. No hotlinks or arbitrary network requests.','Source and verification context belong naturally in Markdown. Missing facts must not be invented. All drafts remain private until independent review.']};
+export function normalizeMarkdownDraft(d){
+ if(!keys(d,['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown','summary','tags','cover','images','review_status'])||!text(d.markdown,50000,20)||enc.encode(d.markdown).length>50000||secret.test(d.markdown))throw Error('invalid-markdown');
+ if(d.review_status!==undefined&&!['research-only','review-required'].includes(d.review_status))throw Error('invalid-state');
+ if(d.summary!==undefined&&!text(d.summary,280)||d.tags!==undefined&&!strArray(d.tags,0,8,24))throw Error('invalid-card');
+ const images=d.images===undefined?[]:d.images;
+ if(!Array.isArray(images)||images.length>6)throw Error('invalid-images');
+ const normalized=images.map(normalizeImage),ids=new Set(normalized.map(x=>x.asset_sha));
+ if(ids.size!==normalized.length)throw Error('duplicate-image');
+ const cover=d.cover??null;if(cover!==null&&!ids.has(cover))throw Error('missing-cover');
+ const refs=[...d.markdown.matchAll(/!\[[^\]\n]*\]\(asset:([a-f0-9]{64})\)/g)].map(m=>m[1]);
+ if(refs.some(x=>!ids.has(x)))throw Error('missing-image-metadata');
+ // Preserve Markdown bytes as authored. Do not rewrite or infer missing content.
+ return {schema_version:3,kind:d.kind,source_id:d.source_id,source_sha:d.source_sha,source_url:d.source_url,editorial_version:d.editorial_version,title:d.title,markdown:d.markdown,summary:d.summary??'',tags:d.tags??[],cover,images:normalized};
+}
+export const markdownImages=d=>d.schema_version===3?{cover:null,blocks:d.images.map(image=>({type:'image',image}))}:d.presentation;
+export function publicMarkdownDraft(d,detail){
+ const images=d.images.map(i=>({...i,url:'/api/experience/image/'+d.source_id+'/'+d.editorial_version+'/'+i.asset_sha}));
+ const basic={schema_version:3,title:d.title,editorial_version:d.editorial_version,summary:d.summary,tags:d.tags,cover:images.find(i=>i.asset_sha===d.cover)||null};
+ return detail?{...basic,markdown:d.markdown,images}:basic;
+}
+},source_sha:{type:'string',pattern:'^(?:[a-f0-9]{40}|[a-f0-9]{64}),source_url:props.url,editorial_version:{type:'integer',minimum:1,maximum:1000},title:string(120,5),markdown:string(50000,20),summary:string(280),tags:array(string(24),0,8),cover:{oneOf:[props.sha,{type:'null'}]},images:array(image,0,6)
+},['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown']),legacy_v2_draft:legacyExperienceSchema.draft,notes:['Write free-form Markdown. No required headings, analysis fields or block arrays.','Standard headings, lists, emphasis, tables, quotes, fenced code, HTTPS links. Raw HTML is displayed as text; unsupported constructs remain text.','Use ![alt](asset:<sha256>) for uploaded pictures. images contains rights/credit/caption metadata only. Optional cover is an uploaded image SHA. No hotlinks or arbitrary network requests.','Source and verification context belong naturally in Markdown. Missing facts must not be invented. All drafts remain private until independent review.']};
+export function normalizeMarkdownDraft(d){
+ if(!keys(d,['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown','summary','tags','cover','images','review_status'])||!text(d.markdown,50000,20)||enc.encode(d.markdown).length>50000||secret.test(d.markdown))throw Error('invalid-markdown');
+ if(d.review_status!==undefined&&!['research-only','review-required'].includes(d.review_status))throw Error('invalid-state');
+ if(d.summary!==undefined&&!text(d.summary,280)||d.tags!==undefined&&!strArray(d.tags,0,8,24))throw Error('invalid-card');
+ const images=d.images===undefined?[]:d.images;
+ if(!Array.isArray(images)||images.length>6)throw Error('invalid-images');
+ const normalized=images.map(normalizeImage),ids=new Set(normalized.map(x=>x.asset_sha));
+ if(ids.size!==normalized.length)throw Error('duplicate-image');
+ const cover=d.cover??null;if(cover!==null&&!ids.has(cover))throw Error('missing-cover');
+ const refs=[...d.markdown.matchAll(/!\[[^\]\n]*\]\(asset:([a-f0-9]{64})\)/g)].map(m=>m[1]);
+ if(refs.some(x=>!ids.has(x)))throw Error('missing-image-metadata');
+ // Preserve Markdown bytes as authored. Do not rewrite or infer missing content.
+ return {schema_version:3,kind:d.kind,source_id:d.source_id,source_sha:d.source_sha,source_url:d.source_url,editorial_version:d.editorial_version,title:d.title,markdown:d.markdown,summary:d.summary??'',tags:d.tags??[],cover,images:normalized};
+}
+export const markdownImages=d=>d.schema_version===3?{cover:null,blocks:d.images.map(image=>({type:'image',image}))}:d.presentation;
+export function publicMarkdownDraft(d,detail){
+ const images=d.images.map(i=>({...i,url:'/api/experience/image/'+d.source_id+'/'+d.editorial_version+'/'+i.asset_sha}));
+ const basic={schema_version:3,title:d.title,editorial_version:d.editorial_version,summary:d.summary,tags:d.tags,cover:images.find(i=>i.asset_sha===d.cover)||null};
+ return detail?{...basic,markdown:d.markdown,images}:basic;
+}
+},source_url:props.url,editorial_version:{type:'integer',minimum:1,maximum:1000},title:string(120,5),markdown:string(50000,20),summary:string(280),tags:array(string(24),0,8),cover:{oneOf:[props.sha,{type:'null'}]},images:array(image,0,6)
 },['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown']),legacy_v2_draft:legacyExperienceSchema.draft,notes:['Write free-form Markdown. No required headings, analysis fields or block arrays.','Standard headings, lists, emphasis, tables, quotes, fenced code, HTTPS links. Raw HTML is displayed as text; unsupported constructs remain text.','Use ![alt](asset:<sha256>) for uploaded pictures. images contains rights/credit/caption metadata only. Optional cover is an uploaded image SHA. No hotlinks or arbitrary network requests.','Source and verification context belong naturally in Markdown. Missing facts must not be invented. All drafts remain private until independent review.']};
 export function normalizeMarkdownDraft(d){
  if(!keys(d,['schema_version','kind','source_id','source_sha','source_url','editorial_version','title','markdown','summary','tags','cover','images','review_status'])||!text(d.markdown,50000,20)||enc.encode(d.markdown).length>50000||secret.test(d.markdown))throw Error('invalid-markdown');

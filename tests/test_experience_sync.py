@@ -52,3 +52,14 @@ class ExperienceRelay(unittest.TestCase):
                 self.assertEqual(track,"experience")
                 return {"state":"stored-draft","id":key,"version":1,"request_sha256":hashlib.sha256(raw).hexdigest(),"digest":"b"*64,"database_verified":True,"published":False}
             self.assertEqual(sync(root,"",send)[0]["state"],"stored-draft")
+
+    def test_material_and_learn_relay(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t);(root/"experience-drafts").mkdir()
+            ids={"learn-first-order-start":"learn","material-12345678-1234-1234-1234-123456789abc":"material"}
+            for key,kind in ids.items():
+                (root/"experience-drafts"/(key+"-v1.json")).write_text(json.dumps({"schema_version":3,"kind":kind,"source_id":key,"editorial_version":1,"markdown":"synthetic test"}))
+            def send(token,track,raw):
+                d=json.loads(raw)
+                return {"state":"stored-draft","id":d["source_id"],"version":1,"request_sha256":hashlib.sha256(raw).hexdigest(),"digest":"b"*64,"database_verified":True,"published":False}
+            self.assertEqual({x["source_id"]:x["state"] for x in sync(root,"",send)},{k:"stored-draft" for k in ids})

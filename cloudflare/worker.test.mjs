@@ -2267,3 +2267,26 @@ test('Benefit Markdown uses source snapshot, keeps official claim and suppresses
  await DB.prepare('UPDATE sf_benefits SET expires=? WHERE id=?').bind(now-1,id).run();assert.equal(await detail(),undefined);
  }finally{DB.close()}
 });
+
+test('Material Markdown is version-bound and never exposes private delivery or withdrawn kit analysis',async()=>{
+ const DB=openDB(':memory:'),research='test-material-rich-research-token-12345678',review='test-material-rich-review-token-123456789',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1'};
+ const key='12345678-1234-1234-1234-123456789abc',id='material-'+key,now=Math.floor(Date.now()/1000);
+ const send=(path,d,token)=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(d===undefined?{}:{body:JSON.stringify(d)})}),env);
+ try{const {initGoods,makeKit}=await import('./goods.mjs');await initGoods(DB);const kit=makeKit('学习复习');
+ await DB.prepare("INSERT INTO sf_goods VALUES(?,?,?,?,?,'published',1,?,?,?,?)").bind(key,'synthetic-material',kit.title,kit.summary,'original',JSON.stringify(kit),'PRIVATE INTERNAL BASIS',now,now).run();
+ const base=await(await send('/api/experience/source?kind=material&id='+id)).json();assert.equal(base.source_record.kit.title,kit.title);assert.doesNotMatch(JSON.stringify(base),/PRIVATE INTERNAL BASIS/);
+ const draft={schema_version:3,kind:'material',source_id:id,source_sha:base.source_sha,source_url:base.source_url,editorial_version:1,title:'Synthetic material analysis',markdown:'## Synthetic guide\n\nUse the kit to check your own example.'};
+ const r=await(await send('/api/research/experience',draft,research)).json();assert.equal(r.state,'stored-draft');
+ const get=async()=>(await(await send('/api/experience/public?id='+id)).json()).experience;assert.equal(await get(),null);
+ assert.equal((await send('/api/review/experience',{id,version:1,digest:r.digest,decision:'approve',note:'Synthetic material review',checks:{source:true,claims:true,rights:true,quality:true}},review)).status,200);assert.equal((await get()).markdown,draft.markdown);
+ await DB.prepare('UPDATE sf_goods SET version=2 WHERE id=?').bind(key).run();assert.equal(await get(),null);
+ await DB.prepare("UPDATE sf_goods SET state='withdrawn' WHERE id=?").bind(key).run();assert.equal((await send('/api/experience/source?kind=material&id='+id)).status,404);
+ }finally{DB.close()}
+});
+test('Learn enrichment exposes only exact reviewed manifest and rejects templates or mismatched bytes',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret,SHOP_AWESOME:'1'};
+ try{const {initLearn,SOURCES}=await import('./learn-sources.mjs');await initLearn(DB);const [path,sha,id]=SOURCES[0].docs[0];await DB.prepare('INSERT INTO sf_learn_documents VALUES(?,?,?,?,?,?)').bind(id,SOURCES[0].id,sha,'synthetic altered bytes','test license',1).run();
+ const r=await worker.fetch(new Request(url+'/api/experience/source?kind=learn&id=learn-'+id),env);assert.equal(r.status,404);
+ const t=await worker.fetch(new Request(url+'/api/experience/source?kind=learn&id=learn-template-offer'),env);assert.equal(t.status,404);
+ }finally{DB.close()}
+});

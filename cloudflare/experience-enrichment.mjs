@@ -2,12 +2,17 @@
 import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation,normalizeMarkdownDraft,markdownImages,publicMarkdownDraft} from './experience-presentation.mjs';
 import {initHandbook} from './handbook.mjs';
 import {initBenefits} from './benefits.mjs';
+import {initLearn,SOURCES} from './learn-sources.mjs';
+import {initGoods,validateKit} from './goods.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const enc=new TextEncoder();
 const hash=async (alg,text)=>Array.from(new Uint8Array(await crypto.subtle.digest(alg,enc.encode(text))),x=>x.toString(16).padStart(2,'0')).join('');
 const handbookID=s=>typeof s==='string'&&/^ch[0-9]{4,6}\.md$/.test(s);
 const benefitID=s=>typeof s==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(s);
-const idOK=s=>handbookID(s)||benefitID(s);
+const learnID=s=>typeof s==='string'&&/^learn-[a-z0-9][a-z0-9-]{1,79}$/.test(s);
+const materialID=s=>typeof s==='string'&&s.startsWith('material-')&&benefitID(s.slice(9));
+const extraID=s=>learnID(s)||materialID(s);
+const idOK=s=>handbookID(s)||benefitID(s)||extraID(s);
 const textOK=(s,min=1,max=1000)=>typeof s==='string'&&s.trim().length>=min&&s.length<=max;
 const listOK=(a,min,max,cap=1000)=>Array.isArray(a)&&a.length>=min&&a.length<=max&&a.every(x=>textOK(x,3,cap));
 const sensitive=/(?:-----BEGIN [A-Z ]*PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._-]{20,}|[?&](?:token|secret|password|signature|api[_-]?key|credential|auth)=)/i;
@@ -19,6 +24,7 @@ export async function initExperience(db){
 }
 // Both archived SHA-256 and Git blob SHA-1 are checked against the actual stored body.
 async function source(db,id){
+ if(extraID(id))return extraSource(db,id);
  if(benefitID(id)){await initBenefits(db);return q(db,'SELECT v.*,v.source AS url,'+benefitVersion('v')+' AS read_sha FROM sf_benefits v WHERE v.id=? AND '+benefitActive('v'),id).first()}
  await initHandbook(db);
  return q(db,"SELECT i.name,i.url,i.read_sha,b.markdown FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha",id).first();
@@ -28,13 +34,22 @@ const benefitFields=['title','provider','summary','conditions','category','sourc
 const benefitVersion=a=>'json_array('+benefitFields.map(k=>a+'.'+k).join(',')+')';
 const benefitActive=a=>a+".active=1 AND ("+a+".expires IS NULL OR "+a+".expires>CAST(strftime('%s','now') AS INTEGER))";
 const benefitGuard="EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id=? AND "+benefitActive('v')+" AND "+benefitVersion('v')+"=?)";
-const guardFor=id=>benefitID(id)?benefitGuard:handbookGuard;
-const currentSourceSQL=(id,version)=>"(EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name="+id+" AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha="+version+") OR EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id="+id+" AND "+benefitActive('v')+" AND "+benefitVersion('v')+"="+version+"))";
-const initSourceTables=async db=>{await initHandbook(db);await initBenefits(db)};
+// The reviewed learn manifest is authoritative. Static SQL literal is generated only
+// from the in-repository allowlist; no untrusted identifier or SQL is interpolated.
+const learnManifest=SOURCES.flatMap(s=>s.docs.map(([path,sha,id])=>({id,source:s.id,sha,url:'https://github.com/'+s.repo+'/blob/main/'+path.split('/').map(encodeURIComponent).join('/')})));
+const manifestSQL="'"+JSON.stringify(learnManifest).replaceAll("'","''")+"'";
+const learnEligible=a=>"EXISTS(SELECT 1 FROM json_each("+manifestSQL+") m WHERE json_extract(m.value,'$.id')="+a+".id AND json_extract(m.value,'$.source')="+a+".source AND json_extract(m.value,'$.sha')="+a+".sha)";
+const learnVersion=a=>'json_array('+a+'.source,'+a+'.sha,'+a+'.license,'+a+'.markdown)';
+const materialVersion=a=>'json_array('+a+'.version,'+a+'.title,'+a+'.summary,'+a+'.payload)';
+const learnGuard="EXISTS(SELECT 1 FROM sf_learn_documents v WHERE 'learn-'||v.id=? AND "+learnEligible('v')+" AND "+learnVersion('v')+"=?)";
+const materialGuard="EXISTS(SELECT 1 FROM sf_goods v WHERE 'material-'||v.id=? AND v.state='published' AND "+materialVersion('v')+"=?)";
+const guardFor=id=>benefitID(id)?benefitGuard:learnID(id)?learnGuard:materialID(id)?materialGuard:handbookGuard;
+const currentSourceSQL=(id,version)=>"(EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name="+id+" AND i.active=1 AND i.title<>'' AND i.sha=i.read_sha AND i.read_sha="+version+") OR EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id="+id+" AND "+benefitActive('v')+" AND "+benefitVersion('v')+"="+version+") OR EXISTS(SELECT 1 FROM sf_learn_documents v WHERE 'learn-'||v.id="+id+" AND "+learnEligible('v')+" AND "+learnVersion('v')+"="+version+") OR EXISTS(SELECT 1 FROM sf_goods v WHERE 'material-'||v.id="+id+" AND v.state='published' AND "+materialVersion('v')+"="+version+"))";
+const initSourceTables=async db=>{await initHandbook(db);await initBenefits(db);await initLearn(db);await initGoods(db)};
 const sourceHash=async row=>row.markdown===undefined?hash('SHA-256',row.read_sha):hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
 const canonicalSource=(id)=>'https://github.com/XiaomingX/ai-money-maker-handbook/blob/main/'+encodeURIComponent('程序员的副业赚钱宝典')+'/'+id;
 function normalize(d){
- if(!d||!(d.kind==='handbook'&&handbookID(d.source_id)&&/^[a-f0-9]{40}$/.test(d.source_sha||'')&&d.source_url===canonicalSource(d.source_id)||d.kind==='benefit'&&d.schema_version===3&&benefitID(d.source_id)&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://'))||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
+ if(!d||!(d.kind==='handbook'&&handbookID(d.source_id)&&/^[a-f0-9]{40}$/.test(d.source_sha||'')&&d.source_url===canonicalSource(d.source_id)||d.kind==='benefit'&&d.schema_version===3&&benefitID(d.source_id)&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://')||(d.kind==='learn'&&learnID(d.source_id)||d.kind==='material'&&materialID(d.source_id))&&d.schema_version===3&&/^[a-f0-9]{64}$/.test(d.source_sha||'')&&typeof d.source_url==='string'&&d.source_url.startsWith('https://'))||!Number.isSafeInteger(d.editorial_version)||d.editorial_version<1||d.editorial_version>1000||d.schema_version!==3&&!['research-only','review-required'].includes(d.review_status)||!textOK(d.title,5,120))throw Error('invalid-draft');
  if(d.schema_version===3){const out=normalizeMarkdownDraft(d);if(sensitive.test(JSON.stringify(out)))throw Error('sensitive-content');return out}
  const p=d.editorial_proposal;
  if(!p||!['audience','problem','deliverable','verification','stop_condition','cost','monetization'].every(k=>textOK(p[k],5,1000))||!listOK(p.steps,3,10,600)||!listOK(d.unknowns,1,10,600)||!Array.isArray(d.source_facts)||d.source_facts.length<1||d.source_facts.length>8||!d.source_facts.every(f=>textOK(f?.claim,5,600)&&textOK(f?.evidence,5,600)))throw Error('missing-evidence-or-action');
@@ -49,7 +64,7 @@ export async function submitExperience(db,d,json,now=Date.now()){
  const row=await source(db,v.source_id);
  if(!row)return json({error:'source-not-current'},409);
  const fingerprint=await sourceHash(row);
- const versionOK=v.kind==='benefit'||[fingerprint,'archive:'+await hash('SHA-256',row.markdown)].includes(row.read_sha);
+ const versionOK=v.kind!=='handbook'||[fingerprint,'archive:'+await hash('SHA-256',row.markdown)].includes(row.read_sha);
  if(fingerprint!==v.source_sha||!versionOK||row.url!==v.source_url)return json({error:'source-version-mismatch'},409);
  if(!await ensureExperienceImages(db,markdownImages(v)))return json({error:'missing-image-assets'},409);
  const payload=JSON.stringify(v),digest=await hash('SHA-256',payload);
@@ -91,17 +106,17 @@ export function withExperience(row,detail=false){
 }
 
 export async function experienceSource(db,id,json,kind='handbook',sourceFilter=''){
- if(!(kind==='handbook'&&handbookID(id)||kind==='benefit'&&benefitID(id)))return json({error:'invalid-source'},400);
+ if(!(kind==='handbook'&&handbookID(id)||kind==='benefit'&&benefitID(id)||kind==='learn'&&learnID(id)||kind==='material'&&materialID(id)))return json({error:'invalid-source'},400);
  await initExperience(db);
  const row=await source(db,id);if(!row||kind==='benefit'&&sourceFilter&&row.source!==sourceFilter)return json({error:'source-not-current'},404);
  const fingerprint=await sourceHash(row);
  const latest=await q(db,'SELECT COALESCE(MAX(version),0) AS latest FROM sf_experience_drafts WHERE id=?',id).first();
- return json({kind,source_id:id,source_sha:fingerprint,source_url:row.url,...(kind==='handbook'?{markdown:row.markdown}:{source_record:Object.fromEntries(benefitFields.map(k=>[k,row[k]]))}),next_editorial_version:latest.latest+1});
+ return json({kind,source_id:id,source_sha:fingerprint,source_url:row.url,...(kind==='handbook'?{markdown:row.markdown}:kind==='benefit'?{source_record:Object.fromEntries(benefitFields.map(k=>[k,row[k]]))}:{source_record:row.record}),next_editorial_version:latest.latest+1});
 }
 export async function publicExperienceImage(db,id,version,sha,headers,sourceFilter=''){
  if(!idOK(id)||!Number.isSafeInteger(version)||version<1)return new Response(null,{status:404,headers});
  await initExperience(db);
- const r=benefitID(id)?await benefitImageRow(db,id,sourceFilter):await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
+ const r=extraID(id)?await extraPublicRow(db,id):benefitID(id)?await benefitImageRow(db,id,sourceFilter):await q(db,'SELECT '+experienceColumn+' FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>\'\'',id).first();
  try{const d=JSON.parse(r?.experience||'null');if(d?.editorial_version===version&&imageRefs(markdownImages(d)).includes(sha))return await experienceImageResponse(db,sha,headers)}catch{}
  return new Response(null,{status:404,headers});
 }
@@ -129,4 +144,43 @@ export async function attachBenefitExperience(db,data,detail=false){
  const rows=(await q(db,'SELECT v.id,'+benefitExperienceColumn+' FROM sf_benefits v WHERE '+benefitActive('v')+' AND v.id IN (SELECT value FROM json_each(?))',ids).all()).results;
  const lookup=new Map(rows.map(x=>[x.id,x.experience]));
  return {...data,items:data.items.map(x=>lookup.get(x.id)?withExperience({...x,experience:lookup.get(x.id)},detail):x)};
+}
+
+// Shared source-bound adapter for reviewed original tutorials and published public kits.
+// Never expose internal goods basis, private attachments or claimed-only historical versions.
+async function extraSource(db,id){
+ if(learnID(id)){
+  await initLearn(db);
+  const def=learnManifest.find(x=>'learn-'+x.id===id);if(!def)return null;
+  const row=await q(db,'SELECT v.markdown,v.license,v.sha,'+learnVersion('v')+' AS read_sha FROM sf_learn_documents v WHERE v.id=? AND v.source=? AND v.sha=?',def.id,def.source,def.sha).first();
+  if(!row)return null;
+  const actual=await hash('SHA-1','blob '+enc.encode(row.markdown).length+'\0'+row.markdown);
+  if(actual!==def.sha)return null;
+  return {url:def.url,read_sha:row.read_sha,record:{lesson_id:def.id,markdown:row.markdown,license:row.license}};
+ }
+ if(materialID(id)){
+  await initGoods(db);
+  const key=id.slice(9);
+  const row=await q(db,'SELECT v.version,v.payload,'+materialVersion('v')+" AS read_sha FROM sf_goods v WHERE v.id=? AND v.state='published'",key).first();
+  if(!row)return null;
+  return {url:'https://aiwaik.cn/p/'+key,read_sha:row.read_sha,record:{material_id:key,version:row.version,kit:validateKit(JSON.parse(row.payload))}};
+ }
+ return null;
+}
+const extraApproved="SELECT CASE WHEN EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) THEN NULL ELSE d.payload END AS experience FROM sf_experience_drafts d JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.id=? AND "+currentSourceSQL('d.id','d.source_version')+" ORDER BY d.version DESC LIMIT 1";
+async function extraPublicRow(db,id){await initSourceTables(db);return q(db,extraApproved,id).first()}
+export async function publicExtraExperience(db,id,json){
+ if(!extraID(id))return json({error:'invalid-source'},400);
+ await initExperience(db);
+ const row=await extraPublicRow(db,id);
+ return json({experience:row?.experience?withExperience(row,true).experience:null});
+}
+export async function attachExtraExperience(db,items,kind){
+ if(!Array.isArray(items)||!items.length)return items;
+ const ids=items.filter(x=>kind!=='material'||x.state==='published').map(x=>kind+'-'+x.id).filter(extraID);
+ if(!ids.length)return items;
+ await initExperience(db);await initSourceTables(db);
+ const rows=(await q(db,"SELECT d.id,CASE WHEN EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) THEN NULL ELSE d.payload END AS experience FROM sf_experience_drafts d JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.id IN (SELECT value FROM json_each(?)) AND "+currentSourceSQL('d.id','d.source_version')+" ORDER BY d.id,d.version DESC",JSON.stringify(ids)).all()).results;
+ const lookup=new Map();for(const x of rows)if(!lookup.has(x.id))lookup.set(x.id,x.experience);
+ return items.map(x=>{const p=lookup.get(kind+'-'+x.id);return p?withExperience({...x,experience:p}):x});
 }

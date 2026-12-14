@@ -13,9 +13,9 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
     if not drafts.is_dir():return []
     latest={}
     for path in sorted(drafts.glob("*-v*.json")):
-        m=re.fullmatch(r"(ch[0-9]{4,6}|benefit-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})-v([1-9][0-9]{0,3})\.json",path.name)
+        m=re.fullmatch(r"(ch[0-9]{4,6}|(?:benefit|material)-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79})-v([1-9][0-9]{0,3})\.json",path.name)
         if not m:continue
-        key=m[1][8:] if m[1].startswith("benefit-") else m[1]+".md";version=int(m[2])
+        key=m[1][8:] if m[1].startswith("benefit-") else m[1]+".md" if m[1].startswith("ch") else m[1];version=int(m[2])
         if key not in latest or version>latest[key][0]:latest[key]=(version,path)
     rows=[]
     pending=list(latest.items())
@@ -50,7 +50,7 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
         try:
             if path.stat().st_size>65536:raise ValueError("draft size")
             raw=path.read_bytes();d=json.loads(raw)
-            if d.get("kind")!=("handbook" if key.endswith(".md") else "benefit") or d.get("source_id")!=key or d.get("editorial_version")!=version or (d.get("schema_version")!=3 and d.get("review_status") not in ("research-only","review-required")):raise ValueError("draft identity")
+            if d.get("kind")!=("handbook" if key.endswith(".md") else "learn" if key.startswith("learn-") else "material" if key.startswith("material-") else "benefit") or d.get("source_id")!=key or d.get("editorial_version")!=version or (d.get("schema_version")!=3 and d.get("review_status") not in ("research-only","review-required")):raise ValueError("draft identity")
             p=d.get("presentation") or {}
             images=d.get("images",[]) if d.get("schema_version")==3 else [p.get("cover")]+[b.get("image") for b in p.get("blocks",[]) if b.get("type")=="image"]
             refs={i["asset_sha"] for i in images if i}

@@ -1,5 +1,6 @@
 // Customer identity is deliberately separate from the operator's SHOP_PASSWORD.
 import {listGoods,userGoods,initGoods} from './goods.mjs';
+import {attachExtraExperience} from './experience-enrichment.mjs';
 import {attributionStatement} from './growth.mjs';
 import {consentStatement} from './ai.mjs';
 import {publicOffers,publicOfferPage,personalOrderCount,customerCommerce,commerceConfigured} from './commerce.mjs';
@@ -333,7 +334,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
     hideCommerce?[]:publicOffers(db,u?.id),hideCommerce?0:personalOrderCount(db,u?.id),
     includeIdentity&&u?stmt(db,'SELECT topic FROM sf_votes WHERE uid=?',u.id).all():null
    ]);
-   return json({products,goods,offers,order_count,topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailAuthConfig(env)&&!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env),legacy_customer_disabled:refreshed,...(includeIdentity?{user:u,votes:voteRows?.results.map(x=>x.topic)||[]}:{})});
+   return json({products,goods:await attachExtraExperience(db,goods,'material'),offers,order_count,topics:TOPICS,registered:!!u,registration_open:env.SHOP_CUSTOMER_REGISTRATION!=='off',auth_mode:env.SHOP_AUTH_MODE==='email'?'email':'legacy',email_auth_ready:!!emailAuthConfig(env),email_delete_ready:!!emailAuthConfig(env)&&!!emailDeletionConfig(env),checkout_configured:commerceConfigured(env),legacy_customer_disabled:refreshed,...(includeIdentity?{user:u,votes:voteRows?.results.map(x=>x.topic)||[]}:{})});
   }
   if(refreshed&&method==='POST'&&['register','login','rotate-key','email-link-start','email-link'].includes(path))return json({error:'请使用邮箱注册或登录'},403);
   if(method==='POST'&&['email-register','email-login','email-verify','email-resend','email-recover','email-reset'].includes(path)){

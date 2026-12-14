@@ -1,6 +1,6 @@
 /* WAIKUAI V8 — standalone public design foundation. No V1/V4 dependency. */
 :root{--wk-paper:#fff;--wk-canvas:#f5f5f7;--wk-ink:#1d1d1f;--wk-muted:#626267;--wk-line:#dedee3;--wk-accent:#6945a5;--wk-soft:#efebf5;--wk-radius:24px;--wk-fast:160ms;--wk-medium:340ms;--wk-ease:cubic-bezier(.22,.8,.24,1);--sf-canvas:var(--wk-canvas);--sf-paper:var(--wk-paper);--sf-ink:var(--wk-ink);--sf-muted:var(--wk-muted);--sf-primary:var(--wk-ink);--sf-border:var(--wk-line);--sd-accent:var(--wk-accent);--sd-accent-dark:var(--wk-accent);--sd-selected:var(--wk-soft);--sd-line:var(--wk-line);--sd-muted:var(--wk-muted);--sd-ink:var(--wk-ink)}
-*{box-sizing:border-box}html{scroll-padding-top:96px}body.sf-public{margin:0;background:var(--wk-canvas);color:var(--wk-ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;accent-color:var(--wk-accent)}
+*{box-sizing:border-box}html{scroll-padding-top:96px}body.sf-public{margin:0;background:var(--wk-canvas);color:var(--wk-ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;accent-color:var(--wk-accent)}
 .sf-public [hidden]{display:none!important}.sf-public img{max-width:100%}.sf-public a{color:var(--wk-accent);text-decoration:none}.sf-public a:hover{text-decoration:none}.sf-public :is(button,input,select,textarea){font:inherit}.sf-public :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--wk-accent);outline-offset:3px}
 .sf-public :is(button,.primary,.secondary){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 16px;border:1px solid var(--wk-line);border-radius:999px;background:var(--wk-paper);color:var(--wk-ink);font-size:14px;font-weight:550;cursor:pointer;transition:background var(--wk-fast),color var(--wk-fast),border-color var(--wk-fast),transform var(--wk-fast) var(--wk-ease)}
 .sf-public :is(.primary,button[aria-pressed=true]){background:var(--wk-ink);border-color:var(--wk-ink);color:#fff}
@@ -61,3 +61,21 @@
 }
 @media(max-width:1099px){.sf-public :is(.sd-material-index,.sd-reader-index){display:none!important}}
 @media(max-width:720px){.sf-public .sd-preview{padding:18px}.sf-public .sf-kit-top{align-items:flex-start}.sf-public .sf-kit-top>div{min-width:0}}
+
+/* Standalone guide: document rhythm, real tables and visible section anchors. */
+.sf-public.sf-detail-page main{max-width:920px}
+.sf-public .sf-product-hero,.sf-public .sf-product-contents{padding:clamp(22px,5vw,52px);border-radius:28px}
+.sf-public .sf-product-layout{display:block;min-width:0}
+.sf-public .sf-product-art{display:none}
+.sf-public .sf-product-layout h1{font-size:clamp(30px,4vw,46px);line-height:1.25;margin:10px 0 16px}
+.sf-public .sf-product-layout p:not(.eyebrow){font-size:17px;color:var(--wk-muted);line-height:1.8}
+.sf-public .sf-kit-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--wk-muted);margin:16px 0}
+.sf-public .sf-product-section{display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px;border-top:1px solid var(--wk-line);padding:24px 0;scroll-margin-top:90px}
+.sf-public .sf-product-section small{color:var(--wk-accent);font-size:13px;font-weight:650;margin-top:5px}
+.sf-public .sf-product-section h3{margin:0 0 12px;font-size:22px}
+.sf-public .sf-product-section p,.sf-public .sf-product-limits p{font-size:16px;line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.sf-public .sf-product-limits{padding:24px 0;border-top:1px solid var(--wk-line);scroll-margin-top:90px}
+.sf-public .sf-product-table{border:1px solid var(--wk-line);border-radius:12px}
+.sf-public .sf-product-table table{min-width:440px;font-size:14px}
+.sf-public .sf-product-table th{background:var(--wk-canvas)}
+@media(max-width:720px){.sf-public .sf-product-hero,.sf-public .sf-product-contents{padding:22px 18px;border-radius:20px}.sf-public .sf-product-section{grid-template-columns:22px minmax(0,1fr);gap:10px}.sf-public .sf-product-section h3{font-size:20px}}

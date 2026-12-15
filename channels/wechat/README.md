@@ -14,3 +14,6 @@
 
 ## V0.2 渠道完善
 原生三入口：发现（原创研究）、资源（副业库、学点啥、免费领、资料库）、我的（本机收藏）。列表控制器共用，不重复实现请求与分页。资料复用 /api/customer/catalog 中 published goods 及 /api/materials/detail/:id；仅公开正文、行动表格，不获取私有附件或领取凭据。原生 Markdown 子集支持标题、列表、引用、代码、横向表格、同源已审图片；不解析 HTML、外链仅文本。公众号本地导出支持可选精确版本参数及原始 Markdown/HTML SHA256、排版与图片待审清单。根 CI 增加独立微信渠道 Node 测试及脚本语法检查，微信代码单独提交也触发。当前仍未进行微信开发工具编译、真实账号登录、草稿箱提交或真机审核。
+
+## V0.3 staged account backend
+Default disabled. Existing verified email account must approve its own five-minute one-time code at /wechat-connect. No auto-registration, no merge by nickname/email, no raw OpenID or session_key persistence. Native scoped 24h bearer is separate from browser cookie but anchored to existing session revocation/deletion; only profile and existing benefit saves allowed. Requires real AppID and server-side secret, explicit SHOP_WECHAT_ENABLED=1, official docs/privacy and real-device acceptance before enabling. Other content bookmarks remain device-local. Mock provider tests are not a real login or WeChat platform acceptance.

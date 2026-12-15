@@ -17,4 +17,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test channels/wechat/channel.test.cjs
-      - run: find channels/wechat -type f \\( -name '*.js' -o -name '*.cjs' \\) -print0 | xargs -0 -n 1 node --check
+      - run: |
+          find channels/wechat -type f \( -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -n 1 node --check

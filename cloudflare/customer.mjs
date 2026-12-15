@@ -10,7 +10,7 @@ const COOKIE='sf_user',SESSION_TTL=7*86400,enc=new TextEncoder();
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const randomHex=(n=32)=>hex(crypto.getRandomValues(new Uint8Array(n)));
 async function digest(s){return hex(await crypto.subtle.digest('SHA-256',enc.encode(s)))}
-async function opaqueIP(req,secret){
+export async function opaqueIP(req,secret){
   const ip=req.headers.get('CF-Connecting-IP')||'local';
   const k=await crypto.subtle.importKey('raw',enc.encode('rate-v1:'+secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   return hex(await crypto.subtle.sign('HMAC',k,enc.encode(ip)));
@@ -70,6 +70,8 @@ async function current(db,req){
  const t=token(req);if(!t)return null;
  return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>? AND NOT EXISTS(SELECT 1 FROM sf_email_deletions d WHERE d.uid=u.id)",await digest(t),Math.floor(Date.now()/1000)).first();
 }
+// Only a verified existing email account may approve a native channel binding.
+export async function currentEmailCustomer(db,req){const user=await current(db,req);return user?.auth_method==='email'?{id:user.id,nickname:user.nickname,sessionHash:await digest(token(req))}:null}
 function product(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)throw Error('商品不存在');return p}
 async function available(db,id){
  const p=product(id);if(!p.draft)return p;

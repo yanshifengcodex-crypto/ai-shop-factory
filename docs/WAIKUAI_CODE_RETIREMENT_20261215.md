@@ -12,3 +12,6 @@
 
 ## 第五批：HTTP、管理员鉴权、公开路由解耦
 上一批 71d4b05 的 Cloudflare 49437636453、MVP 49437636356、China 49437636432、直传 49437636544 实际成功；公网完整验收尚无最终回执。此次按原代码边界提取 http.mjs（统一响应安全头、同源校验、JSON/字段/静态资源处理）、operator-auth.mjs（管理员 Basic/HMAC 会话、吊销、登录/退出及门禁）、public-routes.mjs（公开目录、正文、公开反馈、静态页面和已存在 Stripe 回调）。保留 Worker 的同源与 auth 命名导出供国内适配及现有测试；原公开/独立研究审核/客户/管理员顺序不变，未匹配返回 null 继续原分发。不改变状态码、请求体限制、Cookie、权限、数据库和 API。国内镜像同步包含三个模块；新增防公开模块混入私有路由的结构测试。版本 v8-independent-r13，最新全量回归和公网待核验。
+
+## 第六批：后端路由进一步收敛
+上一批 139b6bf 四项核心回归实际通过。原 research/review、operator admin、历史商机项目路由分别迁入 research-routes.mjs、admin-routes.mjs、project-routes.mjs。保持原匹配顺序、身份校验、请求限制、数据表和响应行为；管理员模块仅在 operatorGate 后调用，历史项目保留原认证及初始化。国内镜像同步，新增分层结构检查。版本 v8-independent-r14，新回归和生产待核验。微信渠道将复用已公开 API，不复制采集、数据库或发布权。

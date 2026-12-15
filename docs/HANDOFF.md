@@ -1,3 +1,6 @@
+## 2026-12-15 · Agent V2 免复制密钥配对
+V1 已公网部署，169通过/0失败/1跳过，国内容器恢复。新增管理员显式批准客户端生成的凭据摘要、独立Agent状态检查、不可重用配对摘要，现有V1及审核保持。参考 Site 服务端适配器与接入指南 [V2](WAIKUAI_AGENT_PAIRING_V2.md)；Site 实际服务端编辑/安全存储能力当前不可用，未连接V2，不宣称入库。公网日常经营严格验收此前另有失败。新增后端和适配回归待CI。
+
 ## 2026-12-15 · Agent 授权验收修复
 首轮 Cloudflare preview 169 tests / 168 pass / 0 fail（含1未执行项），独立授权创建、过期、撤销及越权测试通过。China 镜像启动失败定位为 Dockerfile 漏打包 agent-credentials.mjs，已补齐。新增不配置旧研究Token的合成Markdown写库+精确收据端到端回归，并使正式域名只读验收核对 agent_credentials_revision=1、匿名授权页及API隔离。新回归/实际生产签发及Site配置仍需真实验收。
 

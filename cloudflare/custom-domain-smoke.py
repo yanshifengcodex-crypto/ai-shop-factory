@@ -35,6 +35,7 @@ try:
             assert health.get("site_domain_revision") == old.get("site_domain_revision") == 2
             assert health.get("ui_release") == old.get("ui_release") == EXPECTED_RELEASE
             assert health.get("agent_credentials_revision") == old.get("agent_credentials_revision") == 1, "agent authorization deployment not current"
+            assert health.get("agent_pairing_revision") == old.get("agent_pairing_revision") == 1, "agent pairing deployment not current"
             break
         except Exception:
             if attempt == 17:
@@ -46,6 +47,7 @@ try:
     report["checks"]["health_tls_and_version"] = True
     report["release"] = health["ui_release"]
     report["agent_credentials_revision"] = health["agent_credentials_revision"]
+    report["agent_pairing_revision"] = health["agent_pairing_revision"]
     for host in (NEW, OLD):
         page = get(host, "/admin/agent-credentials").decode("utf-8")
         assert "登录经营工作台" in page and 'id="agentToken"' not in page, (host, "private authorization page must require login")

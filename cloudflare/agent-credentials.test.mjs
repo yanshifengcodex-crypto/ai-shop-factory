@@ -62,3 +62,26 @@ test('new agent submits exact private Markdown and independently reads matching 
  await send(env,base+'/revoke',{id:created.id});
  assert.equal((await send(env,receipt,{items:[{id,version:1,request_sha256}]},bearer)).status,401);
 });
+
+
+test('client-generated pairing activates only after explicit operator approval; no credential disclosed; revoked fingerprint cannot be replayed',async t=>{
+ const DB=openDB(':memory:');t.after(()=>DB.close());const env={DB,SHOP_PASSWORD:password,SHOP_RESEARCH_TOKEN:legacy};
+ const token='wk_agent_v1_'+Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+ const challenge=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
+ const bearer={Authorization:'Bearer '+token,'Content-Type':'application/json'},status='/api/research/agent-status',pair=base+'/pair',data={name:'private fixture',days:90,challenge,confirm:true};
+ assert.equal((await send(env,status,{},bearer)).status,401);
+ assert.equal((await send(env,pair,data,{})).status,401);
+ assert.equal((await send(env,pair,data,{...operator,Origin:'https://foreign.example'})).status,403);
+ assert.equal((await send(env,pair,{...data,confirm:false})).status,400);
+ assert.equal((await send(env,pair,{...data,challenge:token})).status,400);
+ const approval=await send(env,pair,data);assert.equal(approval.status,201);
+ const saved=await approval.json();assert.equal(saved.state,'paired');assert.ok(!('token' in saved));assert.ok(!JSON.stringify(saved).includes(challenge));
+ assert.equal((await send(env,pair,data)).status,409);
+ assert.equal((await send(env,status,{},{...bearer,Authorization:'Bearer '+challenge})).status,401);
+ assert.equal((await send(env,status,{},{...bearer,Authorization:'Bearer '+legacy})).status,401);
+ assert.equal((await send(env,status,{},bearer)).status,200);
+ assert.equal((await send(env,'/api/review/experience/auto',{},bearer)).status,401);
+ assert.equal((await send(env,base+'/revoke',{id:saved.id})).status,200);
+ assert.equal((await send(env,status,{},bearer)).status,401);
+ assert.equal((await send(env,pair,data)).status,409);
+});

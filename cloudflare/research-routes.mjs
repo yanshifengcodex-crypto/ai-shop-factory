@@ -12,6 +12,12 @@ import {agentIngestAuth} from './agent-credentials.mjs';
 
 // Scoped research, independent review and publication credentials remain separate.
 export async function researchRoute(req,env,path){
+  // A paired client proves possession of its own scoped credential, not the old shared secret.
+  if(path==='/api/research/agent-status'){
+   if(req.method!=='POST')return json({error:'仅支持POST'},405);
+   if(!await agentIngestAuth(req,env,path))return json({error:'未授权 Agent'},401);
+   return json({state:'active',scope:'content-ingest-only',pairing_revision:1});
+  }
   const reviewImage=path.match(/^\/api\/(review|admin)\/experience\/image\/([a-f0-9]{64})$/);
   if(req.method==='GET'&&reviewImage&&reviewImage[1]==='review'){
    if(!env.DB||!env.SHOP_INDEPENDENT_REVIEW_TOKEN||env.SHOP_INDEPENDENT_REVIEW_TOKEN===env.SHOP_RESEARCH_TOKEN||!await independentReviewAuth(req,env))return json({error:'未授权独立内容审核'},401);

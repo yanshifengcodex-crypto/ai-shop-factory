@@ -549,3 +549,9 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 
 用户确认已部署私有小程序密钥后，提交 `682df65` 将正式小程序 AppID 与 `SHOP_WECHAT_ENABLED=1` 加入 Worker 的现行配置。密钥未读取或写入仓库。Workers Builds 成功，正式域名 `/api/wechat/status` 报 `enabled=true`、`web_login=true`、revision 2。生产冒烟验证 Web 可生成临时登录码，未获小程序确认时完成接口返回 HTTP 409 且无网站会话；公开研究目录仍返回真实内容。正式 AppID 预览码已重新生成。实际 `wx.login`、首次绑定、手机点按及真人完成网页登录须由账号本人配合验收，未收到结果前只记录生产服务就绪。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581782956) 与[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581783089) 通过。现有生产发布和采集调度沿用原配置。
 [Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581782994) 通过。[上线后公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581782903) 的 30 项游客页面和公开研究读回通过，严格经营门仍独立失败。
+
+## 2026-12-16｜小程序发现、资源、阅读和我的改版
+
+- **实现 `74b048a`**。统一四页的编辑式排版并更新原生标签栏。发现页展示真实研究主卡与四个栏目入口，长列表排除已推荐的文章。资源页按四类浏览，保留搜索、分页、部分来源异常和重试。阅读页增加章节跳转、表格横向滚动与底部收藏分享栏。我的将收藏提前，账号与隐私操作收入可展开区域。沿用现有公开 API、微信登录和本机及账号收藏。
+- **回归**。微信开发者工具的 `wcc` 和 `wcsc` 编译四页和共享模板、样式通过，原生 JS 语法检查通过。微信渠道及登录测试 41 项通过，1 项默认跳过的公网用例另行启用，小程序测试 9/9，覆盖正式域名五类目录和公开正文读回。使用真实内容将模板在浏览器按 320 和 390 像素渲染，四页两种宽度均无整页横向溢出。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49585983910) 通过。
+- **真机预览**。微信开发者工具以正式 AppID `wx221c1e8b447c8d30` 和请求域名校验成功生成 82,384 字节的私有预览包。待手机扫码核对原生渲染、章节跳转、微信登录与收藏操作。无微信审核提交、公开发布、服务端配置或采集调度变更。

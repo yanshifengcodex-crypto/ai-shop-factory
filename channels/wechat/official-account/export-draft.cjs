@@ -1,7 +1,8 @@
 // Local draft exporter only. No WeChat tokens, external upload, mass messaging or publication.
 const C=require('../miniprogram/lib/content');const fs=require('node:fs/promises');const {createHash}=require('node:crypto');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function renderBlock(b){
+function renderBlock(b,uploaded=null){
+ if(b.type==='image'&&uploaded){const url=uploaded.get(b.src);if(!url)throw Error('正文图片未上传');return '<p><img src="'+esc(url)+'" alt="'+esc(b.text)+'" style="max-width:100%;height:auto"></p>'}
  if(b.type==='image')return '<p>原文图片需单独核验授权与上传：'+esc(b.text)+'</p>';
  if(b.type==='h')return '<h2 style="font-size:20px;color:#1d1d1f;margin:24px 0 12px">'+esc(b.text)+'</h2>';
  if(b.type==='code')return '<pre style="white-space:pre-wrap;background:#f5f5f7;padding:12px">'+esc(b.text)+'</pre>';
@@ -22,4 +23,4 @@ async function build(get,id,expectedVersion=null){
 }
 async function get(path){const r=await fetch(C.ORIGIN+path,{redirect:'error',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('公开接口读取失败 '+r.status);return r.json()}
 async function main(){const id=process.argv[2],out=process.argv[3];if(!out)throw Error('usage: node export-draft.cjs opp-id output.json');const version=process.argv[4]===undefined?null:Number(process.argv[4]);if(version!==null&&(!Number.isSafeInteger(version)||version<1))throw Error('版本无效');const d=await build(get,id,version);await fs.writeFile(out,JSON.stringify(d,null,2)+'\n',{flag:'wx'});console.log('local-preview-only',d.id,d.version)}
-if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});module.exports={build};
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});module.exports={build,renderBlock,esc,get};

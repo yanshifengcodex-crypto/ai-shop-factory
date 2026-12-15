@@ -1,0 +1,104 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-compare-content-without-vanity-metrics",
+  "version": 1,
+  "digest": "8cc97078eea56719c2a53290ea2b6d038dfb3f76490023decde724b477753523",
+  "request_sha256": "8cc97078eea56719c2a53290ea2b6d038dfb3f76490023decde724b477753523",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/chenjin-cmd/xhs-virtual-product/commit/cd607c592f45792e083e2c8c7e765205833f9c74",
+      "finding": "真实读取固定 GitHub 提交的 README 更新：对标拆解区分实际可见与不可见数据，未运行采集程序。",
+      "checked_day": "2026-12-15"
+    },
+    {
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+      "finding": "NIST 原始手册区分均值、中位数和极端值的影响；不支持平台营销效果推断。",
+      "checked_day": "2026-12-15"
+    },
+    {
+      "url": "https://support.google.com/youtube/answer/7628154?hl=en-GB",
+      "finding": "YouTube 官方说明曝光范围和流量来源差异；仅做跨平台方法启发，不表述为小红书口径。",
+      "checked_day": "2026-12-15"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "不想购买选题工具的个人内容创作者",
+    "problem": "同行孤立高收藏和不同曝光口径可能误导自己的下一个选题。",
+    "excerpt": "市场需求和付费意愿均未验证。",
+    "counterevidence": "另一种解释是 B 组恰好拿到了更匹配的流量",
+    "signals": [
+      {
+        "url": "https://github.com/chenjin-cmd/xhs-virtual-product/commit/cd607c592f45792e083e2c8c7e765205833f9c74",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/youtube/answer/7628154?hl=en-GB",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "先固定一个指标。下表只用**收藏数**",
+      "finding": "读者拿到十行样本、可复制公式及可直接执行的创作实验单。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "另一种解释是 B 组恰好拿到了更匹配的流量",
+      "finding": "考虑曝光、时间、投流和免费手工替代，但未获得平台真实小样本。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "A 组均值 **316.75**，中位数 **23.5**",
+      "finding": "重跑原文合成记录的九项断言，口径跨平台限制明确；未实测表格软件界面。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "A 均值会从 316.75 变成 493.4",
+      "finding": "在既有拆解线索上独立制作异常值、重复项和缺失字段对照。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "同一组合成数据：A组均值更高而B组中位数更高",
+      "finding": "实际打开原创图，数值、颜色和统一比例与已复算正文相符。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "没有合格样本时写“样本不足”，不要填零",
+      "finding": "提供公式替代方案、缺失处理、验收和停止条件；未承诺真实增长。"
+    }
+  },
+  "note": "反方复核发现公开收藏无法作分母、极端值不是错值、示例不是平台实测。重跑原文数据，核对图片读数及版权，结论缩至可复验选题实验。",
+  "improvement": "后续用经同意的自有后台样本及主流表格界面复核，不能从当前合成数据推断平台偏好。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创同尺度柱形对比已经实际查看，四个数据标注与合成用例的实算一致。"
+}

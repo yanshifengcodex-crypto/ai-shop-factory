@@ -1,12 +1,7 @@
 name: Daily original material pack
+# Retained only for explicit historical recovery; never an independent scheduled or push-triggered operator.
 on:
-  schedule:
-    - cron: '0 2 * * *'
   workflow_dispatch:
-  push:
-    paths:
-      - 'daily_materials/**'
-      - '.github/workflows/daily-materials.yml'
 permissions:
   contents: read
 concurrency:

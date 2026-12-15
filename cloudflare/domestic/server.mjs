@@ -55,7 +55,7 @@ let running=false,lastDay='';
 async function tick(){
  if(running||process.env.SHOP_CRON==='off')return;
  const now=new Date();if(now.getUTCHours()<1||lastDay===now.toISOString().slice(0,10))return;
- running=true;lastDay=now.toISOString().slice(0,10);try{await worker.scheduled({scheduledTime:now.getTime()},env)}catch{console.error('daily cycle failed')}finally{running=false}
+ running=true;lastDay=now.toISOString().slice(0,10);try{await worker.scheduled({scheduledTime:now.getTime()},env)}catch{console.error('scheduled account maintenance failed')}finally{running=false}
 }
 // Check once per minute, daily jobs have their existing persistent UTC date locks.
 const timer=setInterval(tick,60000);timer.unref();

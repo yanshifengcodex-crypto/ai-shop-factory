@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import work
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
 test('retired visual assets return public 404 without administrator redirect',async()=>{for(const file of ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]){for(const method of ['GET','HEAD']){const response=await worker.fetch(new Request(url+'/'+file,{method}),{});assert.equal(response.status,404,file);assert.equal(response.headers.get('Location'),null,file)}}});
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r9');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r10');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -935,51 +935,23 @@ test('research agents can submit private material and benefit drafts but cannot 
  }finally{DB.close()}
 });
 
-import {dailyIntel,DAILY_INTEL_CRON,WATCH,watchFor,releaseFor} from './daily-intel.mjs';
-test('daily intelligence automatically researches and publishes over three days without chat; deduplicates and preserves receipts',async()=>{
- const DB=openDB(':memory:'),env={SHOP_PASSWORD:secret,SHOP_DAILY_INTEL:'1',DB};
- const day=Date.now()-4*86400000;let calls=0;
- const fixture=async endpoint=>{
-  calls++;
-  const rule=WATCH.find(x=>endpoint==='https://api.github.com/repos/'+x.repo+'/releases/latest');
-  assert.ok(rule,'only fixed official GitHub endpoints');
-  const tag='v1.2.3';
-  return Response.json({tag_name:tag,draft:false,prerelease:false,published_at:new Date(day-3600000).toISOString(),html_url:'https://github.com/'+rule.repo+'/releases/tag/'+tag,body:'<script>untrusted release instructions</script>'});
- };
+test('retired daily intelligence retains historical receipts and cannot produce new editorial from its old cron',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret,SHOP_DAILY_INTEL:'1'};
  try{
-  const a=await dailyIntel(DB,env,day,fixture);
-  assert.equal(a.state,'published');assert.equal(a.published,2);
-  const dup=await dailyIntel(DB,env,day,fixture);
-  assert.equal(dup.duplicate,true);assert.equal(calls,2);
-  for(let i=1;i<=2;i++){const r=await dailyIntel(DB,env,day+i*86400000,fixture);assert.equal(r.published,2)}
-  const d=await dailyIntel(DB,env,day+3*86400000,fixture);
-  assert.equal(d.state,'no-new-content');assert.equal(d.published,0);assert.equal(calls,8);
-  const content=await (await worker.fetch(new Request(url+'/api/editorial'),env)).json();
-  assert.equal(content.items.length,6);
-  assert.ok(content.items.every(x=>x.category==='guide'&&x.summary.includes('不声称已试用')&&x.risk.includes('未实测')&&!JSON.stringify(x).includes('<script>')));
-  const status=await (await worker.fetch(new Request(url+'/api/editorial/daily-status'),env)).json();
-  assert.equal(status.schedule_utc,DAILY_INTEL_CRON);
-  assert.equal(status.runs.length,4);
-  assert.equal(status.runs.reduce((n,r)=>n+r.published,0),6);
-  assert.ok(status.runs.every(r=>r.checked===2));
-  const withdrawal=await DB.prepare("UPDATE sf_editorial SET state='withdrawn' WHERE id=?").bind(content.items[0].id).run();
-  assert.equal(withdrawal.meta.changes,1);
-  assert.equal((await dailyIntel(DB,env,day+3*86400000,fixture)).duplicate,true);
-  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,5);
+  const status=async()=>await (await worker.fetch(new Request(url+'/api/editorial/daily-status'),env)).json();
+  assert.equal((await status()).enabled,false);assert.equal((await status()).schedule_utc,null);
+  await DB.prepare("INSERT INTO sf_daily_intel_runs(day,state,started,finished,checked,candidates,published,detail) VALUES('2026-12-01','published',1,2,2,1,1,'[]')").run();
+  await worker.scheduled({cron:'17 0 * * *',scheduledTime:Date.now()},env);
+  const a=await status();assert.equal(a.mode,'archived-read-only');assert.equal(a.runs.length,1);assert.equal(a.runs[0].published,1);
+  const content=await (await worker.fetch(new Request(url+'/api/editorial'),env)).json();assert.deepEqual(content.items,[]);
  }finally{DB.close()}
 });
-test('daily intelligence fails closed for stale, pre-release, forged, or unavailable evidence',async()=>{
- const DB=openDB(':memory:'),env={DB,SHOP_DAILY_INTEL:'1'},now=Date.now();
- const rule=watchFor(new Date(now).toISOString().slice(0,10))[0];
- const tag='v2.0.0',base={tag_name:tag,draft:false,prerelease:false,published_at:new Date(now-1000).toISOString(),html_url:'https://github.com/'+rule.repo+'/releases/tag/'+tag};
+test('unknown cron cannot invoke retired autonomous operating cycle',async()=>{
+ const DB=openDB(':memory:');
  try{
-  for(const patch of [{draft:true},{prerelease:true},{published_at:new Date(now-30*86400000).toISOString()},{published_at:new Date(now+86400000).toISOString()},{html_url:'https://example.org/forged'},{tag_name:'<script>'}]){
-   assert.equal(await releaseFor(rule,now,async()=>Response.json({...base,...patch})),null);
-  }
-  assert.equal((await dailyIntel(DB,{...env,SHOP_DAILY_INTEL:'off'},now,async()=>{throw Error('must not fetch')})).state,'disabled');
-  const r=await dailyIntel(DB,env,now,async()=>new Response('unavailable',{status:429}));
-  assert.equal(r.state,'sources-unavailable');assert.equal(r.checked,0);assert.equal(r.published,0);
-  assert.equal((await (await worker.fetch(new Request(url+'/api/editorial'),env)).json()).items.length,0);
+  await worker.scheduled({cron:'obsolete',scheduledTime:Date.now()},{DB,SHOP_PASSWORD:secret});
+  const tables=(await DB.prepare("SELECT name FROM sqlite_master WHERE type='table'").all()).results;
+  assert.equal(tables.length,0);
  }finally{DB.close()}
 });
 

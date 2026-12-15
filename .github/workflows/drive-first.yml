@@ -1,13 +1,7 @@
 name: Drive-first business loop
+# Retained only for explicit historical recovery; never an independent scheduled or push-triggered operator.
 on:
-  schedule:
-    - cron: '30 0 * * *'
   workflow_dispatch:
-  push:
-    paths:
-      - 'drive_loop/**'
-      - 'daily_materials/discover.py'
-      - '.github/workflows/drive-first.yml'
 permissions:
   contents: read
   actions: read

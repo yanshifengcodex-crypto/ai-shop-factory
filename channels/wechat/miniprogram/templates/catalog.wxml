@@ -1,9 +1,33 @@
-<input class="search" placeholder="搜索已加载内容" value="{{query}}" bindinput="search" maxlength="100"/>
-<view class="row list-meta"><text>{{visible.length}} 篇 / 条</text><text>{{kind==='saved'?'仅本机收藏':'仅搜索已加载内容'}}</text></view>
-<view wx:if="{{partial&&!error}}" class="notice">部分教程源暂不可用，当前只展示读取成功的内容。<button bindtap="reload" size="mini" disabled="{{busy}}">重新读取</button></view>
-<view wx:for="{{visible}}" wx:key="key" class="card entry" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}" hover-class="entry-pressed"><view class="eyebrow">{{item.label}}</view><view class="title">{{item.title}}</view><view class="summary excerpt">{{item.summary}}</view><view class="read-action">阅读全文 <text>↗</text></view></view>
-<view wx:if="{{busy}}" class="state">正在读取…</view>
-<view wx:if="{{error}}" class="notice">{{error}}</view>
-<view wx:if="{{!busy&&!error&&!visible.length}}" class="state">{{query?'已加载内容中没有匹配项':kind==='saved'?'还没有收藏，阅读文章后即可收藏。':partial?'可用教程源暂无内容':'暂无公开内容'}}</view>
-<button wx:if="{{!busy&&(next!==null||error)&&kind!=='saved'}}" class="primary more" bindtap="load">{{error?'重试':'加载更多'}}</button>
-<button wx:if="{{error&&kind==='saved'}}" class="primary more" bindtap="reload">重试读取收藏</button>
+<view class="search-box">
+  <view class="search-icon" aria-hidden="true"></view>
+  <input class="search-input" placeholder="搜索已加载内容" placeholder-class="search-placeholder" aria-label="搜索已加载内容" value="{{query}}" bindinput="search" maxlength="100" confirm-type="search"/>
+</view>
+<view wx:if="{{query}}" class="list-meta">已加载内容中找到 {{visible.length}} 条</view>
+
+<view wx:if="{{partial && !error}}" class="notice list-notice">
+  <text>部分教程源暂不可用，已显示可读取的内容。</text>
+  <button class="subtle-button" bindtap="reload" disabled="{{busy}}">重新读取</button>
+</view>
+
+<view class="entry-list">
+  <block wx:for="{{visible}}" wx:key="key">
+    <button wx:if="{{kind !== 'research' || query || item.key !== featured.key}}" class="entry" hover-class="entry-pressed" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}">
+      <view wx:if="{{kind !== 'research' && kind !== 'saved'}}" class="entry-symbol entry-symbol-{{item.kind}}" aria-hidden="true">{{item.symbol}}</view>
+      <view class="entry-copy">
+        <text wx:if="{{kind === 'saved'}}" class="entry-category">{{item.label}}</text>
+        <text class="entry-title">{{item.title}}</text>
+        <text wx:if="{{item.summary}}" class="entry-summary">{{item.summary}}</text>
+      </view>
+      <text class="entry-arrow" aria-hidden="true">›</text>
+    </button>
+  </block>
+</view>
+
+<view wx:if="{{busy}}" class="state" aria-role="status">正在读取…</view>
+<view wx:if="{{error}}" class="notice list-notice" aria-role="status">{{error}}</view>
+<view wx:if="{{!busy && !error && !visible.length}}" class="state">
+  <text class="state-title">{{query ? '没有匹配的内容' : kind === 'saved' ? '还没有本机收藏' : partial ? '可用教程源暂无内容' : '暂无公开内容'}}</text>
+  <text wx:if="{{kind === 'saved' && !query}}" class="state-description">阅读正文时点「收藏」，就能在这里找到。</text>
+</view>
+<button wx:if="{{!busy && (next !== null || error) && kind !== 'saved'}}" class="outline-button more" bindtap="load">{{error ? '重试读取' : '加载更多'}}</button>
+<button wx:if="{{error && kind === 'saved'}}" class="outline-button more" bindtap="reload">重试读取收藏</button>

@@ -1,1 +1,44 @@
-<view class="shell"><view class="hero"><view class="eyebrow">WAIKUAI / 外快</view><view class="headline">发现下一份可能。</view><view class="muted">从真实需求出发，把想法变成可尝试的行动。</view></view><view class="quick-grid"><view class="quick" data-kind="handbook" bindtap="openLibrary"><text class="quick-icon">01</text><text>副业库</text><text class="muted">找方向</text></view><view class="quick" data-kind="learn" bindtap="openLibrary"><text class="quick-icon">02</text><text>学点啥</text><text class="muted">动手做</text></view><view class="quick" data-kind="benefits" bindtap="openLibrary"><text class="quick-icon">03</text><text>免费领</text><text class="muted">找资源</text></view><view class="quick" data-kind="materials" bindtap="openLibrary"><text class="quick-icon">04</text><text>资料库</text><text class="muted">用工具</text></view></view><view class="section-title">最新原创研究</view><view class="muted">已审核公开的内容，不承诺收益。</view><include src="../../templates/catalog.wxml"/></view>
+<view class="shell">
+  <view class="page-heading">
+    <view class="headline">发现</view>
+    <view class="page-description">读研究，找资源</view>
+  </view>
+
+  <button
+    wx:if="{{featured && !query}}"
+    class="feature {{featured.cover && failedCover !== featured.key ? 'feature-with-cover' : ''}}"
+    data-kind="{{featured.kind}}"
+    data-id="{{featured.id}}"
+    hover-class="feature-pressed"
+    bindtap="open"
+  >
+    <image
+      wx:if="{{featured.cover && failedCover !== featured.key}}"
+      class="feature-cover"
+      src="{{featured.cover}}"
+      mode="aspectFit"
+      data-key="{{featured.key}}"
+      binderror="onFeatureCoverError"
+    />
+    <view class="feature-copy">
+      <text class="feature-label">{{featured.label}}</text>
+      <text class="feature-title">{{featured.title}}</text>
+      <text class="feature-link">阅读文章 <text class="feature-arrow">›</text></text>
+    </view>
+  </button>
+
+  <view class="quick-grid" aria-label="资源栏目">
+    <button wx:for="{{shortcuts}}" wx:key="kind" class="quick quick-{{item.kind}}" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
+      <text class="quick-icon" aria-hidden="true">{{item.icon}}</text>
+      <view>
+        <view class="quick-title">{{item.title}}</view>
+        <view class="quick-description">{{item.description}}</view>
+      </view>
+    </button>
+  </view>
+
+  <view class="section-heading">
+    <text class="section-title">{{!query && visible.length > 1 ? '更多研究' : '原创研究'}}</text>
+  </view>
+  <include src="../../templates/catalog.wxml"/>
+</view>

@@ -1,1 +1,13 @@
-<view class="shell"><view class="eyebrow">LIBRARY / 资源</view><view class="headline">找到有用的东西。</view><view class="muted">与外快网站共享同一份公开目录。</view><view class="tabs"><button wx:for="{{tabs}}" wx:key="kind" class="tab {{kind===item.kind?'active':''}}" data-kind="{{item.kind}}" bindtap="choose">{{item.label}}</button></view><include src="../../templates/catalog.wxml"/></view>
+<view class="shell">
+  <view class="page-heading">
+    <view class="headline">资源</view>
+    <view class="page-description">工具、教程与实战资料</view>
+  </view>
+
+  <view class="tabs" aria-label="资源分类">
+    <button wx:for="{{tabs}}" wx:key="kind" class="tab {{kind === item.kind ? 'active' : ''}}" data-kind="{{item.kind}}" aria-pressed="{{kind === item.kind}}" bindtap="choose">
+      {{item.label}}
+    </button>
+  </view>
+  <include src="../../templates/catalog.wxml"/>
+</view>

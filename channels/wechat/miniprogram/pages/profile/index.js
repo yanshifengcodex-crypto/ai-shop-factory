@@ -1,5 +1,12 @@
 const {createListPage}=require('../../lib/list-page'),A=require('../../lib/account'),C=require('../../lib/content');const p=createListPage(['saved'],'saved'),onShow=p.onShow;p.data={...p.data,enabled:false,account:null,consent:false,accountBusy:false,accountNotice:'',accountReadError:false,pairCode:'',pairExpiry:0,cloudSaved:[],cloudUnavailable:[]};p.data.webLoginCode='';
 p.data.webLogin=false;
+p.data.accountExpanded=false;
+p.data.savedView='local';
+p.toggleAccount=function(){this.setData({accountExpanded:!this.data.accountExpanded})};
+p.chooseSavedView=function(e){
+ const view=e.currentTarget.dataset.view;
+ if(view==='local'||view==='cloud'&&this.data.account)this.setData({savedView:view})
+};
 p.onShow=function(){onShow.call(this);this.refreshAccount()};p.consentChange=function(e){this.setData({consent:e.detail.value.includes('agree')})};const onUnload=p.onUnload;
 p.onUnload=function(){onUnload.call(this);this._accountRead=undefined};
 p.refreshAccount=async function(){
@@ -12,7 +19,7 @@ p.refreshAccount=async function(){
   this.setData({enabled:status.enabled===true,webLogin:status.web_login===true});
   if(!status.enabled||!A.signed()){
    if(!status.enabled)A.clear();
-   this.setData({account:null,cloudSaved:[],cloudUnavailable:[],pairCode:''});
+   this.setData({account:null,savedView:'local',cloudSaved:[],cloudUnavailable:[],pairCode:''});
    return
   }
   const [me,benefits]=await Promise.all([A.api('me',null,true),A.api('benefit-personal',null,true)]);
@@ -21,11 +28,11 @@ p.refreshAccount=async function(){
   this.setData({account:me.user,cloudSaved:C.normalize('benefits',(benefits.active||[]).filter(x=>saved.has(x.id))).map(({raw,...x})=>x),cloudUnavailable:(benefits.unavailable||[]).filter(x=>saved.has(x.id))})
  }catch{
   if(this._accountRead!==request)return;
-  if(!A.signed())this.setData({account:null,cloudSaved:[],cloudUnavailable:[]});
+  if(!A.signed())this.setData({account:null,savedView:'local',cloudSaved:[],cloudUnavailable:[]});
   this.setData({accountReadError:true})
  }
 };
-p.connect=async function(e){if(this.data.accountBusy)return;const pair=e.currentTarget.dataset.mode==='pair';this.setData({accountBusy:true,accountNotice:'',pairCode:''});try{const result=await A.authenticate(this.data.consent,pair);if(pair){this.setData({pairCode:result.code,pairExpiry:result.expires,accountNotice:'请在网站登录你的邮箱账户并确认本人绑定码，之后返回小程序重新登录。'})}else{this.setData({account:result.user});await this.refreshAccount()}}catch(e){this.setData({accountNotice:e.state==='binding-required'?'尚未绑定已有网站账号，请先生成绑定码。':e.message})}finally{this.setData({accountBusy:false})}};p.copyPair=function(){if(this.data.pairCode&&this.data.pairExpiry*1000>Date.now())wx.setClipboardData({data:this.data.pairCode});else this.setData({pairCode:'',accountNotice:'绑定码已过期，请重新生成。'})};p.copyConnect=function(){wx.setClipboardData({data:C.ORIGIN+'/wechat-connect'})};p.signOut=async function(){if(this.data.accountBusy)return;this._accountRead=undefined;this.setData({accountBusy:true});try{await A.logout();this.setData({accountNotice:'已退出微信会话。'})}catch{this.setData({accountNotice:'本机已退出；服务器会话撤销未确认。'})}finally{this.setData({account:null,cloudSaved:[],cloudUnavailable:[],accountBusy:false})}};p.removeCloud=async function(e){if(this.data.accountBusy)return;const id=e.currentTarget.dataset.id;this.setData({accountBusy:true});try{await A.api('benefit-save',{id,enabled:false},true);await this.refreshAccount()}catch(err){this.setData({accountNotice:err.message})}finally{this.setData({accountBusy:false})}};p.webCodeInput=function(e){this.setData({webLoginCode:e.detail.value.trim().toLowerCase()})};
+p.connect=async function(e){if(this.data.accountBusy)return;const pair=e.currentTarget.dataset.mode==='pair';this.setData({accountBusy:true,accountNotice:'',pairCode:''});try{const result=await A.authenticate(this.data.consent,pair);if(pair){this.setData({pairCode:result.code,pairExpiry:result.expires,accountNotice:'请在网站登录你的邮箱账户并确认本人绑定码，之后返回小程序重新登录。'})}else{this.setData({account:result.user});await this.refreshAccount()}}catch(e){this.setData({accountNotice:e.state==='binding-required'?'尚未绑定已有网站账号，请先生成绑定码。':e.message})}finally{this.setData({accountBusy:false})}};p.copyPair=function(){if(this.data.pairCode&&this.data.pairExpiry*1000>Date.now())wx.setClipboardData({data:this.data.pairCode});else this.setData({pairCode:'',accountNotice:'绑定码已过期，请重新生成。'})};p.copyConnect=function(){wx.setClipboardData({data:C.ORIGIN+'/wechat-connect'})};p.signOut=async function(){if(this.data.accountBusy)return;this._accountRead=undefined;this.setData({accountBusy:true});try{await A.logout();this.setData({accountNotice:'已退出微信会话。'})}catch{this.setData({accountNotice:'本机已退出；服务器会话撤销未确认。'})}finally{this.setData({account:null,savedView:'local',cloudSaved:[],cloudUnavailable:[],accountBusy:false})}};p.removeCloud=async function(e){if(this.data.accountBusy)return;const id=e.currentTarget.dataset.id;this.setData({accountBusy:true});try{await A.api('benefit-save',{id,enabled:false},true);await this.refreshAccount()}catch(err){this.setData({accountNotice:err.message})}finally{this.setData({accountBusy:false})}};p.webCodeInput=function(e){this.setData({webLoginCode:e.detail.value.trim().toLowerCase()})};
 p.approveWebLogin=async function(){
  if(this.data.accountBusy||!this.data.account||!this.data.webLogin||!A.signed())return;
  const code=this.data.webLoginCode;

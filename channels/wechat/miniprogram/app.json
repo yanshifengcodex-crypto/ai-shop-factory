@@ -7,29 +7,35 @@
   ],
   "window": {
     "navigationBarTitleText": "外快",
-    "navigationBarBackgroundColor": "#f5f5f7",
+    "navigationBarBackgroundColor": "#F6F4EA",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f5f7"
+    "backgroundColor": "#F6F4EA"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "tabBar": {
-    "color": "#77777d",
-    "selectedColor": "#6945a5",
-    "backgroundColor": "#ffffff",
+    "color": "#53695B",
+    "selectedColor": "#162D23",
+    "backgroundColor": "#F6F4EA",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/discover/index",
-        "text": "发现"
+        "text": "发现",
+        "iconPath": "assets/tabs/discover.png",
+        "selectedIconPath": "assets/tabs/discover-active.png"
       },
       {
         "pagePath": "pages/library/index",
-        "text": "资源"
+        "text": "资源",
+        "iconPath": "assets/tabs/library.png",
+        "selectedIconPath": "assets/tabs/library-active.png"
       },
       {
         "pagePath": "pages/profile/index",
-        "text": "我的"
+        "text": "我的",
+        "iconPath": "assets/tabs/profile.png",
+        "selectedIconPath": "assets/tabs/profile-active.png"
       }
     ]
   }

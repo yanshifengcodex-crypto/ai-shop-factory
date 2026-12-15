@@ -227,3 +227,41 @@ test('微信域名拒绝时显示请求配置提示，保留公开内容重试�
   assert.match(discover.data.error, /请求域名尚未配置/);
   assert.deepEqual(discover.data.visible, []);
 });
+
+test('精选使用公开目录中的真实文章，只接受同源封面并允许降级', async () => {
+  const cover = '/api/experience/image/' + articleId + '/2/' + 'a'.repeat(64);
+  const other = {...research, id: 'opp-another', cover: {url: 'https://elsewhere.test/cover.jpg'}};
+  runtime(() => ({items: [other,{...research, cover: {url: cover}}], next_offset: null}));
+  const discover = page('discover');
+  await discover.onLoad();
+  const [first, second] = discover.data.visible;
+  assert.equal(first.cover, null);
+  assert.equal(second.cover, C.ORIGIN + cover);
+  assert.equal(discover.data.featured.id, articleId);
+  discover.onFeatureCoverError(event(second));
+  assert.equal(discover.data.failedCover, second.key);
+  assert.equal(discover.data.visible[0].id, other.id);
+});
+
+test('正文目录只能跳到实际标题，我的页可以折叠账号但不暴露游客的跨端收藏', async () => {
+  runtime(() => ({experience: {...research, markdown:'# 起点\n正文\n## 操作\n正文\n## 核对'}}));
+  const detail = page('article');
+  await detail.onLoad({kind: 'research', id: articleId});
+  const jumps = [];
+  wx.pageScrollTo = options => jumps.push(options.selector);
+  assert.deepEqual(detail.data.headings.map(heading => heading.text), ['起点','操作','核对']);
+  detail.toggleContents();
+  assert.equal(detail.data.contentsOpen, true);
+  detail.jumpToSection(event({key: 1}));
+  detail.jumpToSection(event({key: detail.data.headings[1].key}));
+  assert.deepEqual(jumps, ['#section-' + detail.data.headings[1].key]);
+
+  const profile=page('profile');
+  profile.toggleAccount();
+  assert.equal(profile.data.accountExpanded,true);
+  profile.chooseSavedView(event({view:'cloud'}));
+  assert.equal(profile.data.savedView,'local');
+  profile.setData({account:{nickname:'Fixture'}});
+  profile.chooseSavedView(event({view:'cloud'}));
+  assert.equal(profile.data.savedView,'cloud');
+});

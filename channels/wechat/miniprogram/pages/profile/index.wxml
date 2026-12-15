@@ -1,1 +1,87 @@
-<view class="shell"><view class="eyebrow">MY SPACE / 我的</view><view class="headline">自己的小小收藏。</view><view class="card"><view class="title">{{account?account.nickname:'游客模式'}}</view><view wx:if="{{accountReadError}}" class="notice">暂时无法读取微信账户状态，本机收藏仍可使用。<button size="mini" bindtap="refreshAccount" disabled="{{accountBusy}}">重试账户读取</button></view><view wx:elif="{{!enabled}}" class="muted">微信账户服务尚未开放。阅读和本机收藏不受影响。</view><block wx:elif="{{!account}}"><view class="muted">登录只关联你本人已有的网站邮箱账号，不自动注册。服务器保存微信身份的散列，用于识别绑定；不保存微信会话密钥、昵称、手机号或头像。短期登录凭证仅在本次小程序运行中保留。</view><checkbox-group bindchange="consentChange"><label class="consent"><checkbox value="agree" checked="{{consent}}"/>我已阅读并同意为账户绑定处理微信身份</label></checkbox-group><view class="actions"><button class="primary" data-mode="login" bindtap="connect" disabled="{{accountBusy||!consent}}">微信登录</button><button data-mode="pair" bindtap="connect" disabled="{{accountBusy||!consent}}">绑定网站账户</button></view><view wx:if="{{pairCode}}" class="notice"><text selectable>{{pairCode}}</text><view>5分钟有效，请不要将绑定码发给他人。</view><button bindtap="copyPair">复制绑定码</button><button bindtap="copyConnect">复制网站绑定页地址</button><view>网站完成绑定后，返回此处重新登录。</view></view></block><block wx:else><view class="muted">已关联网站账户；当前仅免费领收藏支持跨端同步。</view><view wx:if="{{webLogin}}" class="notice"><view>只确认你本人打开的外快网页。</view><input class="search" placeholder="输入网页上的 12 位登录码" maxlength="12" value="{{webLoginCode}}" bindinput="webCodeInput"/><button bindtap="approveWebLogin" disabled="{{accountBusy||webLoginCode.length!==12}}">确认自己的网页登录</button></view><button bindtap="signOut" disabled="{{accountBusy}}">退出微信会话</button><button bindtap="copyConnect">复制网站解绑页地址</button></block><view wx:if="{{accountNotice}}" class="muted">{{accountNotice}}</view></view><block wx:if="{{account}}"><view class="section-title">跨端免费领收藏</view><view wx:for="{{cloudSaved}}" wx:key="key" class="card"><view class="title" bindtap="open" data-kind="benefits" data-id="{{item.id}}">{{item.title}}</view><button bindtap="removeCloud" data-id="{{item.id}}" size="mini" disabled="{{accountBusy}}">取消跨端收藏</button></view><view wx:for="{{cloudUnavailable}}" wx:key="id" class="card"><view>{{item.title}}（已失效）</view><button bindtap="removeCloud" data-id="{{item.id}}" size="mini" disabled="{{accountBusy}}">清理收藏</button></view><view wx:if="{{!cloudSaved.length&&!cloudUnavailable.length}}" class="muted">暂时没有跨端收藏。</view></block><view class="section-title">本机收藏</view><include src="../../templates/catalog.wxml"/></view>
+<view class="shell">
+  <view class="page-heading">
+    <view class="headline">我的</view>
+    <view class="page-description">收藏与账户</view>
+  </view>
+
+  <button class="account-banner" hover-class="feature-pressed" bindtap="toggleAccount" aria-expanded="{{accountExpanded}}">
+    <view class="account-emblem" aria-hidden="true">微</view>
+    <view class="account-caption">
+      <text class="account-name">{{account ? account.nickname : '微信账户'}}</text>
+      <text class="account-state">{{account ? '已关联网站账户' : '管理登录与绑定'}}</text>
+    </view>
+    <text class="account-arrow" aria-hidden="true">{{accountExpanded ? '⌄' : '›'}}</text>
+  </button>
+
+  <view wx:if="{{accountExpanded}}" class="settings-panel">
+    <view wx:if="{{accountReadError}}" class="notice">
+      <text>暂时无法读取微信账户状态，本机收藏仍可使用。</text>
+      <button class="subtle-button" bindtap="refreshAccount" disabled="{{accountBusy}}">重试账户读取</button>
+    </view>
+    <view wx:elif="{{!enabled}}" class="muted">微信账户服务尚未开放，公开阅读和本机收藏仍可使用。</view>
+    <block wx:elif="{{!account}}">
+      <view class="settings-title">登录与绑定</view>
+      <view class="muted">微信身份用于绑定你本人已有的网站邮箱账号。会话凭证仅在本次小程序运行中保留。</view>
+      <checkbox-group bindchange="consentChange">
+        <label class="consent">
+          <checkbox value="agree" checked="{{consent}}" color="#162D23"/>
+          <text>我同意处理微信身份以关联我的账户。</text>
+        </label>
+      </checkbox-group>
+      <view class="button-group">
+        <button class="primary" data-mode="login" bindtap="connect" disabled="{{accountBusy || !consent}}">微信登录</button>
+        <button class="outline-button" data-mode="pair" bindtap="connect" disabled="{{accountBusy || !consent}}">绑定网站账户</button>
+      </view>
+      <view wx:if="{{pairCode}}" class="notice code-notice">
+        <text class="settings-title">绑定码</text>
+        <text class="pair-code" selectable>{{pairCode}}</text>
+        <text class="muted">5 分钟有效。请在网站确认自己的绑定码，再回小程序登录。</text>
+        <view class="button-group">
+          <button class="subtle-button" bindtap="copyPair">复制绑定码</button>
+          <button class="subtle-button" bindtap="copyConnect">复制网站绑定页</button>
+        </view>
+      </view>
+    </block>
+    <block wx:else>
+      <view wx:if="{{webLogin}}" class="web-login">
+        <view class="settings-title">确认网页登录</view>
+        <view class="muted">仅确认你本人打开的外快网页。</view>
+        <view class="search-box standalone-input">
+          <input class="search-input" placeholder="输入网页上的 12 位登录码" placeholder-class="search-placeholder" maxlength="12" value="{{webLoginCode}}" bindinput="webCodeInput"/>
+        </view>
+        <button class="primary" bindtap="approveWebLogin" disabled="{{accountBusy || webLoginCode.length !== 12}}">确认自己的网页登录</button>
+      </view>
+      <view class="button-group">
+        <button class="outline-button" bindtap="signOut" disabled="{{accountBusy}}">退出微信会话</button>
+        <button class="subtle-button" bindtap="copyConnect">复制解绑页地址</button>
+      </view>
+    </block>
+    <view wx:if="{{accountNotice}}" class="notice account-notice" aria-role="status">{{accountNotice}}</view>
+  </view>
+
+  <view class="section-heading collection-heading">
+    <text class="section-title">我的收藏</text>
+    <text class="collection-count">{{account && savedView === 'cloud' ? cloudSaved.length + cloudUnavailable.length : rows.length}} 条</text>
+  </view>
+  <view wx:if="{{account}}" class="tabs collection-tabs" aria-label="收藏分类">
+    <button class="tab {{savedView === 'local' ? 'active' : ''}}" data-view="local" bindtap="chooseSavedView">本机</button>
+    <button class="tab {{savedView === 'cloud' ? 'active' : ''}}" data-view="cloud" bindtap="chooseSavedView">跨端免费领</button>
+  </view>
+
+  <view wx:if="{{account && savedView === 'cloud'}}" class="cloud-collection">
+    <view wx:for="{{cloudSaved}}" wx:key="key" class="cloud-row">
+      <button class="entry cloud-entry" hover-class="entry-pressed" bindtap="open" data-kind="benefits" data-id="{{item.id}}">
+        <text class="entry-title">{{item.title}}</text><text class="entry-arrow" aria-hidden="true">›</text>
+      </button>
+      <button class="subtle-button" bindtap="removeCloud" data-id="{{item.id}}" disabled="{{accountBusy}}">取消</button>
+    </view>
+    <view wx:for="{{cloudUnavailable}}" wx:key="id" class="cloud-row">
+      <view class="cloud-expired"><text class="entry-title">{{item.title}}</text><text class="muted">已失效</text></view>
+      <button class="subtle-button" bindtap="removeCloud" data-id="{{item.id}}" disabled="{{accountBusy}}">清理</button>
+    </view>
+    <view wx:if="{{!cloudSaved.length && !cloudUnavailable.length}}" class="state">暂无跨端免费领收藏。</view>
+  </view>
+  <block wx:else>
+    <include src="../../templates/catalog.wxml"/>
+  </block>
+</view>

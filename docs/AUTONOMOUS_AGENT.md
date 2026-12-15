@@ -1,3 +1,7 @@
+# 历史外部模型 Agent 运行器（已退役）
+
+2026-12-15：旧 GitHub Actions 自主 Agent 与 ops_agent/agent_runtime.py 已退役。以下为原设计历史记录，禁止按照旧步骤重新配置模型或定时任务。唯一现行经营主体为 ChatGPT 任务，参见 [V4需求研究](WAIKUAI_DEMAND_RESEARCH_V4.md) 和 [退役记录](WAIKUAI_CODE_RETIREMENT_20261215.md)。
+
 # SideDo 自主经营 Agent / Skill V1
 
 核心不是 Cron 模板：每天北京时间 08:07 的 GitHub Actions 只唤醒 Python 运行器。模型读取本地 Skill 说明，根据真实结果动态选择下一步。标准库实现，无 Agent SDK，无任意 shell。原 Worker 08:17 的官方发行规则是独立保底路径，不计为 Agent 产出。

@@ -57,7 +57,7 @@ async function tick(){
  const now=new Date();if(now.getUTCHours()<1||lastDay===now.toISOString().slice(0,10))return;
  running=true;lastDay=now.toISOString().slice(0,10);try{await worker.scheduled({scheduledTime:now.getTime()},env)}catch{console.error('scheduled account maintenance failed')}finally{running=false}
 }
-// Check once per minute, daily jobs have their existing persistent UTC date locks.
+// Check once per minute; the scheduled path now performs account maintenance only.
 const timer=setInterval(tick,60000);timer.unref();
 server.listen(port,host,()=>console.log('China runtime listening on '+host+':'+port));
 function stop(){clearInterval(timer);server.close(()=>{DB.close();process.exit(0)})}

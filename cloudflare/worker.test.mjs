@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import work
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
 test('retired visual assets return public 404 without administrator redirect',async()=>{for(const file of ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]){for(const method of ['GET','HEAD']){const response=await worker.fetch(new Request(url+'/'+file,{method}),{});assert.equal(response.status,404,file);assert.equal(response.headers.get('Location'),null,file)}}});
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r10');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r11');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -944,6 +944,19 @@ test('retired daily intelligence retains historical receipts and cannot produce 
   await worker.scheduled({cron:'17 0 * * *',scheduledTime:Date.now()},env);
   const a=await status();assert.equal(a.mode,'archived-read-only');assert.equal(a.runs.length,1);assert.equal(a.runs[0].published,1);
   const content=await (await worker.fetch(new Request(url+'/api/editorial'),env)).json();assert.deepEqual(content.items,[]);
+ }finally{DB.close()}
+});
+test('scheduled account maintenance prunes expired limits and sessions without old content generation',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:secret},now=Math.floor(Date.now()/1000);
+ try{
+  const {initCustomers}=await import('./customer.mjs');await initCustomers(DB);
+  await DB.prepare("INSERT INTO sf_users(id,nickname,key_hash,created) VALUES('ci-user','CI fixture','ci-hash',?)").bind(now).run();
+  await DB.prepare("INSERT INTO sf_sessions(token_hash,uid,expires) VALUES('expired','ci-user',?),('valid','ci-user',?)").bind(now-1,now+10000).run();
+  await DB.prepare("INSERT INTO sf_limits(k,n,expires) VALUES('expired',1,?),('valid',1,?)").bind(now-172801,now+10000).run();
+  await worker.scheduled({cron:'0 1 * * *',scheduledTime:now*1000},env);
+  assert.deepEqual((await DB.prepare('SELECT token_hash FROM sf_sessions').all()).results.map(x=>x.token_hash),['valid']);
+  assert.deepEqual((await DB.prepare('SELECT k FROM sf_limits').all()).results.map(x=>x.k),['valid']);
+  assert.equal((await DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='sf_ai_runs'").all()).results.length,0);
  }finally{DB.close()}
 });
 test('unknown cron cannot invoke retired autonomous operating cycle',async()=>{

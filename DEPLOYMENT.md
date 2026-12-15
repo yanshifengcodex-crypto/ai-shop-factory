@@ -1,22 +1,9 @@
-# V1.0-RC1 部署与真实验收
+# 外快现行部署
 
-这是候选版，不是已上线、已盈利版本。无需模型 Key 可以离线试用。
+当前使用已有 Cloudflare Worker `ai-shop-factory`、D1 与现有域名 https://aiwaik.cn ，主线 main、构建根目录 cloudflare。不要自动创建替代数据库或新服务，不更换密钥、不修改账户绑定。具体 Cloudflare 配置参见 [cloudflare/README.md](cloudflare/README.md)。
 
-## 本地或自己的服务器
-1. 安装 Docker，复制 .env.example 到 .env，填写自己生成的长随机 SHOP_PASSWORD（不提交 .env）。
-2. docker build -t ai-shop-factory .
-3. docker run --rm -p 127.0.0.1:8000:8000 --env-file .env -v shop-data:/app/data ai-shop-factory
-4. 打开 http://127.0.0.1:8000，用户名 shop，密码为自己设置的值。公网必须通过 HTTPS 反代，且需限制认证尝试频率。不要直接开放 Python 服务端口。
-5. 持久卷挂载 /app/data，备份 SQLite 前应停止服务或使用 SQLite 在线备份 API；不在运行时直接复制数据库。
+国内容器为同一 Node.js 22 Worker 的 SQLite 适配，根目录运行 `docker build -f cloudflare/domestic/Dockerfile -t waikuai-cn .`。持久卷 /app/data，端口8000，独立配置参见 cloudflare/domestic/.env.example；正式暴露前核验 HTTPS 反代、认证、数据库及私有文件权限。国内三网真机验收仍未完成。
 
-## Railway
-独立项目 → GitHub 仓库 main → Dockerfile → 服务变量 SHOP_REQUIRE_AUTH=1、SHOP_PASSWORD → /app/data 持久卷 → /health 健康检查 → HTTPS 域名。
-先确认账户资源及价格；不建议删除其他服务来换取额度。当前独立项目创建被套餐额度拒绝。
+主线 Git 集成部署后以双域名 /health 精确 ui_release、匿名公开路由、真实正文及图片、现有账户和资料功能回执确认；严格经营门与产品上线分别报告。不得因为上新内容而重新部署应用。
 
-## 真正联调（需用户持有的合规 API 与账单）
-- 服务端配置 SHOP_AI_BASE（OpenAI 兼容 HTTPS /v1 根地址）、SHOP_AI_KEY、SHOP_AI_MODEL。
-- 搜索配置 SHOP_SEARCH_KEY（Tavily）。
-- 网页连通性检查发送固定测试文本或查询；不发送项目内容，可能消耗额度。
-- 分别执行一次真实生成与搜索，核查返回内容、实际账单及成本；成功连通不等于商品质量通过。
-- 确认允许的推广渠道和真实结算账单；标准 CSV 不是官方同步 API。
-- 真实用户试用、人工审核后在授权平台小额试销，保留订单、退款、结算证据。不得将 CI 测试数据计入真实收入。
+原根目录 Python Dockerfile 与 V1.0-RC1 应用已退役。若需要检查旧本地运行或历史 SQLite，可从 Git 固定旧提交恢复；不删除任何外部服务或用户数据。未核验所有外部旧部署是否仍存，旧环境应先备份、确认后再迁移。

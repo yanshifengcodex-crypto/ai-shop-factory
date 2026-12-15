@@ -1,3 +1,7 @@
+# Cloudflare Worker / 外快现行应用
+
+现行生产为 https://aiwaik.cn ，旧 Worker 域名仍保留。唯一应用从此目录部署，国内使用 domestic/Dockerfile 复用。按根目录 [部署说明](../DEPLOYMENT.md) 执行，保持现有 D1 绑定、权限及 Secret。历史 Cloudflare 试点步骤以下仅作记录，不应按旧 V1 状态重新创建资源。
+
 # Cloudflare Workers + D1 轻量预览
 
 独立于 Python V1.0-RC1，不修改现有完整版。提供商机创建、公开证据记录、独立试销实验、D1 持久存储以及原有离线整改台账；不含模型生产、PDF/PPTX、真实佣金 API 或自动销售。单人内部试用，非商业生产环境。

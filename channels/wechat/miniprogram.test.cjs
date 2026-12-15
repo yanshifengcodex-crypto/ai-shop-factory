@@ -1,0 +1,172 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const C = require('./miniprogram/lib/content');
+
+const articleId = 'opp-route-test';
+const materialId = '12345678-1234-1234-1234-123456789abc';
+const research = {id: articleId, title: '原创研究', editorial_version: 2, markdown: '## 实操'};
+const book = {name: 'ch0448.md', title: '副业教程', markdown: '## 正文'};
+const material = {id: materialId, title: '实用资料', state: 'published'};
+
+function runtime(read) {
+  const storage = new Map(), navigation = [];
+  const app = {globalData: {requestedLibrary: null}};
+  global.getApp = () => app;
+  global.wx = {
+    request({url, success, fail}) {
+      const path = url.slice(C.ORIGIN.length);
+      Promise.resolve().then(() => read(path)).then(data => {
+        success({statusCode: 200, data});
+      }, error => error.status ? success({statusCode: error.status}) : fail(error));
+    },
+    navigateTo: ({url}) => navigation.push(url),
+    switchTab: ({url}) => navigation.push(url),
+    setNavigationBarTitle() {},
+    getStorageSync: key => storage.get(key),
+    setStorageSync: (key, value) => storage.set(key, value),
+  };
+  return {navigation};
+}
+
+function page(route) {
+  let config;
+  global.Page = value => { config = value };
+  const file = require.resolve('./miniprogram/pages/' + route + '/index.js');
+  delete require.cache[file];
+  require(file);
+  return {...config, data: structuredClone(config.data), setData(update) { Object.assign(this.data, update) }};
+}
+
+const event = dataset => ({currentTarget: {dataset}});
+const turn = () => new Promise(resolve => setImmediate(resolve));
+
+test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () => {
+  const {navigation} = runtime(path => {
+    if (path.startsWith('/api/opportunities?')) return {items: [research], next_offset: null};
+    if (path === '/api/experience/public?id=' + articleId) return {experience: research};
+    if (path === '/api/wechat/status') return {enabled: false};
+    throw Error(path);
+  });
+  const discover = page('discover');
+  await discover.onLoad();
+  discover.open(event(discover.data.visible[0]));
+  assert.equal(navigation.at(-1), '/pages/article/index?kind=research&id=' + articleId);
+
+  const detail = page('article');
+  await detail.onLoad({kind: 'research', id: articleId});
+  assert.equal(detail.data.article.version, 2);
+  detail.save();
+  assert.equal(detail.data.saved, true);
+
+  const profile = page('profile');
+  profile.onLoad();
+  profile.onShow();
+  await turn();
+  assert.equal(profile.data.visible[0].title, research.title);
+  profile.open(event(profile.data.visible[0]));
+  assert.equal(navigation.at(-1), '/pages/article/index?kind=research&id=' + articleId);
+  const reopened = page('article');
+  await reopened.onLoad({kind: 'research', id: articleId});
+  assert.equal(reopened.data.saved, true);
+  reopened.save();
+  profile.onShow();
+  assert.deepEqual(profile.data.visible, []);
+});
+
+test('资源列表保留已读数据，分页与刷新分别重试，切换栏目忽略过时结果', async () => {
+  let offline = false, holdPage;
+  const paths = [];
+  const {navigation} = runtime(path => {
+    paths.push(path);
+    if (offline) throw Error('network timeout');
+    if (path === '/api/customer/catalog') return {goods: [material]};
+    if (path === '/api/materials/detail/' + materialId) {
+      return {id: materialId, version: 3, kit: {title: material.title, sections: [{heading: '用法', body: '步骤'}]}};
+    }
+    if (path === '/api/handbook?offset=0') return {items: [book], next_offset: 24};
+    if (path === '/api/handbook?offset=24') return new Promise(resolve => { holdPage = resolve });
+    throw Error(path);
+  });
+  const library = page('library');
+  await library.onLoad();
+  offline = true;
+  await library.load();
+  assert.match(library.data.error, /已保留/);
+  assert.equal(library.data.next, 24);
+  assert.equal(library.data.visible[0].title, book.title);
+  await library.reload();
+  assert.equal(paths.at(-1), '/api/handbook?offset=0');
+  offline = false;
+  await library.load();
+  assert.equal(paths.at(-1), '/api/handbook?offset=0');
+  assert.equal(library.data.error, '');
+  const old = library.load();
+  await turn();
+  await library.choose(event({kind: 'materials'}));
+  holdPage({items: [book], next_offset: null});
+  await old;
+  assert.deepEqual(library.data.visible.map(row => row.id), [materialId]);
+  library.open(event(library.data.visible[0]));
+  assert.equal(navigation.at(-1), '/pages/article/index?kind=materials&id=' + materialId);
+  const detail = page('article');
+  await detail.onLoad({kind: 'materials', id: materialId});
+  assert.equal(detail.data.article.version, 3);
+  assert.ok(detail.data.article.blocks.some(block => block.text === '步骤'));
+});
+
+test('教程来源故障时可重试，双源确认缺失时显示不可读', async () => {
+  const lesson = {id: 'public-lesson', title: '教程', markdown: '完整正文'};
+  let response = 'offline';
+  runtime(path => {
+    if (path === '/learn-lessons-v1.json') return {lessons: []};
+    if (response === 'offline') throw Error('network timeout');
+    return {lessons: response === 'found' ? [lesson] : []};
+  });
+  const detail = page('article');
+  await detail.onLoad({kind: 'learn', id: lesson.id});
+  assert.equal(detail.data.retryable, true);
+  response = 'found';
+  await detail.load();
+  assert.equal(detail.data.article.title, lesson.title);
+  assert.equal(detail.data.retryable, false);
+  response = 'missing';
+  await detail.load();
+  assert.equal(detail.data.article, null);
+  assert.match(detail.data.error, /已撤回/);
+  assert.equal(detail.data.retryable, false);
+});
+
+test('微信账户状态弱网可重试，本机收藏可继续使用', async () => {
+  let offline = true;
+  runtime(path => {
+    assert.equal(path, '/api/wechat/status');
+    if (offline) throw Error('network timeout');
+    return {enabled: false};
+  });
+  const profile = page('profile');
+  profile.onLoad();
+  await profile.refreshAccount();
+  assert.equal(profile.data.accountReadError, true);
+  assert.deepEqual(profile.data.visible, []);
+  offline = false;
+  await profile.refreshAccount();
+  assert.equal(profile.data.accountReadError, false);
+  assert.equal(profile.data.enabled, false);
+});
+
+test('现网五类公开目录可打开真实首条正文', {skip: process.env.WAIKUAI_WECHAT_LIVE !== '1'}, async () => {
+  const get = async path => {
+    const response = await fetch(C.ORIGIN + path, {signal: AbortSignal.timeout(12000)});
+    assert.equal(response.status, 200, path);
+    return response.json();
+  };
+  await Promise.all(C.KINDS.map(async kind => {
+    const result = await C.list(get, kind);
+    assert.ok(result.items.length, kind);
+    assert.equal(result.partial, false, kind);
+    const entry = result.items[0];
+    const detail = await C.detail(get, kind, entry.id);
+    assert.equal(detail?.id, entry.id, kind);
+    assert.ok(detail.blocks.length, kind);
+  }));
+});

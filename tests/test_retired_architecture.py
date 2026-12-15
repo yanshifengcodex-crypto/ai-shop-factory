@@ -34,3 +34,15 @@ class RetiredArchitectureTests(unittest.TestCase):
             for pattern in patterns:
                 self.assertNotIn(pattern, source)
         self.assertIn("syncHandbookArchive", (ROOT / "cloudflare/chatgpt-catalogs.mjs").read_text(encoding="utf-8"))
+
+    def test_worker_delegates_without_moving_private_routes_into_public_module(self):
+        worker = (ROOT / "cloudflare/worker.mjs").read_text(encoding="utf-8")
+        public = (ROOT / "cloudflare/public-routes.mjs").read_text(encoding="utf-8")
+        self.assertIn("publicRoute(req,env,u,path)", worker)
+        self.assertIn("operatorGate(req,env,path)", worker)
+        self.assertLess(worker.index("publicRoute(req,env,u,path)"), worker.index("operatorGate(req,env,path)"))
+        self.assertLess(worker.index("operatorGate(req,env,path)"), worker.index("Administrator-only acceptance path"))
+        self.assertNotIn("/api/admin/", public)
+        self.assertNotIn("/api/research/", public)
+        self.assertNotIn("/api/review/", public)
+        self.assertIn("return null;", public)

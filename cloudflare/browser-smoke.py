@@ -51,6 +51,12 @@ def main():
         # Network fixtures do not send real mail.
         page.goto(BASE+'/admin/email-check')
         expect(page.locator('#emailCheckStatus')).to_contain_text('准备就绪')
+        expect(page.locator('link[href^="/design-v1.css"],link[href^="/store.css"]')).to_have_count(0)
+        expect(page.locator('link[href="/v8-core.css?v=8.6.3"]')).to_have_count(1)
+        for width,height in [(320,740),(390,844),(1440,1080)]:
+            page.set_viewport_size({'width':width,'height':height})
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            expect(page.locator('[data-op="email-register"]')).to_be_visible()
         send=page.locator('[data-op="email-register"]')
         expect(send).to_be_enabled()
         send.click()
@@ -116,10 +122,16 @@ def main():
         expect(page.locator('.v2-ops-status-title')).to_have_text('运行状态')
         expect(page.locator('.ops-hero .sf-ops-history')).to_be_visible()
         import hashlib
-        for asset,sha in [("approved-hero.webp","fe5779ba8155f6ce89e7432f9073670439ad63add50501b7868485aaea6330f2"),("approved-ops-hero.webp","6e5399ad8473c0240d640f5a2c6023a7d1c671a90afe8d456181124163aee260"),("approved-thumbs.webp","36e9550b250d0b607cbaac34033560079e6274863aabb57e8cb20aa272950801")]:
-            resp=page.request.get(BASE+"/"+asset)
-            assert resp.status==200 and "image/webp" in resp.headers.get("content-type","")
-            assert hashlib.sha256(resp.body()).hexdigest()==sha
+        from pathlib import Path
+        # Verify the actual V8 assets against their checked-out bytes; retired files must not be served.
+        for asset in ('waikuai-v8-art.svg','waikuai-ribbon.svg','waikuai-icon.svg','sidedo-wordmark.svg','duoyu.svg'):
+            resp=page.request.get(BASE+'/'+asset)
+            assert resp.status==200 and 'image/svg+xml' in resp.headers.get('content-type',''),asset
+            assert hashlib.sha256(resp.body()).digest()==hashlib.sha256((Path(__file__).with_name('public')/asset).read_bytes()).digest(),asset
+        for asset in ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]:
+            assert not (Path(__file__).with_name('public')/asset).exists(),asset
+            resp=page.request.get(BASE+'/'+asset,max_redirects=0)
+            assert resp.status==404 and 'location' not in resp.headers,asset
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         capture(page,'operator-desktop.png')
         page.locator('[data-nav="materials"]').click()

@@ -16,6 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test channels/wechat/channel.test.cjs
+      - run: node --test channels/wechat/*.test.cjs channels/wechat/official-account/*.test.cjs
       - run: |
           find channels/wechat -type f \( -name '*.js' -o -name '*.cjs' \) -print0 | xargs -0 -n 1 node --check

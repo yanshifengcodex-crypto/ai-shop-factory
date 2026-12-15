@@ -8,7 +8,7 @@
 ## 公众号
 `node channels/wechat/official-account/export-draft.cjs opp-真实编号 output.json` 从当前公开版本读取原创研究，生成本地 HTML 草稿包；未调用微信接口，不发消息，不上传图片，外部平台版权、封面、账号权限需单独核验。图片仅列审查清单，不伪装公众号素材 ID。后续接入真正草稿箱前需要公众号类型、已获授权 AppID/服务端 Secret 和必要权限，凭据仅放服务端密钥存储，不提交 Git 或聊天。
 
-测试：`node --test channels/wechat/channel.test.cjs`。合成样例不计入真实内容、反馈或经营结果。
+测试：`node --test channels/wechat/*.test.cjs channels/wechat/official-account/*.test.cjs`。合成样例不计入真实内容、反馈或经营结果。
 
 官方文档入口（当前未能直接读取核实）：https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html 、https://developers.weixin.qq.com/doc/offiaccount/Draft_Box/Add_draft.html 。
 
@@ -23,7 +23,14 @@ V0.3 native UI: My page handles explicit consent, sign-in, generating/copying a 
 V0.3 verification note: initial backend test used an invalid ID while expecting the missing-resource status; corrected to test both 400 and 404. Added shared benefit writes/reads, cross-account isolation, expired code and unlink revocation. Actual provider integration remains disabled and unverified. The website binding screen can be opened using the copied address; no new credential or public registration is required for the staged tests.
 
 ## V0.4 公众号草稿箱传输（默认关闭）
-新增 `official-account/draft-transport.cjs` 与 `submit-draft.cjs`，不接入任何定时任务。只允许当前公开原创研究的精确版本；须由授权操作者核对公众号当前权限与规则、正文和所有图片版权，生成 schema_version:1 的审核清单（decision: draft-only, id, version, markdown_sha256, html_sha256, rights_confirmed:true, platform_rules_confirmed:true, approved_media_sha256: 封面及正文图片哈希数组）。无封面、媒体字节不符、内容版本变化、未经确认、超出本地保守限制均停止。图片仅当前文章同源公开路径，PNG/JPEG ≤1MB 为本地限制。通过服务端凭据换取令牌，封面永久素材、正文图片上传、草稿新增；不实现发布或群发。命令 `node channels/wechat/official-account/submit-draft.cjs approved-manifest.json private-receipts-dir --confirm-draft-only`。必须另行配置 WAIKUAI_WX_DRAFT_ENABLED=1、WAIKUAI_WX_OA_APPID、WAIKUAI_WX_OA_SECRET（私有环境），正式使用前核对最新官方文档和实际账户权限；本轮官网搜索未返回可验证文档，API 形态仅为待联调实现。使用单一持久私有回执目录，按账号/文章/版本/哈希独占锁，失败或不确定时不得删除锁重试，先到实际草稿箱与素材库核对。不得把凭据、审核清单或私人回执提交 Git；不同机器不能各用独立目录。当前仅 mock 传输测试，未上传真实素材、未创建真实草稿、未发布文章。后续需对真实草稿箱读取回执及小程序关联进行验收。
+新增 `official-account/draft-transport.cjs` 与 `submit-draft.cjs`，不接入任何定时任务。只允许当前公开原创研究的精确版本；须由授权操作者核对公众号当前权限与规则、正文和所有图片版权，按[公众号草稿离线验收与操作](official-account/README.md)导出和审核 schema_version:2 清单。无封面、媒体字节不符、内容版本变化、未经确认、超出本地保守限制均停止。图片仅当前文章同源公开路径，PNG/JPEG ≤1MB 为本地限制。通过服务端凭据换取令牌，封面永久素材、正文图片上传、草稿新增；不实现发布或群发。命令 `node channels/wechat/official-account/submit-draft.cjs approved-manifest.json private-receipts-dir --confirm-draft-only`。必须另行配置 WAIKUAI_WX_DRAFT_ENABLED=1、WAIKUAI_WX_OA_APPID、WAIKUAI_WX_OA_SECRET（私有环境），正式使用前核对最新官方文档和实际账户权限；本轮官网搜索未返回可验证文档，API 形态仅为待联调实现。使用单一持久私有回执目录，按账号、文章和版本独占锁，兼容识别旧版回执，失败或不确定时不得删除锁重试，先到实际草稿箱与素材库核对。不得把凭据、审核清单或私人回执提交 Git；不同机器不能各用独立目录。当前仅 mock 传输测试，未上传真实素材、未创建真实草稿、未发布文章。后续需对真实草稿箱读取回执及小程序关联进行验收。
 
 ### 2026-12-15 交接修复
 公众号纯本地预览使用明确的单参数回调渲染正文，图片保留待审占位，只有草稿箱传输才使用经核验的上传映射。小程序「学点啥」的双源读取中，单源空响应、格式错误或同步抛错不再盖掉另一源的可用内容；双源失效仍显示不可用。Node 回归覆盖两条路径。没有调用真实微信接口、使用账号密钥或进行真机验收。
+
+
+### 接手后的渠道回归
+
+- 微信开发者工具 2.01.2510290 成功打开游客项目。工具自带 `wcc` 和 `wcsc` 编译四个页面、共用模板及应用样式通过。自动化端口报告基础库 3.17.4 和初始「发现」页，但读取页面数据超时。本仓库使用 `touristappid`，模拟器交互、正式 AppID、微信登录授权、请求域名白名单及真机仍待验收。
+- `miniprogram.test.cjs` 运行实际页面控制器和模拟微信请求，覆盖发现进入正文、资源打开详情、我的收藏重开与取消，以及空态、弱网重试和切换栏目时忽略过期请求。用 `WAIKUAI_WECHAT_LIVE=1 node --test channels/wechat/miniprogram.test.cjs` 可额外读取五类真实公开目录及各首条正文，该用例默认跳过。
+- [公众号本地预览、只读素材校验和草稿回执](official-account/README.md)使用 V2 审核清单。本轮只导出公开文章并读取其封面，真实草稿箱仍待授权联调。

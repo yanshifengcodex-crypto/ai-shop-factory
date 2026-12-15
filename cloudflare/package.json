@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --test worker.test.mjs autonomous-publication.test.mjs wechat-auth.test.mjs ../channels/wechat/channel.test.cjs"
+    "test": "node --test worker.test.mjs autonomous-publication.test.mjs wechat-auth.test.mjs ../channels/wechat/*.test.cjs ../channels/wechat/official-account/*.test.cjs"
   },
   "devDependencies": {
     "wrangler": "4.45.0"

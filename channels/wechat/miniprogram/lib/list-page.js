@@ -9,7 +9,14 @@ function createListPage(kinds,initial){
  choose(e){return this.select(e.currentTarget.dataset.kind)},
  search(e){this.setData({query:e.detail.value});this.render()},
  render(){this.setData({visible:C.filter(this.data.rows,this.data.query)})},
- saved(){this.setData({rows:F.read(),next:null,busy:false,error:'',partial:false});this.render()},
+ saved(){
+  try{
+   this.setData({rows:F.read(),next:null,busy:false,error:'',partial:false});
+   this.render()
+  }catch{
+   this.setData({error:this.data.rows.length?'本机收藏暂时无法读取，已保留当前列表。':'本机收藏暂时无法读取，请重试。'})
+  }
+ },
  reload(){
   if(this.data.kind==='saved'){this.saved();return Promise.resolve()}
   this._failedRefresh=false;

@@ -170,3 +170,51 @@ test('现网五类公开目录可打开真实首条正文', {skip: process.env.W
     assert.ok(detail.blocks.length, kind);
   }));
 });
+
+test('本机收藏读写异常时，内容可读、原收藏保留且可重试', async () => {
+  const other = {...research, id: 'opp-other-test', title: '已有的其他收藏'};
+  runtime(path => {
+    if (path.startsWith('/api/experience/public?id=')) return {experience: research};
+    if (path === '/api/wechat/status') return {enabled: false};
+    throw Error(path);
+  });
+  const favorites = require('./miniprogram/lib/favorites');
+  favorites.toggle({...other, key: 'research:' + other.id, kind: 'research'});
+  const profile = page('profile');
+  profile.onLoad();
+  profile.onShow();
+  assert.equal(profile.data.visible[0].id, other.id);
+
+  const readStorage = wx.getStorageSync, writeStorage = wx.setStorageSync;
+  wx.getStorageSync = () => { throw Error('storage temporarily unavailable') };
+  const article = page('article');
+  await article.onLoad({kind: 'research', id: articleId});
+  assert.equal(article.data.article.title, research.title);
+  assert.equal(article.data.error, '');
+  assert.match(article.data.favoriteError, /无法读取/);
+
+  let writes = 0;
+  wx.setStorageSync = (...args) => { writes++; writeStorage(...args) };
+  assert.throws(() => favorites.toggle({...research, key: 'research:' + articleId, kind: 'research'}));
+  article.save();
+  assert.equal(writes, 0);
+  profile.onShow();
+  assert.match(profile.data.error, /已保留/);
+  assert.equal(profile.data.visible[0].id, other.id);
+
+  wx.getStorageSync = readStorage;
+  article.readSaved();
+  assert.equal(article.data.favoriteError, '');
+  wx.setStorageSync = () => { throw Error('storage full') };
+  article.save();
+  assert.equal(article.data.saved, false);
+  assert.match(article.data.favoriteError, /未能更新/);
+
+  wx.setStorageSync = writeStorage;
+  article.readSaved();
+  article.save();
+  assert.equal(article.data.saved, true);
+  await profile.reload();
+  assert.equal(profile.data.error, '');
+  assert.deepEqual(profile.data.visible.map(row => row.id), [articleId, other.id]);
+});

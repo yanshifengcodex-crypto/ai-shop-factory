@@ -1,1 +1,28 @@
-const {valid}=require('./content');const KEY='waikuai.local.favorites.v1';function read(){try{const a=wx.getStorageSync(KEY);return Array.isArray(a)?a.filter(x=>x&&valid(x.kind,x.id)&&typeof x.title==='string').slice(0,200):[]}catch{return []}}function has(kind,id){return read().some(x=>x.kind===kind&&x.id===id)}function toggle(row){const a=read(),i=a.findIndex(x=>x.kind===row.kind&&x.id===row.id);if(i>=0)a.splice(i,1);else a.unshift({key:row.key,kind:row.kind,id:row.id,title:row.title,summary:row.summary,label:row.label,tags:row.tags});wx.setStorageSync(KEY,a.slice(0,200));return i<0}module.exports={read,has,toggle};
+const {valid}=require('./content');
+const KEY='waikuai.local.favorites.v1';
+const LIMIT=200;
+
+function read(){
+ const stored=wx.getStorageSync(KEY);
+ if(stored===''||stored==null)return [];
+ if(!Array.isArray(stored))throw Error('本机收藏格式异常');
+ return stored.filter(row=>row&&valid(row.kind,row.id)&&typeof row.title==='string').slice(0,LIMIT)
+}
+
+function has(kind,id){
+ return read().some(row=>row.kind===kind&&row.id===id)
+}
+
+function toggle(row){
+ const rows=read();
+ const index=rows.findIndex(saved=>saved.kind===row.kind&&saved.id===row.id);
+ if(index>=0)rows.splice(index,1);
+ else{
+  const {key,kind,id,title,summary,label,tags}=row;
+  rows.unshift({key,kind,id,title,summary,label,tags})
+ }
+ wx.setStorageSync(KEY,rows.slice(0,LIMIT));
+ return index<0
+}
+
+module.exports={read,has,toggle};

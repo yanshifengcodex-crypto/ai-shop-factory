@@ -6,3 +6,4 @@
 <view wx:if="{{error}}" class="notice">{{error}}</view>
 <view wx:if="{{!busy&&!error&&!visible.length}}" class="state">{{query?'已加载内容中没有匹配项':kind==='saved'?'还没有收藏，阅读文章后即可收藏。':partial?'可用教程源暂无内容':'暂无公开内容'}}</view>
 <button wx:if="{{!busy&&(next!==null||error)&&kind!=='saved'}}" class="primary more" bindtap="load">{{error?'重试':'加载更多'}}</button>
+<button wx:if="{{error&&kind==='saved'}}" class="primary more" bindtap="reload">重试读取收藏</button>

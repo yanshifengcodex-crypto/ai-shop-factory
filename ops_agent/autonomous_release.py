@@ -137,8 +137,9 @@ def run(root,token,request=http):
         return {"state":"blocked-deployment-or-policy","records":[]}
     if is_oidc and health.get("publication_transport_revision",0)<REQUIRED_TRANSPORT_REVISION:
         return {"state":"blocked-deployment-version","required":REQUIRED_TRANSPORT_REVISION,"observed":health.get("publication_transport_revision"),"records":[]}
-    # Existing successful public readback is harmless. Skip already published
-    # exact versions before consuming the three-item budget.
+    # Archived drafts can be checked before sending. D1-direct packets have no
+    # body in GitHub, so reserve a slot until the publisher and anonymous
+    # readback both confirm the exact release already exists.
     attempts=0
     for path in paths:
         try:
@@ -168,7 +169,10 @@ def run(root,token,request=http):
             if receipt.get("state") not in ("approved","already-approved") or receipt.get("mode")!="ai-policy-review" or any(receipt.get(k)!=p[k] for k in ("id","version","digest")):
                 raise ValueError("receipt")
             ok=verify_direct_public(p,receipt,request) if direct else verify_public(d,request)
-            state=("existing-public-verified" if direct and receipt.get("state")=="already-approved" else "public-readback-verified") if ok else "approved-readback-unverified"
+            existing=direct and receipt.get("state")=="already-approved" and ok
+            if existing:
+                attempts-=1
+            state=("existing-public-verified" if existing else "public-readback-verified") if ok else "approved-readback-unverified"
             rows.append({"id":id,"version":version,"state":state,"published":ok,"score":receipt.get("score")})
         except Exception as exc:
             row={"file":path.name,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__}

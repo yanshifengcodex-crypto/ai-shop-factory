@@ -113,3 +113,50 @@ class AutonomousReleaseTests(unittest.TestCase):
         result=run(self.root,"x"*40,self.request)
         self.assertEqual(result["records"][0]["state"],"blocked-direct-publication")
         self.assertFalse(any(path=="/api/review/experience/auto" for path,token in self.calls))
+
+    def test_direct_existing_public_preserves_three_slots_for_new_reviews(self):
+        self._check_direct_budget(mismatch=False)
+
+    def test_direct_existing_with_mismatched_readback_does_not_return_slot(self):
+        self._check_direct_budget(mismatch=True)
+
+    def _check_direct_budget(self, mismatch):
+        (self.root/"autonomous-reviews/learn-example-v1.json").unlink()
+        packets={}
+        public={}
+        posts=[]
+        previous=[f"opp-z-existing-{i}" for i in range(3)]
+        pending=[f"opp-a-pending-{i}" for i in range(4)]
+        for id in previous+pending:
+            packet={**self.p,"id":id,"transport":"d1-direct","kind":"opportunity"}
+            packets[id]=packet
+            (self.root/"autonomous-reviews"/f"{id}-v1.json").write_text(json.dumps(packet))
+            if id in previous:
+                public[id]={**self.d,"title":id}
+        def request(path,token=None,body=None):
+            if path=="/health":
+                return {"autonomous_publication_enabled":True,"direct_publication_revision":1}
+            if path.startswith("/api/experience/public?id="):
+                self.assertIsNone(token)
+                return {"experience":public.get(path.split("=")[-1])}
+            self.assertEqual(path,"/api/review/experience/auto")
+            self.assertEqual(token,"x"*40)
+            packet=json.loads(body)
+            id=packet["id"]
+            self.assertEqual(packet,packets[id])
+            posts.append(id)
+            is_existing=id in previous
+            if not is_existing:
+                public[id]={**self.d,"title":id}
+            markdown="different body" if mismatch and id==previous[-1] else self.d["markdown"]
+            projection=json.dumps([id,1,markdown,[]],separators=(",",":")).encode()
+            return {"state":"already-approved" if is_existing else "approved",
+                    "mode":"ai-policy-review","id":id,"version":1,"digest":packet["digest"],
+                    "public_image_sha256":[],"public_readback_sha256":hashlib.sha256(projection).hexdigest()}
+        rows={r["id"]:r["state"] for r in run(self.root,"x"*40,request)["records"]}
+        self.assertEqual([rows[id] for id in previous],["existing-public-verified"]*2+[
+            "approved-readback-unverified" if mismatch else "existing-public-verified"])
+        slots=2 if mismatch else 3
+        self.assertEqual(posts,previous[::-1]+pending[::-1][:slots])
+        self.assertEqual([rows[id] for id in pending[::-1]],
+                         ["public-readback-verified"]*slots+["deferred-budget"]*(4-slots))

@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-15",
+  "environment": "isolated JavaScript execution",
+  "fixture": "synthetic",
+  "passed": 12,
+  "total": 12,
+  "repeat_equal": true,
+  "output": [
+    {
+      "id": "Q01",
+      "state": "review_draft",
+      "stage": 3
+    },
+    {
+      "id": "Q02",
+      "state": "review_draft",
+      "stage": 14
+    },
+    {
+      "id": "Q03",
+      "state": "closed",
+      "stage": null
+    },
+    {
+      "id": "Q04",
+      "state": "paused",
+      "stage": null
+    },
+    {
+      "id": "Q05",
+      "state": "not_due",
+      "stage": null
+    },
+    {
+      "id": "Q06",
+      "state": "check_data",
+      "stage": null
+    },
+    {
+      "id": "Q07",
+      "state": "check_id",
+      "stage": null
+    },
+    {
+      "id": "Q07",
+      "state": "check_id",
+      "stage": null
+    },
+    {
+      "id": "Q08",
+      "state": "manual_only",
+      "stage": null
+    },
+    {
+      "id": "Q09",
+      "state": "check_data",
+      "stage": null
+    },
+    {
+      "id": "Q10",
+      "state": "not_due",
+      "stage": null
+    },
+    {
+      "id": "Q11",
+      "state": "not_due",
+      "stage": null
+    }
+  ],
+  "limitations": [
+    "No real contacts",
+    "No n8n execution",
+    "No browser or production validation",
+    "No external sends or market verification"
+  ]
+}

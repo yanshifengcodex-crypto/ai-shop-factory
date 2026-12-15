@@ -11,7 +11,7 @@
   for(const item of views)item.hidden=item.dataset.view!==view;
   for(const a of nav){if(a.dataset.nav===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   document.body.dataset.opsView=view;const title=views.find(x=>x.dataset.view===view)?.querySelector('h1')?.textContent;if(title)document.title=title+' · 外快 · 经营工作台';
-  if(target&&target!==target.closest('[data-view]'))requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+  if(target&&target!==target.closest('[data-view]'))requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
   else window.scrollTo(0,0);
  }
  window.addEventListener('hashchange',navigate);

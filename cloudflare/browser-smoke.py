@@ -107,6 +107,8 @@ def main():
         expect(page.locator('#opsNet')).not_to_have_text('—')
         expect(page.locator('.ops-run-evidence')).to_be_visible()
         expect(page.locator('.ops-loop')).to_have_count(2)
+        expect(page.locator('link[href^="/design-v1.css"],link[href^="/store.css"]')).to_have_count(0)
+        expect(page.locator('link[href="/operations.css?v=8.6.2"]')).to_have_count(1)
         assert page.locator('.ops-shell .ops-sidebar').evaluate("n=>getComputedStyle(n).backgroundColor")=='rgb(250, 250, 252)'
         assert page.locator('.ops-sidebar .sf-nav-icon').first.evaluate("n=>getComputedStyle(n).color")=='rgb(105, 69, 165)'
         expect(page.locator('.sf-step-icon svg')).to_have_count(12)
@@ -164,6 +166,8 @@ def main():
         page.set_viewport_size({'width':390,'height':844})
         expect(page.locator('#overview')).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        for label in ('AI 图文审核 ↗','福利管理 ↗','邮箱验收 ↗','用户商城 ↗'):
+            expect(page.get_by_role('link',name=label,exact=True)).to_be_visible()
         capture(page,'operator-mobile.png')
         page.locator('[data-nav="materials"]').click()
         expect(page.locator('#view-materials')).to_be_visible()
@@ -1039,6 +1043,26 @@ def main():
         expect(vote).to_have_attribute('aria-pressed','true')
         research.close()
         print('PASS V8 research reader and feedback failure/retry/receipt with isolated mocked network')
+        # Article retry preserves the public-only boundary, with isolated GET responses.
+        retry_reader=browser.new_page(viewport={'width':320,'height':740},reduced_motion='reduce')
+        read_calls=[]
+        def article_retry(route):
+            read_calls.append(route.request.url)
+            if len(read_calls)==1:
+                route.fulfill(status=503,content_type='application/json',body='{}')
+            else:
+                route.fulfill(status=200,content_type='application/json',body=json.dumps({'experience':item}))
+        retry_reader.route('**/api/experience/public?id=opp-ci-visual-reader',article_retry)
+        retry_reader.goto(BASE+'/research?id=opp-ci-visual-reader')
+        expect(retry_reader.locator('#researchRetry')).to_be_visible()
+        expect(retry_reader.locator('#researchReader')).to_be_hidden()
+        retry_reader.locator('#researchRetry').click()
+        expect(retry_reader.locator('#researchReader h1')).to_have_text(item['title'])
+        expect(retry_reader.locator('#researchRetry')).to_be_hidden()
+        expect(retry_reader.locator('.wk-research-feedback')).to_have_count(1)
+        assert retry_reader.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert len(read_calls)==2
+        retry_reader.close()
         # Catalog failure/recovery, loaded-only filtering, duplicate IDs and pagination.
         directory=browser.new_page(viewport={'width':320,'height':740})
         calls=[]

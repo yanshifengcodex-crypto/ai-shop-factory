@@ -76,6 +76,23 @@
  more.addEventListener('click',load);
  if(id){$('researchIntro').hidden=true;$('researchBack').hidden=false;reader.hidden=false;
  if(!/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(id)){status.textContent='文章不存在。';return}
- get('/api/experience/public?id='+encodeURIComponent(id)).then(r=>{const p=r.experience;if(!p){status.textContent='文章尚未公开或已撤回。';return}document.title=p.title+' · 外快';status.textContent='';const meta=el('div');meta.className='wk-reading-meta';meta.append(el('span','外快原创研究'));if(Number.isSafeInteger(p.editorial_version)&&p.editorial_version>0)meta.append(el('span','内容版本 v'+p.editorial_version));reader.append(meta,el('h1',p.title),el('p',p.summary||''));const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha))reader.append(img);const body=window.WaikuaiExperience.markdown(p.markdown,{images:p.images||[]});const toc=body.querySelector('.handbook-toc');if(toc){const details=el('details');details.className='wk-reader-toc';details.open=matchMedia('(min-width:900px)').matches;details.append(el('summary','文章目录'));toc.before(details);details.append(toc)}reader.append(body);feedback(p);readingProgress(body)}).catch(()=>status.textContent='文章暂不可用，请稍后刷新。');
+ const retry=$('researchRetry');
+ async function read(){
+  retry.hidden=true;retry.disabled=true;reader.hidden=true;status.textContent='正在读取文章…';
+  try{
+   const r=await get('/api/experience/public?id='+encodeURIComponent(id)),p=r.experience;
+   if(!p){status.textContent='文章尚未公开或已撤回。';return}
+   if(typeof p.title!=='string'||typeof p.markdown!=='string')throw Error('正文格式异常');
+   const body=window.WaikuaiExperience.markdown(p.markdown,{images:p.images||[]});
+   const meta=el('div');meta.className='wk-reading-meta';meta.append(el('span','外快原创研究'));
+   if(Number.isSafeInteger(p.editorial_version)&&p.editorial_version>0)meta.append(el('span','内容版本 v'+p.editorial_version));
+   const toc=body.querySelector('.handbook-toc');if(toc){const details=el('details');details.className='wk-reader-toc';details.open=matchMedia('(min-width:900px)').matches;details.append(el('summary','文章目录'));toc.before(details);details.append(toc)}
+   reader.replaceChildren(meta,el('h1',p.title),el('p',p.summary||''));
+   const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha)){img.addEventListener('error',()=>img.remove(),{once:true});reader.append(img)}
+   reader.append(body);feedback(p);reader.hidden=false;document.title=p.title+' · 外快';status.textContent='';readingProgress(body);
+  }catch{reader.replaceChildren();reader.hidden=true;status.textContent='文章暂不可用，可以重新读取。';retry.hidden=false}
+  finally{retry.disabled=false}
+ }
+ retry.addEventListener('click',read);void read();
  }else{controls.hidden=false;load()}
 })();

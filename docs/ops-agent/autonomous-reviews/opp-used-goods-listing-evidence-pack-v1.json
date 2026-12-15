@@ -1,0 +1,113 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-used-goods-listing-evidence-pack",
+  "version": 1,
+  "digest": "5661dd1a84824aff56e1d430445347779f3286f28e61242ea67ebb88a1f72498",
+  "request_sha256": "1063819958457a36ef5dd348ef092dfe91f3854f339c04d2bbf1f34a149e684d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/158e3bb04254b91d53ae26e02971bc4331d84d97",
+      "finding": "固定提交为模型空输出增加区别于格式错误的提示，未提供任何商品事实补全。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://www.ebay.com/help/policies/selling-policies/seller-performance-policy?id=4372",
+      "finding": "eBay 一手规则要求所选成色一致，适用其平台，不外推国内平台。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://www.ebayinc.com/stories/news/ebay-makes-selling-easier-with-a-new-camera-first-experience/",
+      "finding": "eBay 官方介绍从照片生成待审草稿的内置替代，也明确其有地区范围。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured",
+      "finding": "n8n 说明输出字段可用 JSON Schema 约束；格式约束不能证明内容事实。",
+      "checked_day": "2026-12-16"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有批量寄卖上架需求的独立商家及新手服务者",
+    "problem": "批量出二手货时，成色、配件和功能证据不能随文案生成补齐。",
+    "excerpt": "本例的付费需求尚未验证",
+    "counterevidence": "平台自身就能从照片生成待审草稿",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/158e3bb04254b91d53ae26e02971bc4331d84d97",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.ebay.com/help/policies/selling-policies/seller-performance-policy?id=4372",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://www.ebayinc.com/stories/news/ebay-makes-selling-easier-with-a-new-camera-first-experience/",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured",
+        "type": "tool-capability"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "照片索引、商品草稿、待核清单",
+      "finding": "提供可直接向二手门店试做的完整交付、三例和可核对验收要求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有一两件，或者店家已有将照片和验货记录匹配好的流程",
+      "finding": "分析平台内生能力和人工替代，识别有批量瓶颈的商家；未有国内购买验证。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "测试逻辑只比较受控字段，不判断自然语言真假",
+      "finding": "代码差异和公开规则可追溯，八条断言已跑，限定合成测试及平台边界。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "空结果必须停下来，格式通过也不等于事实通过",
+      "finding": "原创商品证据卡和异常处理，把失效边界变成独立可复制的服务内容。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "P1 全景、P2 右前角；店主确认隔板",
+      "finding": "以可复制对照表和编号表示合成场景，避免伪造实拍商品照片。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "分别计入整理、起草、核对、返工",
+      "finding": "涵盖获客、报价试算、验货边界及退出条件，不承诺收益。"
+    }
+  },
+  "note": "反方复核排除了通用文案卖点、合成照片冒充实拍、条件不实和市场价混淆；仅卖可追溯整理与人工复核，合成样本覆盖八个断言。",
+  "improvement": "在授权和脱敏后对同批货做真实工时对照，测试多类商品边界，不用合成数据承诺收益。",
+  "visual_mode": "text-sufficient",
+  "visual_reason": "三件商品的证据和处理状态都在一个紧凑可复制表；没有实拍产品，不用模拟图误导。"
+}

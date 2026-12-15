@@ -1,0 +1,104 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-favicon-delivery-preflight",
+  "version": 1,
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/thinkgin/money-hub/commit/01eec265dcebd107bbe16bf51fa01d8dbdc2f823",
+      "finding": "读取固定提交差异，新增一个 SVG 并给五个同层 HTML 增加图标声明，不把代码当生产部署证据。",
+      "checked_day": "2026-12-15"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel",
+      "finding": "MDN 说明多种图标声明下浏览器参考类型与尺寸；iOS 主屏幕图标另有机制。",
+      "checked_day": "2026-12-15"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/favicon-in-search",
+      "finding": "Google 搜索规范将首页声明、可抓取、正方形与稳定 URL 分开规定，满足规则也不保证自然展示。",
+      "checked_day": "2026-12-15"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "给小客户交付静态网站的独立创作者",
+    "problem": "只在首页验收图标会遗漏详情页前缀与资源响应错误。",
+    "excerpt": "这个交付项的付费需求尚未验证。",
+    "counterevidence": "手动验一张记录表就够了",
+    "signals": [
+      {
+        "url": "https://github.com/thinkgin/money-hub/commit/01eec265dcebd107bbe16bf51fa01d8dbdc2f823",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developers.google.com/search/docs/appearance/favicon-in-search",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "从首页和任一较深的详情页，各取自己实际部署的页面地址",
+      "finding": "读者拿到首页和深层页面的验收路径、实际 GET 检查命令及可复用交付记录。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "标签页已经看见新图标，不等于公开搜索结果已经更新",
+      "finding": "对比标签页、搜索和主屏幕入口；未比较各浏览器版本实际行为。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本次在本机对八项断言做了离线复验",
+      "finding": "固定提交与两份文档均有可追溯依据，八项合成断言结果可复算，不伪称实测网站。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "HTTP 200 但返回的是 HTML 也算失败",
+      "finding": "用子路径案例与静态回退失败模式重构验收，而非改写上游发布说明。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "三个入口判定，别把浏览器和搜索混为一谈",
+      "finding": "表格将三种入口、预期和补救对应起来，本教程用紧邻示例和路径对照比装饰图清楚。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "手动验一张记录表就够了",
+      "finding": "给出项目子路径、静态回退、搜索限制与手工停止规则，未覆盖屏幕图标实机测试。"
+    }
+  },
+  "note": "反方复核区分 HTTP 200 和文件有效、区分搜索与标签页，八项基于合成数据的判断实际运行，不承诺排名和收入。",
+  "improvement": "增加真实设备的标签页实测及获得授权的客户站验证；保留本文测试边界，不补造搜索结果。",
+  "visual_mode": "text-sufficient",
+  "visual_reason": "路径和实际状态适合并排验收表与命令短例；不使用可能误导为实况的浏览器截图。",
+  "digest": "c74b8a27c4925cbeb8858dac24d3b7aead3e579236983d7ea95ac7ce6518aad4",
+  "request_sha256": "9a98f938b947b979966eb09e94fe46e7489301d880539264fcdc9a3ac199f7a3"
+}

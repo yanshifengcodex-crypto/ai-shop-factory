@@ -90,3 +90,26 @@ class AutonomousReleaseTests(unittest.TestCase):
             post_with_retry(request,"x"*40,b"exact",lambda _:self.fail("retried disallowed redirect"))
         self.assertEqual(len(calls),1)
         self.assertEqual(c.exception.diagnostic,"jwks-redirect-target-disallowed")
+
+    def test_direct_d1_review_needs_no_archived_body_and_verifies_exact_public_fingerprint(self):
+        (self.root/"experience-drafts/learn-example-v1.json").unlink()
+        self.p.update(transport="d1-direct",kind="learn")
+        (self.root/"autonomous-reviews/learn-example-v1.json").write_text(json.dumps(self.p))
+        value=json.dumps([self.d["title"],1,self.d["markdown"],[]],ensure_ascii=False,separators=(",",":")).encode()
+        def request(path,token=None,body=None):
+            if path=="/health":return {"autonomous_publication_enabled":True,"direct_publication_revision":1}
+            data=self.request(path,token,body)
+            if path=="/api/review/experience/auto":data.update(public_readback_sha256=hashlib.sha256(value).hexdigest(),public_image_sha256=[])
+            return data
+        result=run(self.root,"x"*40,request)
+        self.assertEqual(result["records"][0]["state"],"public-readback-verified")
+        self.d["markdown"]="unexpected public edit"
+        result=run(self.root,"x"*40,request)
+        self.assertEqual(result["records"][0]["state"],"approved-readback-unverified")
+
+    def test_direct_d1_review_blocked_on_legacy_server(self):
+        self.p.update(transport="d1-direct",kind="learn")
+        (self.root/"autonomous-reviews/learn-example-v1.json").write_text(json.dumps(self.p))
+        result=run(self.root,"x"*40,self.request)
+        self.assertEqual(result["records"][0]["state"],"blocked-direct-publication")
+        self.assertFalse(any(path=="/api/review/experience/auto" for path,token in self.calls))

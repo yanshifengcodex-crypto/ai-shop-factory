@@ -92,11 +92,41 @@ def verify_public(draft, request):
         return False
     return all(hashlib.sha256(request("/api/experience/image/"+id+"/"+str(draft["editorial_version"])+"/"+sha)).hexdigest()==sha for sha in expected)
 
+def direct_packet(path):
+    try:
+        return read_json(path,32768)[1].get("transport")=="d1-direct"
+    except Exception:
+        return False
+
+def verify_direct_public(packet,receipt,request):
+    # Exact D1 row was authenticated and matched by the existing publisher.
+    # Independently compare anonymous title, version, Markdown, image inventory and image bytes.
+    id=packet["id"]
+    kind=packet["kind"]
+    path=("/api/handbook?id=" if kind=="handbook" else "/api/experience/public?id=")+quote(id,safe="")
+    data=request(path)
+    article=data.get("experience")
+    if article is None:
+        article=next((x.get("experience") for x in data.get("items",[]) if x.get("name")==id or x.get("id")==id),None)
+    if not article or article.get("editorial_version")!=packet["version"]:
+        return False
+    if not isinstance(article.get("title"),str) or not isinstance(article.get("markdown"),str):
+        return False
+    images=sorted(i["asset_sha"] for i in article.get("images",[]))
+    expected=receipt.get("public_image_sha256")
+    fingerprint=receipt.get("public_readback_sha256")
+    if not isinstance(expected,list) or expected!=images or not all(isinstance(x,str) and SHA.fullmatch(x) for x in images) or not isinstance(fingerprint,str) or not SHA.fullmatch(fingerprint):
+        return False
+    value=json.dumps([article["title"],article["editorial_version"],article["markdown"],images],ensure_ascii=False,separators=(",",":")).encode()
+    if hashlib.sha256(value).hexdigest()!=fingerprint:
+        return False
+    return all(hashlib.sha256(request("/api/experience/image/"+id+"/"+str(packet["version"])+"/"+sha)).hexdigest()==sha for sha in images)
+
 def run(root,token,request=http):
     folder=root/"autonomous-reviews"
     rows=[]
     # At most three explicit latest review artifacts per release, not blanket approval.
-    paths=sorted(folder.glob("*-v*.json"),key=lambda p:p.name,reverse=True)
+    paths=sorted(folder.glob("*-v*.json"),key=lambda p:(direct_packet(p),p.name),reverse=True)
     if not paths:
         return {"state":"no-review","records":[]}
     is_oidc=bool(re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",token)) and 32<=len(token)<=8185
@@ -117,13 +147,19 @@ def run(root,token,request=http):
             name=artifact_name(id,version)
             if name!=path.name or p.get("mode")!="ai-policy-review" or p.get("decision")!="publish" or not SHA.fullmatch(p.get("digest","")):
                 raise ValueError("review identity")
-            draft_raw,d=read_json(root/"experience-drafts"/name,65536)
-            if hashlib.sha256(draft_raw).hexdigest()!=p["request_sha256"] or d.get("source_id")!=id or d.get("editorial_version")!=version:
-                raise ValueError("exact archive mismatch")
-            # Do not count existing public articles as new autonomous releases.
-            if verify_public(d,request):
-                rows.append({"id":id,"version":version,"state":"existing-public-verified","published":True})
-                continue
+            direct=p.get("transport")=="d1-direct"
+            if direct:
+                if health.get("direct_publication_revision")!=1 or p.get("kind") not in ("handbook","learn","material","opportunity") or not SHA.fullmatch(p.get("request_sha256","")):
+                    rows.append({"id":id,"version":version,"state":"blocked-direct-publication","published":False})
+                    continue
+            else:
+                draft_raw,d=read_json(root/"experience-drafts"/name,65536)
+                if hashlib.sha256(draft_raw).hexdigest()!=p["request_sha256"] or d.get("source_id")!=id or d.get("editorial_version")!=version:
+                    raise ValueError("exact archive mismatch")
+                # Do not count existing public articles as new autonomous releases.
+                if verify_public(d,request):
+                    rows.append({"id":id,"version":version,"state":"existing-public-verified","published":True})
+                    continue
             if attempts>=3:
                 rows.append({"id":id,"version":version,"state":"deferred-budget","published":False})
                 continue
@@ -131,8 +167,9 @@ def run(root,token,request=http):
             receipt=post_with_retry(request,token,raw)
             if receipt.get("state") not in ("approved","already-approved") or receipt.get("mode")!="ai-policy-review" or any(receipt.get(k)!=p[k] for k in ("id","version","digest")):
                 raise ValueError("receipt")
-            ok=verify_public(d,request)
-            rows.append({"id":id,"version":version,"state":"public-readback-verified" if ok else "approved-readback-unverified","published":ok,"score":receipt.get("score")})
+            ok=verify_direct_public(p,receipt,request) if direct else verify_public(d,request)
+            state=("existing-public-verified" if direct and receipt.get("state")=="already-approved" else "public-readback-verified") if ok else "approved-readback-unverified"
+            rows.append({"id":id,"version":version,"state":state,"published":ok,"score":receipt.get("score")})
         except Exception as exc:
             row={"file":path.name,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__}
             if isinstance(exc,ReleaseHTTPError) and exc.diagnostic:row["diagnostic"]=exc.diagnostic
@@ -148,6 +185,11 @@ def main():
     try:
         token=os.environ.get("SHOP_INDEPENDENT_REVIEW_TOKEN","")
         # Wait only for a concurrently deployed version. No fallback to research.
+        direct=any(direct_packet(path) for path in (a.root/"autonomous-reviews").glob("*-v*.json"))
+        if direct:
+            for i in range(12):
+                if http("/health").get("direct_publication_revision")==1:break
+                if i<11:time.sleep(5)
         if not token and any((a.root/"autonomous-reviews").glob("*-v*.json")):
             for i in range(12):
                 health=http("/health")

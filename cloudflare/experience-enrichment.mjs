@@ -112,6 +112,9 @@ export async function autoPublishExperience(db,p,json,now=Date.now()){
  const article=JSON.parse(row.payload),verdict=evaluateAutonomousReview(p,article,now);
  if(!verdict.eligible)return json({state:'held',reason:verdict.reason,published:false},409);
  const packetSHA=await hash('SHA-256',JSON.stringify(p)),t=Math.floor(now/1000);
+ // Bind public readback to the exact receipt-verified D1 draft, without exporting the private body.
+ const publicImages=article.images.map(i=>i.asset_sha).sort();
+ const readback={public_readback_sha256:await hash('SHA-256',JSON.stringify([article.title,article.editorial_version,article.markdown,publicImages])),public_image_sha256:publicImages};
  if(!await ensureExperienceImages(db,markdownImages(article)))return json({error:'missing-image-assets'},409);
  const guard=guardFor(p.id);
  // One atomic D1 batch; existing rejection, revocation and newer version block
@@ -120,7 +123,7 @@ export async function autoPublishExperience(db,p,json,now=Date.now()){
  if(prior){
   const current=await q(db,'SELECT 1 AS ok WHERE '+guard,p.id,row.source_version).first();
   const newer=await q(db,'SELECT 1 AS ok FROM sf_experience_drafts WHERE id=? AND version>? LIMIT 1',p.id,p.version).first();
-  return prior.packet_sha===packetSHA&&prior.decision==='approve'&&prior.revoked==null&&current?.ok&&!newer?json({state:'already-approved',id:p.id,version:p.version,digest:p.digest,score:verdict.score,mode:'ai-policy-review',public_readback_required:true}):json({error:'review-conflict'},409);
+  return prior.packet_sha===packetSHA&&prior.decision==='approve'&&prior.revoked==null&&current?.ok&&!newer?json({state:'already-approved',id:p.id,version:p.version,digest:p.digest,score:verdict.score,mode:'ai-policy-review',public_readback_required:true,...readback}):json({error:'review-conflict'},409);
  }
  const conditions=guard+" AND NOT EXISTS(SELECT 1 FROM sf_experience_drafts WHERE id=? AND version>?) AND NOT EXISTS(SELECT 1 FROM sf_experience_reviews WHERE id=? AND version=?) AND NOT EXISTS(SELECT 1 FROM sf_experience_revocations WHERE id=? AND version=?)";
  const args=[p.id,row.source_version,p.id,p.version,p.id,p.version,p.id,p.version];
@@ -128,7 +131,7 @@ export async function autoPublishExperience(db,p,json,now=Date.now()){
  const b=q(db,"INSERT INTO sf_experience_reviews SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM sf_experience_auto_reviews WHERE id=? AND version=? AND digest=? AND packet_sha=?) ON CONFLICT DO NOTHING",p.id,p.version,p.digest,'approve','AI policy review v1: '+p.note,t,p.id,p.version,p.digest,packetSHA);
  const results=await db.batch([a,b]);
  if(results[0]?.meta?.changes!==1||results[1]?.meta?.changes!==1)return json({error:'review-conflict'},409);
- return json({state:'approved',id:p.id,version:p.version,digest:p.digest,score:verdict.score,mode:'ai-policy-review',public_readback_required:true});
+ return json({state:'approved',id:p.id,version:p.version,digest:p.digest,score:verdict.score,mode:'ai-policy-review',public_readback_required:true,...readback});
 }
 
 // Only most recent approved version for exact current source; revocation never

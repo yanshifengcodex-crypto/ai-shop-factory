@@ -192,8 +192,3 @@ export async function materialInboxStatus(db,env,json){
  const attempts=(await db.prepare('SELECT day,trigger,scheduled,started,finished,state,transport FROM sf_skill_material_attempts ORDER BY started DESC,day DESC LIMIT 28').all()).results;
  return json({enabled:env.SHOP_SKILL_MATERIAL_INBOX==='1',schema_version:2,diagnostics_revision:2,attempt_revision:1,bundled_recovery:env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1',bundled_days:env.SHOP_MATERIAL_BUNDLED_RECOVERY==='1'?Object.keys(BUNDLED_MATERIALS).filter(day=>materialRecoveryDays().includes(day)):[],attempts,independent_schedule_utc:MATERIAL_INBOX_CRON,recovery_days:materialRecoveryDays(),runs,note:'sources=来源登记；materials=草稿读回；awaiting_files=已登记文件元数据（不代表实际存储）；正式上新需独立审核。source-unavailable=请求失败；source-http-*=HTTP失败；source-read-error=响应读取失败；db-*=入库阶段失败。'});
 }
-export async function materialEvidence(db,gid){
- await init(db);
- const row=await q(db,'SELECT day,source_urls FROM sf_skill_material_evidence WHERE gid=?',gid).first();
- return row?{day:row.day,sources:JSON.parse(row.source_urls)}:null;
-}

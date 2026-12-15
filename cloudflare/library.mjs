@@ -24,10 +24,6 @@ async function verifiedPdf(storage,row){
  if(data.length!==row.bytes||new TextDecoder().decode(data.slice(0,5))!=='%PDF-'||!new TextDecoder().decode(data.slice(-2048)).includes('%%EOF')||hex(await crypto.subtle.digest('SHA-256',data))!==row.sha256)return null;
  return data;
 }
-export async function pdfInfo(db,gid,version){
- const row=await q(db,"SELECT l.title,l.authors,l.source,l.license,l.license_url,l.pages,l.bytes,p.attribution FROM sf_goods_pdf p JOIN sf_library l ON l.sha256=p.sha256 WHERE p.gid=? AND p.version=? AND l.state='delivery-review-passed' AND l.stored IS NOT NULL",gid,version).first();
- return row||null;
-}
 export async function deliverPdf(db,env,gid,version,uid,json){
  const find=()=>q(db,"SELECT l.* FROM sf_goods_pdf p JOIN sf_library l ON l.sha256=p.sha256 JOIN sf_goods g ON g.id=p.gid JOIN sf_goods_claims c ON c.gid=g.id AND c.uid=? WHERE p.gid=? AND p.version=? AND l.state='delivery-review-passed' AND l.stored IS NOT NULL AND (g.state='published' OR g.state='withdrawn') AND (g.version=p.version OR EXISTS(SELECT 1 FROM sf_goods_archive a WHERE a.gid=g.id AND a.version=p.version))",uid,gid,version).first();
  const row=await find();

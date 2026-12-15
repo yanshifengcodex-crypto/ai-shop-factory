@@ -24,3 +24,6 @@ V0.3 verification note: initial backend test used an invalid ID while expecting 
 
 ## V0.4 公众号草稿箱传输（默认关闭）
 新增 `official-account/draft-transport.cjs` 与 `submit-draft.cjs`，不接入任何定时任务。只允许当前公开原创研究的精确版本；须由授权操作者核对公众号当前权限与规则、正文和所有图片版权，生成 schema_version:1 的审核清单（decision: draft-only, id, version, markdown_sha256, html_sha256, rights_confirmed:true, platform_rules_confirmed:true, approved_media_sha256: 封面及正文图片哈希数组）。无封面、媒体字节不符、内容版本变化、未经确认、超出本地保守限制均停止。图片仅当前文章同源公开路径，PNG/JPEG ≤1MB 为本地限制。通过服务端凭据换取令牌，封面永久素材、正文图片上传、草稿新增；不实现发布或群发。命令 `node channels/wechat/official-account/submit-draft.cjs approved-manifest.json private-receipts-dir --confirm-draft-only`。必须另行配置 WAIKUAI_WX_DRAFT_ENABLED=1、WAIKUAI_WX_OA_APPID、WAIKUAI_WX_OA_SECRET（私有环境），正式使用前核对最新官方文档和实际账户权限；本轮官网搜索未返回可验证文档，API 形态仅为待联调实现。使用单一持久私有回执目录，按账号/文章/版本/哈希独占锁，失败或不确定时不得删除锁重试，先到实际草稿箱与素材库核对。不得把凭据、审核清单或私人回执提交 Git；不同机器不能各用独立目录。当前仅 mock 传输测试，未上传真实素材、未创建真实草稿、未发布文章。后续需对真实草稿箱读取回执及小程序关联进行验收。
+
+### 2026-12-15 交接修复
+公众号纯本地预览使用明确的单参数回调渲染正文，图片保留待审占位，只有草稿箱传输才使用经核验的上传映射。小程序「学点啥」的双源读取中，单源空响应、格式错误或同步抛错不再盖掉另一源的可用内容；双源失效仍显示不可用。Node 回归覆盖两条路径。没有调用真实微信接口、使用账号密钥或进行真机验收。

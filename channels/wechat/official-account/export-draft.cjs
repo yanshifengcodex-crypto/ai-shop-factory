@@ -17,7 +17,7 @@ async function build(get,id,expectedVersion=null){
  const a=await C.detail(get,'research',id);
  if(!a||!Number.isSafeInteger(a.version)||a.version<1)throw Error('无可核验的已发布版本');
  if(expectedVersion!==null&&a.version!==expectedVersion)throw Error('公开版本已经改变，需要重新核对');
- const source=C.ORIGIN+'/research?id='+encodeURIComponent(id),html=a.blocks.map(renderBlock).join('\n');
+ const source=C.ORIGIN+'/research?id='+encodeURIComponent(id),html=a.blocks.map(block=>renderBlock(block)).join('\n');
  const content='<section style="font-size:16px;line-height:1.8;color:#222">'+html+'<p>原文：'+esc(source)+'</p></section>';
  return {state:'local-preview-only',id,version:a.version,markdown_sha256:createHash('sha256').update(a.raw.markdown,'utf8').digest('hex'),html_sha256:createHash('sha256').update(content,'utf8').digest('hex'),title:a.title,digest:a.summary,source,content,images_require_review:a.blocks.filter(b=>b.type==='image').map(b=>({src:b.src,alt:b.text})),cover_requires_review:a.cover,notes:['仅生成本地草稿，不代表公众号草稿箱已提交或已发布。','正式发布前重新核对版本、版权、封面、正文格式及公众号当前平台规则。']}
 }

@@ -40,9 +40,9 @@
   "metrics": {
     "benefit_confirmed_new_users": null,
     "drive_confirmed_new_users": null,
-    "settled_revenue_fen": null,
-    "verified_receipt_refs": []
+    "settled_revenue_fen": null
   },
+  "verified_receipt_refs": [],
   "next_plan_inputs": [
     "优先核对免费领实际增量及公开详情",
     "完成绘本实物试稿与权利验证",

@@ -24,3 +24,24 @@ test('draft submission disabled without explicit enablement; manifest changes fa
 test('draft-only provider flow with exact reviewed media and durable reservation',async()=>{const get=async()=>({experience:illustrated}),m=await approved(get),{fetcher,calls}=mockDraft(),rows=[],keys=new Set();const receipt={reserve:async(k,x)=>{if(keys.has(k))throw Error('duplicate');keys.add(k);rows.push(x)},record:async(k,x)=>rows.push(x)};const d=await T.submit({get,manifest:m,env:testEnv,fetcher,receipt});assert.equal(d.state,'draft-created-not-published');assert.equal(rows.at(-1).media_id,'draft_ci');assert.deepEqual(calls,[testPath,'/cgi-bin/token','/cgi-bin/material/add_material','/cgi-bin/media/uploadimg','/cgi-bin/draft/add']);await assert.rejects(T.submit({get,manifest:m,env:testEnv,fetcher,receipt}),/duplicate/);assert.equal(calls.filter(x=>x==='/cgi-bin/draft/add').length,1)});
 test('incorrect media bytes fail before provider or reservation',async()=>{const get=async()=>({experience:illustrated}),m=await approved(get);let reserved=false;await assert.rejects(T.submit({get,manifest:m,env:testEnv,fetcher:async()=>new Response(Buffer.from('wrong'),{headers:{'Content-Type':'image/png'}}),receipt:{reserve:async()=>{reserved=true}}}),/字节/);assert.equal(reserved,false)});
 test('uncertain draft response retains lock and never retries',async()=>{const get=async()=>({experience:illustrated}),m=await approved(get),{fetcher,calls}=mockDraft(),rows=[];const receipt={reserve:async(k,x)=>rows.push(x),record:async(k,x)=>rows.push(x)};let attempts=0;await assert.rejects(T.submit({get,manifest:m,env:testEnv,receipt,fetcher:async(u,o)=>{if(new URL(u).pathname==='/cgi-bin/draft/add'){attempts++;throw Error('network')}return fetcher(u,o)}}));assert.equal(attempts,1);assert.equal(rows.at(-1).state,'blocked-or-uncertain');assert.ok(rows.some(x=>x.state==='draft-request-started'))});
+
+test('local draft keeps reviewed-image placeholders at distinct block indexes',async()=>{
+ const get=async()=>({experience:{...illustrated,markdown:'# 试做\n![第一张](asset:'+testSha+')\n\n中间段落\n\n![第二张](asset:'+testSha+')'}});
+ const first=await build(get,fixture.id,2),second=await build(get,fixture.id,2);
+ assert.deepEqual(first.images_require_review.map(x=>x.alt),['第一张','第二张']);
+ assert.match(first.content,/需单独核验授权与上传：第一张/);
+ assert.match(first.content,/需单独核验授权与上传：第二张/);
+ assert.doesNotMatch(first.content,/<img\b/);
+ assert.equal(first.html_sha256,second.html_sha256);
+});
+
+test('unavailable Learn fallback keeps valid lessons browseable and readable',async()=>{
+ const lesson={id:'first-order',title:'实操教程',markdown:'# 步骤'};
+ for(const fallback of [()=>null,()=>({lessons:null}),()=>{throw Error('offline')}]){
+  const get=p=>p==='/api/learn'?{lessons:[lesson]}:fallback();
+  const list=await C.list(get,'learn');
+  assert.equal(list.partial,true);assert.deepEqual(list.items.map(x=>x.id),[lesson.id]);
+  assert.equal((await C.detail(get,'learn',lesson.id)).blocks[0].text,'步骤');
+ }
+ await assert.rejects(C.list(async p=>p==='/api/learn'?undefined:{lessons:null},'learn'),/教程暂不可用/);
+});

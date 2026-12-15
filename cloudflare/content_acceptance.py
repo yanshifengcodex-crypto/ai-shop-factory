@@ -1,8 +1,10 @@
 """Read-only daily production evidence evaluation. No network or database writes."""
 import json
+from collections import Counter
 from datetime import date, timedelta, datetime, timezone
 
 FIRST = date(2026, 12, 9)
+BEIJING = timezone(timedelta(hours=8))
 
 def due_days(now):
     """Seven-day receipt window; first historical package is due immediately.
@@ -97,17 +99,60 @@ def evaluate_operating_records(day, root):
     return evidence
 
 
+def daily_coverage(report):
+    """Verify the report includes each date due at the recorded Beijing cutoff."""
+    expected = []
+    try:
+        evaluated_at = datetime.fromisoformat(report.get('daily_evaluated_at'))
+        if evaluated_at.utcoffset() is not None:
+            expected = due_days(evaluated_at.astimezone(BEIJING))
+    except (TypeError, ValueError, OverflowError):
+        pass
+
+    rows = report.get('daily_content_acceptance')
+    counts = Counter()
+    failed_days = []
+    invalid_rows = 0
+    for row in rows if isinstance(rows, list) else ():
+        day = row.get('day') if isinstance(row, dict) else None
+        try:
+            if date.fromisoformat(day).isoformat() != day:
+                raise ValueError
+        except (TypeError, ValueError):
+            invalid_rows += 1
+            continue
+        counts[day] += 1
+        if row.get('passed') is not True and day not in failed_days:
+            failed_days.append(day)
+
+    missing = [day for day in expected if day not in counts]
+    unexpected = sorted(counts.keys() - set(expected)) if expected else []
+    duplicates = sorted(day for day, count in counts.items() if count > 1)
+    return {
+        'complete': bool(expected) and not (invalid_rows or missing or unexpected or duplicates),
+        'expected_days': expected,
+        'missing_days': missing,
+        'unexpected_days': unexpected,
+        'duplicate_days': duplicates,
+        'invalid_rows': invalid_rows,
+        'failed_days': failed_days,
+    }
+
+
 def release_gate(report, require_material):
     """Separate strict daily acceptance from proven public route observations."""
     if report.get('public_routes_verified') is not True:
         return False
     if not require_material:
         return True
-    daily=report.get('daily_content_acceptance')
-    return (isinstance(daily,list) and bool(daily)
-            and all(isinstance(x,dict) and x.get('passed') is True for x in daily)
-            and report.get('material_v2',{}).get('diagnostics_deployed') is True
-            and report.get('material_v2',{}).get('business_state')=='passed')
+    coverage = daily_coverage(report)
+    material = report.get('material_v2')
+    return (
+        coverage['complete'] and not coverage['failed_days']
+        and isinstance(material, dict)
+        and material.get('diagnostics_deployed') is True
+        and material.get('business_state') == 'passed'
+    )
 
 if __name__=='__main__':
     import argparse
@@ -120,5 +165,12 @@ if __name__=='__main__':
     required=config['vars'].get('SHOP_SKILL_MATERIAL_INBOX')=='1'
     report=json.loads(a.report.read_text(encoding='utf-8'))
     passed=release_gate(report,required)
-    print(json.dumps({'strict_release_passed':passed,'public_routes_verified':report.get('public_routes_verified') is True,'failed_days':[x.get('day') for x in report.get('daily_content_acceptance',[]) if x.get('passed') is not True]},ensure_ascii=False),flush=True)
+    coverage = daily_coverage(report)
+    failed_days = sorted(set(coverage['failed_days']) | set(coverage['missing_days']))
+    print(json.dumps({
+        'strict_release_passed': passed,
+        'public_routes_verified': report.get('public_routes_verified') is True,
+        'failed_days': failed_days,
+        'daily_coverage': coverage if required else None,
+    }, ensure_ascii=False), flush=True)
     raise SystemExit(0 if passed else 1)

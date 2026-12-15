@@ -3,10 +3,10 @@ import json
 import re
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from content_acceptance import evaluate_day, due_days, evaluate_operating_records, load_daily_manifests, release_gate
+from content_acceptance import BEIJING, evaluate_day, due_days, evaluate_operating_records, load_daily_manifests, release_gate
 from playwright.sync_api import sync_playwright, expect
 
 BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
@@ -325,7 +325,8 @@ with sync_playwright() as p:
         record('independent content acceptance',v2['business_state'])
         # Re-evaluate both independent inboxes on each due Beijing date, not just
         # the initial release. Missing input/receipt is never a successful zero.
-        now = datetime.now(timezone(timedelta(hours=8)))
+        now = datetime.now(BEIJING)
+        report['daily_evaluated_at'] = now.isoformat()
         skill_status = req.get('/api/editorial/skill-status').json()
         daily = []
         archive = Path('docs/ops-agent')

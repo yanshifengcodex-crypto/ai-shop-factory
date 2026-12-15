@@ -49,7 +49,8 @@ class ContentAcceptanceTest(unittest.TestCase):
                     self.assertEqual(result['tracks']['editorial']['state'],'manifest-invalid')
                     self.assertTrue(result['tracks']['material']['passed'])
                     self.assertFalse(mod.release_gate({
-                        'public_routes_verified':True,'daily_content_acceptance':[result],
+                        'public_routes_verified':True,'daily_evaluated_at':'2026-12-10T12:00:00+08:00',
+                        'daily_content_acceptance':[{'day':'2026-12-09','passed':True},result],
                         'material_v2':{'diagnostics_deployed':True,'business_state':'passed'},
                     },True))
 
@@ -62,13 +63,36 @@ class ContentAcceptanceTest(unittest.TestCase):
             self.assertFalse(result['passed'])
 
     def test_separate_strict_release_gate_fails_closed(self):
-        report={'public_routes_verified':True,'daily_content_acceptance':[{'passed':True}],
-                'material_v2':{'diagnostics_deployed':True,'business_state':'passed'}}
+        first={'day':'2026-12-09','passed':True}
+        second={'day':self.day,'passed':True}
+        report={
+            'public_routes_verified':True,
+            'daily_evaluated_at':'2026-12-10T02:00:00+00:00',
+            'daily_content_acceptance':[first,second],
+            'material_v2':{'diagnostics_deployed':True,'business_state':'passed'},
+        }
         self.assertTrue(mod.release_gate(report,True))
-        for patch in ({'public_routes_verified':False},{'daily_content_acceptance':[]},
-                      {'daily_content_acceptance':[{'passed':False}]},{'material_v2':{}},
-                      {'material_v2':{'diagnostics_deployed':True,'business_state':'not-ingested'}}):
-            self.assertFalse(mod.release_gate({**report,**patch},True))
+        for patch in (
+            {'public_routes_verified':False},
+            {'daily_evaluated_at':None},
+            {'daily_evaluated_at':'2026-12-10T10:00:00'},
+            {'daily_content_acceptance':[]},
+            {'daily_content_acceptance':[first]},
+            {'daily_content_acceptance':[first,first]},
+            {'daily_content_acceptance':[first,{'day':self.day,'passed':False}]},
+            {'daily_content_acceptance':[first,second,{'day':'2026-12-11','passed':True}]},
+            {'daily_content_acceptance':[first,second,None]},
+            {'material_v2':None},
+            {'material_v2':{'diagnostics_deployed':True,'business_state':'not-ingested'}},
+        ):
+            with self.subTest(patch=patch):
+                self.assertFalse(mod.release_gate({**report,**patch},True))
+        coverage=mod.daily_coverage({**report,'daily_content_acceptance':[first,first,{},None]})
+        self.assertEqual(coverage['missing_days'],[self.day])
+        self.assertEqual(coverage['duplicate_days'],[first['day']])
+        self.assertEqual(coverage['invalid_rows'],2)
+        early={**report,'daily_evaluated_at':'2026-12-10T01:59:59+00:00','daily_content_acceptance':[first]}
+        self.assertTrue(mod.release_gate(early,True))
         self.assertFalse(mod.release_gate({},False))
         self.assertTrue(mod.release_gate({'public_routes_verified':True},False))
 

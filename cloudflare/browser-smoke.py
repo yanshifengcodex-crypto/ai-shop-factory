@@ -113,6 +113,7 @@ def main():
         expect(page.locator('#opsNet')).not_to_have_text('—')
         expect(page.locator('.ops-run-evidence')).to_be_visible()
         expect(page.locator('.ops-loop')).to_have_count(2)
+        expect(page.locator('.sf-ops-hero-title h2')).to_have_text('双循环经营')
         expect(page.locator('link[href^="/design-v1.css"],link[href^="/store.css"]')).to_have_count(0)
         expect(page.locator('link[href="/operations.css?v=8.6.2"]')).to_have_count(1)
         assert page.locator('.ops-shell .ops-sidebar').evaluate("n=>getComputedStyle(n).backgroundColor")=='rgb(250, 250, 252)'
@@ -1116,7 +1117,7 @@ def main():
         bad=dict(shelf_item,id='opp-ci-cover-bad',title='测试用失效封面',cover={'url':'/api/experience/image/opp-ci-cover-bad/1/'+'b'*64,'alt':'隔离失效测试图'})
         shelf.route('**/api/experience/image/opp-ci-cover-good/1/*',lambda route:route.fulfill(status=200,content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#dddddd"/></svg>'))
         shelf.route('**/api/experience/image/opp-ci-cover-bad/1/*',lambda route:route.fulfill(status=404,body='not found'))
-        shelf.route('**/api/opportunities?offset=0',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[shelf_item,good,bad,{'id':'invalid','title':'不应显示'}],'next_offset':None})))
+        shelf.route('**/api/opportunities?offset=0',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[shelf_item,None,shelf_item,good,bad,{'id':'invalid','title':'不应显示'}],'next_offset':None})))
         shelf.goto(BASE+'/')
         expect(shelf.locator('#homeResearchCards .wk-home-research-card')).to_have_count(3)
         expect(shelf.locator('#homeResearchCards a').first).to_have_attribute('href','/research?id=opp-ci-shelf-test')
@@ -1139,5 +1140,36 @@ def main():
         capture(shelf,'home-v84-research-shelf-mobile.png')
         shelf.close()
         print('PASS V8.4 published research shelf, ID filtering and compact 320px shortcuts with isolated mock')
+        # Reproducible cold-context lab measurements. No user telemetry, real feedback, or production writes.
+        # A fixed post-load observation window is not a field Web Vitals measurement or an INP estimate.
+        perf=[]
+        for width,height,device in [(390,844,'mobile-viewport'),(1440,1080,'desktop-viewport')]:
+            for path in ('/','/resources','/research'):
+                context=browser.new_context(viewport={'width':width,'height':height},reduced_motion='reduce')
+                lab=context.new_page()
+                lab.add_init_script("""(() => {
+                    const m=window.__wkLab={lcp:null,cls:0,longTasks:0,types:[]};
+                    for(const type of ['largest-contentful-paint','layout-shift','longtask']){
+                        if(!window.PerformanceObserver?.supportedEntryTypes?.includes(type))continue;
+                        m.types.push(type);
+                        new PerformanceObserver(list=>{for(const e of list.getEntries()){
+                            if(type==='largest-contentful-paint')m.lcp=e.startTime;
+                            else if(type==='layout-shift'&&!e.hadRecentInput)m.cls+=e.value;
+                            else if(type==='longtask')m.longTasks++;
+                        }}).observe({type,buffered:true});
+                    }
+                })()""")
+                response=lab.goto(BASE+path,wait_until='load',timeout=15000)
+                assert response and response.ok,(path,device)
+                lab.evaluate('document.fonts.ready')
+                lab.wait_for_timeout(600)
+                values=lab.evaluate("""() => {
+                    const n=performance.getEntriesByType('navigation')[0],p=performance.getEntriesByName('first-contentful-paint')[0],r=performance.getEntriesByType('resource'),m=window.__wkLab;
+                    return {dom_content_loaded_ms:Math.round(n.domContentLoadedEventEnd),load_ms:Math.round(n.loadEventEnd),fcp_ms:p?Math.round(p.startTime):null,lcp_observed_ms:m.lcp===null?null:Math.round(m.lcp),layout_shift_observed:m.types.includes('layout-shift')?Number(m.cls.toFixed(4)):null,long_tasks_observed:m.types.includes('longtask')?m.longTasks:null,resource_requests:r.length,transfer_bytes:n.transferSize+r.reduce((sum,x)=>sum+x.transferSize,0),viewport_width:innerWidth,document_width:document.documentElement.scrollWidth}
+                }""")
+                assert values['document_width']<=values['viewport_width'],(path,device,values)
+                perf.append({'route':path,'device':device,**values})
+                context.close()
+        print('WAIKUAI LOCAL PERFORMANCE '+json.dumps({'environment':'isolated Chromium, cold browser context, local worker, no throttling, reduced motion','observation_ms_after_load_and_fonts':600,'field_metrics':False,'measurements':perf},ensure_ascii=False),flush=True)
         browser.close()
 if __name__=='__main__':main()

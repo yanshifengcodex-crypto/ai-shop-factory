@@ -11,3 +11,6 @@
 测试：`node --test channels/wechat/channel.test.cjs`。合成样例不计入真实内容、反馈或经营结果。
 
 官方文档入口（当前未能直接读取核实）：https://developers.weixin.qq.com/miniprogram/dev/framework/ability/network.html 、https://developers.weixin.qq.com/doc/offiaccount/Draft_Box/Add_draft.html 。
+
+## V0.2 渠道完善
+原生三入口：发现（原创研究）、资源（副业库、学点啥、免费领、资料库）、我的（本机收藏）。列表控制器共用，不重复实现请求与分页。资料复用 /api/customer/catalog 中 published goods 及 /api/materials/detail/:id；仅公开正文、行动表格，不获取私有附件或领取凭据。原生 Markdown 子集支持标题、列表、引用、代码、横向表格、同源已审图片；不解析 HTML、外链仅文本。公众号本地导出支持可选精确版本参数及原始 Markdown/HTML SHA256、排版与图片待审清单。根 CI 增加独立微信渠道 Node 测试及脚本语法检查，微信代码单独提交也触发。当前仍未进行微信开发工具编译、真实账号登录、草稿箱提交或真机审核。

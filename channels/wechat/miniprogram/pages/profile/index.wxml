@@ -1,0 +1,1 @@
+<view class="shell"><view class="eyebrow">MY SPACE / 我的</view><view class="headline">自己的小小收藏。</view><view class="card"><view class="title">游客模式</view><view class="muted">浏览和本机收藏无需登录。微信账号与外快网站尚未绑定，不会自动收集个人身份信息。</view></view><view class="section-title">本机收藏</view><include src="../../templates/catalog.wxml"/></view>

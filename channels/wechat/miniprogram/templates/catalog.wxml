@@ -1,0 +1,8 @@
+<input class="search" placeholder="搜索已加载内容" value="{{query}}" bindinput="search" maxlength="100"/>
+<view class="row list-meta"><text>{{visible.length}} 篇 / 条</text><text>{{kind==='saved'?'仅本机收藏':'仅搜索已加载内容'}}</text></view>
+<view wx:if="{{partial}}" class="notice">部分教程源暂不可用，当前只展示读取成功的内容。<button bindtap="reload" size="mini">重新读取</button></view>
+<view wx:for="{{visible}}" wx:key="key" class="card entry" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}" hover-class="entry-pressed"><view class="eyebrow">{{item.label}}</view><view class="title">{{item.title}}</view><view class="summary excerpt">{{item.summary}}</view><view class="read-action">阅读全文 <text>↗</text></view></view>
+<view wx:if="{{busy}}" class="state">正在读取…</view>
+<view wx:if="{{error}}" class="notice">{{error}}</view>
+<view wx:if="{{!busy&&!error&&!visible.length}}" class="state">{{kind==='saved'?'还没有收藏，阅读文章后即可收藏。':'暂无匹配内容'}}</view>
+<button wx:if="{{!busy&&(next!==null||error)&&kind!=='saved'}}" class="primary more" bindtap="load">{{error?'重试':'加载更多'}}</button>

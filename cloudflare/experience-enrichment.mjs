@@ -262,6 +262,15 @@ export async function registerOpportunitySource(db,raw,json,now=Date.now()){
  if(row?.source_sha!==fingerprint||row.url!==d.primary_url)return json({error:'immutable-source-conflict'},409);
  return json({state:'stored-private-source',source_id:d.id,source_sha:fingerprint,source_url:row.url,database_verified:true,published:false});
 }
+// Private paired-agent lookup of immutable opportunity source and current next version.
+export async function opportunitySourceStatus(db,d,json){
+ if(!d||Object.keys(d).length!==1||!opportunityID(d.id))return json({error:'invalid-opportunity-source'},400);
+ await initExperience(db);
+ const row=await q(db,'SELECT source_sha,url FROM sf_opportunity_sources WHERE id=?',d.id).first();
+ if(!row)return json({error:'source-not-current'},404);
+ const latest=await q(db,'SELECT COALESCE(MAX(version),0) AS latest FROM sf_experience_drafts WHERE id=?',d.id).first();
+ return json({kind:'opportunity',source_id:d.id,source_sha:row.source_sha,source_url:row.url,next_editorial_version:latest.latest+1,database_verified:true});
+}
 export async function publicOpportunityList(db,params,json){
  await initExperience(db);
  const offset=Number(params.get('offset')||0),limit=Number(params.get('limit')||20);

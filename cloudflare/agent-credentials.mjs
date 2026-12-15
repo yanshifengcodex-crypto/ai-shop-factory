@@ -2,7 +2,7 @@
 import {json,sameOrigin} from './http.mjs';
 import {readResearchRaw} from './research-ingest.mjs';
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
-const endpoints=new Set(['/api/research/opportunity-source','/api/research/experience','/api/research/experience/image','/api/research/experience/receipts','/api/research/agent-status']);
+const endpoints=new Set(['/api/research/opportunity-source','/api/research/experience','/api/research/experience/image','/api/research/experience/receipts','/api/research/agent-status','/api/research/knowledge/list','/api/research/knowledge/ingest','/api/research/knowledge/progress','/api/research/opportunity-source/status']);
 const pattern=/^wk_agent_v1_[a-f0-9]{64}$/;
 const idPattern=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');

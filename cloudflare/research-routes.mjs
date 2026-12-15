@@ -9,6 +9,8 @@ import {independentReviewAuth,independentReviewBatch} from './content-ops.mjs';
 import {contentOIDC,autonomousPublicationOIDC} from './content-oidc.mjs';
 import {security,json} from './http.mjs';
 import {agentIngestAuth} from './agent-credentials.mjs';
+import {knowledgePoolRoute} from './knowledge-pool.mjs';
+import {opportunitySourceStatus} from './experience-enrichment.mjs';
 
 // Scoped research, independent review and publication credentials remain separate.
 export async function researchRoute(req,env,path){
@@ -17,6 +19,13 @@ export async function researchRoute(req,env,path){
    if(req.method!=='POST')return json({error:'仅支持POST'},405);
    if(!await agentIngestAuth(req,env,path))return json({error:'未授权 Agent'},401);
    return json({state:'active',scope:'content-ingest-only',pairing_revision:1});
+  }
+  if(['/api/research/knowledge/list','/api/research/knowledge/ingest','/api/research/knowledge/progress','/api/research/opportunity-source/status'].includes(path)){
+   // Explicitly scoped paired agents only. No public, legacy research or review fallback.
+   if(req.method!=='POST')return json({error:'仅支持POST'},405);
+   if(!await agentIngestAuth(req,env,path))return json({error:'未授权 Agent'},401);
+   if(path==='/api/research/opportunity-source/status'){try{return await opportunitySourceStatus(env.DB,await researchBody(req),json)}catch{return json({error:'来源查询失败'},400)}}
+   return knowledgePoolRoute(req,env,path);
   }
   const reviewImage=path.match(/^\/api\/(review|admin)\/experience\/image\/([a-f0-9]{64})$/);
   if(req.method==='GET'&&reviewImage&&reviewImage[1]==='review'){

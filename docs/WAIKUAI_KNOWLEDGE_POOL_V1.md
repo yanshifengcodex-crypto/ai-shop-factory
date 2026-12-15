@@ -1,0 +1,13 @@
+# WAIKUAI 知识增量池 V1（插件直传 D1）
+不新增数据库/任务/模型API。不把文章、图像或增量池提交到 GitHub。现有历史归档不迁移、不删除。新增三张私有表 sf_knowledge_cursors / sf_knowledge_candidates / sf_knowledge_scans，独立于原目录及审核表。
+## 现有 Site 接入
+在原私有 Site 中复用 owner-authenticated pairing，引用 site_connector/knowledge-tools.mjs 服务端适配器，注册下列五个工具（不得把 tokenForServer 或通用HTTP/SQL 暴露为工具）。接口仅接受现有有效 paired-agent token，不能审批出版。既有授权无需重新签发；新增能力在同一授权的内容生产范围内。新工具上线前保留 V6.2 的只读回看策略，不假称持久化已生效。
+- knowledge_pool_read: POST /api/research/knowledge/list，参数 {repo?,state?,after?,limit?,id?}。repo 是来源白名单（13个核心库加历史remote-job）；limit 1..30，state discovered/researching/ready/blocked/discarded/submitted，after 取返回 next_after，id 精确查候选。返回 cursor 列表、item 状态、revision、research、receipt 与 commit_url。无公开读取。
+- knowledge_pool_ingest: POST /api/research/knowledge/ingest，参数 {repo,head,expected_revision,complete,commits,candidates,filtered}。head/commits 为真实40位 Git SHA，expected_revision 从读回 cursor 获取（不存在0），complete 表示该 repo 本轮已完整覆盖到 observed head（客户端声明，不是后端独立验证 GitHub），commits 1..100个唯一 SHA，complete=true 必须包含 head；candidates 0..20，每项 {commit_sha,file_path,topic,content_sha,change_kind,summary}，commit_sha 必须在本轮 commits，content_sha 为真实相关内容UTF8 SHA256，change_kind added/modified/removed。filtered 为实际过滤数量。topic 4..180字，summary 20..1200字，路径为公开文件相对路径，不存原始大段 diff 或敏感数据。以 repo/path/规范化topic/content_sha/change_kind 去重；语义去重仍由 AI 执行。单次完整 JSON <=64KiB。相同原字节安全重放；返回真实数据库读回 digest、candidates 与 cursor。完整且版本一致才推进，部分扫描只存候选，不推进。候选满20时分片部分提交，最后完整覆盖批次才推进游标；不能把未读取的分页或截断diff称为complete。遇 force-push 或非祖先历史必须重新覆盖可达范围并报告缺口。
+- knowledge_pool_progress: POST /api/research/knowledge/progress，参数 {id,expected_revision,state,research:{summary,next_action,evidence:[{url,finding}]},receipt?}。真实研究摘要10..3000字、下一步1..500字、证据最多12条HTTPS；状态 CAS，不允许覆盖并发进度；submitted 必须携带 {id,version,request_sha256,digest} 且后端独立核验现有 D1 当前来源回执。不得写 published，公开状态须独立出版/匿名读回。discarded/submitted 为终态，后续新知识创建新候选，不把旧稿复活。相同数据及旧版本可幂等恢复；409重新读取，不盲目覆盖。
+- register_opportunity_source: POST /api/research/opportunity-source，使用既有不可变来源协议 {schema_version:1,id,title,primary_url,discovered_day,evidence_urls,research_summary}，先读 get_opportunity_source 查是否存在；不可变冲突不覆盖。必须真实独立来源与证据，不伪造来源。
+- get_opportunity_source: POST /api/research/opportunity-source/status，参数 {id}，返回真实 source_sha/source_url/next_editorial_version。注册成功后再次查询取得最新版本再投稿。
+## 调度顺序
+读取 pool cursors 与队列 -> GitHub 增量查提交及 diff -> 分 repo 批量 ingest -> 读取 discovered/blocked/researching 队列 -> 研究及 progress -> 现有 submit_markdown + verify_receipt -> progress submitted 绑定回执 -> 独立出版。池不声称市场验证或发布；所有入库状态均保留真实回执。失败的库不推进，单题阻塞继续其它题。每轮3篇是目标不凑数，85分和独立出版门不变。
+## 验收
+本地/CI 验证匿名和旧研究凭据拒绝、部分扫描不前推、CAS、重复、保留研究状态、伪造回执拒绝、真实SQLite稿件回执关联、独立机会来源版本、授权撤销、非出版权限、Site固定路由及错误脱敏。生产 health knowledge_pool_revision=1 后仍需原 Site 实际升级，普通聊天调用五个工具真实读写及独立读回，再更新原定时任务使用持久化池。当前普通聊天不能直接编辑 Site 服务端，不创建重复插件。

@@ -6,7 +6,7 @@ const path=require('node:path');
 const {test}=require('node:test');
 const {ORIGIN}=require('../miniprogram/lib/content');
 const {build,previewHTML}=require('./export-draft.cjs');
-const {prepare,submit}=require('./draft-transport.cjs');
+const {prepare,submit,verifyDraft}=require('./draft-transport.cjs');
 const {ledger}=require('./submit-draft.cjs');
 
 const sha=value=>createHash('sha256').update(value).digest('hex');
@@ -29,7 +29,7 @@ async function approved(current=article){
 }
 function mockProvider(options={}){
  const wechat=[];
- let sends=0;
+ let sends=0,storedDraft;
  async function fetcher(url,request){
   const target=new URL(url);
   assert.equal(request.redirect,'error');
@@ -49,7 +49,14 @@ function mockProvider(options={}){
     const {articles:[draft]}=JSON.parse(request.body);
     assert.match(draft.content,/<img src="https:\/\/mmbiz.qpic.cn\/ci-image"/);
     assert.equal(draft.thumb_media_id,'cover_ci');
+    storedDraft=draft;
     return Response.json({media_id:'draft_ci'});
+   }
+   case '/cgi-bin/draft/get':{
+    assert.equal(request.method,'POST');
+    assert.deepEqual(JSON.parse(request.body),{media_id:'draft_ci'});
+    const items=[{...storedDraft,article_type:'news',url:'https://example.test/temporary-draft'}];
+    return Response.json({news_item:options.readback?options.readback(items):items});
    }
    default:throw Error('unexpected endpoint '+target.pathname);
   }
@@ -169,5 +176,85 @@ test('uncertain provider result retains the durable phase and prevents a second 
  assert.equal(events.at(-1).phase,'draft');
  assert.equal((await fs.stat(path.join(dir,key+'.jsonl'))).mode&0o777,0o600);
  await assert.rejects(submit({...args,receipt:ledger(dir)}),{code:'EEXIST'});
+ assert.equal(mock.sends(),1);
+});
+
+
+test('readback verifies the exact submission using only the token and draft lookup',async t=>{
+ const dir=await privateDir(t),receipt=ledger(dir),manifest=await approved();
+ // Valid WeChat responses can carry extra metadata well beyond the token response cap.
+ const mock=mockProvider({readback:items=>items.map(item=>({...item,cover_info:{extra:'x'.repeat(70000)}}))});
+ const result=await submit({get:publicGetter(article),manifest,env,fetcher:mock.fetcher,receipt});
+ const calls=mock.wechat.length;
+ const read=await verifyDraft({key:result.receipt_key,env,fetcher:mock.fetcher,receipt});
+ assert.equal(read.state,'draft-readback-matched');
+ assert.deepEqual(read.differences,[]);
+ assert.deepEqual(mock.wechat.slice(calls),['/cgi-bin/token','/cgi-bin/draft/get']);
+ assert.equal(mock.sends(),1);
+ const events=await rows(dir,result.receipt_key);
+ assert.match(events.find(event=>event.state==='draft-request-started').submitted_metadata_sha256,/^[a-f0-9]{64}$/);
+ assert.equal(events.at(-1).state,'draft-readback-matched');
+ assert.ok(!JSON.stringify(events).includes('temporary-draft'));
+});
+
+test('readback reports content and metadata drift without modifying the upstream draft',async t=>{
+ const dir=await privateDir(t),receipt=ledger(dir),manifest=await approved();
+ const config={readback:([item])=>[{...item,title:'不同的标题',thumb_media_id:'changed_cover',content:item.content+'changed'}]};
+ const mock=mockProvider(config);
+ const result=await submit({get:publicGetter(article),manifest,env,fetcher:mock.fetcher,receipt});
+ const calls=mock.wechat.length;
+ const verify={key:result.receipt_key,env,fetcher:mock.fetcher,receipt};
+ const drift=await verifyDraft(verify);
+ assert.equal(drift.state,'draft-readback-differed');
+ assert.deepEqual(drift.differences,['html','cover','metadata']);
+ config.readback=([item])=>[{...item,article_type:'newspic'}];
+ assert.deepEqual((await verifyDraft(verify)).differences,['article_shape']);
+ config.readback=items=>[...items,...items];
+ assert.deepEqual((await verifyDraft(verify)).differences,['article_shape']);
+ assert.deepEqual(mock.wechat.slice(calls),Array(3).fill(['/cgi-bin/token','/cgi-bin/draft/get']).flat());
+ assert.equal(mock.sends(),1);
+});
+
+test('legacy receipt readback checks only the evidence that was recorded',async t=>{
+ const dir=await privateDir(t),receipt=ledger(dir),manifest=await approved(),mock=mockProvider();
+ const result=await submit({get:publicGetter(article),manifest,env,fetcher:mock.fetcher,receipt});
+ const events=await rows(dir,result.receipt_key);
+ delete events.find(e=>e.state==='draft-request-started').submitted_metadata_sha256;
+ const key=sha(env.WAIKUAI_WX_OA_APPID+':'+id+':'+version+':'+manifest.markdown_sha256);
+ await fs.writeFile(path.join(dir,key+'.jsonl'),events.map(e=>JSON.stringify(e)+'\n').join(''),{mode:0o600});
+ assert.equal((await verifyDraft({key,env,fetcher:mock.fetcher,receipt})).state,'draft-readback-legacy-matched');
+ assert.equal(mock.sends(),1);
+});
+
+test('unknown draft IDs, bad receipts and wrong accounts stop before network access',async t=>{
+ const dir=await privateDir(t),receipt=ledger(dir),manifest=await approved(),mock=mockProvider({uncertain:true});
+ const key=sha(env.WAIKUAI_WX_OA_APPID+':'+id+':'+version);
+ await assert.rejects(submit({get:publicGetter(article),manifest,env,fetcher:mock.fetcher,receipt}));
+ const fetcher=async()=>assert.fail('cannot make any request for an unbound draft');
+ await assert.rejects(verifyDraft({key,env,receipt,fetcher}),/草稿 ID/);
+ await assert.rejects(verifyDraft({key,env:{...env,WAIKUAI_WX_OA_APPID:'wxabcdef1234567890'},receipt,fetcher}),/账号不匹配/);
+ await assert.rejects(verifyDraft({key:'../fake',env,receipt,fetcher}),/编号/);
+ await fs.appendFile(path.join(dir,key+'.jsonl'),'{');
+ await assert.rejects(verifyDraft({key,env,receipt,fetcher}),/未完整写入/);
+ assert.equal(mock.sends(),1);
+});
+
+test('a known draft ID can be checked after incomplete local finalization',async t=>{
+ const dir=await privateDir(t),receipt=ledger(dir),manifest=await approved(),mock=mockProvider();
+ const result=await submit({get:publicGetter(article),manifest,env,fetcher:mock.fetcher,receipt});
+ const key=result.receipt_key;
+ const events=await rows(dir,key);
+ const last=events.pop();
+ events.push({state:'blocked-or-uncertain',phase:'draft',draft_media_id:last.media_id});
+ await fs.writeFile(path.join(dir,key+'.jsonl'),events.map(e=>JSON.stringify(e)+'\n').join(''));
+ const calls=mock.wechat.length;
+ const remote404=async(url,request)=>{
+  if(new URL(url).pathname==='/cgi-bin/draft/get')return Response.json({errcode:40007,errmsg:'invalid media_id'});
+  return mock.fetcher(url,request);
+ };
+ await assert.rejects(verifyDraft({key,env,receipt,fetcher:remote404}),/微信接口拒绝/);
+ assert.deepEqual(await rows(dir,key),events);
+ assert.equal((await verifyDraft({key,env,receipt,fetcher:mock.fetcher})).state,'draft-readback-matched');
+ assert.deepEqual(mock.wechat.slice(calls),['/cgi-bin/token','/cgi-bin/token','/cgi-bin/draft/get']);
  assert.equal(mock.sends(),1);
 });

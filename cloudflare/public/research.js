@@ -39,10 +39,43 @@
   }
   section.append(buttons,result);reader.append(section);if(choices.some(([v])=>v===local.vote))done(local.vote);
  }
- async function load(){more.disabled=true;try{const r=await get('/api/opportunities?offset='+next);for(const p of r.items){const a=el('a');a.href='/research?id='+encodeURIComponent(p.id);a.className='wk-research-card';const tile=window.WaikuaiExperience?.editorialCover?.(p);if(tile)a.append(tile);a.append(el('small','外快原创研究'),el('h2',p.title),el('p',p.summary||''));const read=el('span','阅读研究');read.className='wk-research-read';const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);list.append(a)}next=r.next_offset;more.hidden=next===null;status.textContent=list.children.length?'已公开的研究文章':'暂无已审核发布的原创研究。'}catch{status.textContent='研究目录暂不可用，请稍后刷新。'}finally{more.disabled=false}}
+ const search=$('researchSearch'),clear=$('researchClear'),controls=$('researchControls'),seen=new Set();
+ let loading=false,loadFailed=false;
+ const validID=v=>typeof v==='string'&&/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(v);
+ function filter(){
+  const terms=search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  let visible=0;
+  for(const card of list.children){card.hidden=!terms.every(t=>card.dataset.search.includes(t));if(!card.hidden)visible++}
+  clear.hidden=!search.value;
+  if(loading){status.textContent='正在读取研究…';return}
+  if(loadFailed){status.textContent='研究目录读取失败，已加载内容仍可阅读。请重试。';return}
+  if(!seen.size){status.textContent=next===null?'暂无已审核发布的原创研究。':'当前页暂无可显示文章，可以继续加载。';return}
+  const scope=next===null?'全部已加载':'仅搜索已加载文章，可继续加载';
+  status.textContent=terms.length?(visible?'找到 '+visible+' 篇 · '+scope:'未找到匹配文章 · '+scope):'已加载 '+seen.size+' 篇公开研究'+(next===null?'':' · 可继续加载');
+ }
+ search.addEventListener('input',filter);
+ clear.addEventListener('click',()=>{search.value='';filter();search.focus()});
+ async function load(){
+  if(loading||next===null)return;
+  loading=true;loadFailed=false;more.disabled=true;more.hidden=false;more.textContent='加载中…';list.setAttribute('aria-busy','true');filter();
+  try{
+   const r=await get('/api/opportunities?offset='+next);
+   if(!Array.isArray(r.items)||!(r.next_offset===null||(Number.isSafeInteger(r.next_offset)&&r.next_offset>next)))throw Error('目录响应异常');
+   for(const p of r.items){
+    if(!validID(p?.id)||seen.has(p.id)||typeof p.title!=='string'||!p.title.trim())continue;
+    const a=el('a');a.href='/research?id='+encodeURIComponent(p.id);a.className='wk-research-card';
+    a.dataset.search=[p.title,typeof p.summary==='string'?p.summary:'',...(Array.isArray(p.tags)?p.tags.filter(t=>typeof t==='string'):[])].join(' ').toLocaleLowerCase();
+    const tile=window.WaikuaiExperience?.editorialCover?.(p);if(tile)a.append(tile);
+    a.append(el('small','外快原创研究'),el('h2',p.title),el('p',typeof p.summary==='string'?p.summary:''));
+    const read=el('span','阅读研究');read.className='wk-research-read';const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);list.append(a);seen.add(p.id);
+   }
+   next=r.next_offset;
+  }catch{loadFailed=true}
+  finally{loading=false;more.disabled=false;more.hidden=next===null;more.textContent=loadFailed?'重试加载':'加载更多';list.removeAttribute('aria-busy');filter()}
+ }
  more.addEventListener('click',load);
  if(id){$('researchIntro').hidden=true;$('researchBack').hidden=false;reader.hidden=false;
  if(!/^opp-[a-z0-9][a-z0-9-]{2,79}$/.test(id)){status.textContent='文章不存在。';return}
  get('/api/experience/public?id='+encodeURIComponent(id)).then(r=>{const p=r.experience;if(!p){status.textContent='文章尚未公开或已撤回。';return}document.title=p.title+' · 外快';status.textContent='';const meta=el('div');meta.className='wk-reading-meta';meta.append(el('span','外快原创研究'));if(Number.isSafeInteger(p.editorial_version)&&p.editorial_version>0)meta.append(el('span','内容版本 v'+p.editorial_version));reader.append(meta,el('h1',p.title),el('p',p.summary||''));const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha))reader.append(img);const body=window.WaikuaiExperience.markdown(p.markdown,{images:p.images||[]});const toc=body.querySelector('.handbook-toc');if(toc){const details=el('details');details.className='wk-reader-toc';details.open=matchMedia('(min-width:900px)').matches;details.append(el('summary','文章目录'));toc.before(details);details.append(toc)}reader.append(body);feedback(p);readingProgress(body)}).catch(()=>status.textContent='文章暂不可用，请稍后刷新。');
- }else load();
+ }else{controls.hidden=false;load()}
 })();

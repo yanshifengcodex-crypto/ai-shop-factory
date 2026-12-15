@@ -1039,6 +1039,40 @@ def main():
         expect(vote).to_have_attribute('aria-pressed','true')
         research.close()
         print('PASS V8 research reader and feedback failure/retry/receipt with isolated mocked network')
+        # Catalog failure/recovery, loaded-only filtering, duplicate IDs and pagination.
+        directory=browser.new_page(viewport={'width':320,'height':740})
+        calls=[]
+        second=dict(item,id='opp-ci-second-page',title='表格整理实操',summary='仅隔离测试')
+        def catalog_retry(route):
+            calls.append(route.request.url)
+            if len(calls)==1:
+                route.fulfill(status=503,content_type='application/json',body='{}')
+            elif 'offset=0' in route.request.url:
+                route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[item,item,{'id':'invalid','title':'非法编号'}],'next_offset':20}))
+            else:
+                route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[item,second],'next_offset':None}))
+        directory.route('**/api/opportunities?offset=*',catalog_retry)
+        directory.goto(BASE+'/research')
+        expect(directory.locator('#researchStatus')).to_contain_text('读取失败')
+        expect(directory.locator('#researchMore')).to_have_text('重试加载')
+        directory.locator('#researchMore').click()
+        expect(directory.locator('.wk-research-card')).to_have_count(1)
+        expect(directory.locator('#researchMore')).to_have_text('加载更多')
+        directory.locator('#researchSearch').fill('表格')
+        expect(directory.locator('.wk-research-card:visible')).to_have_count(0)
+        expect(directory.locator('#researchStatus')).to_contain_text('仅搜索已加载')
+        directory.locator('#researchMore').click()
+        expect(directory.locator('.wk-research-card')).to_have_count(2)
+        expect(directory.locator('.wk-research-card:visible')).to_have_count(1)
+        expect(directory.locator('#researchMore')).to_be_hidden()
+        directory.locator('#researchClear').click()
+        expect(directory.locator('.wk-research-card:visible')).to_have_count(2)
+        expect(directory.locator('#researchSearch')).to_be_focused()
+        assert directory.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert len(calls)==3
+        capture(directory,'research-search-small.png')
+        directory.close()
+        print('PASS research catalog retry, dedup, loaded search and 320px controls')
         # Isolated mock of the public catalog: no writes, no fake production article.
         shelf=browser.new_page(viewport={'width':320,'height':740},reduced_motion='reduce')
         shelf_item={'id':'opp-ci-shelf-test','title':'测试用原创研究','summary':'仅用于首页展示验收。','editorial_version':1}

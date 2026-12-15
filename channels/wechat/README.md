@@ -17,3 +17,5 @@
 
 ## V0.3 staged account backend
 Default disabled. Existing verified email account must approve its own five-minute one-time code at /wechat-connect. No auto-registration, no merge by nickname/email, no raw OpenID or session_key persistence. Native scoped 24h bearer is separate from browser cookie but anchored to existing session revocation/deletion; only profile and existing benefit saves allowed. Requires real AppID and server-side secret, explicit SHOP_WECHAT_ENABLED=1, official docs/privacy and real-device acceptance before enabling. Other content bookmarks remain device-local. Mock provider tests are not a real login or WeChat platform acceptance.
+
+V0.3 native UI: My page handles explicit consent, sign-in, generating/copying a pairing code, copying the web pairing URL, sign-out and shared freebie favorites; local bookmarks stay separate. The website pairing route is /wechat-connect. No actual platform credentials or live calls have been used. Account merge/signup, other synced bookmark types, and authenticated download remain deferred.

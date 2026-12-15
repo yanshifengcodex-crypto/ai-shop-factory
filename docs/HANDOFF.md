@@ -1,3 +1,6 @@
+## 2026-12-15 · Agent 授权验收修复
+首轮 Cloudflare preview 169 tests / 168 pass / 0 fail（含1未执行项），独立授权创建、过期、撤销及越权测试通过。China 镜像启动失败定位为 Dockerfile 漏打包 agent-credentials.mjs，已补齐。新增不配置旧研究Token的合成Markdown写库+精确收据端到端回归，并使正式域名只读验收核对 agent_credentials_revision=1、匿名授权页及API隔离。新回归/实际生产签发及Site配置仍需真实验收。
+
 ## 2026-12-15 · AI 插件独立授权 V1
 新增 `/admin/agent-credentials`，管理员签发/撤销有期限的独立投稿凭据，D1只存SHA256摘要；仅四个内容投稿相关POST接口，旧研究、OIDC、审核权限不变。现有外快Site的 SHOP_RESEARCH_TOKEN Secret 可配置此新凭据（无需原Token）。不改调度，不自动发布。详见 [授权指南](WAIKUAI_AGENT_AUTH_V1.md)。源码与回归用例已准备，实际部署、管理员签发、Site配置及普通聊天写D1须真实验收。
 

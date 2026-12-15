@@ -41,3 +41,24 @@ test('scoped authorization expires precisely and refuses malformed or unauthoriz
  assert.equal(await agentIngestAuth(request('/api/research/inbox','POST',bearer,{}),env,'/api/research/inbox',now),false);
  assert.equal(await agentIngestAuth(request(receipt,'POST',bearer,{}),{},receipt,now),false);
 });
+
+
+test('new agent submits exact private Markdown and independently reads matching receipt without old research secret',async t=>{
+ const DB=openDB(':memory:');t.after(()=>DB.close());const env={DB,SHOP_PASSWORD:password};
+ const created=await (await send(env,base,{name:'isolated chat fixture',days:30})).json();
+ const bearer={Authorization:'Bearer '+created.token,'Content-Type':'application/json'};
+ const id='opp-agent-credential-fixture',primary='https://www.w3.org/TR/webvtt/',record={schema_version:1,id,title:'Synthetic agent research',primary_url:primary,discovered_day:new Date().toISOString().slice(0,10),evidence_urls:[primary,'https://ffmpeg.org/ffmpeg.html'],research_summary:'Isolated synthetic test, no real demand or customer claims.'};
+ const sourceRes=await send(env,'/api/research/opportunity-source',record,bearer);assert.equal(sourceRes.status,200);
+ const source=await sourceRes.json();assert.equal(source.database_verified,true);
+ const draft={schema_version:3,kind:'opportunity',source_id:id,source_sha:source.source_sha,source_url:primary,editorial_version:1,title:'Synthetic agent article',markdown:'## Example\n\nAn isolated research fixture, never published.'};
+ const posted=await send(env,'/api/research/experience',draft,bearer);assert.equal(posted.status,200);
+ const saved=await posted.json();assert.equal(saved.database_verified,true);assert.equal(saved.published,false);assert.equal(saved.id,id);
+ const request_sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(draft)))),x=>x.toString(16).padStart(2,'0')).join('');
+ assert.equal(saved.request_sha256,request_sha256);
+ const read=await (await send(env,receipt,{items:[{id,version:1,request_sha256}]},bearer)).json();
+ assert.equal(read.scope,'ingestion-only');assert.equal(read.items.length,1);assert.equal(read.items[0].digest,saved.digest);assert.equal(read.items[0].state,'stored-draft');
+ const list=await (await worker.fetch(request('/api/opportunities'),env)).json();assert.deepEqual(list.items,[]);
+ assert.equal((await send(env,'/api/review/experience',{id,version:1,digest:saved.digest,decision:'approve'},bearer)).status,401);
+ await send(env,base+'/revoke',{id:created.id});
+ assert.equal((await send(env,receipt,{items:[{id,version:1,request_sha256}]},bearer)).status,401);
+});

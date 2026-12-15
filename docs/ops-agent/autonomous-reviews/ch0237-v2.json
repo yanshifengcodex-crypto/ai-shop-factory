@@ -1,0 +1,83 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "handbook",
+  "id": "ch0237.md",
+  "version": 2,
+  "digest": "5368c626cb44a219032dd4ed74a90e50c4ba202231cd83176fe0a6da31d1336b",
+  "request_sha256": "5368c626cb44a219032dd4ed74a90e50c4ba202231cd83176fe0a6da31d1336b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "evidence": [
+    {
+      "url": "https://support.google.com/merchants/answer/6324350?hl=en",
+      "checked_day": "2026-12-15",
+      "finding": "Google官方图片属性规范明确2027年1月31日起所有商品图片最低分辨率500×500，正文明确未来生效而不是当前通用强制门槛。"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/12724659?hl=en-n",
+      "checked_day": "2026-12-15",
+      "finding": "官方自动图片改善功能可为部分低分辨率图放大，构成外包尺寸服务的真实替代方案；正文据此限制需求假设。"
+    },
+    {
+      "url": "https://www.ebay.com/help/policies/selling-policies/selling-policies?id=4370",
+      "checked_day": "2026-12-15",
+      "finding": "实际打开政策页，最长边至少500像素，禁止新增边框、营销文字、水印与不真实展示；修订稿已区分留白原理图与平台实际合规。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "首单只检查20个SKU，每个SKU一张主图。",
+      "finding": "交付对象、固定范围、四件交付、表格及文件命名具体，读者可用已有编辑器跟做；尚缺实际商家验收反馈。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "商家不一定需要外包尺寸适配。",
+      "finding": "核对Google与eBay规则差异，并以官方内建工具作为反证；尚无买家访谈，因此仅探索而非需求已证实。"
+    },
+    "evidence": {
+      "score": 16,
+      "excerpt": "本次为合成逻辑测试，未使用真实商家图片，未执行真实上架，表格公式未在Excel运行。",
+      "finding": "先前真实运行八个预设合成样本，逐项一致；声明输入和环境限制。平台官方原文再次核实，但未实际试单。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "服务价值应在于真实商品一致性核对、异常处理、批量检查记录和返工节约，而不是简单扩大像素数。",
+      "finding": "对两篇宏观生成式摄影线索作实质收敛，原创分流、样本、成本边界与反证构成可用的新增内容。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "图中留白适配仅用于解释主体完整性。",
+      "finding": "原创程序绘制的PNG有独立图像入库回执，示意裁切损失，不冒充商品摄影或真实平台截图，边框限制已说明。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "盈亏临界总时长约209分钟，每个SKU平均最多约9分钟（已扣固定30分钟）。",
+      "finding": "以299减20及每小时80元核算，三档时长132、26和负81元计算一致；成本排除项目、获客、终止条件与证据等级均已写明。"
+    }
+  },
+  "note": "AI政策复核：重新打开官方平台规则后修正eBay边框限制，明确Google内建工具竞争，核对合成测试边界、图像权利与成本算式。探索阶段指南不宣称真实需求或收益，低风险且读者可自行复现，评分86。",
+  "improvement": "后续用本人授权实拍图验证整个导出流程、取得真实商家访谈及试单记录后再升级商业证据等级，不将合成数据替代真实反馈。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创PNG明确解释裁切与留白差异，配合平台专项限制说明；图像已真实上传核验，未使用未经授权的产品照片。"
+}

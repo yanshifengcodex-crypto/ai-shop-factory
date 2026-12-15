@@ -6,7 +6,7 @@ import os
 import re
 import time
 from pathlib import Path
-from ops_agent.content_sync import send_with_playwright, SyncHTTPError
+from ops_agent.content_sync import send_with_playwright, SyncHTTPError, DIRECT_ORIGIN
 
 def sync(root,token,request=send_with_playwright,check_receipts=False):
     drafts=root/"experience-drafts"
@@ -87,19 +87,24 @@ def sync(root,token,request=send_with_playwright,check_receipts=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
+    p.add_argument("--root",type=Path)
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--direct",action="store_true",help="POST to aiwaik.cn using a scoped research token; no GitHub relay")
     a=p.parse_args()
+    token=os.environ.get("SHOP_RESEARCH_TOKEN","")
+    if a.direct and (a.root is None or not re.fullmatch(r"[!-~]{32,256}",token)):
+        p.error("--direct requires an explicit staging --root and scoped SHOP_RESEARCH_TOKEN in the environment")
+    if a.root is None:a.root=Path("docs/ops-agent")
     def ready_transport(token,track,raw):
         for i in range(5):
-            try:return send_with_playwright(token,track,raw)
+            try:return send_with_playwright(token,track,raw,origin=DIRECT_ORIGIN) if a.direct else send_with_playwright(token,track,raw)
             except RuntimeError as e:
                 if str(e)!="experience-deployment-not-ready" or i==4:raise
                 time.sleep(12)
-    rows=sync(a.root,os.environ.get("SHOP_RESEARCH_TOKEN",""),request=ready_transport,check_receipts=True)
+    rows=sync(a.root,token,request=ready_transport,check_receipts=True)
     result={"state":("verified-archive-receipts-with-stale" if any(r["state"]=="stored-stale" for r in rows) else "verified-private-drafts") if rows and all(r["state"] in ("stored-draft","stored-stale") for r in rows) else "incomplete" if rows else "no-eligible-drafts","records":rows,"published":False}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(result,ensure_ascii=False))
-    return int(result["state"]=="incomplete")
+    return int(result["state"]=="incomplete" or a.direct and result["state"]!="verified-private-drafts")
 if __name__=="__main__":raise SystemExit(main())

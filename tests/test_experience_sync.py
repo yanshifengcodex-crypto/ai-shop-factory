@@ -86,3 +86,56 @@ class ExperienceRelay(unittest.TestCase):
             calls.clear()
             self.assertEqual(sync(root,"",send)[0]["state"],"sync-failed")
             self.assertEqual(calls,[])
+
+
+class DirectDomainTests(unittest.TestCase):
+    def test_direct_origin_rejects_unknown_host_and_missing_identity(self):
+        from ops_agent.content_sync import send_with_playwright, DIRECT_ORIGIN
+        with self.assertRaises(ValueError):
+            send_with_playwright("x"*32,"experience",b"{}",origin="https://example.org")
+        with self.assertRaises(RuntimeError):
+            send_with_playwright("","experience",b"{}",origin=DIRECT_ORIGIN)
+
+    def test_direct_uses_official_host_no_redirect_and_exact_bytes(self):
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock,patch
+        from ops_agent.content_sync import send_with_playwright, DIRECT_ORIGIN
+        factory=MagicMock()
+        p=factory.return_value.__enter__.return_value
+        ctx=p.request.new_context.return_value
+        ctx.get.return_value.ok=True
+        ctx.get.return_value.json.return_value={"content_ingest_revision":2,"experience_content_revision":6}
+        ctx.post.return_value.ok=True
+        ctx.post.return_value.body.return_value=b'{"state":"stored-draft"}'
+        with patch.dict(sys.modules,{"playwright.sync_api":SimpleNamespace(sync_playwright=factory)}):
+            self.assertEqual(send_with_playwright("x"*32,"experience",b"{}",origin=DIRECT_ORIGIN)["state"],"stored-draft")
+        p.request.new_context.assert_called_once_with(base_url="https://aiwaik.cn",timeout=45000)
+        ctx.get.assert_called_once_with("/health",max_redirects=0)
+        ctx.post.assert_called_once_with("/api/research/experience",data=b"{}",headers={"Authorization":"Bearer "+"x"*32,"Content-Type":"application/json"},max_redirects=0)
+        ctx.dispose.assert_called_once()
+
+    def test_direct_cli_requires_identity_and_explicit_staging(self):
+        import os,sys
+        from unittest.mock import patch
+        from ops_agent.experience_sync import main
+        with patch.dict(os.environ,{"SHOP_RESEARCH_TOKEN":""}),patch.object(sys,"argv",["sync","--direct","--root","/tmp/staging","--output","/tmp/receipt.json"]):
+            with self.assertRaises(SystemExit) as e:main()
+            self.assertEqual(e.exception.code,2)
+
+    def test_direct_cli_routes_existing_relay_to_official_host(self):
+        import os,sys
+        from unittest.mock import patch
+        from ops_agent.experience_sync import main
+        from ops_agent.content_sync import DIRECT_ORIGIN
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t)
+            def fake_sync(root_arg,token,request,check_receipts):
+                self.assertEqual(root_arg,root)
+                self.assertTrue(check_receipts)
+                request(token,"experience-receipts",b"{}")
+                return [{"state":"stored-draft","database_verified":True,"published":False}]
+            with patch.dict(os.environ,{"SHOP_RESEARCH_TOKEN":"x"*32}),patch.object(sys,"argv",["sync","--direct","--root",t,"--output",str(root/"receipt.json")]),patch("ops_agent.experience_sync.sync",side_effect=fake_sync),patch("ops_agent.experience_sync.send_with_playwright") as sender:
+                self.assertEqual(main(),0)
+                sender.assert_called_once_with("x"*32,"experience-receipts",b"{}",origin=DIRECT_ORIGIN)
+            self.assertFalse(json.loads((root/"receipt.json").read_text())["published"])

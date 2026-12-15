@@ -15,6 +15,7 @@ from urllib.error import HTTPError
 from drive_loop.sync import NoRedirect
 
 ORIGIN="https://ai-shop-factory.yanshifengcodex.workers.dev"
+DIRECT_ORIGIN="https://aiwaik.cn"
 TRACKS={"editorial":("inbox","/api/research/inbox",("editorial","benefits","materials")),"material":("material-inbox","/api/research/material-inbox",("sources","materials","awaiting_files"))}
 
 AUDIENCE=ORIGIN+"/api/research/content-sync"
@@ -58,14 +59,17 @@ def oidc_token(audience=AUDIENCE,workflow="yanshifengcodex-crypto/ai-shop-factor
         print('{"identity":"oidc","local_claim_diagnostic":"invalid"}',flush=True)
     return token
 
-def send_with_playwright(token,track,raw):
-    """Use the same supported HTTP API client as production acceptance, not browser login."""
+def send_with_playwright(token,track,raw,*,origin=ORIGIN):
+    """Fixed-origin, version-checked transport; never forward a token on redirects."""
+    if origin not in (ORIGIN,DIRECT_ORIGIN):raise ValueError("unsupported production origin")
+    if origin==DIRECT_ORIGIN and (not isinstance(token,str) or not re.fullmatch(r"[!-~]{32,256}",token)):
+        raise RuntimeError("direct research identity unavailable")
     from playwright.sync_api import sync_playwright
     token=token or oidc_token()
     if not token:raise RuntimeError("identity unavailable")
     _,endpoint,_=(TRACKS|EXPERIENCE_TRACKS)[track]
     with sync_playwright() as p:
-        ctx=p.request.new_context(base_url=ORIGIN,timeout=45000)
+        ctx=p.request.new_context(base_url=origin,timeout=45000)
         try:
             health=ctx.get("/health",max_redirects=0)
             if not health.ok:raise SyncHTTPError(health.status,health.headers)

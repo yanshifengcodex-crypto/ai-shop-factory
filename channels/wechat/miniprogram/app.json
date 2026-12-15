@@ -1,0 +1,14 @@
+{
+  "pages": [
+    "pages/discover/index",
+    "pages/article/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "外快",
+    "navigationBarBackgroundColor": "#f5f5f7",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f5f7"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

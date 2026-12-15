@@ -81,7 +81,7 @@ export async function operatorGate(req,env,path){
     return redirectWithCookie(req,'',0);
   }
   if(!await auth(req,env)){
-    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/admin/experience'||path==='/login')&&req.method==='GET')return loginPage();
+    if((path==='/admin'||path==='/admin/evolution'||path==='/admin/benefits'||path==='/admin/email-check'||path==='/admin/experience'||path==='/admin/agent-credentials'||path==='/login')&&req.method==='GET')return loginPage();
     return json({error:'请先登录'},401);
   }
   if(path.startsWith('/api/admin/')&&!['GET','HEAD','OPTIONS'].includes(req.method)&&!sameOrigin(req))return json({error:'来源验证失败'},403);

@@ -8,6 +8,7 @@ import {researchAuth,researchBody,ingestResearch,ingestResearchManifest,readRese
 import {independentReviewAuth,independentReviewBatch} from './content-ops.mjs';
 import {contentOIDC,autonomousPublicationOIDC} from './content-oidc.mjs';
 import {security,json} from './http.mjs';
+import {agentIngestAuth} from './agent-credentials.mjs';
 
 // Scoped research, independent review and publication credentials remain separate.
 export async function researchRoute(req,env,path){
@@ -53,7 +54,7 @@ export async function researchRoute(req,env,path){
   if(path.startsWith('/api/research/')){
    const manifest=req.method==='POST'&&['/api/research/inbox','/api/research/material-inbox','/api/research/experience','/api/research/experience/image','/api/research/experience/receipts','/api/research/opportunity-source'].includes(path);
    let oidcStage='';
-   if(!env.DB||!await researchAuth(req,env)&&!(manifest&&env.SHOP_CONTENT_OIDC==='1'&&await contentOIDC(req,fetch,Math.floor(Date.now()/1000),code=>{oidcStage=code}))){
+   if(!env.DB||!await researchAuth(req,env)&&!await agentIngestAuth(req,env,path)&&!(manifest&&env.SHOP_CONTENT_OIDC==='1'&&await contentOIDC(req,fetch,Math.floor(Date.now()/1000),code=>{oidcStage=code}))){
     // No token or claim values in logs. Public response only distinguishes temporary verifier outage.
     if(oidcStage)console.warn('content-oidc',oidcStage);
     const unavailable=oidcStage.startsWith('jwks-');

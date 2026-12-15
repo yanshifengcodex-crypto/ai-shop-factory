@@ -16,10 +16,14 @@ import {pullSkillInbox} from './skill-inbox.mjs';
 import {pullMaterialInbox,materialRecoveryDays} from './material-inbox.mjs';
 import {collectPublisherPdf} from './publisher-pdf-pull.mjs';
 import {security,json,asset,body} from './http.mjs';
+import {agentAdmin} from './agent-credentials.mjs';
 import {initProjects as init} from './project-routes.mjs';
 
 // Must be called only after operatorGate has accepted this request.
 export async function adminRoute(req,env,u,path){
+  if(req.method==='GET'&&path==='/admin/agent-credentials')return asset(req,env,'/agent-credentials.html');
+  if(req.method==='GET'&&path==='/admin/agent-credentials.js')return asset(req,env,'/agent-credentials.js');
+  if(path==='/api/admin/agent-credentials'||path==='/api/admin/agent-credentials/revoke')return agentAdmin(req,env,path);
   const reviewImage=path.match(/^\/api\/(review|admin)\/experience\/image\/([a-f0-9]{64})$/);
   // Administrator-only acceptance path. Public customer auth flags are unchanged.
   if(req.method==='GET'&&path==='/admin/experience')return asset(req,env,'/experience-admin.html');

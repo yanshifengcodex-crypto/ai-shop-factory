@@ -1,3 +1,6 @@
+## 2026-12-15 · AI 插件独立授权 V1
+新增 `/admin/agent-credentials`，管理员签发/撤销有期限的独立投稿凭据，D1只存SHA256摘要；仅四个内容投稿相关POST接口，旧研究、OIDC、审核权限不变。现有外快Site的 SHOP_RESEARCH_TOKEN Secret 可配置此新凭据（无需原Token）。不改调度，不自动发布。详见 [授权指南](WAIKUAI_AGENT_AUTH_V1.md)。源码与回归用例已准备，实际部署、管理员签发、Site配置及普通聊天写D1须真实验收。
+
 ## 2026-12-15 · 正式域名直传客户端
 用户明确文章直接入D1，不经GitHub提交。现有 experience_sync 增加 --direct 固定 aiwaik.cn，复用精确收据、来源、图片、稿件验证；显式临时目录与研究凭据，不复用OIDC、不跳转、不自动发布。新增4项离线回归；当前网络/凭据阻塞，真实正式域名POST待联网Codex验证。不新增任务/文章或修改数据库/发布门。详见 [直传指南](WAIKUAI_DIRECT_INGEST.md)。
 

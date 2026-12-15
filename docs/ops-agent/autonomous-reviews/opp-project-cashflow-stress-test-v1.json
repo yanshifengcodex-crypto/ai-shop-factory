@@ -1,0 +1,104 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-project-cashflow-stress-test",
+  "version": 1,
+  "digest": "0843c8bff6d604cc3f18af9a7d69887983621daac4c981724b9d9f24182d527a",
+  "request_sha256": "0843c8bff6d604cc3f18af9a7d69887983621daac4c981724b9d9f24182d527a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/commit/d237757cc64515257cbafa11f68cb0aee470f4b9",
+      "checked_day": "2026-12-15",
+      "finding": "真实固定提交新增13周预测练习英语返回导航，并非首次发布预测功能。"
+    },
+    {
+      "url": "https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement",
+      "checked_day": "2026-12-15",
+      "finding": "实际打开政府现金流表指南，记录流入流出余额及规划付款，不套用当地财税规定。"
+    },
+    {
+      "url": "https://www.nab.com.au/business/small-business/moments/manage/cash-flow-tax/cash-forecast-template",
+      "checked_day": "2026-12-15",
+      "finding": "实际打开银行现金流预测指南，说明到账时间、不同情景、实际记录比较，并提供免费模板。"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "个人设计、剪辑等项目型服务者",
+    "problem": "收款时间变化可能导致项目周度预计现金余额出现缺口。",
+    "excerpt": "服务价值可能来自帮助客户整理收付节点、交付一份可复验的表格与使用说明，但付费需求尚未验证。",
+    "counterevidence": "普通个人副业者如果能自行复制公式，就没有必要购买另一个表格。",
+    "signals": [
+      {
+        "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/commit/d237757cc64515257cbafa11f68cb0aee470f4b9",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.nab.com.au/business/small-business/moments/manage/cash-flow-tax/cash-forecast-template",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "从表格软件A1开始建立 A周次、B正常期初、C正常到账、D付款、E正常期末、F延迟到账、G延迟期末七列。",
+      "finding": "提供完整数据、公式、核对单元格和独立程序；没有实际客户试单。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "免费模板已经能够完成基本预测，这是重要的替代方案。",
+      "finding": "核对独立机构指南及替代方案，尚缺真实用户购买需求调查。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本轮运行了同等计算逻辑，9项断言全部通过。",
+      "finding": "本次复核重新运行九项等价断言均通过，明确合成案例及未运行真实Excel。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "两种情景第13周都剩800元，但延迟情景第4周预计缺100元。",
+      "finding": "原创十三周两情景对照及边界断言，具有独立教学价值。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "图中灰色为正常到账，绿色为延迟到账，横线0为现金余额零点。",
+      "finding": "实际查看原始图像并复算SHA256一致，灰绿柱图与前五周数据相符，小字号为局限。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "每周汇总还可能掩盖同一周内先付款后收款的缺口；如果付款日期很紧，就用日粒度复核。",
+      "finding": "说明周粒度局限、更新方法、隐私和试算边界，无投资借贷财税方案。"
+    }
+  },
+  "note": "AI政策复核：重新核查原始机构文档、九项等价计算和原始图像摘要；一般收支算术教学，不推荐投资贷款或财税方案，明确探索阶段。",
+  "improvement": "实际运行表格软件，取得获准脱敏数据及真实用户反馈后再提高证据等级，优化图中文字分辨率。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创合成柱图直观展示前五周及第四周缺口，本次实际查看图并核对其SHA256与上传回执一致。"
+}

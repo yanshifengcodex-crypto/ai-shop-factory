@@ -544,3 +544,8 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 本地通过 173 项 Node 测试（1 个现网测试默认跳过），Python 78/78，小程序 WXML/WXSS 编译通过。测试涵盖跨来源拒绝、登录码单次使用、原浏览器限制、解绑撤销与域名失败提示；用合成响应演练 Web 入口按钮流程通过。正式站健康 revision 2，`/account` 与 `/wechat-connect` 已读回新入口，`/api/wechat/status` 显示两端尚未启用。
 - 待用户在小程序后台确认 `https://aiwaik.cn` 为 `request` 合法域名，并把小程序 AppSecret 私下写到现有 Worker 的 `SHOP_WECHAT_SECRET`。之后再配置正式 AppID 与启用开关并验真机和 Web 登录。本轮没有改动采集调度、真实密钥或启用开关。
 - [MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49572129694)、[Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49572129591)、[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49572129590) 与 Workers 构建通过。[公网回归](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49572130150) 的访客路径及公开研究读回复验成功，严格经营门独立未通过。[公网产物](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49572130150/artifacts/16895524166)。
+
+### 正式 AppID 启用与生产冒烟
+
+用户确认已部署私有小程序密钥后，提交 `682df65` 将正式小程序 AppID 与 `SHOP_WECHAT_ENABLED=1` 加入 Worker 的现行配置。密钥未读取或写入仓库。Workers Builds 成功，正式域名 `/api/wechat/status` 报 `enabled=true`、`web_login=true`、revision 2。生产冒烟验证 Web 可生成临时登录码，未获小程序确认时完成接口返回 HTTP 409 且无网站会话；公开研究目录仍返回真实内容。正式 AppID 预览码已重新生成。实际 `wx.login`、首次绑定、手机点按及真人完成网页登录须由账号本人配合验收，未收到结果前只记录生产服务就绪。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581782956) 与[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581783089) 通过。现有生产发布和采集调度沿用原配置。
+[Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581782994) 通过。[上线后公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49581782903) 的 30 项游客页面和公开研究读回通过，严格经营门仍独立失败。

@@ -1,0 +1,104 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-ai-after-sales-reply-pack",
+  "version": 1,
+  "digest": "654fd6c110158b593c9f9a127be1974a5350a4a637e00ebdd5c5fc02bd74ee9a",
+  "request_sha256": "3ba3b16b2900255ef7322de43003004d1e20b8e5a553d35a81d7f70f24aef833",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "unresolved": [],
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/chatwoot/chatwoot/commit/e10b236871904cfd3369c6184173f1282e53157d",
+      "checked_day": "2026-12-16",
+      "finding": "固定原始差异及原文复核：先剔除已批准及驳回知识，再匹配待审项，按会话去重，不当作部署证据。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/inbox/chat-settings-and-appearance/instant-answers",
+      "checked_day": "2026-12-16",
+      "finding": "Shopify 官方文档实读：即时答复与生成建议已有替代，发布前需商家核对。"
+    },
+    {
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408844187034-Creating-macros-for-repetitive-ticket-responses-and-actions",
+      "checked_day": "2026-12-16",
+      "finding": "Zendesk 官方说明：宏是人工选择的预置回复或操作，不是自动评估工单条件。"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "客服人手少、规则稳定的小网店与想试副业的服务者",
+    "problem": "重复问法需要归并，但未发与已发、退款与补偿不能误用一个模板。",
+    "excerpt": "本文演示的付费需求尚未验证",
+    "counterevidence": "客户已有可靠快捷回复，你就不该再卖一套同样的表",
+    "signals": [
+      {
+        "url": "https://github.com/chatwoot/chatwoot/commit/e10b236871904cfd3369c6184173f1282e53157d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/inbox/chat-settings-and-appearance/instant-answers",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://support.zendesk.com/hc/en-us/articles/4408844187034-Creating-macros-for-repetitive-ticket-responses-and-actions",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "先交表、人工试用，不要为卖高价绑定工具",
+      "finding": "三张完整回复卡、筛店办法、接洽话题和验收办法可直接试用。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "人工也能做出同样三张卡",
+      "finding": "将产品公开能力与手工和平台既有替代对照；没有亲访真实店主。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "它核的是本例，不是 Chatwoot、店铺账号、真实订单或外部模型的性能",
+      "finding": "固定差异、两份独立官方说明及本轮八项核对可追溯，未声称效果或市场价。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "问法可以合并，店规不能混用",
+      "finding": "用原创合成工单回放、三张交付卡及三种异常，将原代码机制迁移为低门槛服务。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "交付时给店主看这张表，不让 AI 直接发",
+      "finding": "对照表紧邻规则、输入、输出与禁用条件，使用截图会误导为真实客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只算总工时，不只算模型出字时间",
+      "finding": "提供试做方式、成本假设、验收和停止条件，明确不替店主作承诺。"
+    }
+  },
+  "note": "反方复核区分 AI 归类和人工验收、合成样本与真实需求、时长试算与报价。仅教程低风险，没有客户联系方式、自动发信或代执行。",
+  "improvement": "得到店主自愿许可后用匿名问法和批准规则复测人工与辅助总时长，未有数据前不宣称更快。",
+  "visual_mode": "text-sufficient",
+  "visual_reason": "使用两张紧凑对照表展示合成问法与实际回复包，截图不增加信息且可能被误解为客户案例。"
+}

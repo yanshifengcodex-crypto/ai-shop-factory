@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import work
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
 test('retired visual assets return public 404 without administrator redirect',async()=>{for(const file of ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]){for(const method of ['GET','HEAD']){const response=await worker.fetch(new Request(url+'/'+file,{method}),{});assert.equal(response.status,404,file);assert.equal(response.headers.get('Location'),null,file)}}});
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r11');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r12');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -1974,50 +1974,26 @@ test('Radar claim entrances distinguish platform pages from reference links',()=
  assert.deepEqual(radarClaimEntrance({summary:'领取链接：'+official+'?token=private'},original),{url:original,mode:'reference'});
 }));
 
-test('Handbook index reads real chapter structure, deduplicates versions and excludes simulated returns',async()=>{
- const {syncHandbook,handbookStatus,publicHandbook,parseHandbookChapter}=await import('./handbook.mjs');
- const DB=openDB(':memory:'),tick=1796947200;
- const md='# 第001章：AI 图文工具\n\n用于整理图文的辅助工具。\n\n### 需求验证\n- **目标人群**：创作者\n- **痛点**：重复整理素材\n- **验证手段**：访谈创作者\n### 模拟实战\n每月收入999999元';
- const bytes=new TextEncoder().encode('blob '+new TextEncoder().encode(md).length+'\0'+md);
- const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-1',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
- let reads=0;const fetcher=async u=>{if(String(u).startsWith('https://api.github.com/'))return Response.json({truncated:false,tree:[{path:'程序员的副业赚钱宝典/ch0001.md',sha,type:'blob'},{path:'README.md',sha,type:'blob'}]});reads++;return new Response(md)};
+test('Handbook retains historical excerpt-only rows and metadata without legacy network transport',async()=>{
+ const {initHandbook,publicHandbook,parseHandbookChapter,handbookStatus}=await import('./handbook.mjs');
+ const DB=openDB(':memory:'),tick=1796947200,sha='a'.repeat(40);
  try{
-  const result=await syncHandbook(DB,fetcher,tick);assert.equal(result.state,'synced');assert.equal(result.imported,1);
-  const s=await handbookStatus(DB);assert.equal(s.indexed,1);assert.equal(s.available,1);assert.equal(s.pending,0);
-  const d=await publicHandbook(DB,new URLSearchParams({category:'content',q:'图文'}));assert.equal(d.total,1);assert.equal(d.items[0].title,'第001章：AI 图文工具');assert.ok(!JSON.stringify(d.items).includes('999999'));
-  const detail=await publicHandbook(DB,new URLSearchParams({id:'ch0001.md'}));assert.equal(detail.items.length,1);assert.ok(Array.isArray(detail.items[0].sections));assert.ok(!JSON.stringify(detail).includes('999999'));
+  const md='# AI 图文工具\n\n整理图文素材。\n- **痛点**：重复整理素材\n### 模拟实战\n每月收入999999元';
+  const parsed=parseHandbookChapter(md,'ch0001.md');
+  assert.equal(parsed.category,'content');
+  assert.equal(parsed.title,'AI 图文工具');
+  assert.ok(!JSON.stringify(parsed).includes('999999'));
   assert.equal(parseHandbookChapter('# 论文代写','ch0002.md'),null);
-  assert.equal((await syncHandbook(DB,fetcher,tick+1)).state,'busy');
-  assert.equal((await syncHandbook(DB,fetcher,tick+3600)).imported,0);assert.equal(reads,1);
-  assert.equal((await syncHandbook(DB,async()=>new Response('blocked',{status:429}),tick+7200)).state,'failed');assert.equal((await handbookStatus(DB)).available,1);
+  await initHandbook(DB);
+  await DB.prepare("INSERT INTO sf_handbook_index(name,sha,read_sha,active,discovered,read_at,title,summary,audience,risk,category,url) VALUES(?,?,?,1,?,?,?,?,?,?,?,?)").bind('ch0001.md',sha,sha,tick,tick,parsed.title,parsed.summary,parsed.audience,parsed.risk,parsed.category,parsed.url).run();
+  await DB.prepare('INSERT INTO sf_handbook_sections VALUES(?,?,?)').bind('ch0001.md',sha,JSON.stringify(parsed.sections)).run();
+  await DB.prepare("INSERT INTO sf_handbook_transport VALUES(1,'jsdelivr')").run();
+  const d=await publicHandbook(DB,new URLSearchParams({id:'ch0001.md'}));
+  assert.equal(d.items.length,1);assert.deepEqual(d.items[0].sections,parsed.sections);
+  const st=await handbookStatus(DB);assert.equal(st.transport,'jsdelivr');assert.equal(st.available,1);assert.equal(st.full_articles,0);assert.equal(st.schedule_utc,null);
  }finally{DB.close()}
 });
-
 test('Handbook public catalog does not expose a write endpoint',async()=>{const DB=openDB(':memory:');try{const r=await worker.fetch(new Request(url+'/api/handbook/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),{DB,SHOP_HANDBOOK:'1'});assert.ok(r.status>=400)}finally{DB.close()}});
-
-test('Handbook uses public CDN only on transport failure and checks SHA-256 before publishing',async()=>{
- const {syncHandbook,handbookStatus,publicHandbook}=await import('./handbook.mjs');
- const DB=openDB(':memory:'),tick=1796950800,md='# AI 图文工具\n\n帮助创作者整理素材。';
- const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(md)))));
- let cdnReads=0;
- const fetcher=async u=>{const host=new URL(u).hostname;if(host==='api.github.com')throw Error('network unavailable');cdnReads++;if(host==='data.jsdelivr.com')return Response.json({files:[{name:'/程序员的副业赚钱宝典/ch0001.md',hash}]});return new Response(md)};
- try{
-  assert.equal((await syncHandbook(DB,fetcher,tick)).state,'synced');assert.equal((await handbookStatus(DB)).transport,'jsdelivr');assert.equal((await publicHandbook(DB,new URLSearchParams())).total,1);
-  assert.equal(cdnReads,2);
-  assert.equal((await syncHandbook(DB,async u=>{if(new URL(u).hostname!=='api.github.com')throw Error('must not use CDN');return new Response('rate limited',{status:429})},tick+3600)).error,'upstream-http-429');
-  assert.equal((await handbookStatus(DB)).available,1);
- }finally{DB.close()}
-});
-
-test('Handbook transport diagnostics distinguish original and CDN failures without bypassing denied access',async()=>{
- const {syncHandbook,handbookStatus}=await import('./handbook.mjs');
- const DB=openDB(':memory:'),tick=1796950800;
- try{
-  const result=await syncHandbook(DB,async u=>{throw Error(new URL(u).hostname==='api.github.com'?'DNS resolve failed':'connection reset')},tick);
-  assert.equal(result.error,'upstream-fallback-github-index-transport-dns--cdn-index-transport-connection');
-  const status=await handbookStatus(DB);assert.equal(status.diagnostic_revision,1);assert.equal(status.error,result.error);assert.equal(status.available,0);
- }finally{DB.close()}
-});
 
 test('Whole Handbook archive preserves eligible original Markdown and license, deduplicates and retains last good data',async()=>{
  const {syncHandbookArchive,handbookStatus,publicHandbook}=await import('./handbook.mjs');
@@ -2049,24 +2025,26 @@ test('Whole Handbook archive preserves eligible original Markdown and license, d
 
 test('Handbook guest assets are served without authentication',async()=>{for(const path of ['/handbook.js','/handbook.css']){const env={ASSETS:{fetch(req){assert.equal(new URL(req.url).pathname,path);return new Response('public asset')}}};const r=await worker.fetch(new Request(url+path),env);assert.equal(r.status,200);assert.equal(await r.text(),'public asset')}});
 
-test('Awesome catalog parses licensed root and child archives, keeps original metadata and isolates source failures',async()=>{
- const {parseAwesome,AWESOME_SOURCES,syncAwesome,awesomeStatus,publicAwesome}=await import('./awesome.mjs');
- const {gzipSync}=await import('node:zlib');
+test('Archived Awesome index preserves original metadata, licensing, filtering and historical failures',async()=>{
+ const {awesomeStatus,publicAwesome}=await import('./awesome.mjs');
  const db=openDB(':memory:'),tick=1796976000;
- const root='# Awesome\n## Contents\n- [Fake](#fake)\n## Programming Languages\n- [Python](https://github.com/vinta/awesome-python#readme) - Learn Python.\n## Security\n- [Exploit](https://github.com/a/b#readme)\n## Miscellaneous\n- [ChatGPT](https://github.com/sindresorhus/awesome-chatgpt#readme) - AI chatbot.\n';
- const child='# Awesome GenAI\n## Learning resources\n- [Course](https://example.org/course) - An original description.\n- [Duplicate](https://example.org/course) - Duplicate.\n- [Phishing](https://example.org/phishing)\n- [Unsafe](javascript:alert(1))\n';
- function pack(source,md,license='CC0 1.0 Universal'){const parts=[];for(const [name,body] of [['README.md',md],['LICENSE',license]]){const bytes=Buffer.from(body),h=Buffer.alloc(512);h.write(source.repo.split('/')[1]+'-'+source.branch+'/'+name,0,100);h.write('0000644\0',100);h.write('0000000\0',108);h.write('0000000\0',116);h.write(bytes.length.toString(8).padStart(11,'0')+'\0',124);h.write('00000000000\0',136);h.fill(32,148,156);h[156]=48;h.write('ustar\0',257);h.write(h.reduce((a,b)=>a+b,0).toString(8).padStart(6,'0')+'\0 ',148);parts.push(h,bytes,Buffer.alloc((512-bytes.length%512)%512))}return gzipSync(Buffer.concat([...parts,Buffer.alloc(1024)]))}
- assert.equal(parseAwesome(root,AWESOME_SOURCES[0]).length,2);assert.equal(parseAwesome(child,AWESOME_SOURCES[1]).length,1);
- const fetcher=async url=>{const source=AWESOME_SOURCES.find(s=>url.includes('/'+s.repo+'/'));assert.ok(source);if(source.id==='root')return new Response(pack(source,root));if(source.id==='genai')return new Response(pack(source,child));return new Response('unavailable',{status:503})};
- try{const first=await syncAwesome(db,fetcher,tick);assert.equal(first.length,2);assert.ok(first.every(x=>x.state==='synced'));assert.equal((await awesomeStatus(db)).total,3);
+ try{
+  await awesomeStatus(db);
+  const id='a'.repeat(32),other='b'.repeat(32);
+  const insert=async(source,id,title,url,summary,category)=>db.prepare('INSERT INTO sf_awesome_items VALUES(?,?,?,?,?,?,?,?)').bind(source,id,title,url,summary,'Learning resources',category,'Original archived fixture').run();
+  await insert('genai',id,'Course','https://example.org/course','An original description.','ai');
+  await insert('root',other,'Python','https://github.com/vinta/awesome-python','Learn Python.','code');
+  await db.prepare("INSERT INTO sf_awesome_state(source,attempt,synced,count,changed,error,license,digest) VALUES(?,?,?,?,?,?,?,?)").bind('genai',tick,tick-3600,1,0,'awesome-http-429','CC0 1.0 Universal','historical').run();
+  await db.prepare("INSERT INTO sf_awesome_state(source,attempt,synced,count,changed,error,license,digest) VALUES(?,?,?,?,?,?,?,?)").bind('root',tick,tick,1,0,'','CC0 1.0 Universal','historical').run();
+  const st=await awesomeStatus(db);assert.equal(st.total,2);assert.equal(st.interval_seconds,null);assert.equal(st.sources.find(s=>s.id==='genai').error,'awesome-http-429');
   const d=await publicAwesome(db,new URLSearchParams({source:'genai',q:'original'}));assert.equal(d.total,1);assert.equal(d.items[0].summary,'An original description.');
-  assert.equal((await publicAwesome(db,new URLSearchParams({ids:d.items[0].id}))).total,1);assert.equal((await publicAwesome(db,new URLSearchParams({ids:''}))).total,0);
+  assert.equal((await publicAwesome(db,new URLSearchParams({ids:id}))).total,1);assert.equal((await publicAwesome(db,new URLSearchParams({ids:''}))).total,0);
   assert.equal((await publicAwesome(db,new URLSearchParams({category:'code'}))).total,1);assert.equal(await publicAwesome(db,new URLSearchParams({category:'invalid'})),null);
   assert.match((await publicAwesome(db,new URLSearchParams({source:'genai',license:'1'}))).license,/CC0/);
-  const second=await syncAwesome(db,fetcher,tick+3600);assert.equal(second.find(x=>x.source==='root').changed,0);assert.equal((await awesomeStatus(db)).total,3);
-  const failed=await syncAwesome(db,async()=>new Response('rate limited',{status:429}),tick+7200);assert.ok(failed.some(x=>x.error==='awesome-http-429'));assert.equal((await awesomeStatus(db)).total,3);
+  assert.equal((await awesomeStatus(db)).total,2);
  }finally{db.close()}
 });
+
 test('retired Awesome UI assets return 404 and archived index has no unauthenticated write endpoint',async()=>{for(const path of ['/awesome.js','/awesome.css']){const r=await worker.fetch(new Request(url+path),{ASSETS:{fetch(){throw Error('retired asset')}}});assert.equal(r.status,404);assert.equal(r.headers.get('Location'),null)}const r=await worker.fetch(new Request(url+'/api/awesome/sync',{method:'POST',body:'{}'}),{});assert.ok(r.status>=400)});
 
 test('Learning manifest update backfills reviewed templates immediately, keeps prior documents, and respects hourly and HTTP limits',async()=>{

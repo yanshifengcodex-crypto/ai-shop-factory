@@ -6,3 +6,6 @@
 
 ## 第三批：独立旧应用退役与回归修复
 完整 Git archive 来自 49430638019 artifact 16827454877，ZIP comment 精确匹配 1515b58。AST 扫描显示根 Python Web/产品导出簇仅被其专属测试、构建和 CLI 使用；reportlab、python-pptx、pypdf 仅为旧簇依赖，当前运营工具不依赖它们。根旧 Dockerfile/静态前端/旧应用及专属测试、旧外部模型 Agent 运行器与测试共 35 文件退役；根 CI 仅保留现行经营 Python 回归，Cloudflare/国内独立 CI 保留。增加架构防复活测试，README、部署及交接更新。历史旧外部部署实际存在情况未知；不触碰外部服务、旧本地SQLite或生产D1。第二批 Cloudflare 49436306820 真实失败：CI 通过旧 scheduled next-day 期待商品反馈修订；修复为 CI-only 显式 synthetic rememberVersions/runAI，不恢复生产主动经营。保留旧循环中已过期 session、限频行的必要清理及邮箱删除重试，保留历史业务数据。版本 v8-independent-r11，最新回归及公网尚未确认。
+
+## 第四批：现行代码层收敛
+上一批 a606963 已实际通过 Cloudflare、MVP、China、内容直传，公网最终验收待回执。完整旧源码引用扫描及最新模块核对：旧 Awesome 主动写入/归档解析器和 Handbook 逐篇/GitHub/CDN 旧传输仅被已过期测试引用；现行六源使用完整 Handbook archive。移除旧写入实现，保留数据库表、历史索引/摘录/许可/状态和现行 archive 安全核验。替换旧写入测试为存量数据兼容测试，并保留现有 archive 集成、拒绝和保留上次有效库存测试。Worker 定时执行逻辑无行为变化拆为 scheduled-maintenance.mjs，国内 Docker 同步包含；明确指令轮询、受控入库与账户维护三个职责。保留所有现行 API、数据结构、slot、鉴权、任务配置及历史归档。版本 v8-independent-r12；最新CI、公网待核。

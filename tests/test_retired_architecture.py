@@ -17,7 +17,8 @@ class RetiredArchitectureTests(unittest.TestCase):
             workflow = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8")
             self.assertNotRegex(workflow, r"(?m)^  (schedule|push):")
         worker = (ROOT / "cloudflare/worker.mjs").read_text(encoding="utf-8")
-        scheduled = worker.split("async scheduled(event,env)", 1)[1]
+        self.assertIn("scheduled:scheduledMaintenance", worker)
+        scheduled = (ROOT / "cloudflare/scheduled-maintenance.mjs").read_text(encoding="utf-8")
         for name in ("dailyIntel", "runCycle", "produce", "runAI", "scanMarket", "runCold", "prepareOffers"):
             self.assertNotRegex(scheduled, r"\b" + name + r"\(")
         for name in ("pullCollectionRequest", "pullSkillInbox", "pullMaterialInbox", "retryEmailDeletions"):
@@ -26,3 +27,10 @@ class RetiredArchitectureTests(unittest.TestCase):
         for retired in ("/awesome.js", "/awesome.css", 'id="awesomeCatalog"'):
             self.assertNotIn(retired, html)
         self.assertIn('id="learnLibrary"', html)
+
+    def test_retired_catalog_writers_absent(self):
+        for name, patterns in {"awesome.mjs": ("syncAwesome", "parseAwesomeTar", "fetchArchive"), "handbook.mjs": ("function syncHandbook(", "cdn.jsdelivr.net", "readIndex(")}.items():
+            source = (ROOT / "cloudflare" / name).read_text(encoding="utf-8")
+            for pattern in patterns:
+                self.assertNotIn(pattern, source)
+        self.assertIn("syncHandbookArchive", (ROOT / "cloudflare/chatgpt-catalogs.mjs").read_text(encoding="utf-8"))

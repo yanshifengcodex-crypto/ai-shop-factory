@@ -3,13 +3,13 @@ import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
 import {submitExperience,experienceReviewQueue,decideExperience,experienceSource,publicExperienceImage,recordExperienceReceipt,experienceReceiptStatus,attachBenefitExperience,attachExtraExperience,publicExtraExperience,experienceAdminInventory,experienceAdminDetail,autoPublishExperience,registerOpportunitySource,publicOpportunityList,recordOpportunityFeedback,opportunityFeedbackSummary} from './experience-enrichment.mjs';
 import {experienceSchema,uploadExperienceImage,experienceImageResponse} from './experience-presentation.mjs';
-import {RADAR_ORIGIN,RADAR_HOURLY_CRON,radarStatus} from './freebie-radar.mjs';
-import {collectionStatus,pullCollectionRequest} from './chatgpt-collection.mjs';
+import {RADAR_ORIGIN,radarStatus} from './freebie-radar.mjs';
+import {collectionStatus} from './chatgpt-collection.mjs';
 import {catalogStatus,requestCatalogs,CATALOG_REVISION} from './chatgpt-catalogs.mjs';
-const catalogFlags=env=>({radar:env.SHOP_RADAR_BENEFITS==='1',handbook:env.SHOP_HANDBOOK==='1',learn:env.SHOP_AWESOME==='1'});
-// Public customer platform plus isolated operator workspace. Preserve Python V1.0 RC1.
+import {catalogFlags,scheduledMaintenance} from './scheduled-maintenance.mjs';
+// Public customer platform plus isolated operator workspace.
 import {publicBenefits,adminBenefits,recordBenefitClick,benefitDestination} from './benefits.mjs';
-import {customer,initCustomers,retryEmailDeletions} from './customer.mjs';
+import {customer,initCustomers} from './customer.mjs';
 import {adminGoods,initGoods,validateKit,publicKitDetail} from './goods.mjs';
 import {adminAI} from './ai.mjs';
 import {adminVersions} from './versions.mjs';
@@ -24,9 +24,9 @@ import {adminLibrary} from './library.mjs';
 import {researchAuth,researchBody,ingestResearch,ingestResearchManifest,readResearchRaw} from './research-ingest.mjs';
 import {contentQueue,reviewContentBatch,independentReviewAuth,independentReviewReady,independentReviewBatch} from './content-ops.mjs';
 import {contentOIDC,autonomousPublicationOIDC} from './content-oidc.mjs';
-import {DAILY_INTEL_CRON,dailyIntelStatus} from './daily-intel.mjs';
-import {SKILL_INBOX_CRON,pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
-import {MATERIAL_INBOX_CRON,pullMaterialInbox,materialInboxStatus,materialRecoveryDays} from './material-inbox.mjs';
+import {dailyIntelStatus} from './daily-intel.mjs';
+import {pullSkillInbox,skillInboxStatus} from './skill-inbox.mjs';
+import {pullMaterialInbox,materialInboxStatus,materialRecoveryDays} from './material-inbox.mjs';
 import {collectPublisherPdf,publisherPdfStatus} from './publisher-pdf-pull.mjs';
 import {RELEASE as REVIEWED_SKILL_RELEASE,applyReviewedRelease,reviewedReleaseStatus,MATERIAL_RELEASE,applyReviewedMaterialRelease,reviewedMaterialReleaseStatus,CONTENT_EXPANSION,applyContentExpansion,applyReviewedDailyExpansion,reviewedDailyExpansionStatus} from './reviewed-skill-release.mjs';
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"};
@@ -124,7 +124,7 @@ export default {async fetch(req,env,ctx){
    try{await applyContentExpansion(env.DB,env)}catch{console.error('fixed content expansion failed')}
    try{await applyReviewedDailyExpansion(env.DB,env)}catch{console.error('fixed daily expansion failed')}
   }
-  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v8-independent-r11',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:7,opportunity_research_revision:1,opportunity_feedback_revision:1,experience_admin_revision:1,autonomous_publication_revision:3,publication_transport_revision:3,autonomous_publication_oidc_enabled:env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1',autonomous_publication_enabled:env.SHOP_AUTONOMOUS_PUBLISH==='1'&&(env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1'||!!env.SHOP_INDEPENDENT_REVIEW_TOKEN&&env.SHOP_INDEPENDENT_REVIEW_TOKEN!==env.SHOP_RESEARCH_TOKEN&&independentReviewReady(env)),awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
+  if(path==='/health'&&req.method==='GET')return json({ok:true,edition:env.SHOP_RUNTIME||'cloud-preview',configured:!!env.SHOP_PASSWORD&&env.SHOP_PASSWORD.length>=16,revision:'dual-v9',ui_release:'v8-independent-r12',site_domain_revision:2,email_acceptance_revision:7,private_library_revision:1,material_inbox_revision:2,content_ingest_revision:8,research_secret_ready:typeof env.SHOP_RESEARCH_TOKEN==='string'&&env.SHOP_RESEARCH_TOKEN.length>=32&&env.SHOP_RESEARCH_TOKEN.length<=256,content_receipt_digest_revision:1,content_oidc_enabled:env.SHOP_CONTENT_OIDC==='1',content_batch_review_revision:1,independent_review_revision:2,independent_review_enabled:independentReviewReady(env),pdf_delivery_revision:1,publisher_pdf_review_enabled:env.SHOP_PUBLISHER_PDF_REVIEW==='1',public_experience_revision:3,experience_content_revision:7,opportunity_research_revision:1,opportunity_feedback_revision:1,experience_admin_revision:1,autonomous_publication_revision:3,publication_transport_revision:3,autonomous_publication_oidc_enabled:env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1',autonomous_publication_enabled:env.SHOP_AUTONOMOUS_PUBLISH==='1'&&(env.SHOP_AUTONOMOUS_PUBLISH_OIDC==='1'||!!env.SHOP_INDEPENDENT_REVIEW_TOKEN&&env.SHOP_INDEPENDENT_REVIEW_TOKEN!==env.SHOP_RESEARCH_TOKEN&&independentReviewReady(env)),awesome_revision:1,learn_revision:3,awesome_enabled:env.SHOP_AWESOME==='1',handbook_revision:5,handbook_ui_revision:7,handbook_enabled:env.SHOP_HANDBOOK==='1',radar_benefits_revision:12,chatgpt_collection_revision:CATALOG_REVISION,chatgpt_collection_mode:'chatgpt-only',legacy_catalog_autonomous_enabled:false,radar_benefits_enabled:env.SHOP_RADAR_BENEFITS==='1',skill_release:env.SHOP_SKILL_RELEASE===REVIEWED_SKILL_RELEASE?REVIEWED_SKILL_RELEASE:null,db_bound:!!env.DB,assets_bound:!!env.ASSETS});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){
@@ -383,4 +383,4 @@ export default {async fetch(req,env,ctx){
     // SQL/provider internals must not leak.
     const msg=String(e.message||'');return json({error:/^(字段无效|数值无效|来源验证|JSON|请求过大|仅接受|日期无效|访问、订单)/.test(msg)?msg:'请求失败，请检查格式或数据库额度'},400);
   }
-},async scheduled(event,env){if(!env.DB)return;if([DAILY_INTEL_CRON,SKILL_INBOX_CRON,RADAR_HOURLY_CRON].includes(event.cron)&&(env.SHOP_RADAR_BENEFITS==='1'||env.SHOP_HANDBOOK==='1'||env.SHOP_AWESOME==='1')){try{const t=Math.floor(event.scheduledTime/1000),flags=catalogFlags(env);await pullCollectionRequest(env.DB,t,fetch,(db,d,now,fetcher)=>requestCatalogs(db,d,now,fetcher,flags));}catch{console.warn('ChatGPT catalog request unavailable')}}if(event.cron===RADAR_HOURLY_CRON)return;if(!env.SHOP_PASSWORD||env.SHOP_PASSWORD.length<16)return;if(event.cron===MATERIAL_INBOX_CRON){await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-independent');return;}if(event.cron===SKILL_INBOX_CRON||event.cron==='37 1,7,13 * * *'){if(env.SHOP_PUBLIC_REFRESH==='1')await applyReviewedRelease(env.DB,env,event.scheduledTime);await pullSkillInbox(env.DB,env,event.scheduledTime);await pullMaterialInbox(env.DB,env,event.scheduledTime,fetch,null,'cron-shared');await collectPublisherPdf(env.DB,env,event.scheduledTime);return;}if(event.cron===DAILY_INTEL_CRON)return;if(event.cron==='0 1 * * *'||event.cron===undefined){await retryEmailDeletions(env.DB,env);await initCustomers(env.DB);const now=Math.floor(event.scheduledTime/1000);await env.DB.batch([env.DB.prepare('DELETE FROM sf_sessions WHERE expires<=?').bind(now),env.DB.prepare('DELETE FROM sf_limits WHERE expires<?').bind(now-172800)])}}};
+},scheduled:scheduledMaintenance};

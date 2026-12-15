@@ -1,4 +1,5 @@
 """Read-only daily production evidence evaluation. No network or database writes."""
+import json
 from datetime import date, timedelta, datetime, timezone
 
 FIRST = date(2026, 12, 9)
@@ -12,22 +13,43 @@ def due_days(now):
     start = max(FIRST, today-timedelta(days=6))
     return [(start+timedelta(days=i)).isoformat() for i in range(max(0,(end-start).days+1))]
 
+def load_daily_manifests(day, root):
+    packages = {}
+    for track, folder in (('editorial', 'inbox'), ('material', 'material-inbox')):
+        path = root / folder / (day + '.json')
+        try:
+            packages[track] = json.loads(path.read_text(encoding='utf-8'))
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError, RecursionError):
+            packages[track] = None
+    return packages
+
+
 def evaluate_day(day, packages, skill_status, material_status, editorial, benefits, goods, now, radar_catalog=False):
     result = {'day':day,'tracks':{},'passed':False}
     start = int(datetime.fromisoformat(day+'T00:00:00+08:00').timestamp())
     for key,status in [('editorial',skill_status),('material',material_status)]:
-        pack = packages.get(key)
+        if key not in packages:
+            result['tracks'][key]={'state':'manifest-missing','passed':False}
+            continue
+        pack = packages[key]
         if not isinstance(pack,dict) or pack.get('day')!=day or pack.get('published') is not False or pack.get('state')!='review-required':
-            result['tracks'][key]={'state':'manifest-missing-or-invalid','passed':False}
+            result['tracks'][key]={'state':'manifest-invalid','passed':False}
             continue
         try:
             if key=='editorial':
-                es,bs,ms = pack['editorial'],pack['benefits'],[pack['material']] if pack['material'] is not None else []
+                es,bs,material = pack['editorial'],pack['benefits'],pack['material']
+                if not isinstance(es,list) or not isinstance(bs,list) or (material is not None and not isinstance(material,dict)):
+                    raise TypeError('invalid editorial manifest collections')
+                ms=[material] if material is not None else []
                 expected={'editorial':len(es),'benefits':len(bs),'materials':len(ms)}
                 matches = all(any(x.get('title')==y['title'] and x.get('source')==y['source'] for x in editorial) for y in es) and (radar_catalog or all(any(x.get('title')==y['title'] and x.get('source')==y['source'] for x in benefits) for y in bs))
             else:
-                es,bs,ms=[],[],pack['materials']
-                expected={'sources':len(pack['sources']),'materials':len(ms),'awaiting_files':len(pack['collections'])}
+                sources,ms,collections=pack['sources'],pack['materials'],pack['collections']
+                if not all(isinstance(rows,list) for rows in (sources,ms,collections)):
+                    raise TypeError('invalid material manifest collections')
+                expected={'sources':len(sources),'materials':len(ms),'awaiting_files':len(collections)}
                 matches=True
             matches=matches and all(any(x.get('id')==y['id'] and x.get('title')==y['kit']['title'] for x in goods) for y in ms)
         except (KeyError,TypeError,AttributeError):
@@ -88,7 +110,7 @@ def release_gate(report, require_material):
             and report.get('material_v2',{}).get('business_state')=='passed')
 
 if __name__=='__main__':
-    import argparse,json
+    import argparse
     from pathlib import Path
     p=argparse.ArgumentParser(description='Validate the strict gate from this run’s actual report.')
     p.add_argument('--report',type=Path,required=True)

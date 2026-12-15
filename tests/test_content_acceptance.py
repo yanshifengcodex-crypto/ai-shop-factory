@@ -1,4 +1,6 @@
 import importlib.util
+import json
+import tempfile
 import unittest
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -26,6 +28,39 @@ class ContentAcceptanceTest(unittest.TestCase):
         self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
         del self.pack['editorial']
         self.assertFalse(self.check([{'id':'a','title':'A'}])['passed'])
+    def test_archive_errors_preserve_daily_diagnostics_and_fail_strict_acceptance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            (root/'material-inbox').mkdir()
+            material=root/'material-inbox'/(self.day+'.json')
+            material.write_text(json.dumps(self.pack['material']),encoding='utf-8')
+            packages=mod.load_daily_manifests(self.day,root)
+            result=mod.evaluate_day(self.day,packages,self.skill,self.material,[],[],[{'id':'a','title':'A'}],self.now)
+            self.assertEqual(result['tracks']['editorial']['state'],'manifest-missing')
+            self.assertTrue(result['tracks']['material']['passed'])
+
+            (root/'inbox').mkdir()
+            inbox=root/'inbox'/(self.day+'.json')
+            for invalid_bytes in (b'{',b'\xff',b'null',b'['*1100+b']'*1100):
+                with self.subTest(invalid_prefix=invalid_bytes[:12]):
+                    inbox.write_bytes(invalid_bytes)
+                    packages=mod.load_daily_manifests(self.day,root)
+                    result=mod.evaluate_day(self.day,packages,self.skill,self.material,[],[],[{'id':'a','title':'A'}],self.now)
+                    self.assertEqual(result['tracks']['editorial']['state'],'manifest-invalid')
+                    self.assertTrue(result['tracks']['material']['passed'])
+                    self.assertFalse(mod.release_gate({
+                        'public_routes_verified':True,'daily_content_acceptance':[result],
+                        'material_v2':{'diagnostics_deployed':True,'business_state':'passed'},
+                    },True))
+
+            inbox.write_text(json.dumps(self.pack['editorial']),encoding='utf-8')
+            material.write_text(json.dumps({**self.pack['material'],'sources':{'bad':'mapping'}}),encoding='utf-8')
+            packages=mod.load_daily_manifests(self.day,root)
+            result=mod.evaluate_day(self.day,packages,self.skill,self.material,[],[],[{'id':'a','title':'A'}],self.now)
+            self.assertTrue(result['tracks']['editorial']['passed'])
+            self.assertEqual(result['tracks']['material']['state'],'manifest-invalid')
+            self.assertFalse(result['passed'])
+
     def test_separate_strict_release_gate_fails_closed(self):
         report={'public_routes_verified':True,'daily_content_acceptance':[{'passed':True}],
                 'material_v2':{'diagnostics_deployed':True,'business_state':'passed'}}
@@ -44,8 +79,6 @@ class ContentAcceptanceTest(unittest.TestCase):
         self.assertEqual(len(mod.due_days(datetime(2026,12,20,12,tzinfo=z))),7)
 
     def test_operating_records_require_result_and_full_coverage(self):
-        import json
-        import tempfile
         from ops_agent.knowledge_plan import read
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)

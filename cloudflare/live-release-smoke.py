@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from content_acceptance import evaluate_day, due_days, evaluate_operating_records, release_gate
+from content_acceptance import evaluate_day, due_days, evaluate_operating_records, load_daily_manifests, release_gate
 from playwright.sync_api import sync_playwright, expect
 
 BASE = 'https://ai-shop-factory.yanshifengcodex.workers.dev'
@@ -328,13 +328,11 @@ with sync_playwright() as p:
         now = datetime.now(timezone(timedelta(hours=8)))
         skill_status = req.get('/api/editorial/skill-status').json()
         daily = []
+        archive = Path('docs/ops-agent')
         for day in due_days(now):
-            packages = {}
-            for key, folder in [('editorial','inbox'),('material','material-inbox')]:
-                path = Path('docs/ops-agent')/folder/(day+'.json')
-                packages[key] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+            packages = load_daily_manifests(day,archive)
             evidence = evaluate_day(day,packages,skill_status,status,editorial_items,benefit_items,cat['goods'],int(now.timestamp()),radar_catalog=EXPECT_RADAR)
-            records=evaluate_operating_records(day,Path('docs/ops-agent'))
+            records=evaluate_operating_records(day,archive)
             evidence['operating_records']=records
             evidence['plan_saved']=records['plan_saved']
             evidence['daily_record_saved']=records['daily_record_saved']

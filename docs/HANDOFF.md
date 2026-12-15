@@ -479,3 +479,13 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 正式域名 https://aiwaik.cn，备用 Workers 域名不变。最近实测公网是 v8-independent-r15：运行 49441555334，游客页 30 项通过，不等于真实邮件、登录后流程或支付已复验。
 - 微信 V0.4 本地导出修复：图片保留待审占位；已上传映射只用于草稿传输。小程序学点啥支持双源部分失效。本地 Node 渠道测试 16/16 和源文件语法检查通过；真实公众号草稿箱、小程序开发工具和真机仍待验收，默认关闭真实传输。
 - 12月14日经营结果仅修复字段位置，3个任务的结构校验通过，真实结果与历史归档门禁不变；不补造清单或收入。日常内容经营维持现有授权与独立审核，不另建采集任务。
+
+## 2026-12-15｜微信渠道与退役复核
+
+- 从 GitHub 最新 `origin/main` 的 `f9e5151` 启动。原工作目录 `~/Desktop/测试` 无远程配置且有未提交改动，本轮使用独立检出 `~/Desktop/waikuai-handoff`。
+- **公众号 `fd0d5a8`**。V2 审核摘要绑定当前公开文章版本、标题、摘要、来源、正文和媒体元数据。新增本地 HTML、只读素材校验、两次公开版本复查、分阶段回执和跨进程独占防重，识别旧版回执。离线测试用模拟微信响应；另从现网导出 `opp-menu-update-service` v1，生成 14,175 字节 HTML 和待审 V2 清单，实际读回 3,502 字节 PNG 封面，SHA-256 为 `909c8ff59c05e1092cedb15b87f95fb236444dfed629a477fe6753f703c30ba8`。真实素材上传和草稿箱读回仍待公众号权限及审核，未发起群发或公开发布。见 [离线验收和授权传输入口](../channels/wechat/official-account/README.md)。
+- **小程序 `f4999d6`**。刷新失败保留已有列表；分页重试原游标，刷新重试首页，切栏忽略过期请求。部分教程源离线时，未读到收藏详情会提示重试；双源均正常且无记录才显示不可读。资料详情区分真实缺失与异常响应，「我的」可单独重试账户状态，本机收藏仍可使用。模拟微信运行三条页面路径及四个用例通过；打开现网五类目录及首条正文的只读用例另行通过。微信开发者工具 2.01.2510290 本地打开游客项目，`wcc`、`wcsc` 编译四页与共用模板样式通过，自动化端口报告基础库 3.17.4 和初始发现页，但读取模拟器页面数据超时。模拟器操作、正式 AppID 的请求域名及微信登录、真机仍待验收。
+- **代码退役 `a32647a`**。全仓引用、路由和构建核查后只删除两个无调用的资料读取函数。Node 22 国内容器 SQLite 烟测及镜像健康检查通过，Wrangler 4.45.0 离线构建通过。生产入口、数据、回滚锚点及严格门禁保留。历史缺档按日期列于[退役与验收记录](WAIKUAI_CODE_RETIREMENT_20261215.md)。
+- **集成 `b94ad31`**。沿用原 CI 加入新增微信测试。Python 3.12 本地 71/71，Node 22 本地 160 通过、1 个默认跳过的公网用例单独通过。主线 [MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49448155013)、[Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49448155062) 和[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49448154979) 均通过。现有[补充发布工作流](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49448155017) 返回 `no-eligible-batches`，空回执。没有恢复或新增采集调度，没有修改生产配置。
+- **生产构建**。[Workers Builds 正式环境回执](https://github.com/yanshifengcodex-crypto/ai-shop-factory/commit/b94ad315bcaf92a8e09e2594cf63eb0898005384/checks?check_run_id=152214833517) 对应 `b94ad31`，版本 ID `76b01245-34ac-49ce-b0cb-827ec7b6ca30`。构建完成后双域名 `/health` 均返回 HTTP 200、`v8-independent-r15`、`dual-v9`，且微信账户和旧自主采集均关闭。
+- **生产访客验收**。[公网检查 49448155012](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49448155012) 验证双域名、独立游客和账号页、10 条路线在 320/390/1440 三尺寸的 30/30 项检查，以及首篇公开原创研究读回。资料库业务门禁通过。严格经营及发布证据门禁失败日期仍为 12 月 11–15 日，规则沿用原门禁，未补造归档。[截图与结构化回执](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49448155012/artifacts/16837392726)。本轮真实收信和支付仍待验收，公开目录报告 `checkout_configured=false`。

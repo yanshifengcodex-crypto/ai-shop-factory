@@ -501,3 +501,10 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - **实现 `d278a54`**。新增 `submit-draft.cjs --verify-receipt <私有回执目录> <回执编号>`，用提交时的公众号账号和本地回执中已知的草稿 ID 读取已有草稿。新回执比对提交时的 HTML、封面素材及图文元数据指纹，旧回执核验已有的 HTML 和封面证据。差异按类别追加至原回执，保留防重复锁。缺 ID、账号不匹配或回执不完整时停止，读回路径只调用令牌与草稿查询接口。
 - **验证**。按[微信官方获取草稿详情文档](https://developers.weixin.qq.com/doc/subscription/api/draftbox/draftmanage/api_getdraft.md)核对请求与响应结构。Node 22 断网运行 166 项通过，1 个现网用例按默认设置跳过；Python 3.12 71/71。CLI 使用合成请求分别得到匹配成功和 HTML 差异退出码 1；测试覆盖旧回执、未知 ID、错误账号、回读错误及已知 ID 的中断恢复。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49459118743) 通过。
 - **待验**。真实公众号草稿箱、微信实际 HTML 或摘要转换仍待账号接口授权及真人联调。此轮代码仅在渠道工具目录，现网沿用前一轮公网验收；没有调用真实微信接口，也没有更改生产配置或采集调度。
+
+## 2026-12-15｜经营缺档原件审计与公网诊断
+
+- **归档复核**。以 `f4d6ec3` 为基线，检查所有远端分支与 GitHub PR 头的相关历史，查阅 12 月 11–14 日旧资料与 Drive-first 产物及 15 日直传、审核发布和公网产物。四类产物分别是草稿候选、实验状态、其他发布轨回执与验收报告，未找到五类缺失原件。按日期对照见[缺档与已核对的回执](WAIKUAI_CODE_RETIREMENT_20261215.md#12-月-1115-日缺档原件复查)。
+- **验收诊断 `b673792`**。区别入库清单缺失与格式无效；清单内容损坏时其独立轨严格失败，访客检查仍可产生独立回执。测试覆盖缺失、坏 JSON、编码错误、错误集合格式与同日独立轨保留。Python 3.12 72/72，Node 22 离线 166 项通过、1 项现网用例默认跳过。严格门本身及历史首日规则保持原样，旧公网报告在新代码下仍给相同五个失败日期并退出 1。
+- **集成**。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49461292746)、[Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49461292610) 和[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49461292592) 通过，[Workers Builds 正式环境回执](https://github.com/yanshifengcodex-crypto/ai-shop-factory/commit/b673792/checks?check_run_id=152259003230) 成功，版本 ID `ff0a34b8-e94b-43ac-ad4f-483f0a9854ce`。没有补写历史清单、变更生产配置或恢复调度。
+- **公网复验**。[公网验收 49461292577](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49461292577) 的双域名及游客账号检查、30/30 项页面观测、首篇公开研究读回与资料库业务门禁通过。双域名 `/health` 仍返回 `v8-independent-r15`，旧自主采集标志为关闭。严格经营门仍因 12 月 11–15 日缺档失败，本次回执明确报为 `manifest-missing`。[截图与结构化回执](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/49461292577/artifacts/16843690096)。真实微信草稿箱、正式小程序真机、收信和实付仍待对应授权或条件。

@@ -62,3 +62,45 @@ test('existing email identity binding, scoped sessions, conflict, logout and cas
  }finally{DB.close()}
 });
 test('invalid provider credentials and errors are not leaked',async()=>{const env={SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};assert.equal(await exchangeWechatCode(env,'bad',mock),null);assert.equal(await exchangeWechatCode(env,'valid-code',async()=>Response.json({errcode:40029,errmsg:'invalid code'})),null);const h=await exchangeWechatCode(env,'valid-code',mock);assert.match(h,/^[a-f0-9]{64}$/)});
+
+test('a linked mini program user can approve one browser session without sharing the native bearer',async()=>{
+ const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
+ const uid='11111111-1111-4111-8111-111111111111',initialCookie='b'.repeat(64);
+ const web={Origin:origin};
+ const call=(op,data,headers={})=>wechatRoute(req(op,'POST',data,headers),env,'/api/wechat/'+op,mock,t);
+ try{
+  await initWechat(DB);
+  await DB.prepare('INSERT INTO sf_users VALUES(?,?,?,?)').bind(uid,'Fixture','key',t).run();
+  await DB.prepare('INSERT INTO sf_email_identities VALUES(?,?)').bind('email-fixture',uid).run();
+  await DB.prepare('INSERT INTO sf_sessions VALUES(?,?,?)').bind(await sha(initialCookie),uid,t+3600).run();
+  const email={...web,Cookie:'sf_user='+initialCookie};
+  const nativeLogin={code:'valid-code',consent:true};
+  const link=await (await call('pair',nativeLogin)).json();
+  assert.equal((await call('approve',{code:link.code,confirm:true},email)).status,200);
+  const native=await (await call('login',nativeLogin)).json();
+  const bearer={Authorization:'Bearer '+native.token};
+  assert.equal((await call('web-start',{}, {Origin:'https://elsewhere.test'})).status,403);
+  const opened=await call('web-start',{},web);
+  const {code}=await opened.json();
+  assert.match(code,/^[a-f0-9]{12}$/);
+  assert.match(opened.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);
+  const browser={...web,Cookie:opened.headers.get('set-cookie').split(';')[0]};
+  assert.equal((await call('web-complete',{},browser)).status,409);
+  assert.equal((await call('web-approve',{code,confirm:true})).status,401);
+  assert.equal((await call('web-approve',{code,confirm:false},bearer)).status,400);
+  assert.equal((await call('web-approve',{code,confirm:true},bearer)).status,200);
+  assert.equal((await call('web-complete',{},web)).status,401);
+  const finished=await call('web-complete',{},browser);
+  assert.equal(finished.status,200);
+  const [session,clear]=finished.headers.getSetCookie();
+  assert.match(session,/^sf_user=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Strict/);
+  assert.match(clear,/^sf_wx_browser=;.*Max-Age=0/);
+  assert.notEqual(session.split(';')[0],'sf_user='+native.token);
+  assert.equal((await call('web-complete',{},browser)).status,409);
+  const signedWeb={...web,Cookie:session.split(';')[0]};
+  assert.equal((await wechatRoute(req('binding','GET',null,signedWeb),env,'/api/wechat/binding',mock,t)).status,200);
+  assert.equal((await call('unlink',{confirm:true},signedWeb)).status,403);
+  assert.equal((await call('unlink',{confirm:true},email)).status,200);
+  assert.equal((await wechatRoute(req('binding','GET',null,signedWeb),env,'/api/wechat/binding',mock,t)).status,401);
+ }finally{DB.close()}
+});

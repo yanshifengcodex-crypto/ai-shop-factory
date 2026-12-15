@@ -218,3 +218,12 @@ test('本机收藏读写异常时，内容可读、原收藏保留且可重试',
   assert.equal(profile.data.error, '');
   assert.deepEqual(profile.data.visible.map(row => row.id), [articleId, other.id]);
 });
+
+test('微信域名拒绝时显示请求配置提示，保留公开内容重试入口', async () => {
+  runtime(() => { throw Error('unexpected request'); });
+  wx.request = ({fail}) => fail({errMsg:'request:fail url not in domain list'});
+  const discover = page('discover');
+  await discover.onLoad();
+  assert.match(discover.data.error, /请求域名尚未配置/);
+  assert.deepEqual(discover.data.visible, []);
+});

@@ -34,3 +34,10 @@ V0.3 verification note: initial backend test used an invalid ID while expecting 
 - 微信开发者工具 2.01.2510290 成功打开游客项目。工具自带 `wcc` 和 `wcsc` 编译四个页面、共用模板及应用样式通过。自动化端口报告基础库 3.17.4，常规页面读取超时，随后通过官方自动化 SDK 的 `evaluate` 在游客模拟器逻辑层验证三条路径，使用真实公开 API 和临时项目的本机收藏。正式小程序尚未注册，正式 AppID、微信登录授权、请求域名白名单、真机以及实际控件点击和视觉展示仍待验收。
 - `miniprogram.test.cjs` 运行实际页面控制器和模拟微信请求，覆盖发现进入正文、资源打开详情、我的收藏重开与取消，以及空态、弱网重试和切换栏目时忽略过期请求。用 `WAIKUAI_WECHAT_LIVE=1 node --test channels/wechat/miniprogram.test.cjs` 可额外读取五类真实公开目录及各首条正文，该用例默认跳过。
 - [公众号本地预览、只读素材校验和草稿回执](official-account/README.md)使用 V2 审核清单。本轮只导出公开文章并读取其封面，真实草稿箱仍待授权联调。
+
+
+### Web 与小程序使用同一微信账户
+
+网页从个人中心打开「使用微信登录网页」，生成 5 分钟有效的一次性登录码。用已绑定同一邮箱账户的微信登录外快小程序，在「我的」确认自己浏览器上的登录码，再回网页完成登录。首次绑定仍通过已有邮箱账户确认，账号不会按昵称或邮箱猜测合并。
+
+线上开通需要在微信公众平台为正式小程序配置 `https://aiwaik.cn` 为 `request` 合法域名，并在现有 Worker 私有环境配置 `SHOP_WECHAT_APPID`、`SHOP_WECHAT_SECRET` 和 `SHOP_WECHAT_ENABLED=1`。访客仍可读公开内容。AppSecret 只保存在服务端。

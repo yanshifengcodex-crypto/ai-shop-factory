@@ -10,7 +10,7 @@ async function lessons(get){
  const paths=['/api/learn','/learn-lessons-v1.json'];
  const results=await Promise.allSettled(paths.map(p=>Promise.resolve().then(()=>get(p))));
  const available=results.filter(r=>r.status==='fulfilled'&&Array.isArray(r.value?.lessons));
- if(!available.length)throw Error('教程暂不可用');
+ if(!available.length)throw results.find(r=>r.status==='rejected'&&r.reason?.code==='request-domain')?.reason||Error('教程暂不可用');
  return {rows:normalize('learn',available.flatMap(r=>r.value.lessons)),partial:available.length<paths.length}
 }
 async function list(get,kind,offset=0){if(kind==='materials'){const d=await get(path(kind,offset));if(!Array.isArray(d.goods))throw Error('资料目录格式错误');return {items:normalize(kind,d.goods.filter(x=>x?.state==='published')),next:null,partial:false}}if(kind==='learn'){const l=await lessons(get);return {items:l.rows,next:null,partial:l.partial}}const d=await get(path(kind,offset));if(!Array.isArray(d.items)||!(d.next_offset===null||(Number.isSafeInteger(d.next_offset)&&d.next_offset>offset)))throw Error('目录响应异常');return {items:normalize(kind,d.items),next:d.next_offset,partial:false}}
@@ -74,6 +74,6 @@ function merge(a,b){const seen=new Set();return [...a,...b].filter(x=>!seen.has(
 function wxGet(path){
  const allowed=typeof path==='string'&&(/^\/api\/(?:opportunities|experience\/public|handbook|learn|benefits)(?:\?[^#\r\n]*)?$/.test(path)||path==='/learn-lessons-v1.json'||path==='/api/customer/catalog'||/^\/api\/materials\/detail\/[a-f0-9-]{36}$/.test(path));
  if(!allowed)return Promise.reject(Error('禁止访问非公开目录'));
- return new Promise((resolve,reject)=>wx.request({url:ORIGIN+path,method:'GET',timeout:12000,header:{Accept:'application/json'},success:r=>{if(r.statusCode===200&&r.data&&typeof r.data==='object')resolve(r.data);else{const e=Error('读取失败');e.status=r.statusCode;reject(e)}},fail:reject}))
+ return new Promise((resolve,reject)=>wx.request({url:ORIGIN+path,method:'GET',timeout:12000,header:{Accept:'application/json'},success:r=>{if(r.statusCode===200&&r.data&&typeof r.data==='object')resolve(r.data);else{const e=Error('读取失败');e.status=r.statusCode;reject(e)}},fail:detail=>{const e=Error('读取失败');if(/url not in domain list|合法域名/i.test(String(detail?.errMsg||'')))e.code='request-domain';reject(e)}}))
 }
 module.exports={ORIGIN,KINDS,labels,valid,normalize,path,list,detail,blocks,safeImage,filter,merge,wxGet};

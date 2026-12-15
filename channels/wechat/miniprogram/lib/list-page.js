@@ -37,10 +37,10 @@ function createListPage(kinds,initial){
    const items=page.items.map(({raw,...entry})=>entry);
    this.setData({rows:replace?items:C.merge(this.data.rows,items),next:page.next,partial:page.partial});
    this.render()
-  }catch{
+  }catch(error){
    if(epoch!==this._epoch)return;
    this._failedRefresh=replace;
-   this.setData({error:this.data.rows.length?'读取失败，已保留当前列表。':'暂时无法读取内容，请重试。'})
+   this.setData({error:error?.code==='request-domain'?'小程序请求域名尚未配置，暂时无法读取外快内容。':this.data.rows.length?'读取失败，已保留当前列表。':'暂时无法读取内容，请重试。'})
   }finally{
    if(epoch===this._epoch)this.setData({busy:false})
   }

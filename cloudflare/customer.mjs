@@ -15,6 +15,7 @@ export async function opaqueIP(req,secret){
   const k=await crypto.subtle.importKey('raw',enc.encode('rate-v1:'+secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
   return hex(await crypto.subtle.sign('HMAC',k,enc.encode(ip)));
 }
+export {cookie as customerSessionCookie};
 function cookie(req,token,age){return COOKIE+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(new URL(req.url).protocol==='https:'?'; Secure':'')}
 function token(req){const a=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'='));return a.length===1&&/^[a-f0-9]{64}$/.test(a[0].slice(COOKIE.length+1))?a[0].slice(COOKIE.length+1):null}
 function field(d,k,n,min=1){const v=d[k];if(typeof v!=='string'||v.trim().length<min||v.length>n)throw Error('字段无效：'+k);return v.trim()}

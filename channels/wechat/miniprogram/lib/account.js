@@ -3,7 +3,7 @@ const {ORIGIN}=require('./content');let token=null,expiry=0;
 const clear=()=>{token=null;expiry=0};
 function signed(){if(expiry*1000<=Date.now())clear();return !!token}
 function api(op,data=null,auth=false){
- if(!['status','pair','login','me','logout','benefit-personal','benefit-save'].includes(op))return Promise.reject(Error('操作无效'));
+ if(!['status','pair','login','me','logout','benefit-personal','benefit-save','web-approve'].includes(op))return Promise.reject(Error('操作无效'));
  if(auth&&!signed())return Promise.reject(Error('请先登录微信账户'));
  return new Promise((resolve,reject)=>wx.request({url:ORIGIN+'/api/wechat/'+op,method:data===null?'GET':'POST',data:data===null?undefined:data,header:{Accept:'application/json',...(data===null?{}:{'Content-Type':'application/json'}),...(auth?{Authorization:'Bearer '+token}:{})},timeout:12000,success:r=>{if(r.statusCode>=200&&r.statusCode<300&&r.data&&typeof r.data==='object')resolve(r.data);else{if(auth&&r.statusCode===401)clear();const e=Error(r.data?.error||'请求未完成');e.state=r.data?.state;e.status=r.statusCode;reject(e)}},fail:()=>reject(Error('网络暂不可用'))}))
 }

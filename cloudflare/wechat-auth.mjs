@@ -1,5 +1,5 @@
 // Staged native account channel. No automatic registration or email/nickname matching.
-import {initCustomers,currentEmailCustomer,limit,opaqueIP} from './customer.mjs';
+import {initCustomers,currentEmailCustomer,customerSessionCookie,limit,opaqueIP} from './customer.mjs';
 import {personalBenefits} from './benefits.mjs';
 import {json,sameOrigin} from './http.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
@@ -11,6 +11,9 @@ const TOKEN=/^[a-f0-9]{64}$/;
 const PAIR=/^[a-f0-9]{32}$/;
 const SESSION_SECONDS=86400;
 const PAIR_SECONDS=300;
+const BROWSER_COOKIE='sf_wx_browser';
+const WEB_CODE=/^[a-f0-9]{12}$/;
+const browserCookie=(req,value,age)=>BROWSER_COOKIE+'='+value+'; Path=/api/wechat/; HttpOnly; SameSite=Strict; Max-Age='+age+(new URL(req.url).protocol==='https:'?'; Secure':'');
 export function wechatReady(env){
  return env.SHOP_WECHAT_ENABLED==='1'&&/^wx[a-fA-F0-9]{16}$/.test(env.SHOP_WECHAT_APPID||'')&&/^[a-zA-Z0-9]{32,128}$/.test(env.SHOP_WECHAT_SECRET||'')&&typeof env.SHOP_PASSWORD==='string'&&env.SHOP_PASSWORD.length>=16;
 }
@@ -20,12 +23,17 @@ export async function initWechat(db){
   db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_identities(subject TEXT PRIMARY KEY,uid TEXT NOT NULL UNIQUE REFERENCES sf_users(id) ON DELETE CASCADE,created INTEGER NOT NULL)'),
   db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_pairs(code_hash TEXT PRIMARY KEY,subject TEXT NOT NULL,expires INTEGER NOT NULL)'),
   db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_pairs_expiry ON sf_wechat_pairs(expires)'),
-  db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_sessions(bearer_hash TEXT PRIMARY KEY,anchor_hash TEXT NOT NULL UNIQUE REFERENCES sf_sessions(token_hash) ON DELETE CASCADE,subject TEXT NOT NULL REFERENCES sf_wechat_identities(subject) ON DELETE CASCADE)')
+  db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_sessions(bearer_hash TEXT PRIMARY KEY,anchor_hash TEXT NOT NULL UNIQUE REFERENCES sf_sessions(token_hash) ON DELETE CASCADE,subject TEXT NOT NULL REFERENCES sf_wechat_identities(subject) ON DELETE CASCADE)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_web_challenges(code_hash TEXT PRIMARY KEY,browser_hash TEXT UNIQUE NOT NULL,expires INTEGER NOT NULL,approval_anchor TEXT REFERENCES sf_sessions(token_hash) ON DELETE CASCADE)'),
+  db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_web_challenges_expiry ON sf_wechat_web_challenges(expires)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_web_sessions(anchor_hash TEXT PRIMARY KEY REFERENCES sf_sessions(token_hash) ON DELETE CASCADE,subject TEXT NOT NULL REFERENCES sf_wechat_identities(subject) ON DELETE CASCADE)'),
+  db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_web_sessions_subject ON sf_wechat_web_sessions(subject)')
  ]);
 }
 export async function pruneWechatPairs(db,env,t=now()){
  if(!wechatReady(env))return;
- await initWechat(db);await q(db,'DELETE FROM sf_wechat_pairs WHERE expires<=?',t).run();
+ await initWechat(db);
+ await db.batch([q(db,'DELETE FROM sf_wechat_pairs WHERE expires<=?',t),q(db,'DELETE FROM sf_wechat_web_challenges WHERE expires<=?',t)]);
 }
 // Provider response is never returned to the client or logged; session_key is discarded.
 export async function exchangeWechatCode(env,code,fetcher=fetch){
@@ -64,27 +72,69 @@ async function nativeUser(db,req,t){
  const bh=await hash(m[1]);
  return q(db,'SELECT u.id,u.nickname,s.token_hash anchor_hash FROM sf_wechat_sessions n JOIN sf_sessions s ON s.token_hash=n.anchor_hash JOIN sf_wechat_identities w ON w.subject=n.subject AND w.uid=s.uid JOIN sf_users u ON u.id=s.uid WHERE n.bearer_hash=? AND s.expires>? AND '+liveEmail,bh,t).first();
 }
+function browserToken(req){
+ const part=(req.headers.get('Cookie')||'').split(';').map(value=>value.trim()).find(value=>value.startsWith(BROWSER_COOKIE+'='));
+ const value=part?.slice(BROWSER_COOKIE.length+1);
+ return TOKEN.test(value||'')?value:null;
+}
+
+async function browserLogin(db,req,env,op,t){
+ if(!sameOrigin(req))return json({error:'来源验证失败'},403);
+ if(await currentEmailCustomer(db,req))return json({error:'浏览器已登录，请先退出当前账户'},409);
+ const previous=browserToken(req);
+ if(op==='web-start'){
+  const ip=await opaqueIP(req,env.SHOP_PASSWORD);
+  if(!await limit(db,'wechat-web:'+ip,12,900,t)||!await limit(db,'wechat-web:global',500,900,t))return json({error:'尝试过多'},429);
+  const code=random(6),browser=random(32);
+  await db.batch([
+   q(db,'DELETE FROM sf_wechat_web_challenges WHERE expires<=? OR browser_hash=?',t,previous?await hash(previous):''),
+   q(db,'INSERT INTO sf_wechat_web_challenges(code_hash,browser_hash,expires) VALUES(?,?,?)',await hash(code),await hash(browser),t+PAIR_SECONDS)
+  ]);
+  const response=json({state:'pending',code,expires:t+PAIR_SECONDS});
+  response.headers.set('Set-Cookie',browserCookie(req,browser,PAIR_SECONDS));
+  return response;
+ }
+ if(!previous)return json({error:'请在发起请求的浏览器重新生成登录码'},401);
+ const browserHash=await hash(previous);
+ if(!await limit(db,'wechat-web-complete:'+browserHash,30,300,t))return json({error:'尝试过多'},429);
+ const value=random(32),sessionHash=await hash(value);
+ // Consume only after a live, still-bound native session approves this browser.
+ const results=await db.batch([
+  q(db,'INSERT INTO sf_sessions(token_hash,uid,expires) SELECT ?,u.id,? FROM sf_wechat_web_challenges c JOIN sf_sessions s ON c.approval_anchor=s.token_hash JOIN sf_wechat_sessions n ON n.anchor_hash=s.token_hash JOIN sf_wechat_identities w ON w.subject=n.subject AND w.uid=s.uid JOIN sf_users u ON u.id=w.uid WHERE c.browser_hash=? AND c.expires>? AND s.expires>? AND '+liveEmail,sessionHash,t+SESSION_SECONDS,browserHash,t,t),
+  q(db,'INSERT INTO sf_wechat_web_sessions(anchor_hash,subject) SELECT ?,n.subject FROM sf_wechat_web_challenges c JOIN sf_wechat_sessions n ON n.anchor_hash=c.approval_anchor WHERE c.browser_hash=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=?)',sessionHash,browserHash,sessionHash),
+  q(db,'DELETE FROM sf_wechat_web_challenges WHERE browser_hash=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=?)',browserHash,sessionHash)
+ ]);
+ if(results[0].meta.changes!==1)return json({error:'尚未确认、确认已失效或登录码已过期'},409);
+ const response=json({state:'signed-in'});
+ response.headers.append('Set-Cookie',customerSessionCookie(req,value,SESSION_SECONDS));
+ response.headers.append('Set-Cookie',browserCookie(req,'',0));
+ return response;
+}
+
 export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
  if(!path.startsWith('/api/wechat/'))return null;
  const op=path.slice('/api/wechat/'.length),method=req.method;
- const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST'};
+ const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST','web-start':'POST','web-complete':'POST','web-approve':'POST'};
  if(!Object.hasOwn(operations,op))return json({error:'操作不存在'},404);
  if(method!==operations[op])return json({error:'操作不支持'},405);
- if(op==='status')return json({enabled:wechatReady(env),binding_required:true,registration:false,revision:1});
+ if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:2});}
  if(!wechatReady(env)||!env.DB)return json({error:'微信账户服务暂未开放'},503);
  const db=env.DB;
  try{
   await initWechat(db);
+  if(op==='web-start'||op==='web-complete')return await browserLogin(db,req,env,op,t);
   if(['binding','approve','unlink'].includes(op)){
    if(method==='POST'&&!sameOrigin(req))return json({error:'来源验证失败'},403);
    const user=await currentEmailCustomer(db,req);if(!user)return json({error:'请先登录已有邮箱账户'},401);
    if(op==='binding')return json({linked:!!await q(db,'SELECT subject FROM sf_wechat_identities WHERE uid=?',user.id).first()});
+   if(await q(db,'SELECT 1 FROM sf_wechat_web_sessions WHERE anchor_hash=?',user.sessionHash).first())return json({error:'请使用邮箱登录后管理微信绑定'},403);
    if(!await limit(db,'wechat-binding:'+user.id,10,900,t))return json({error:'操作过多'},429);
    const d=await readBody(req);
    if(op==='unlink'){
     if(!permitted(d,['confirm'])||d.confirm!==true)return json({error:'请明确确认解除绑定'},400);
     const guard='EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)';
     await db.batch([
+     q(db,'DELETE FROM sf_sessions WHERE token_hash IN (SELECT n.anchor_hash FROM sf_wechat_web_sessions n JOIN sf_wechat_identities w ON w.subject=n.subject WHERE w.uid=?) AND '+guard,user.id,user.sessionHash,user.id,t),
      q(db,'DELETE FROM sf_sessions WHERE token_hash IN (SELECT n.anchor_hash FROM sf_wechat_sessions n JOIN sf_wechat_identities w ON w.subject=n.subject WHERE w.uid=?) AND '+guard,user.id,user.sessionHash,user.id,t),
      q(db,'DELETE FROM sf_wechat_identities WHERE uid=? AND '+guard,user.id,user.sessionHash,user.id,t)
     ]);return json({ok:true,linked:false});
@@ -116,6 +166,13 @@ export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
    return json({state:'pending-binding',code,expires:t+PAIR_SECONDS});
   }
   const user=await nativeUser(db,req,t);if(!user)return json({error:'微信会话无效'},401);
+  if(op==='web-approve'){
+   if(!await limit(db,'wechat-web-approve:'+user.id,15,900,t)||!await limit(db,'wechat-web-approve:global',500,900,t))return json({error:'尝试过多'},429);
+   const d=await readBody(req);
+   if(!permitted(d,['code','confirm'])||d.confirm!==true||typeof d.code!=='string'||!WEB_CODE.test(d.code))return json({error:'请输入自己浏览器的登录码并确认'},400);
+   const change=await q(db,'UPDATE sf_wechat_web_challenges SET approval_anchor=? WHERE code_hash=? AND expires>? AND approval_anchor IS NULL AND EXISTS(SELECT 1 FROM sf_sessions s JOIN sf_wechat_sessions n ON n.anchor_hash=s.token_hash JOIN sf_wechat_identities w ON w.subject=n.subject AND w.uid=s.uid JOIN sf_users u ON u.id=w.uid WHERE s.token_hash=? AND s.expires>? AND '+liveEmail+')',user.anchor_hash,await hash(d.code),t,user.anchor_hash,t).run();
+   return change.meta.changes===1?json({ok:true}):json({error:'登录码无效、已确认或已过期'},409);
+  }
   if(op==='me')return json({user:{id:user.id,nickname:user.nickname}});
   if(op==='logout'){await q(db,'DELETE FROM sf_sessions WHERE token_hash=?',user.anchor_hash).run();return json({ok:true})}
   if(op==='benefit-personal')return await personalBenefits(db,user.id,'benefit-personal','GET',{include:'1'},json,t);

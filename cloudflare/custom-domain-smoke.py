@@ -64,7 +64,7 @@ try:
             assert "/research.css?v=8.6.2" in research and "/research.js?v=8.6.4" in research and 'id="researchProgress"' in research and "/handbook.css" not in research, (host, "V8 research")
         report["checks"]["v8_public_html_and_assets_both_hosts"] = True
         for host in (NEW, OLD):
-            for asset in ("design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"):
+            for asset in ("design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg","awesome.js","awesome.css"):
                 url = "https://" + host + "/" + asset
                 try:
                     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent":"WAIKUAI-domain-acceptance/1"}), timeout=12) as res:

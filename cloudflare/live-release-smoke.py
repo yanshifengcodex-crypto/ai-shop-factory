@@ -582,7 +582,7 @@ with sync_playwright() as p:
                     expect(page.locator('#intelStorage')).to_contain_text('游客收藏',timeout=12000)
                     if h.get('learn_revision',0)>=2:
                         expect(page.locator('#learnLibrary')).to_be_visible()
-                        expect(page.locator('#awesomeCatalog')).to_be_hidden()
+                        expect(page.locator('#awesomeCatalog')).to_have_count(0)
                         expect(page.locator('.learn-card')).to_have_count(19 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
                         first=page.locator('.learn-card').first
                         assert first.locator('.learn-open').get_attribute('href').startswith('/insights?')
@@ -649,8 +649,8 @@ with sync_playwright() as p:
                         expect(page.locator('#learnReader h1')).to_contain_text('Python',timeout=12000)
                         page.locator('.learn-back').click()
                         expect(page.locator('.learn-card')).to_have_count(19 if h.get('learn_revision',0)>=3 and h.get('awesome_enabled') else 4,timeout=12000)
-                    elif h.get('awesome_enabled'):
-                        expect(page.locator('#awesomeCatalog')).to_be_visible()
+                    else:
+                        raise AssertionError('Current Learn library revision required')
 
                 else:
                     expect(page.locator('#exploreAccount')).to_contain_text('游客模式',timeout=12000)

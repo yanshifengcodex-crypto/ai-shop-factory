@@ -129,7 +129,7 @@ def main():
             resp=page.request.get(BASE+'/'+asset)
             assert resp.status==200 and 'image/svg+xml' in resp.headers.get('content-type',''),asset
             assert hashlib.sha256(resp.body()).digest()==hashlib.sha256((Path(__file__).with_name('public')/asset).read_bytes()).digest(),asset
-        for asset in ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]:
+        for asset in ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg","awesome.js","awesome.css"]:
             assert not (Path(__file__).with_name('public')/asset).exists(),asset
             resp=page.request.get(BASE+'/'+asset,max_redirects=0)
             assert resp.status==404 and 'location' not in resp.headers,asset

@@ -50,11 +50,11 @@ const liveEmail="EXISTS(SELECT 1 FROM sf_email_identities e WHERE e.uid=u.id) AN
 async function identity(db,subject){
  return q(db,'SELECT u.id,u.nickname FROM sf_wechat_identities w JOIN sf_users u ON u.id=w.uid WHERE w.subject=? AND '+liveEmail,subject).first();
 }
-async function issue(db,subject,t){
+async function issue(db,subject,expectedUid,t){
  const bearer=random(32),anchor=await hash(random(32)),bh=await hash(bearer);
  // Anchor is a separate opaque hash. The native bearer can never be used as a website cookie.
  const results=await db.batch([
-  q(db,'INSERT INTO sf_sessions(token_hash,uid,expires) SELECT ?,u.id,? FROM sf_wechat_identities w JOIN sf_users u ON u.id=w.uid WHERE w.subject=? AND '+liveEmail,anchor,t+SESSION_SECONDS,subject),
+  q(db,'INSERT INTO sf_sessions(token_hash,uid,expires) SELECT ?,u.id,? FROM sf_wechat_identities w JOIN sf_users u ON u.id=w.uid WHERE w.subject=? AND u.id=? AND '+liveEmail,anchor,t+SESSION_SECONDS,subject,expectedUid),
   q(db,'INSERT INTO sf_wechat_sessions(bearer_hash,anchor_hash,subject) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=?)',bh,anchor,subject,anchor)
  ]);
  return results[1].meta.changes===1?bearer:null;
@@ -107,7 +107,7 @@ export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
    const u=await identity(db,subject);
    if(op==='login'){
     if(!u)return json({state:'binding-required'},409);
-    const bearer=await issue(db,subject,t);
+    const bearer=await issue(db,subject,u.id,t);
     return bearer?json({state:'signed-in',token:bearer,expires:t+SESSION_SECONDS,user:u}):json({error:'账户暂不可用'},403);
    }
    if(u)return json({state:'already-linked'},409);
@@ -118,11 +118,11 @@ export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
   const user=await nativeUser(db,req,t);if(!user)return json({error:'微信会话无效'},401);
   if(op==='me')return json({user:{id:user.id,nickname:user.nickname}});
   if(op==='logout'){await q(db,'DELETE FROM sf_sessions WHERE token_hash=?',user.anchor_hash).run();return json({ok:true})}
-  if(op==='benefit-personal')return personalBenefits(db,user.id,'benefit-personal','GET',{include:'1'},json,t);
+  if(op==='benefit-personal')return await personalBenefits(db,user.id,'benefit-personal','GET',{include:'1'},json,t);
   if(op==='benefit-save'){
    if(!await limit(db,'wechat-save:'+user.id,100,3600,t))return json({error:'操作过多'},429);
    const d=await readBody(req);if(!permitted(d,['id','enabled']))return json({error:'请求无效'},400);
-   return personalBenefits(db,user.id,'benefit-save','POST',d,json,t);
+   return await personalBenefits(db,user.id,'benefit-save','POST',d,json,t);
   }
   return json({error:'操作不存在'},404);
  }catch{return json({error:'微信账户请求失败'},400)}

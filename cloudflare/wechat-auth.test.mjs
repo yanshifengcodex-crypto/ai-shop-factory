@@ -1,5 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {initBenefits,personalBenefits} from './benefits.mjs';
+import {json} from './http.mjs';
 import {openDB} from './domestic/sqlite.mjs';
 import {initWechat,wechatRoute,exchangeWechatCode} from './wechat-auth.mjs';
 const origin='https://aiwaik.cn',appid='wx1234567890abcdef',secret='a'.repeat(32),t=Math.floor(Date.now()/1000);
@@ -30,13 +32,28 @@ test('existing email identity binding, scoped sessions, conflict, logout and cas
   assert.equal((await (await call('me','GET',null,bearer)).json()).user.id,uid);
   assert.equal((await call('binding','GET',null,{Cookie:'sf_user='+l.token})).status,401);
   assert.equal((await call('benefit-personal','GET',null,bearer)).status,200);
-  assert.equal((await call('benefit-save','POST',{id:'missing',enabled:true},bearer)).status,404);
+  assert.equal((await call('benefit-save','POST',{id:'missing',enabled:true},bearer)).status,400);
+  const bid='12345678-1234-4234-8234-123456789abc';
+  assert.equal((await call('benefit-save','POST',{id:bid,enabled:true},bearer)).status,404);
+  await initBenefits(DB);
+  await DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)').bind(bid,'CI resource','CI provider','Synthetic summary','Synthetic conditions','ai','https://example.com','https://example.com/claim',0,t+3600,t).run();
+  assert.equal((await call('benefit-save','POST',{id:bid,enabled:true},bearer)).status,200);
+  const webRead=await (await personalBenefits(DB,uid,'benefit-personal','GET',{include:'1'},json,t)).json();
+  assert.deepEqual(webRead.saved,[bid]);
+  assert.deepEqual((await (await personalBenefits(DB,uid2,'benefit-personal','GET',{include:'1'},json,t)).json()).saved,[]);
+  await personalBenefits(DB,uid,'benefit-save','POST',{id:bid,enabled:false},json,t);
+  assert.deepEqual((await (await call('benefit-personal','GET',null,bearer)).json()).saved,[]);
+  const expired=await (await call('pair','POST',{code:'code-other',consent:true})).json();
+  await DB.prepare('UPDATE sf_wechat_pairs SET expires=? WHERE code_hash=?').bind(t-1,await sha(expired.code)).run();
+  assert.equal((await call('approve','POST',{code:expired.code,confirm:true},other)).status,409);
   const next=await (await call('pair','POST',{code:'code-other',consent:true})).json();
   assert.equal((await call('approve','POST',{code:next.code,confirm:true},web)).status,409);
   assert.equal((await call('logout','POST',{},bearer)).status,200);assert.equal((await call('me','GET',null,bearer)).status,401);
   const l2=await (await call('login','POST',code)).json();await DB.prepare('DELETE FROM sf_sessions WHERE uid=? AND token_hash<>?').bind(uid,await sha(cookie)).run();
   assert.equal((await call('me','GET',null,{Authorization:'Bearer '+l2.token})).status,401);
+  const l3=await (await call('login','POST',code)).json();
   assert.equal((await call('unlink','POST',{confirm:true},web)).status,200);
+  assert.equal((await call('me','GET',null,{Authorization:'Bearer '+l3.token})).status,401);
   assert.equal((await call('login','POST',code)).status,409);
   const p2=await (await call('pair','POST',code)).json();assert.equal((await call('approve','POST',{code:p2.code,confirm:true},web)).status,200);
   await DB.prepare('DELETE FROM sf_users WHERE id=?').bind(uid).run();
@@ -44,4 +61,4 @@ test('existing email identity binding, scoped sessions, conflict, logout and cas
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_wechat_identities').first()).n,0);
  }finally{DB.close()}
 });
-test('expired pair rejected and provider errors are not leaked',async()=>{const env={SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};assert.equal(await exchangeWechatCode(env,'bad',mock),null);assert.equal(await exchangeWechatCode(env,'valid-code',async()=>Response.json({errcode:40029,errmsg:'invalid code'})),null);const h=await exchangeWechatCode(env,'valid-code',mock);assert.match(h,/^[a-f0-9]{64}$/)});
+test('invalid provider credentials and errors are not leaked',async()=>{const env={SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};assert.equal(await exchangeWechatCode(env,'bad',mock),null);assert.equal(await exchangeWechatCode(env,'valid-code',async()=>Response.json({errcode:40029,errmsg:'invalid code'})),null);const h=await exchangeWechatCode(env,'valid-code',mock);assert.match(h,/^[a-f0-9]{64}$/)});

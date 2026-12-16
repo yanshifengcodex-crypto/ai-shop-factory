@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-video-chapter-timestamp-handoff",
+  "version": 1,
+  "digest": "b707b2e59ca9c485c8dce5964935feea765c449bf66be81f5385afd835222cbd",
+  "request_sha256": "b707b2e59ca9c485c8dce5964935feea765c449bf66be81f5385afd835222cbd",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：自动章节是替代方案，不能把合成时间点说成真实回听；现已说明最终成片差异、失败复核以及首单停止条件。",
+  "improvement": "后续使用创作者许可的成片，实际对比人工与 AI 两组回听和返工用时，独立验证付费意愿。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图显示回片分支，合成时间轴示意章节起点改动；图内四行和脚本输出逐一对照。",
+  "evidence": [
+    {
+      "url": "https://github.com/openai/whisper/commit/f572f2161ba831bae131364c3bffdead7af6d210",
+      "checked_day": "2026-12-16",
+      "finding": "固定提交将上一语音结束时间传给词级时间处理并更新；不等于章节边界经过验证。"
+    },
+    {
+      "url": "https://support.google.com/youtube/answer/9884579?hl=en",
+      "checked_day": "2026-12-16",
+      "finding": "YouTube 官方列出手动章节起点、数量与每章长度，并提供自动章节作为替代。"
+    },
+    {
+      "url": "https://podcasters.apple.com/support/5482-using-chapters-on-apple-podcasts",
+      "checked_day": "2026-12-16",
+      "finding": "Apple 作者指南有自动章节和人工更新选项，与 YouTube 的时间格式示例不同。"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "常录长教程或访谈的创作者和剪辑工作室",
+    "problem": "观众难跳到实际演示，自动切点可能仍需回听；没有真实试单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "平台已经能自动生成章节",
+    "signals": [
+      {
+        "url": "https://support.google.com/youtube/answer/9884579?hl=en",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/openai/whisper/commit/f572f2161ba831bae131364c3bffdead7af6d210",
+        "type": "tool-capability"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按最终成片标章节、写清楚观众能找到什么",
+      "finding": "用最终成片与可追溯核对表提高实用性，限定一条内容，不承诺流量。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "它说明时间点可能经过估算和修正",
+      "finding": "追溯固定代码，核查两个平台的说明、实际自助替代及未实测范围。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有转写真实媒体、测量 AI 提速或验证账号功能",
+      "finding": "诚实标注时间样品是合成数据，复算每章，包括尾段的实际断言。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "一份四行纯文本可粘贴到描述",
+      "finding": "原创章节对照与可复制检查脚本能用来现场验证，区别于纯转录。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "这四行是合成输入",
+      "finding": "时间轴对照和回片流程使用可读标注，与四行脚本输出整齐对应。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三天最多筛六个对象",
+      "finding": "给出可执行筛选词、开口文本和停止条件，包含一轮返工和成本试算。"
+    }
+  }
+}

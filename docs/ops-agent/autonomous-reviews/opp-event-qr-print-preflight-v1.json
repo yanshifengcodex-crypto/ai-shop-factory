@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-event-qr-print-preflight",
+  "version": 1,
+  "digest": "4d8531a7de8b6cb2bbe3b367aff6ec8a3cb8280d6c2b1e14c1858120e6e27cca",
+  "request_sha256": "4d8531a7de8b6cb2bbe3b367aff6ec8a3cb8280d6c2b1e14c1858120e6e27cca",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：优先现成工具；授权、范围及失败动作收紧；没有把合成测试代理真实下单、客户结果或普适平台规则。",
+  "improvement": "只有在客户授权并明确验收之后，对同一批真实样本比较手工与辅助的总成本，保留真实买家反馈。",
+  "visual_mode": "original-assets",
+  "visual_reason": "人工检查两张原创图，操作有人工回查和退回分支，合成样品标识明确且数值与正文一致。",
+  "evidence": [
+    {
+      "url": "https://github.com/zxing/zxing/commit/a9b0be8b93ddad690c793dd87af869537c52a637",
+      "finding": "固定提交在计算成品尺寸和缩放前就考虑两侧净空；固定源码可查四模组常量。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://www.qrcode.com/en/howto/code.html",
+      "finding": "DENSO 技术说明列出常规二维码四边的四模组净空，不规定本文的纸样尺寸。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://www.adobe.com/express/feature/image/qr-code-generator",
+      "finding": "Adobe Express 提供自助网址生成入口，有明确的低成本生成替代。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多次办小型活动、需要打印普通公开网址指示牌的主办",
+    "problem": "生成的二维码可用不等于最终印刷品适合现场，图案和裁边可能侵入净空。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "生成二维码不是收费理由",
+    "signals": [
+      {
+        "url": "https://github.com/zxing/zxing/commit/a9b0be8b93ddad690c793dd87af869537c52a637",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.adobe.com/express/feature/image/qr-code-generator",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "普通网址指示牌的印前核对和扫码验收记录",
+      "finding": "读者可立即复用小单边界和交付件，并可用自助工具作为是否购买的对照。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "模组是一个小格，不是固定四像素",
+      "finding": "核对实质差异和固定原文件，阅读独立一手文档，指出现成替代与未知限制。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "脚本通过不等于手机能扫码",
+      "finding": "给出可追溯证据和真实合成运行结果，不把样例说成部署或真实客户成交。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "画布、码体和图案坐标必须取自同一次导出",
+      "finding": "从真实工具线索独立形成可验收的小单、不只解释或翻译文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "这里没有生成可扫描图片",
+      "finding": "原创流程与合成样品两张各有用途，已实际生成、查看并核对对应词和数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一张牌、一条公开网址、一轮版面更正",
+      "finding": "有两条找客路径、开口、边界及停止条件，试算和具体验收均完整。"
+    }
+  }
+}

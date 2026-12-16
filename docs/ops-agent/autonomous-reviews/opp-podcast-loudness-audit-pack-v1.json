@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-podcast-loudness-audit-pack",
+  "version": 1,
+  "digest": "de56f5c622f0170145321655283ecdb025a6b5b43b0dd5f65e310a27b981df2a",
+  "request_sha256": "de56f5c622f0170145321655283ecdb025a6b5b43b0dd5f65e310a27b981df2a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：优先现成工具；授权、范围及失败动作收紧；没有把合成测试代理真实下单、客户结果或普适平台规则。",
+  "improvement": "只有在客户授权并明确验收之后，对同一批真实样本比较手工与辅助的总成本，保留真实买家反馈。",
+  "visual_mode": "original-assets",
+  "visual_reason": "人工检查两张原创图，操作有人工回查和退回分支，合成样品标识明确且数值与正文一致。",
+  "evidence": [
+    {
+      "url": "https://github.com/FFmpeg/FFmpeg/commit/059c57a83ea443b4bef76f2b167799c109cdc3f9",
+      "finding": "固定提交使 loudnorm 在设置输出格式后可写单独测量报告，不意味着改善音质。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://podcasters.apple.com/support/893-audio-requirements",
+      "finding": "Apple 的播客音频建议给出综合响度、容差和真峰值，本篇只作这一组演示。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://tech.ebu.ch/publications/r128/",
+      "finding": "EBU 面向广播推荐的响度不同，作为不能混用目标标准的独立对照。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "规律更新对话节目的独立播客与小后期团队",
+    "problem": "不同嘉宾音量差距、没有可比较的测量单与可回查听检时点。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有后期系统能测量、能回听、能保存记录",
+    "signals": [
+      {
+        "url": "https://github.com/FFmpeg/FFmpeg/commit/059c57a83ea443b4bef76f2b167799c109cdc3f9",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://tech.ebu.ch/publications/r128/",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张响度和峰值验收表、三个能找到位置的回听点",
+      "finding": "读者可立即复用小单边界和交付件，并可用自助工具作为是否购买的对照。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "广播的指标不是播客的跨平台通用线",
+      "finding": "核对实质差异和固定原文件，阅读独立一手文档，指出现成替代与未知限制。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有测真人节目，也没有验证 AI 提速",
+      "finding": "给出可追溯证据和真实合成运行结果，不把样例说成部署或真实客户成交。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不拿滤镜 output 值给收到的原稿打勾",
+      "finding": "从真实工具线索独立形成可验收的小单、不只解释或翻译文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "四段 1 kHz、48 kHz、8 秒合成纯音确实测过",
+      "finding": "原创流程与合成样品两张各有用途，已实际生成、查看并核对对应词和数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "没人提供授权成片，或作者现有工具已经足够",
+      "finding": "有两条找客路径、开口、边界及停止条件，试算和具体验收均完整。"
+    }
+  }
+}

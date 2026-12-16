@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-cross-zone-photo-coaching-handoff",
+  "version": 1,
+  "digest": "c5676e0710e9264c0f58aaf24a1e6975600c74627b615225e9198d86f4c55962",
+  "request_sha256": "c5676e0710e9264c0f58aaf24a1e6975600c74627b615225e9198d86f4c55962",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：优先现成工具；授权、范围及失败动作收紧；没有把合成测试代理真实下单、客户结果或普适平台规则。",
+  "improvement": "只有在客户授权并明确验收之后，对同一批真实样本比较手工与辅助的总成本，保留真实买家反馈。",
+  "visual_mode": "original-assets",
+  "visual_reason": "人工检查两张原创图，操作有人工回查和退回分支，合成样品标识明确且数值与正文一致。",
+  "evidence": [
+    {
+      "url": "https://github.com/date-fns/tz/commit/f259db5ea660eba919f4c9c8641277420394f11e",
+      "finding": "固定提交从只比本地小时改为比较年月日时分，并补了跨整日的时间转换用例。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5545.html",
+      "finding": "标准的 VEVENT 结束点不含在时间区间内，以此区分服务和内部占用。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://support.google.com/calendar/answer/37064?hl=en",
+      "finding": "平台提供受邀人的本地时区显示，已能完成常见基础转换。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有跨地区远程选片或排课的个人服务商",
+    "problem": "确认卡混淆当地日期和商家的缓冲，偶尔需要额外核对。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现有日历已经能自动显示受邀者本地时间",
+    "signals": [
+      {
+        "url": "https://github.com/date-fns/tz/commit/f259db5ea660eba919f4c9c8641277420394f11e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/calendar/answer/37064?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "在哪个时区、哪一天、服务和缓冲各到几点",
+      "finding": "读者可立即复用小单边界和交付件，并可用自助工具作为是否购买的对照。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只对小时、不对日期会漏掉变化",
+      "finding": "核对实质差异和固定原文件，阅读独立一手文档，指出现成替代与未知限制。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有导入真实日历、发送邀请或验证客户出席",
+      "finding": "给出可追溯证据和真实合成运行结果，不把样例说成部署或真实客户成交。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "内部表另列版本、已核时间来源",
+      "finding": "从真实工具线索独立形成可验收的小单、不只解释或翻译文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两种本地时间、四种错误一共通过六项",
+      "finding": "原创流程与合成样品两张各有用途，已实际生成、查看并核对对应词和数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三天最多筛六个，一项服务、两种时区",
+      "finding": "有两条找客路径、开口、边界及停止条件，试算和具体验收均完整。"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-local-service-quote-scope-check",
+  "version": 1,
+  "digest": "902fe839512fc2870023437a2147fb54bd36891c1c1449583ac8d824a6f608ae",
+  "request_sha256": "902fe839512fc2870023437a2147fb54bd36891c1c1449583ac8d824a6f608ae",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "已依照反方稿审缩窄承诺，只处理授权后的脱敏小样；现成系统或更快的手工模板都是可优先采用的替代，不把合成检查说成成交或提效。",
+  "improvement": "后续可经店主授权用小样实际对比手工和人工核对加 AI 的总时间，单独核验是否愿意付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图展示人工检查和异常分流，另含与正文比对过的原创合成样张。",
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/erpnext/commit/c1882c90717d23bbc2577408524bb32f4361a1de",
+      "checked_day": "2026-12-17",
+      "finding": "回读固定变更，数量上限校验的禁用只发生在指定报价映射。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/quotation",
+      "checked_day": "2026-12-17",
+      "finding": "报价官方资料说明项目数量和有效期、条件等分列字段。"
+    },
+    {
+      "url": "https://help.getjobber.com/en/articles/optional-line-items-on-quotes/",
+      "checked_day": "2026-12-17",
+      "finding": "官方帮助说明可选服务可以单列，对有模板的门店构成替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把聊天拆成范围表，把已确认、待确认和未报价的项目分开",
+      "finding": "交付有明确读者和试单边界，能据原记录核验，不替店主作决定。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "固定版本原文件和实际 patch 均核对过",
+      "finding": "回读固定变更，数量上限校验的禁用只发生在指定报价映射。 还与人工和现成的操作路径比较。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "五个合成用例覆盖了原范围通过",
+      "finding": "核对固定源码和两家原始资料，明确已实测只包含合成输入及程序规则。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "标注新增加项、原因、谁确认与时间",
+      "finding": "独立制作可复制的记录结构和本地检查脚本，能重新输入复验。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原范围通过、超量、选配、未报价和负数",
+      "finding": "原创流程图显示人工退回动作，样品图数字与文中合成示例相符。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三天最多筛六家，只试三条、一轮修改",
+      "finding": "给出两条具体获客动作、授权开口、一次返工的手工验收及停止信号。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有维修报价工作但不是每次都能对齐口径的小店经营者",
+    "problem": "记录分散，店员要按原始记录复核；尚无真实试单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用现成报价工具就能把选配单列",
+    "signals": [
+      {
+        "url": "https://docs.frappe.io/erpnext/quotation",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/frappe/erpnext/commit/c1882c90717d23bbc2577408524bb32f4361a1de",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

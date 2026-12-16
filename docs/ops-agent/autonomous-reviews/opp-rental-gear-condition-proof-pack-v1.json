@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-rental-gear-condition-proof-pack",
+  "version": 1,
+  "digest": "b47574515354449810de2144541dc1efb23156000704bd18e758a1e7ae1e2a16",
+  "request_sha256": "b47574515354449810de2144541dc1efb23156000704bd18e758a1e7ae1e2a16",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "已依照反方稿审缩窄承诺，只处理授权后的脱敏小样；现成系统或更快的手工模板都是可优先采用的替代，不把合成检查说成成交或提效。",
+  "improvement": "后续可经店主授权用小样实际对比手工和人工核对加 AI 的总时间，单独核验是否愿意付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图展示人工检查和异常分流，另含与正文比对过的原创合成样张。",
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/erpnext/commit/4c5fec17e2a642fc00eaed9fc56d1fac0f128922",
+      "checked_day": "2026-12-17",
+      "finding": "固定公司间退货流程变更保留原发货明细关联，不是租赁功能。"
+    },
+    {
+      "url": "https://www.odoo.com/documentation/saas-19.1/applications/sales/rental/rental_orders/pickup_return.html",
+      "checked_day": "2026-12-17",
+      "finding": "官方取还流程说明要核对真实归还器材和出库记录上的序列号。"
+    },
+    {
+      "url": "https://help.booqable.com/en/articles/7978695-how-to-handle-security-deposits-and-damaged-products-on-orders",
+      "checked_day": "2026-12-17",
+      "finding": "官方帮助已有受损商品的流程，已有完备系统的店不需此整理服务。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "能对应到原单的取还核对包",
+      "finding": "交付有明确读者和试单边界，能据原记录核验，不替店主作决定。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "退回记录要追得到原交付行",
+      "finding": "固定公司间退货流程变更保留原发货明细关联，不是租赁功能。 还与人工和现成的操作路径比较。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有接入租赁后台，也没有实际识别照片或验证省时",
+      "finding": "核对固定源码和两家原始资料，明确已实测只包含合成输入及程序规则。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "原单 → 同一台器材 → 两条观察记录",
+      "finding": "独立制作可复制的记录结构和本地检查脚本，能重新输入复验。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "前后观察不同，由店员复核",
+      "finding": "原创流程图显示人工退回动作，样品图数字与文中合成示例相符。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "第一单只做一张旧单、最多三件器材、一次更正",
+      "finding": "给出两条具体获客动作、授权开口、一次返工的手工验收及停止信号。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有器材归还工作但不是每次都能对齐口径的小店经营者",
+    "problem": "记录分散，店员要按原始记录复核；尚无真实试单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现成租赁系统已经有取还和损坏品处理办法",
+    "signals": [
+      {
+        "url": "https://www.odoo.com/documentation/saas-19.1/applications/sales/rental/rental_orders/pickup_return.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/frappe/erpnext/commit/4c5fec17e2a642fc00eaed9fc56d1fac0f128922",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

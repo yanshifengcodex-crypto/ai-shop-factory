@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-shopify-product-image-text-audit",
+  "version": 1,
+  "digest": "de47edc665f0f6848d81c6e83ec91478089d901f2953c9a183fdf3f1254c2480",
+  "request_sha256": "de47edc665f0f6848d81c6e83ec91478089d901f2953c9a183fdf3f1254c2480",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：平台可自助填字段，不能卖成简单代点按钮；已补主题复查、重复链接上下文及无法确认商品属性时的保留动作。",
+  "improvement": "取经店主许可的样本，记录人工与 AI 加人工总用时，且单独验证其付费意愿。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和合成四态样品对应正文真实区别，图中文字及公共原图将分别核对。",
+  "evidence": [
+    {
+      "url": "https://github.com/Shopify/dawn/commit/bbfd08b39f12a2193606a973eebcb2d15bc8d957",
+      "checked_day": "2026-12-16",
+      "finding": "固定提交将副图空替代文本改为使用副图媒体的替代文本，保留转义；不代表任意主题。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/decision-tree/",
+      "checked_day": "2026-12-16",
+      "finding": "W3C 图片决策树按装饰、重复和链接按钮上下文区分空属性与功能描述。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/product-media/add-alt-text",
+      "checked_day": "2026-12-16",
+      "finding": "Shopify 支持媒体替代文本编辑，媒体编辑器可能给出建议，构成自助反证。"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多图片独立站小店负责人",
+    "problem": "现有建议可能没覆盖副图用途，人工要核对上下文和网站输出。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用现成工具就能填字段",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/products/product-media/add-alt-text",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/Shopify/dawn/commit/bbfd08b39f12a2193606a973eebcb2d15bc8d957",
+        "type": "tool-capability"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "3 个商品、最多 10 张图的核对包",
+      "finding": "可抄的首单范围、核对表和具体验收目标，突出并非批量填字段。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "固定 `alt=\"\"` 改为输出该媒体的替代文本",
+      "finding": "有真实主题变更、独立图片规则、现成自助替代，缺少实际客户成本。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "不包含前台浏览器行为、真实店铺数据",
+      "finding": "原文支撑准确，离线模拟限制交待清楚，不把试验说成真实合规测试。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "后台只允许全站共用同一个值",
+      "finding": "提供针对主题输出差异的可重用交付表与合成测试，不是照翻说明。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "下面是固定 HTML 小样的真实测试工具",
+      "finding": "两幅自制图分别展示分流和交付样例，实际图像与文字已核对。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "无人愿意给获准样本",
+      "finding": "明确找客筛选、开口和停止条件，验收有人工责任但未接触真实买家。"
+    }
+  }
+}

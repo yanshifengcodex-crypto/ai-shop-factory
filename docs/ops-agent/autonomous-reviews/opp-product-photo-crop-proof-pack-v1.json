@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-product-photo-crop-proof-pack",
+  "version": 1,
+  "digest": "34675c758997ed2c04f2c41370a60471ec11be7771fa42cd6f4aa3a2d42f1ec2",
+  "request_sha256": "34675c758997ed2c04f2c41370a60471ec11be7771fa42cd6f4aa3a2d42f1ec2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方核对：平台焦点能替代部分工作，不写成必须购买；补了裁框限制、失败替代和不同入口验收，不把合成或试算当实际客户结果。",
+  "improvement": "下一步用获准的真实图片重复测量人工与模型初筛的差异，并单独核实店主是否愿意付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "自制流程图显示退回分流，Pillow 用两个测试裁框实际裁出同源图，直接展示居中失败和移动后的对照。",
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/ceafff9b4d2d88765f44c715cf7303fee47dbc00",
+      "checked_day": "2026-12-16",
+      "finding": "固定提交登记图像焦点，保存代码在设置焦点和缩放后输出 object-position。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/online-store/images/theme-images",
+      "checked_day": "2026-12-16",
+      "finding": "Shopify 详细介绍可在适用主题为图片设置焦点，以适应不同尺寸及比例，构成现成替代。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/object-fit",
+      "checked_day": "2026-12-16",
+      "finding": "MDN 说明 object-fit 的 cover 在比例不同时会裁去内容，而 contain 会保持整幅图。"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要在多处使用同一商品图的手作和零售小店",
+    "problem": "跨比例封面可能裁掉商品或包装信息，尚无真实试单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一个主题焦点就能解决的问题，不必买外包",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/online-store/images/theme-images",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/ceafff9b4d2d88765f44c715cf7303fee47dbc00",
+        "type": "tool-capability"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交三张比例样图、同屏对照和一张保留区域记录",
+      "finding": "从简单导出改成读者可执行的小单交付件与验收样表，范围有限。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "这是模板如何定位的一手线索",
+      "finding": "核验了真实 diff、固定原文、浏览器规则与平台替代方案，未做真实商户访谈。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有调用视觉模型来生成位置，也没跑真实商家主题",
+      "finding": "把合成实测和具体未测场景清晰分层，避免把候选坐标当机器实测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "把「看起来还行」变成有边界的验收",
+      "finding": "原创合成源图、两种真实裁切、三类可复验计算和失败替代。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "比较图是按真实裁框裁出的合成图",
+      "finding": "原创图能直观显示居中裁切切到边缘及保留完整商品的可见差别。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "无人愿提供获准原图",
+      "finding": "有找客词、准入、话术、首单约束、工时和不上线条件，未验证真实需求。"
+    }
+  }
+}

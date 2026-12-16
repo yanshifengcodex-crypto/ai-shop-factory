@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-ocr-packing-list-handoff",
+  "version": 1,
+  "digest": "04565737542bf4b328d5221d28839397a0a479f77446a2a774239e1afce82f43",
+  "request_sha256": "58b192532ffce3ed53182dfce2cb5e709330def7d6193c56e95573d95cf9d173",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "分阶段反方复核：删除对识别质量和处理速度的任何外推，补足 Excel 自助反证、零值与空白的区别，仅保留合成规则实跑。",
+  "improvement": "有自愿客户时，以获准且脱敏的样本对照人工与辅助录入，分开记录返工和复核工时。",
+  "visual_mode": "text-sufficient",
+  "visual_reason": "四条合成记录及原图定位有独立表格，附带可运行代码，图片对解释规则没有增益。",
+  "evidence": [
+    {
+      "url": "https://github.com/tesseract-ocr/tesseract/commit/5ff9208fc74491c452c0c039c4b15eeac6871b06",
+      "finding": "固定提交把表格布局的文本分块成对合并，系布局处理改进，不证明字段正确。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+      "finding": "官方命令行文档的 TSV 示例包含词级坐标及置信度，支持把候选文本与位置同存。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://support.microsoft.com/zh-cn/excel/insert-data-from-picture",
+      "finding": "微软文档说明图片可转为表格并建议插入前更正，还列出字符集限制，构成自助替代。",
+      "checked_day": "2026-12-16"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复收到装箱单照片的小电商仓和批发档口",
+    "problem": "录入与复核容易混淆货号、数量、单位，实际付费情况尚未调查。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "Excel 已能让部分客户自行完成初录",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/zh-cn/excel/insert-data-from-picture",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+        "type": "tool-capability"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "有原图定位的录入表和待核清单",
+      "finding": "面向反复接收图片单据的小仓库，交付成品、异常清单及人工责任均可复用。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "由逐个并入改成相邻两两合并",
+      "finding": "读取固定差异及原始代码，并对照词级证据与现成自助替代；没有客户访谈。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有实际运行 OCR，也没有测量真实客户的识别率或工时",
+      "finding": "来源链接贴近主张，实验边界明确，七项规则执行没有包装为识别引擎测试。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "人工底稿和候选分别准备",
+      "finding": "独立设计行键、双表校验和合成失败样例，不转抄原文或声称真实商单。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "下面两页四行都是合成样例",
+      "finding": "六列表格与独立待核示例能直接复制和检查，不需伪造原图，窄屏表格仍较宽。"
+    },
+    "completeness": {
+      "score": 10,
+      "excerpt": "若客户无法给出重复需求",
+      "finding": "给出首单对象、报价边界、计时对照及停止规则，并保留缺页与坏数据的处理分支。"
+    }
+  }
+}

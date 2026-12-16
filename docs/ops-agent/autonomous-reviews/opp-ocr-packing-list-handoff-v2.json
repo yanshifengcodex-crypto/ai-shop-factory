@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-ocr-packing-list-handoff",
+  "version": 2,
+  "digest": "8642ca49e05edd34e87ef0c2365a41cd175e42190a0302e7f8ab4b760bceca9b",
+  "request_sha256": "8642ca49e05edd34e87ef0c2365a41cd175e42190a0302e7f8ab4b760bceca9b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核发现首版没有实图也未给操作级的客户路径，现已补两张实图、两条寻找路径、可复制话术及两页试单；没有真实客户、成交或准确率主张。",
+  "improvement": "只有取得店主同意后才用其脱敏单据比较人工与辅助用时，并验证是否愿意为下一批付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图解释人工复核与待核分支，原创合成样品图展示同货号、不同单位及零值处理；核对了图上数字、标注与正文。",
+  "evidence": [
+    {
+      "url": "https://github.com/tesseract-ocr/tesseract/commit/5ff9208fc74491c452c0c039c4b15eeac6871b06",
+      "finding": "固定提交把表格布局的文本分块成对合并，系布局处理改进，不证明字段正确。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+      "finding": "官方命令行文档的 TSV 示例包含词级坐标及置信度，支持把候选文本与位置同存。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://support.microsoft.com/zh-cn/excel/insert-data-from-picture",
+      "finding": "微软文档说明图片可转为表格并建议插入前更正，还列出字符集限制，构成自助替代。",
+      "checked_day": "2026-12-16"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复收到装箱单照片的小电商仓和批发档口",
+    "problem": "录入与复核容易混淆货号、数量、单位，实际付费情况尚未调查。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "Excel 已能让部分客户自行完成初录",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/zh-cn/excel/insert-data-from-picture",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html",
+        "type": "tool-capability"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "最多筛六个候选、做一份两页试样",
+      "finding": "首次尝试有筛选对象、明确操作入口、试样预算和停止信号，读者可以直接照着推进。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "由逐个并入改成相邻两两合并",
+      "finding": "读取固定差异及原始代码，并对照词级证据与现成自助替代；没有客户访谈。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有实际运行 OCR，也没有测量真实客户的识别率或工时",
+      "finding": "来源链接贴近主张，实验边界明确，七项规则执行没有包装为识别引擎测试。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "人工底稿和候选分别准备",
+      "finding": "独立设计行键、双表校验和合成失败样例，不转抄原文或声称真实商单。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "下面两页四行都是合成样例",
+      "finding": "原创图文含分支和四行具体样品，图注标合成，文字和原样数值均实际检查。"
+    },
+    "completeness": {
+      "score": 10,
+      "excerpt": "两页、最多 20 行，不接账号、不代录库存",
+      "finding": "交接范围、一次返工、授权边界及末尾拒绝导入条件齐全，明确读者决策。"
+    }
+  }
+}

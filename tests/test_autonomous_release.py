@@ -160,3 +160,47 @@ class AutonomousReleaseTests(unittest.TestCase):
         self.assertEqual(posts,previous[::-1]+pending[::-1][:slots])
         self.assertEqual([rows[id] for id in pending[::-1]],
                          ["public-readback-verified"]*slots+["deferred-budget"]*(4-slots))
+
+    def test_verified_v10_supersedes_v9_without_using_a_new_review_slot(self):
+        self._check_superseded_review(mismatch=False)
+
+    def test_unverified_v10_cannot_hide_v9_or_return_their_slots(self):
+        self._check_superseded_review(mismatch=True)
+
+    def _check_superseded_review(self, mismatch):
+        (self.root/"autonomous-reviews/learn-example-v1.json").unlink()
+        old_id="opp-z-revised"
+        new_ids=[f"opp-a-pending-{i}" for i in range(4)]
+        packets=[(old_id,9),(old_id,10)]+[(id,1) for id in new_ids]
+        for id,version in packets:
+            packet={**self.p,"id":id,"version":version,"transport":"d1-direct","kind":"opportunity"}
+            (self.root/"autonomous-reviews"/f"{id}-v{version}.json").write_text(json.dumps(packet))
+
+        posts=[]
+        def request(path,token=None,body=None):
+            if path=="/health":
+                return {"autonomous_publication_enabled":True,"direct_publication_revision":1}
+            if path.startswith("/api/experience/public?id="):
+                id=path.split("=")[-1]
+                return {"experience":{**self.d,"editorial_version":10 if id==old_id else 1,"title":id}}
+            packet=json.loads(body)
+            id,version=packet["id"],packet["version"]
+            posts.append((id,version))
+            if version==9:
+                raise ReleaseHTTPError(409)
+            markdown="different" if id==old_id and mismatch else self.d["markdown"]
+            projection=json.dumps([id,version,markdown,[]],separators=(",",":")).encode()
+            return {"state":"already-approved" if id==old_id else "approved",
+                    "mode":"ai-policy-review","id":id,"version":version,"digest":packet["digest"],
+                    "public_image_sha256":[],"public_readback_sha256":hashlib.sha256(projection).hexdigest()}
+
+        result=run(self.root,"x"*40,request)
+        if mismatch:
+            self.assertEqual(result["state"],"incomplete")
+            self.assertEqual(posts,[(old_id,10),(old_id,9),(new_ids[-1],1)])
+            self.assertEqual(result["records"][1]["state"],"held-or-unverified")
+        else:
+            self.assertEqual(result["state"],"verified")
+            self.assertEqual(posts,[(old_id,10)]+[(id,1) for id in new_ids[::-1][:3]])
+            self.assertEqual(result["records"][1],{"id":old_id,"version":9,"state":"superseded-public-verified","published":False,"superseded_by":10})
+            self.assertEqual(result["records"][-1]["state"],"deferred-budget")

@@ -98,6 +98,10 @@ def direct_packet(path):
     except Exception:
         return False
 
+def release_order(path):
+    stem, _, version = path.stem.rpartition("-v")
+    return direct_packet(path), stem, int(version) if version.isascii() and version.isdigit() and len(version)<=4 else 0
+
 def verify_direct_public(packet,receipt,request):
     # Exact D1 row was authenticated and matched by the existing publisher.
     # Independently compare anonymous title, version, Markdown, image inventory and image bytes.
@@ -126,7 +130,7 @@ def run(root,token,request=http):
     folder=root/"autonomous-reviews"
     rows=[]
     # At most three explicit latest review artifacts per release, not blanket approval.
-    paths=sorted(folder.glob("*-v*.json"),key=lambda p:(direct_packet(p),p.name),reverse=True)
+    paths=sorted(folder.glob("*-v*.json"),key=release_order,reverse=True)
     if not paths:
         return {"state":"no-review","records":[]}
     is_oidc=bool(re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",token)) and 32<=len(token)<=8185
@@ -141,6 +145,7 @@ def run(root,token,request=http):
     # body in GitHub, so reserve a slot until the publisher and anonymous
     # readback both confirm the exact release already exists.
     attempts=0
+    verified_direct_versions={}
     for path in paths:
         try:
             raw,p=read_json(path,32768)
@@ -152,6 +157,12 @@ def run(root,token,request=http):
             if direct:
                 if health.get("direct_publication_revision")!=1 or p.get("kind") not in ("handbook","learn","material","opportunity") or not SHA.fullmatch(p.get("request_sha256","")):
                     rows.append({"id":id,"version":version,"state":"blocked-direct-publication","published":False})
+                    continue
+                # Archive older artifacts without replaying them only after the
+                # exact newer article and all images have been read back publicly.
+                newer=verified_direct_versions.get((id,p["kind"]),0)
+                if newer>version:
+                    rows.append({"id":id,"version":version,"state":"superseded-public-verified","published":False,"superseded_by":newer})
                     continue
             else:
                 draft_raw,d=read_json(root/"experience-drafts"/name,65536)
@@ -169,6 +180,9 @@ def run(root,token,request=http):
             if receipt.get("state") not in ("approved","already-approved") or receipt.get("mode")!="ai-policy-review" or any(receipt.get(k)!=p[k] for k in ("id","version","digest")):
                 raise ValueError("receipt")
             ok=verify_direct_public(p,receipt,request) if direct else verify_public(d,request)
+            if direct and ok:
+                key=(id,p["kind"])
+                verified_direct_versions[key]=max(verified_direct_versions.get(key,0),version)
             existing=direct and receipt.get("state")=="already-approved" and ok
             if existing:
                 attempts-=1
@@ -179,7 +193,7 @@ def run(root,token,request=http):
             if isinstance(exc,ReleaseHTTPError) and exc.diagnostic:row["diagnostic"]=exc.diagnostic
             rows.append(row)
     states={x["state"] for x in rows}
-    return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","deferred-budget"} else "verified","records":rows}
+    return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","superseded-public-verified","deferred-budget"} else "verified","records":rows}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

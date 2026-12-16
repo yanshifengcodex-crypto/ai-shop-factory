@@ -7,16 +7,16 @@
   ],
   "window": {
     "navigationBarTitleText": "外快",
-    "navigationBarBackgroundColor": "#F6F4EA",
+    "navigationBarBackgroundColor": "#F5F5F7",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#F6F4EA"
+    "backgroundColor": "#F5F5F7"
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "tabBar": {
-    "color": "#53695B",
-    "selectedColor": "#162D23",
-    "backgroundColor": "#F6F4EA",
+    "color": "#626267",
+    "selectedColor": "#6945A5",
+    "backgroundColor": "#F5F5F7",
     "borderStyle": "white",
     "list": [
       {

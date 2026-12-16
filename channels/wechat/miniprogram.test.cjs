@@ -49,6 +49,10 @@ test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () 
   });
   const discover = page('discover');
   await discover.onLoad();
+  const jumps = [];
+  wx.pageScrollTo = ({selector}) => jumps.push(selector);
+  discover.showResearch();
+  assert.deepEqual(jumps, ['#research']);
   discover.open(event(discover.data.visible[0]));
   assert.equal(navigation.at(-1), '/pages/article/index?kind=research&id=' + articleId);
 

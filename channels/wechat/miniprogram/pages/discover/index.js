@@ -2,10 +2,10 @@ const {createListPage}=require('../../lib/list-page');
 
 const page=createListPage(['research'],'research');
 page.data.shortcuts=[
- {kind:'handbook',icon:'业',title:'副业库',description:'项目与做法'},
- {kind:'learn',icon:'学',title:'学点啥',description:'教程与实操'},
- {kind:'benefits',icon:'领',title:'免费领',description:'福利与工具'},
- {kind:'materials',icon:'资',title:'资料库',description:'清单与模板'}
+ {kind:'handbook',title:'副业库',description:'项目与做法'},
+ {kind:'benefits',title:'免费领',description:'福利与工具'},
+ {kind:'learn',title:'学点啥',description:'教程与实操'},
+ {kind:'materials',title:'资料库',description:'清单与模板'}
 ];
 page.data.failedCover='';
 page.data.featured=null;
@@ -17,6 +17,9 @@ page.render=function(){
 };
 page.onFeatureCoverError=function(e){
  this.setData({failedCover:e.currentTarget.dataset.key})
+};
+page.showResearch=function(){
+ wx.pageScrollTo({selector:'#research',duration:220})
 };
 page.openLibrary=function(e){
  getApp().globalData.requestedLibrary=e.currentTarget.dataset.kind;

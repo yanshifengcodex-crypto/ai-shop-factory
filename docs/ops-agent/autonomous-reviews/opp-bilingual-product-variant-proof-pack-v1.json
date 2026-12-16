@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-bilingual-product-variant-proof-pack",
+  "version": 1,
+  "digest": "3eab1288ab650eca8579edbb0381b6d501ab767ef5a6992ff66cee3e03d26d34",
+  "request_sha256": "3eab1288ab650eca8579edbb0381b6d501ab767ef5a6992ff66cee3e03d26d34",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：自助与手工替代明确，批准值不从同一个待测产物复制；只留获准素材，合成示例与购买意愿明确分开。",
+  "improvement": "下一步用一份自愿授权的真实样本比较人工与 AI 加人工的总时间，独立记录是否愿意继续付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际检查了一张流程图和一张原创合成样品图，分别说明人工复核与失败分支、合成字段或结果。",
+  "evidence": [
+    {
+      "url": "https://github.com/WeblateOrg/weblate/commit/7cf302affb8ff756b1272fd801b2fe617c641b49",
+      "finding": "固定提交把提取出的占位符原始字面值传入评估作为证据，不代替最终审校。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://docs.weblate.org/en/latest/user/checks.html",
+      "finding": "文档把配置的占位符丢失作为可检测的翻译问题，并非自动校验商品表。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/intro-to-shopify/initial-setup/sell-in-china/online-store-setup",
+      "finding": "平台帮助列出自动翻译与手工 CSV，构成可能替代人工服务的办法。",
+      "checked_day": "2026-12-16"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多种规格或套装的跨境独立站小店",
+    "problem": "英文商品文字会写错认定的 SKU、容量或件数，需要可复核的差异交付。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现有平台已经能自动起草译文",
+    "signals": [
+      {
+        "url": "https://github.com/WeblateOrg/weblate/commit/7cf302affb8ff756b1272fd801b2fe617c641b49",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/intro-to-shopify/initial-setup/sell-in-china/online-store-setup",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "店主能逐项验收的双语工作表",
+      "finding": "买家、范围与具体交付清楚，读者能用样表筛选第一单而不需要购买额外工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "把不该被改写的字段交给规则对照",
+      "finding": "实际读取固定提交和版本原文，原始资料说明自助替代与边界，尚无客户访谈。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有连接实际店铺、运行翻译模型或测量省时",
+      "finding": "实际运行合成测试，事实、推断、人工和未验证需求区分，不把模拟说成生产验收。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "脚本不能识别「错误行换成另一条确实存在的 SKU」",
+      "finding": "针对明确失败样本原创设计可用成果与回退条件，不是照搬工具文档或泛泛推荐。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两行都是合成数据。交三样",
+      "finding": "两张原创图各负责流程与交付样例，用合成标识，文字与稿中的例子一一对应。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "没人愿给授权样本，或现有流程已能抓住同类错误",
+      "finding": "两条找客路径有筛选、话术、一次返工和停止条件，范围与隐私处理表达清楚。"
+    }
+  }
+}

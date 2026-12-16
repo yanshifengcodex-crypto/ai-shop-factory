@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-newsletter-link-qa-handoff",
+  "version": 1,
+  "digest": "7407372864f08ec9c26eb8d05e4ab55f5e748cf1d8e2f06a4ca2c7c6b12258cf",
+  "request_sha256": "7407372864f08ec9c26eb8d05e4ab55f5e748cf1d8e2f06a4ca2c7c6b12258cf",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：自助与手工替代明确，批准值不从同一个待测产物复制；只留获准素材，合成示例与购买意愿明确分开。",
+  "improvement": "下一步用一份自愿授权的真实样本比较人工与 AI 加人工的总时间，独立记录是否愿意继续付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际检查了一张流程图和一张原创合成样品图，分别说明人工复核与失败分支、合成字段或结果。",
+  "evidence": [
+    {
+      "url": "https://github.com/TryGhost/Ghost/commit/a2e3736dc722206f2d431873f51deb6793e048fd",
+      "finding": "固定提交把欢迎邮件渲染和收件人个性化分开，示例实现可保留退订占位符。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://ghost.org/help/delivering-emails/",
+      "finding": "官方提供测试发送的原生选项，构成收费核对服务的直接替代。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://mailchimp.com/help/troubleshooting-merge-tags/",
+      "finding": "普通测试可能缺少联系人个人化数据，需要获准测试样本或保留待核。",
+      "checked_day": "2026-12-16"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有课程更新按钮的教育创作者和小型通讯",
+    "problem": "预览中的链接可以打开却指向错误内容，个性化字段还需独立核对。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "平台原生预览就是现成替代",
+    "signals": [
+      {
+        "url": "https://github.com/TryGhost/Ghost/commit/a2e3736dc722206f2d431873f51deb6793e048fd",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://ghost.org/help/delivering-emails/",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交作者确认目标、实际预览值、复核记录、待核项",
+      "finding": "买家、范围与具体交付清楚，读者能用样表筛选第一单而不需要购买额外工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不能外推到任意邮件服务",
+      "finding": "实际读取固定提交和版本原文，原始资料说明自助替代与边界，尚无客户访谈。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有发送真实邮件或访问真实收件人的链接",
+      "finding": "实际运行合成测试，事实、推断、人工和未验证需求区分，不把模拟说成生产验收。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "正确地址由作者提供，不从稿件再抄一次当标准答案",
+      "finding": "针对明确失败样本原创设计可用成果与回退条件，不是照搬工具文档或泛泛推荐。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "输出「主按钮：目标不符」与「退订：待授权样本核验」",
+      "finding": "两张原创图各负责流程与交付样例，用合成标识，文字与稿中的例子一一对应。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "无人愿提供授权样稿，或作者的原生预览已经够快",
+      "finding": "两条找客路径有筛选、话术、一次返工和停止条件，范围与隐私处理表达清楚。"
+    }
+  }
+}

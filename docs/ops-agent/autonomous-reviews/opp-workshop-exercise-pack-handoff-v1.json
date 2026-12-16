@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-workshop-exercise-pack-handoff",
+  "version": 1,
+  "digest": "de47d59870a939b70beb585638870527bd193bfcaa05a7314d3e824ffa8eb020",
+  "request_sha256": "de47d59870a939b70beb585638870527bd193bfcaa05a7314d3e824ffa8eb020",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核：自助与手工替代明确，批准值不从同一个待测产物复制；只留获准素材，合成示例与购买意愿明确分开。",
+  "improvement": "下一步用一份自愿授权的真实样本比较人工与 AI 加人工的总时间，独立记录是否愿意继续付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际检查了一张流程图和一张原创合成样品图，分别说明人工复核与失败分支、合成字段或结果。",
+  "evidence": [
+    {
+      "url": "https://github.com/jupyter/nbgrader/commit/ab5512d44869bf8c44c5a9921ddfa40fe941672e",
+      "finding": "固定提交新增生成解答入口；固定转换器把课程源与解答输出分开。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/sumifs-function",
+      "finding": "微软说明 SUMIFS 按多个条件相加，为可复核的练习答案提供原始资料。",
+      "checked_day": "2026-12-16"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/49114/?co=GENIE.Platform%3DDesktop",
+      "finding": "文档帮助明确如何从原件制作副本，已有合格题库时是低成本替代。",
+      "checked_day": "2026-12-16"
+    }
+  ],
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复开表格课的个人讲师、小工作室",
+    "problem": "学员看了演示却不会迁移，讲师需要可区分碰巧正确和掌握方法的练习。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "复制文档就是低成本替代",
+    "signals": [
+      {
+        "url": "https://github.com/jupyter/nbgrader/commit/ab5512d44869bf8c44c5a9921ddfa40fe941672e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/49114/?co=GENIE.Platform%3DDesktop",
+        "type": "counterevidence"
+      }
+    ]
+  },
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把录播里的一个动作变成学员能做、讲师能判的练习包",
+      "finding": "买家、范围与具体交付清楚，读者能用样表筛选第一单而不需要购买额外工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "让讲师版和学员版分开，讲师版重新验证",
+      "finding": "实际读取固定提交和版本原文，原始资料说明自助替代与边界，尚无客户访谈。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有访问真实学员数据、测量学习成绩或验证成交",
+      "finding": "实际运行合成测试，事实、推断、人工和未验证需求区分，不把模拟说成生产验收。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "北店 B 改成 7 时仍为 20",
+      "finding": "针对明确失败样本原创设计可用成果与回退条件，不是照搬工具文档或泛泛推荐。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "讲师版单独保存。根据",
+      "finding": "两张原创图各负责流程与交付样例，用合成标识，文字与稿中的例子一一对应。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "讲师不愿定验收，或已有题库自做更快",
+      "finding": "两条找客路径有筛选、话术、一次返工和停止条件，范围与隐私处理表达清楚。"
+    }
+  }
+}

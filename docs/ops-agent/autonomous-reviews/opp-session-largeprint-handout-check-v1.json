@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-session-largeprint-handout-check",
+  "version": 1,
+  "digest": "7f121194068d9360fcf8f6bc104fac836a95e122f1d8b4e97a78008de9fe0fb1",
+  "request_sha256": "7f121194068d9360fcf8f6bc104fac836a95e122f1d8b4e97a78008de9fe0fb1",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "已检查人工方案可替代的范围、数据权利和测试边界；只对受控的小试单给交付建议，不当作市场已成熟。",
+  "improvement": "下一步用获准小样把手工、更正和 AI 加人工三类时间分别记录，核对是否更省。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张不同用途的原创绘图，合成数据与测试一致，已查看无截断。",
+  "evidence": [
+    {
+      "url": "https://github.com/pagedjs/pagedjs/commit/d9d50112b47b3ab685c3d3d86a0feca3a87c5fd8",
+      "checked_day": "2026-12-18",
+      "finding": "固定实现用高度检查溢出，并在不可断表格单元格条件下回退到整行。"
+    },
+    {
+      "url": "https://www.gov.uk/government/publications/inclusive-communication/accessible-communication-formats",
+      "checked_day": "2026-12-18",
+      "finding": "英国政府公开指南讨论大字印刷并介绍简单文档可在内部制作。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/word/repeat-table-header-on-subsequent-pages",
+      "checked_day": "2026-12-18",
+      "finding": "微软说明长表可重复标题行，适用时原生功能就是可行手工替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份能逐页验收的大字活动流程单",
+      "finding": "成品有可以逐条验收的字段，并清楚界定可能用得上的买家。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "模拟整张内容卡往下一页移动",
+      "finding": "固定来源与补充一手资料支持，并讨论不需要购买服务的反例。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "七项合成分页结果均通过",
+      "finding": "实际执行合成测试且将未测试范围写清，市场效果没有虚报。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不要让 AI 补地点或参与条件",
+      "finding": "包含可以直接复用的字段、提示词和独立实现的失败判断。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "单环节六行，超过一页五行",
+      "finding": "原创图解能对应业务流程和模拟样本，用处不同，文字已目检。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一场活动、两页样张、一次退回",
+      "finding": "两条可筛选的找客入口，有允许拒绝的话术、小规模验收和止损。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "组织免费讲座、读书会或社区文化活动的小团队",
+    "problem": "帮小活动制作大字流程单：放大之后，别把同一环节拆成两页",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现成文档能排清就不必外包",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-us/word/repeat-table-header-on-subsequent-pages",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/pagedjs/pagedjs/commit/d9d50112b47b3ab685c3d3d86a0feca3a87c5fd8",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

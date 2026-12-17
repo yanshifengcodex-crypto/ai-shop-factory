@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-community-publisher-correction-log",
+  "version": 1,
+  "digest": "e04c3095912631ef0811f54fb7650d072ec416e88abb57e168045a0fc249cd9d",
+  "request_sha256": "e04c3095912631ef0811f54fb7650d072ec416e88abb57e168045a0fc249cd9d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "已检查人工方案可替代的范围、数据权利和测试边界；只对受控的小试单给交付建议，不当作市场已成熟。",
+  "improvement": "下一步用获准小样把手工、更正和 AI 加人工三类时间分别记录，核对是否更省。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张不同用途的原创绘图，合成数据与测试一致，已查看无截断。",
+  "evidence": [
+    {
+      "url": "https://github.com/TryGhost/Ghost/commit/c34a7c0029592d54426f279fcd81765b73ada228",
+      "checked_day": "2026-12-18",
+      "finding": "固定代码把同一秒内的修订纳入毫秒排序，说明要选定新旧版本。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/revisions/",
+      "checked_day": "2026-12-18",
+      "finding": "WordPress 官方说明可直接比较修订，错字改动不必外包。"
+    },
+    {
+      "url": "https://www.ap.org/about/news-values-and-principles/telling-the-story/",
+      "checked_day": "2026-12-18",
+      "finding": "AP 的编辑原则明确说明事实错误更正及对读者的告知。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "让编辑拿到一条可核对的更新说明",
+      "finding": "成品有可以逐条验收的字段，并清楚界定可能用得上的买家。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "最后保存的一版不等于读者看到的一版",
+      "finding": "固定来源与补充一手资料支持，并讨论不需要购买服务的反例。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "六项合成状态检查全部通过",
+      "finding": "实际执行合成测试且将未测试范围写清，市场效果没有虚报。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "未确认的事实不能被 AI 补齐",
+      "finding": "包含可以直接复用的字段、提示词和独立实现的失败判断。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "可起草，不代表已公开",
+      "finding": "原创图解能对应业务流程和模拟样本，用处不同，文字已目检。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一篇、两版、八处候选和一轮复核",
+      "finding": "两条可筛选的找客入口，有允许拒绝的话术、小规模验收和止损。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "维护可公开更新的社区活动通讯和小刊物编辑",
+    "problem": "帮社区编辑做公开勘误条：文章改了，读者也要知道",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "编辑自己用原生比较就能写清变动，不必外包",
+    "signals": [
+      {
+        "url": "https://wordpress.org/documentation/article/revisions/",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/TryGhost/Ghost/commit/c34a7c0029592d54426f279fcd81765b73ada228",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

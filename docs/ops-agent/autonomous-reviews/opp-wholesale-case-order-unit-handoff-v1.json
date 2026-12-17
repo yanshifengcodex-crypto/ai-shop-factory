@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-wholesale-case-order-unit-handoff",
+  "version": 1,
+  "digest": "fa66ee44b27abfd7ba25c89a05fc64af6ef46bfb100da496946bef293c01983f",
+  "request_sha256": "fa66ee44b27abfd7ba25c89a05fc64af6ef46bfb100da496946bef293c01983f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "已检查人工方案可替代的范围、数据权利和测试边界；只对受控的小试单给交付建议，不当作市场已成熟。",
+  "improvement": "下一步用获准小样把手工、更正和 AI 加人工三类时间分别记录，核对是否更省。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张不同用途的原创绘图，合成数据与测试一致，已查看无截断。",
+  "evidence": [
+    {
+      "url": "https://github.com/Shopify/dawn/commit/0124ebe2367bec000d30cbae357fbe5e15866cc5",
+      "checked_day": "2026-12-18",
+      "finding": "固定代码监听准确的 variantChange 后刷新该商品区块的数量规则。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/b2b/catalogs/quantity-pricing",
+      "checked_day": "2026-12-18",
+      "finding": "Shopify 官方说明最小订购量等按变体可配置，规则已清楚时可自助。"
+    },
+    {
+      "url": "https://ref.gs1.org/guidelines/gdm-implementation/1.16.0/",
+      "checked_day": "2026-12-18",
+      "finding": "GS1 官方实施指南分别说明 each、inner pack、case 等包装层级。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张客服也能复算的整箱起订卡",
+      "finding": "成品有可以逐条验收的字段，并清楚界定可能用得上的买家。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不要把一个货号的包数套给另一款",
+      "finding": "固定来源与补充一手资料支持，并讨论不需要购买服务的反例。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际运行八项合成判断",
+      "finding": "实际执行合成测试且将未测试范围写清，市场效果没有虚报。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "只按批准的箱装与规则写成买家的话",
+      "finding": "包含可以直接复用的字段、提示词和独立实现的失败判断。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "25 件不是整箱，不能默认进位",
+      "finding": "原创图解能对应业务流程和模拟样本，用处不同，文字已目检。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "两款、一张规则卡、一次修订",
+      "finding": "两条可筛选的找客入口，有允许拒绝的话术、小规模验收和止损。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "按整箱供货且不同款使用不同箱装的小批发商",
+    "problem": "帮批发小店写清整箱起订：先锁一箱几件，再让 AI 写",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "商家用现有数量限制已能说清，就不必外包",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/b2b/catalogs/quantity-pricing",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/Shopify/dawn/commit/0124ebe2367bec000d30cbae357fbe5e15866cc5",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

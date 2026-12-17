@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-garment-size-table-measurement-proof",
+  "version": 1,
+  "digest": "372e6b57003620ce6b1979e3e7b4d8dc93a0b8f27c2a9b3023fcca07d983279e",
+  "request_sha256": "372e6b57003620ce6b1979e3e7b4d8dc93a0b8f27c2a9b3023fcca07d983279e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "以手工方案为反证，仅提供合规、明确限界的质量验收。不把合成测试当作真实销量或提速证据；保留失败与停止条件。",
+  "improvement": "拿到获准的脱敏样本后，记录纯手工和 AI 加人工复验的总时间并比较返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际制作并查看了原创流程图与交件样图；使用虚构测试数据，无外部素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/schemaorg/schemaorg/commit/f64a8d90957a65fa00b959b07637944f1c5d9861",
+      "checked_day": "2026-12-17",
+      "finding": "固定建模草案将成衣测量和建议人体测量分别列出并指定计量单位。"
+    },
+    {
+      "url": "https://schema.org/hasMeasurement",
+      "checked_day": "2026-12-17",
+      "finding": "Schema.org 主文档对商品测量值给出实例，并未提供实际服装合身判定。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/custom-data/metafields/pop-up-tutorial",
+      "checked_day": "2026-12-17",
+      "finding": "Shopify 官方提供手动展示尺码表的替代，尺寸数值及量法仍须店主批准。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按相同测量口径整理的一款尺码交付包",
+      "finding": "成果界定为买家可以按表复核的实际输出，明确不适合外包的情况。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "尺码名称相同，不代表两个数的对象相同",
+      "finding": "读了固定版本代码差异及各自主文，区分开源实现线索与经营推断。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有访问真实门店后台、测量实衣或验证退货下降",
+      "finding": "独立证据与经执行的合成测试均可追溯，也如实将商业效果划为未测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不把单面宽、衣服围度和人体围度相互替换",
+      "finding": "可复制提示词、交件字段与脚本为独立制作，不是现有手册的翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "相差 2 cm，不解释成上身宽松程度",
+      "finding": "原绘流程含人工确认和异常分支，合成样图的字段及结果与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一款、最多三个尺码、两个量法说明和一次更正",
+      "finding": "给出两条真实获客路径、明确有条件的开口及一个小试验验收协议。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "服装小店负责商品上架和客服的人",
+    "problem": "帮服装小店重做尺码表：先分清平铺、围度和人体尺寸",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主已有手动增加尺码表的办法",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/custom-data/metafields/pop-up-tutorial",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/schemaorg/schemaorg/commit/f64a8d90957a65fa00b959b07637944f1c5d9861",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

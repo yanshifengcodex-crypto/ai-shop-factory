@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-opening-checklist-duplicate-review",
+  "version": 1,
+  "digest": "f2df8ef229acc37d597565812ba764dc75ec3107c549573342221a8a527b030a",
+  "request_sha256": "f2df8ef229acc37d597565812ba764dc75ec3107c549573342221a8a527b030a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "以手工方案为反证，仅提供合规、明确限界的质量验收。不把合成测试当作真实销量或提速证据；保留失败与停止条件。",
+  "improvement": "拿到获准的脱敏样本后，记录纯手工和 AI 加人工复验的总时间并比较返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际制作并查看了原创流程图与交件样图；使用虚构测试数据，无外部素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/nextcloud/tasks/commit/a294d77efd016a94a5e78d78ac9a022b683b99ba",
+      "checked_day": "2026-12-17",
+      "finding": "固定 Nextcloud 提交和对应文件改为用唯一标识对同一子任务去重。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/find-and-remove-duplicates",
+      "checked_day": "2026-12-17",
+      "finding": "微软官方允许高亮重复数据并先审查，而非未经判断直接删除。"
+    },
+    {
+      "url": "https://support.google.com/tasks/answer/12132599?co=GENIE%3DPlatform%3DDesktop&hl=en",
+      "checked_day": "2026-12-17",
+      "finding": "Google Tasks 官方提供定期重复任务作为可自行配置的替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把两份开店清单整理成保留、建议合并、负责人冲突三类",
+      "finding": "成果界定为买家可以按表复核的实际输出，明确不适合外包的情况。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不能仅凭词语相似就覆盖一条",
+      "finding": "读了固定版本代码差异及各自主文，区分开源实现线索与经营推断。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "七项合成检查实际运行通过",
+      "finding": "独立证据与经执行的合成测试均可追溯，也如实将商业效果划为未测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "本例只处理单个工作周期的模板",
+      "finding": "可复制提示词、交件字段与脚本为独立制作，不是现有手册的翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "负责人冲突，别替店主选",
+      "finding": "原绘流程含人工确认和异常分支，合成样图的字段及结果与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一店、一个工作周期、两份表、最多十行和一次复核",
+      "finding": "给出两条真实获客路径、明确有条件的开口及一个小试验验收协议。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "纸表和共享表并存且多人轮班的小店",
+    "problem": "帮小店整理开门清单：合并同班重复项，不漏另一班的任务",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店里早晚班各有清楚的一套表，不需要再买一套",
+    "signals": [
+      {
+        "url": "https://support.google.com/tasks/answer/12132599?co=GENIE%3DPlatform%3DDesktop&hl=en",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/nextcloud/tasks/commit/a294d77efd016a94a5e78d78ac9a022b683b99ba",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

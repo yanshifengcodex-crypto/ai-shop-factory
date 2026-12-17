@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-digital-download-zip-first-open",
+  "version": 1,
+  "digest": "905a2b04d970ddcc8458d79f24795a8881d8d573d8328f0a3a264304d7fab8f2",
+  "request_sha256": "905a2b04d970ddcc8458d79f24795a8881d8d573d8328f0a3a264304d7fab8f2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "以手工方案为反证，仅提供合规、明确限界的质量验收。不把合成测试当作真实销量或提速证据；保留失败与停止条件。",
+  "improvement": "拿到获准的脱敏样本后，记录纯手工和 AI 加人工复验的总时间并比较返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际制作并查看了原创流程图与交件样图；使用虚构测试数据，无外部素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/wordpress-develop/commit/f159ff116a133cacbf4b6c6723211841c2b34a3b",
+      "checked_day": "2026-12-17",
+      "finding": "WordPress 固定版本稳定分支开始下载指定 ZIP，而 nightly 与 trunk 保持原路线。"
+    },
+    {
+      "url": "https://support.apple.com/guide/mac-help/zip-and-unzip-files-and-folders-on-mac-mchlp2528/mac",
+      "checked_day": "2026-12-17",
+      "finding": "Apple 官方展示可用 Finder 做普通 ZIP 解压，不证明包齐全。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/zip-and-unzip-files?nochrome=true",
+      "checked_day": "2026-12-17",
+      "finding": "Microsoft 官方显示 Windows 自带解压全部，简单包可由作者按手工表检查。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张买家开包路线卡和一份缺件多件清单",
+      "finding": "成果界定为买家可以按表复核的实际输出，明确不适合外包的情况。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "拿约定的发布成品做检查，而不是替数字模板市场举证",
+      "finding": "读了固定版本代码差异及各自主文，区分开源实现线索与经营推断。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际合成测试五项：匹配、缺件并多件",
+      "finding": "独立证据与经执行的合成测试均可追溯，也如实将商业效果划为未测。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "缺信息就写待确认",
+      "finding": "可复制提示词、交件字段与脚本为独立制作，不是现有手册的翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "漏 demo.csv，多 draft.csv",
+      "finding": "原绘流程含人工确认和异常分支，合成样图的字段及结果与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一包、最多十个文件、一个指定环境、一轮补件",
+      "finding": "给出两条真实获客路径、明确有条件的开口及一个小试验验收协议。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多份素材和重复更新周期的独立作者",
+    "problem": "帮模板卖家做 ZIP 首开验收：交付的不只是一份文件",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用系统解压加一张手工表，就能处理简单包",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-gb/windows/experience/storage-filemanagement/zip-and-unzip-files?nochrome=true",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/WordPress/wordpress-develop/commit/f159ff116a133cacbf4b6c6723211841c2b34a3b",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

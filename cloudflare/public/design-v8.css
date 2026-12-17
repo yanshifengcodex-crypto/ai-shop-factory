@@ -340,3 +340,43 @@
  .sf-public.wk-learning-directory .wk-learn-filters select{width:100%}
  .sf-public.wk-learning-directory #learnReader{padding:18px}
 }
+
+/* V9.5 account workspace and search. Public UI only. */
+.sf-public[data-store-view=my],.sf-public.wk-explore-directory{--wk-canvas:#f7f6f2;--wk-paper:#fff;--wk-ink:#252522;--wk-line:#e2e0da;--wk-accent:#59467c;--wk-soft:#eeebf3;background:var(--wk-canvas)}
+.sf-public[data-store-view=my] #my>.section-head{padding-bottom:16px;border-bottom:1px solid var(--wk-line);margin-bottom:20px}
+.sf-public[data-store-view=my] #guest>.wk-guest-intro{background:transparent;border:0;border-radius:0;padding:24px 10px}
+.sf-public[data-store-view=my] .wk-account-kicker,.wk-explore-directory .wk-section-kicker{color:var(--wk-accent);font-size:11px;letter-spacing:.13em;font-weight:650}
+.sf-public[data-store-view=my] .wk-guest-intro h3{font-size:clamp(27px,3.4vw,39px);line-height:1.3;margin:14px 0;max-width:none}
+.sf-public[data-store-view=my] #guest>#emailAuth{border:1px solid var(--wk-line);border-radius:14px;box-shadow:none;padding:clamp(20px,4vw,36px)}
+.sf-public[data-store-view=my] #emailAuth input:not([type=checkbox]){background:#fff;border:1px solid var(--wk-line);border-radius:8px}
+.sf-public[data-store-view=my] #emailAuth .v2-auth-tabs{border-radius:8px}
+.sf-public[data-store-view=my] #emailAuth .v2-auth-tabs button{border-radius:6px}
+.sf-public[data-store-view=my] .sd-account-nav{background:transparent;border-bottom:1px solid var(--wk-line);border-radius:0;padding:0 0 8px}
+.sf-public[data-store-view=my] #member .member-head{border:1px solid var(--wk-line);border-radius:14px;padding:20px}
+.sf-public[data-store-view=my] #member .sf-account-emblem{border-radius:10px;color:var(--wk-accent)}
+.sf-public[data-store-view=my] #member .sf-member-links a{border:1px solid var(--wk-line);border-radius:14px;min-height:118px;padding:18px;gap:6px}
+.sf-public[data-store-view=my] #member .sf-member-links strong.wk-member-link-label{font-size:20px;letter-spacing:-.02em}
+.sf-public[data-store-view=my] #member :is(.sf-personal-history,.v2-account-settings,.sf-tool-workspace,.v2-email-settings,.v2-email-migration,.sf-security,.danger){border:1px solid var(--wk-line);border-radius:14px}
+.sf-public.wk-explore-directory .benefit-intro{border-color:var(--wk-line);padding:20px 0 12px}
+.sf-public.wk-explore-directory .benefit-intro h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.04em}
+.sf-public.wk-explore-directory .explore-tabs a[aria-current]{border-color:var(--wk-accent);color:var(--wk-accent)}
+.sf-public.wk-explore-directory .explore-form{border-radius:12px;box-shadow:none}
+.sf-public.wk-explore-directory #exploreClear{grid-column:1/-1;justify-self:start;min-height:44px}
+.sf-public.wk-explore-directory .wk-explore-result-head{border-bottom:1px solid var(--wk-line);margin:12px 0}
+.sf-public.wk-explore-directory #wkExploreScope{font-size:12px;margin:4px 0 10px}
+.sf-public.wk-explore-directory .wk-explore-identity{margin:0 0 14px;font-size:12px;line-height:1.65;color:var(--wk-muted)}
+.sf-public.wk-explore-directory .wk-explore-identity #exploreAccount{margin:0}
+.sf-public.wk-explore-directory .wk-explore-identity a{display:inline-flex;align-items:center;min-height:44px}
+.sf-public.wk-explore-directory #exploreResults .benefit-card{border:1px solid var(--wk-line);border-radius:14px;padding:20px;box-shadow:none}
+.sf-public.wk-explore-directory #exploreResults .benefit-card[data-selected]{border-color:var(--wk-accent)}
+.sf-public.wk-explore-directory #exploreResults .benefit-card h2{font-size:clamp(19px,2vw,23px);line-height:1.45}
+.sf-public.wk-explore-directory .wk-explore-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sf-public.wk-explore-directory .wk-explore-storage{font-size:12px;color:var(--wk-muted)}
+.sf-public.wk-explore-directory .explore-result-type{color:var(--wk-accent);font-weight:650}
+.sf-public.wk-explore-directory .sd-preview{border:1px solid var(--wk-line);border-radius:14px;box-shadow:none}
+@media(max-width:720px){
+ .sf-public[data-store-view=my] #guest>#emailAuth{grid-row:1}
+ .sf-public[data-store-view=my] #guest>.wk-guest-intro{grid-row:2;padding:12px 0}
+ .sf-public[data-store-view=my] #member .sf-member-links a{min-height:104px;padding:14px}
+ .sf-public.wk-explore-directory #exploreResults .benefit-card{padding:18px}
+}

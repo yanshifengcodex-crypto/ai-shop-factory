@@ -3,10 +3,20 @@
  const el=(t,s)=>{const n=document.createElement(t);if(s!=null)n.textContent=s;return n},$=id=>document.getElementById(id),status=$('researchStatus'),list=$('researchList'),reader=$('researchReader'),more=$('researchMore');
  const id=new URLSearchParams(location.search).get('id');let next=0;
  async function get(path){const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('读取失败');return r.json()}
- function cover(p){const u=p?.cover?.url;if(typeof u!=='string'||!/^\/api\/experience\/image\/opp-[a-z0-9][a-z0-9-]{2,79}\/[1-9][0-9]{0,3}\/[a-f0-9]{64}$/.test(u))return null;const img=el('img');img.src=u;img.alt=p.cover.alt||'';img.loading='lazy';img.decoding='async';return img}
- function readingProgress(body){
+ function cover(p){
+  const u=p?.cover?.url,version=p?.editorial_version;
+  if(!Number.isSafeInteger(version)||version<1||typeof u!=='string')return null;
+  const prefix='/api/experience/image/'+id+'/'+version+'/';
+  if(!u.startsWith(prefix)||!/^[a-f0-9]{64}$/.test(u.slice(prefix.length)))return null;
+  const img=el('img');img.alt=typeof p.cover.alt==='string'?p.cover.alt:'';img.loading='lazy';img.decoding='async';img.src=u;return img
+ }
+ function readingProgress(body,toc){
   const progress=$('researchProgress');if(!progress)return;progress.hidden=false;let frame=0;
-  function update(){frame=0;const rect=body.getBoundingClientRect(),top=document.querySelector('.wk-research-nav')?.getBoundingClientRect().bottom||0;const length=Math.max(1,rect.height-(innerHeight-top));progress.value=Math.max(0,Math.min(100,(top-rect.top)/length*100))}
+  const sections=[...(toc?.querySelectorAll('a[href^="#"]')||[])].map(link=>({link,heading:document.getElementById(link.hash.slice(1))})).filter(x=>x.heading);let current=null;
+  function update(){frame=0;const rect=body.getBoundingClientRect(),top=document.querySelector('.wk-research-nav')?.getBoundingClientRect().bottom||0;const length=Math.max(1,rect.height-(innerHeight-top));progress.value=Math.max(0,Math.min(100,(top-rect.top)/length*100));
+   let active=sections[0];for(const s of sections){if(s.heading.getBoundingClientRect().top<=top+36)active=s;else break}
+   if(active!==current){current?.link.removeAttribute('aria-current');active?.link.setAttribute('aria-current','location');current=active}
+  }
   function queue(){if(!frame)frame=requestAnimationFrame(update)}
   addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue,{passive:true});
   if(typeof ResizeObserver==='function')new ResizeObserver(queue).observe(body);queue()
@@ -68,6 +78,7 @@
     a.dataset.search=[p.title,typeof p.summary==='string'?p.summary:'',...(Array.isArray(p.tags)?p.tags.filter(t=>typeof t==='string'):[])].join(' ').toLocaleLowerCase();
     const tile=window.WaikuaiExperience?.editorialCover?.(p);if(tile)a.append(tile);
     a.append(el('small','外快原创研究'),el('h2',p.title),el('p',typeof p.summary==='string'?p.summary:''));
+    const tags=Array.isArray(p.tags)?p.tags.filter(t=>typeof t==='string'&&t.trim()).slice(0,3):[];if(tags.length){const group=el('div');group.className='wk-research-tags';for(const t of tags)group.append(el('span',t));a.append(group)}
     const read=el('span','阅读研究');read.className='wk-research-read';const arrow=el('span','↗');arrow.setAttribute('aria-hidden','true');read.append(arrow);a.append(read);fragment.append(a);seen.add(p.id);
    }
    list.append(fragment);next=r.next_offset;
@@ -83,14 +94,24 @@
   try{
    const r=await get('/api/experience/public?id='+encodeURIComponent(id)),p=r.experience;
    if(!p){status.textContent='文章尚未公开或已撤回。';return}
-   if(typeof p.title!=='string'||typeof p.markdown!=='string')throw Error('正文格式异常');
+   if(typeof p.title!=='string'||!p.title.trim()||typeof p.markdown!=='string'||(p.id!=null&&p.id!==id))throw Error('正文格式异常');
    const body=window.WaikuaiExperience.markdown(p.markdown,{images:p.images||[]});
    const meta=el('div');meta.className='wk-reading-meta';meta.append(el('span','外快原创研究'));
    if(Number.isSafeInteger(p.editorial_version)&&p.editorial_version>0)meta.append(el('span','内容版本 v'+p.editorial_version));
-   const toc=body.querySelector('.handbook-toc');if(toc){const details=el('details');details.className='wk-reader-toc';details.open=matchMedia('(min-width:900px)').matches;details.append(el('summary','文章目录'));toc.before(details);details.append(toc)}
-   reader.replaceChildren(meta,el('h1',p.title),el('p',p.summary||''));
-   const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha)){img.addEventListener('error',()=>img.remove(),{once:true});reader.append(img)}
-   reader.append(body);feedback(p);reader.hidden=false;document.title=p.title+' · 外快';status.textContent='';readingProgress(body);
+   const toc=body.querySelector('.handbook-toc'),layout=el('div');layout.className='wk-reader-layout';
+   // Avoid a duplicated article title only when the first Markdown heading exactly matches the published title.
+   const first=[...body.children].find(n=>n!==toc);
+   if(first?.matches('h2')&&first.textContent.trim()===p.title.trim()){
+    const link=[...(toc?.querySelectorAll('a')||[])].find(a=>a.hash==='#'+first.id);link?.closest('li')?.remove();first.remove()
+   }
+   if(toc?.querySelector('a')){
+    const details=el('details');details.className='wk-reader-toc';const desktop=matchMedia('(min-width:980px)');details.open=desktop.matches;
+    desktop.addEventListener?.('change',e=>{details.open=e.matches});details.append(el('summary','文章目录'),toc);layout.append(details)
+   }else toc?.remove();
+   const header=el('header');header.className='wk-article-header';const heading=el('h1',p.title);heading.tabIndex=-1;header.append(meta,heading);
+   if(typeof p.summary==='string'&&p.summary.trim())header.append(el('p',p.summary));
+   const img=cover(p);if(img&&!p.markdown.includes('asset:'+p.cover.asset_sha)){img.addEventListener('error',()=>img.remove(),{once:true});header.append(img)}
+   layout.append(body);reader.replaceChildren(header,layout);feedback(p);reader.hidden=false;document.title=p.title+' · 外快';status.textContent='';readingProgress(body,toc);
   }catch{reader.replaceChildren();reader.hidden=true;status.textContent='文章暂不可用，可以重新读取。';retry.hidden=false}
   finally{retry.disabled=false}
  }

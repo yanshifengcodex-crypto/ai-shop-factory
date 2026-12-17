@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-takehome-workshop-kit-completeness",
+  "version": 1,
+  "digest": "3ec663d6639de370df4dff998bdcc86206f6c169fb296e674e8dbb0d63d9d8e9",
+  "request_sha256": "3ec663d6639de370df4dff998bdcc86206f6c169fb296e674e8dbb0d63d9d8e9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核后限定合成样张和最低可验收范围，现成工具或人工即足够时不应附加费用。不推断真实付费需求或实际提速。",
+  "improvement": "获客人同意后再用小样比较手工和 AI 加人工的总时长、漏项和返工，另进行付费验证。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图写明什么时候退回，合成成品示意展示关键字段、实际步骤和判断分支，没有外部素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/KiCad/kicad-source-mirror/commit/c33ac190b384351d931cc8ec28222ec8e87414e7",
+      "checked_day": "2026-12-17",
+      "finding": "固定提交实现设计物料对照，保留未知状态，不能据此推断真实手作包数量。"
+    },
+    {
+      "url": "https://docs.kicad.org/8.0/en/eeschema/eeschema.html",
+      "checked_day": "2026-12-17",
+      "finding": "官方手册提供物料清单说明，适合作为字段结构的例证。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/bundles",
+      "checked_day": "2026-12-17",
+      "finding": "官方套装说明有现成套件管理，仍需实际拆样判断一袋有没有少件。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "给小型手作工作室做一张套件拆样验收单",
+      "finding": "聚焦明确读者并交可复验的具体结果，给了合成样表与相应的人工验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "按引用编号对齐，保留不能识别的状态",
+      "finding": "固定提交实现设计物料对照，保留未知状态，不能据此推断真实手作包数量。 先查原始证据才设计该交件。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实跑七项合成例：齐全、未登记、少件",
+      "finding": "反复区分源代码、官方说明和合成测试，避免虚构现实效果和客户。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "赠品不要混进必备项",
+      "finding": "独立制作可复制的工作表、提示词和已运行的规则，不是原文换写。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "C02 夹子应 2 实 1、S03 纸卡未登记待核",
+      "finding": "原创图一解释工作流程；图二对照实际例子，让错误分支清楚可见。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一款、一袋、八种必备件、一次复核",
+      "finding": "包含两个狭窄的客户入口、明示试听或样张范围、工时及停止条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要体验材料包交付而尚未形成稳定流程的小团队",
+    "problem": "公开或待交付资料与批准内容可能不一致，需要人为核对再交给负责人。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店里已有批准样袋和稳定的手勾表，就不必另买",
+    "signals": [
+      {
+        "url": "https://docs.kicad.org/8.0/en/eeschema/eeschema.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/KiCad/kicad-source-mirror/commit/c33ac190b384351d931cc8ec28222ec8e87414e7",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

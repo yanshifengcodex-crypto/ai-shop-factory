@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-workshop-slide-cue-handoff",
+  "version": 1,
+  "digest": "35740b9939956e145e3e80acd94840677a09ea5fb1aff2562aef667de75dedac",
+  "request_sha256": "35740b9939956e145e3e80acd94840677a09ea5fb1aff2562aef667de75dedac",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核后限定合成样张和最低可验收范围，现成工具或人工即足够时不应附加费用。不推断真实付费需求或实际提速。",
+  "improvement": "获客人同意后再用小样比较手工和 AI 加人工的总时长、漏项和返工，另进行付费验证。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图写明什么时候退回，合成成品示意展示关键字段、实际步骤和判断分支，没有外部素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/marp-team/marp-cli/commit/1f0d3d0b5c294fb34235fd41ad9657e26b6697cf",
+      "checked_day": "2026-12-17",
+      "finding": "固定提交在启用选项后将讲者备注作为对应 PDF 页注释，不是通用导出行为。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/powerpoint/training/add-speaker-notes-to-your-slides",
+      "checked_day": "2026-12-17",
+      "finding": "PowerPoint 原生支持添加和在演示者视图看到备注，简单场次能人工检。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/143346",
+      "checked_day": "2026-12-17",
+      "finding": "Google 的官方打印指南有带备注的演示文稿设置，可做另一种原生对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给下一位讲师的培训团队做一张讲者提示对页表",
+      "finding": "聚焦明确读者并交可复验的具体结果，给了合成样表与相应的人工验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "把备注写为对应 PDF 页的注释",
+      "finding": "固定提交在启用选项后将讲者备注作为对应 PDF 页注释，不是通用导出行为。 先查原始证据才设计该交件。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实跑五项合成检查",
+      "finding": "反复区分源代码、官方说明和合成测试，避免虚构现实效果和客户。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "改页后从第一处受影响环节重新检查",
+      "finding": "独立制作可复制的工作表、提示词和已运行的规则，不是原文换写。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "第 2 页改正确后通过",
+      "finding": "原创图一解释工作流程；图二对照实际例子，让错误分支清楚可见。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试一版、十五页、八条提示、一次复查",
+      "finding": "包含两个狭窄的客户入口、明示试听或样张范围、工时及停止条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要主持提示交付而尚未形成稳定流程的小团队",
+    "problem": "公开或待交付资料与批准内容可能不一致，需要人为核对再交给负责人。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "讲师用演示者视图能快速自查，就不必外包",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-us/powerpoint/training/add-speaker-notes-to-your-slides",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/marp-team/marp-cli/commit/1f0d3d0b5c294fb34235fd41ad9657e26b6697cf",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

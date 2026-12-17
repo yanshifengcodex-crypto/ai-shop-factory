@@ -69,12 +69,12 @@ try:
                 assert "/v8-core.css?v=8.6" in html and "/design-v8.css?v=8.6" in html, (host, path, "V8 stylesheet missing")
                 assert not re.search(r'href="/(?:design-v1|design-v4|store|insights)\.css(?:\?|")', html), (host, path, "legacy CSS")
             home = get(host, "/").decode("utf-8")
-            assert "/waikuai-v8-art.svg" in home and "让创意，" in home and 'id="homeResearchCards"' in home, (host, "V8 home")
+            assert "/waikuai-v8-art.svg" in home and "今天，有什么值得做？" in home and 'id="homeResearchCards"' in home, (host, "V8 home")
             assert b"--wk-paper" in get(host, "/v8-core.css"), (host, "V8 core")
             assert b"sf-duoyu-hero" in get(host, "/design-v8.css"), (host, "V8 discovery")
             assert b"<svg" in get(host, "/waikuai-v8-art.svg"), (host, "V8 art")
             research = get(host, "/research").decode("utf-8")
-            assert "/research.css?v=8.6.2" in research and "/research.js?v=8.6.4" in research and 'id="researchProgress"' in research and "/handbook.css" not in research, (host, "V8 research")
+            assert "/research.css?v=9.1" in research and "/research.js?v=9.1" in research and "editorial=9.6" in research and 'id="researchProgress"' in research and "/handbook.css" not in research, (host, "V8 research")
         report["checks"]["v8_public_html_and_assets_both_hosts"] = True
         for host in (NEW, OLD):
             for asset in ("design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg","awesome.js","awesome.css"):

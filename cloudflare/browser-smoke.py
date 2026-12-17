@@ -755,9 +755,7 @@ def main():
         assert a.request.get(BASE+'/api/admin/benefits').status==401
         print('PASS actual outbound click, aggregate admin metric and access isolation')
         detail_url=card.get_by_role('link',name='查看详情').get_attribute('href')
-        benefit_detail=a.context.new_page()
-        benefit_detail.set_viewport_size({'width':320,'height':740})
-        benefit_detail.emulate_media(reduced_motion='reduce')
+        benefit_detail=browser.new_page(storage_state=a.context.storage_state(),viewport={'width':320,'height':740},reduced_motion='reduce')
         benefit_detail.goto(BASE+detail_url)
         expect(benefit_detail.locator('#benefitList .benefit-detail-card .wk-benefit-facts')).to_contain_text('仅供本地验收')
         expect(benefit_detail.locator('.wk-benefit-detail-action a')).to_have_text('前往领取')

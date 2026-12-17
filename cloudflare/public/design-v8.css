@@ -245,3 +245,34 @@
  .sf-public[data-store-view=home] .wk-home-research-card:only-child .wk-editorial-cover{order:0}
  .sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)) .wk-cover-note{font-size:9px}
 }
+
+/* V9.2 / opportunity decisions, scoped to source-links. */
+.sf-public.wk-opportunity-directory{--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
+.sf-public.wk-opportunity-directory .sf-inner-hero{border-bottom:1px solid var(--wk-line);margin-bottom:24px;padding-bottom:20px}
+.sf-public.wk-opportunity-directory .sf-inner-hero .wk-section-kicker{font-size:11px;color:var(--wk-accent);letter-spacing:.12em;margin:0 0 8px}
+.sf-public.wk-opportunity-directory .wk-opportunity-research{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+.sf-public.wk-opportunity-directory .handbook-intro h2{font-size:clamp(23px,3vw,32px);margin-bottom:4px}
+.sf-public.wk-opportunity-directory #handbookDirectory .handbook-card{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);padding:20px;box-shadow:none;gap:8px;align-items:stretch}
+.sf-public.wk-opportunity-directory #handbookDirectory .handbook-card:hover{border-color:#a69ab4;box-shadow:none}
+.sf-public.wk-opportunity-directory #handbookDirectory .handbook-card h3{margin:3px 0;line-height:1.45;font-size:clamp(19px,2vw,24px)}
+.sf-public.wk-opportunity-directory .handbook-card .handbook-summary{margin:0 0 4px}
+.sf-public.wk-opportunity-directory .handbook-meta{flex-wrap:wrap;color:var(--wk-accent)}
+.sf-public.wk-opportunity-directory .wk-decision-facts{margin:4px 0 12px;width:100%;border-top:1px solid var(--wk-line)}
+.sf-public.wk-opportunity-directory .wk-decision-facts>div{display:grid;grid-template-columns:minmax(80px,28%) minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--wk-line);font-size:13px;line-height:1.6}
+.sf-public.wk-opportunity-directory .wk-decision-facts dt{color:var(--wk-muted);font-weight:550}
+.sf-public.wk-opportunity-directory .wk-decision-facts dd{margin:0;overflow-wrap:anywhere}
+.sf-public.wk-opportunity-directory .wk-opportunity-filter{border-block:1px solid var(--wk-line);padding:10px 0;margin:8px 0}
+.sf-public.wk-opportunity-directory .wk-opportunity-filter>div{display:flex;flex-wrap:wrap;gap:6px}
+.sf-public.wk-opportunity-directory .wk-opportunity-filter button{min-height:44px;background:transparent;color:var(--wk-muted);border:1px solid var(--wk-line);border-radius:8px;padding:8px 12px;font-size:13px}
+.sf-public.wk-opportunity-directory .wk-opportunity-filter button[aria-pressed=true]{background:var(--wk-ink);border-color:var(--wk-ink);color:#fff}
+.sf-public.wk-opportunity-directory .wk-opportunity-filter p,#handbookFilteredEmpty{font-size:12px;color:var(--wk-muted);margin:6px 0 0}
+.sf-public.wk-opportunity-directory .handbook-card-actions{margin-top:auto;justify-content:space-between}
+.sf-public.wk-opportunity-directory .handbook-card-actions :is(a,button){min-height:44px}
+.sf-public.wk-opportunity-directory #handbookArticle{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius)}
+.sf-public.wk-opportunity-directory #handbookArticle .handbook-markdown{font-size:17px;line-height:1.95}
+@media(max-width:720px){
+ .sf-public.wk-opportunity-directory #handbookDirectory .handbook-card{padding:18px}
+ .sf-public.wk-opportunity-directory .wk-decision-facts>div{grid-template-columns:minmax(74px,29%) minmax(0,1fr);gap:8px}
+ .sf-public.wk-opportunity-directory .wk-opportunity-filter button{font-size:12px;padding-inline:9px}
+ .sf-public.wk-opportunity-directory #handbookArticle .handbook-markdown{font-size:16px}
+}

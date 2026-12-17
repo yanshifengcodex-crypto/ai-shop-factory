@@ -800,6 +800,35 @@ def main():
             assert spacing>=18,(route,spacing)
         a.set_viewport_size({'width':390,'height':844})
         print('PASS mobile catalog card padding in loaded production styles')
+        # V9.2: isolated catalog data exercises evidence filters and real source fields.
+        opportunity=browser.new_page(viewport={'width':320,'height':740},reduced_motion='reduce')
+        source={'name':'ch0001.md','title':'验收原文','category':'tech','summary':'来源摘要','audience':'开发者','risk':'需核对许可'}
+        reviewed={'name':'ch0002.md','title':'验收分析','category':'service','summary':'来源摘要','experience':{'title':'审核导读','editorial_version':1,'audience':'小团队','deliverable':'可编辑台账','cost':'先用免费功能试做'}}
+        requests=[]
+        def opportunity_catalog(route):
+            requests.append(route.request.url)
+            route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[source,reviewed],'total':2,'next_offset':None,'status':{'full_articles':2,'synced':1}}))
+        opportunity.route('**/api/handbook?*',opportunity_catalog)
+        opportunity.goto(BASE+'/source-links')
+        expect(opportunity.locator('.handbook-card')).to_have_count(2)
+        expect(opportunity.locator('[data-article="ch0001.md"]')).to_contain_text('未独立核验')
+        expect(opportunity.locator('[data-article="ch0002.md"]')).to_contain_text('可编辑台账')
+        opportunity.locator('[data-evidence-filter=reviewed]').click()
+        expect(opportunity.locator('.handbook-card:visible')).to_have_count(1)
+        expect(opportunity.locator('#handbookMatches')).to_contain_text('当前显示 1 篇')
+        assert len(requests)==1
+        opportunity.reload()
+        expect(opportunity.locator('[data-evidence-filter=reviewed]')).to_have_attribute('aria-pressed','true')
+        expect(opportunity.locator('.handbook-card:visible')).to_have_count(1)
+        opportunity.locator('[data-evidence-filter=source]').click()
+        expect(opportunity.locator('.handbook-card:visible')).to_contain_text('验收原文')
+        opportunity.locator('[data-evidence-filter=all]').click()
+        assert opportunity.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        capture(opportunity,'home-v92-opportunities-mobile.png')
+        opportunity.set_viewport_size({'width':1440,'height':1080})
+        capture(opportunity,'home-v92-opportunities-desktop.png')
+        opportunity.close()
+        print('PASS V9.2 opportunity evidence filters, field display and URL recovery')
 
         # Unified search and favorites use actual published catalogs and existing account stores.
         a.goto(BASE+'/search')
@@ -1047,10 +1076,10 @@ def main():
         toc.locator('nav a').last.click()
         expect(research.locator('#wk-analysis-section-2')).to_be_focused()
         research.set_viewport_size({'width':1440,'height':1080})
-        assert toc.evaluate("n=>n.open && getComputedStyle(n).position==='sticky'")
+        research.wait_for_function("document.querySelector('.wk-reader-toc')?.open && getComputedStyle(document.querySelector('.wk-reader-toc')).position==='sticky'")
         assert research.evaluate('document.documentElement.scrollWidth<=innerWidth')
         research.set_viewport_size({'width':390,'height':844})
-        assert not toc.evaluate('n=>n.open')
+        research.wait_for_function("!document.querySelector('.wk-reader-toc')?.open")
         vote=research.locator('[data-vote=useful]')
         vote.click()
         expect(research.locator('.wk-research-feedback [role=status]')).to_contain_text('暂未提交成功')

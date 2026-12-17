@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-shop-holiday-hours-sync-proof",
+  "version": 1,
+  "digest": "cd6fbcd68bc92aa5d81af145a132b4cd5a2770acc890a82b17d07321aaeaaed4",
+  "request_sha256": "cd6fbcd68bc92aa5d81af145a132b4cd5a2770acc890a82b17d07321aaeaaed4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方审阅限制交付只到资料表和人工验收，原生平台或手工就够时不卖。所有业务例子是合成，不证明已成交或者提速。",
+  "improvement": "以后可经负责人同意找匿名样本比较人工和 AI 加复核的全部耗时、错误及返工，另询问是否愿再付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "全新绘制的流程图明确人工确认及异常处理，样张使用虚构编号并对照脚本输出，不含第三方素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/opening-hours/opening_hours.js/commit/f2aa68ca21e96d48193c146740a1214cc7b2b7c3",
+      "checked_day": "2026-12-17",
+      "finding": "固定差异修改法国元旦的地区限制，是日历数据修正，不是商店营业公告。"
+    },
+    {
+      "url": "https://support.google.com/business/answer/6303076?hl=en",
+      "checked_day": "2026-12-17",
+      "finding": "出自 Google 商家资料官方说明，指定日期可以用原生特殊时段设置。"
+    },
+    {
+      "url": "https://schema.org/specialOpeningHoursSpecification",
+      "checked_day": "2026-12-17",
+      "finding": "Schema.org 定义特殊营业安排可覆盖普通营业规格，不保证第三方同步行为。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "以店主批准时段为准的三渠道核对包",
+      "finding": "首单针对确定人群，留下有原始记录可查的结果，能当场解释异常和中止条件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "数据覆盖会变，不告诉你店铺当天开不开",
+      "finding": "固定差异修改法国元旦的地区限制，是日历数据修正，不是商店营业公告。 不把一个软件功能误说成用户需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实跑七项合成检查",
+      "finding": "有两家独立主要资料及固定源代码，并明确实际运行的仅是合成检查。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "看不到版号就用页面、公告",
+      "finding": "原创交件结构、提示词及经过失败数据实跑的本地工具，能复制复验。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "旧时段、旧版、串店、重复、串日、误写休息",
+      "finding": "原创步骤图与成品样图各有用途，用明确标签区分可读回和待返工状态。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试一间店、一天、三个入口、一次回查",
+      "finding": "两个可按条件寻找客户的入口、可拒绝开场、小范围试单和停止条件均完整。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "存在节假日营业交接但不是每次都能统一记录的负责人",
+    "problem": "批准内容、对外稿或实际进度可能不一致，需记录交付事实再由负责人确认。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只改一个平台时，店主用原生功能就够",
+    "signals": [
+      {
+        "url": "https://support.google.com/business/answer/6303076?hl=en",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/opening-hours/opening_hours.js/commit/f2aa68ca21e96d48193c146740a1214cc7b2b7c3",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

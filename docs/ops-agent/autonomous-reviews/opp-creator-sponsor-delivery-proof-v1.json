@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-creator-sponsor-delivery-proof",
+  "version": 1,
+  "digest": "433b9ca9a67de0bcb682fd2417d1e3ece30ae705efdce20a899888425b78e483",
+  "request_sha256": "433b9ca9a67de0bcb682fd2417d1e3ece30ae705efdce20a899888425b78e483",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方审阅限制交付只到资料表和人工验收，原生平台或手工就够时不卖。所有业务例子是合成，不证明已成交或者提速。",
+  "improvement": "以后可经负责人同意找匿名样本比较人工和 AI 加复核的全部耗时、错误及返工，另询问是否愿再付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "全新绘制的流程图明确人工确认及异常处理，样张使用虚构编号并对照脚本输出，不含第三方素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/TryGhost/Ghost/commit/898f64d212e317b8c4b9b7c0922bf2c4f9b4eb57",
+      "checked_day": "2026-12-17",
+      "finding": "固定变更在编辑界面调整赞助标签尺寸，不能证明公开版本或者展示效果。"
+    },
+    {
+      "url": "https://support.google.com/youtube/answer/9385307?hl=en",
+      "checked_day": "2026-12-17",
+      "finding": "YouTube 官方介绍单平台的合作交付跟踪，覆盖范围内可作为替代。"
+    },
+    {
+      "url": "https://ads.tiktok.com/resources/help/article/how-creators-can-complete-deliverables-for-tiktok-one?lang=en-GB",
+      "checked_day": "2026-12-17",
+      "finding": "TikTok One 官方说明提交或重新上传时的审核步骤，不能套用前一次批准。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把批准稿和公开成品分开记录的交付表",
+      "finding": "首单针对确定人群，留下有原始记录可查的结果，能当场解释异常和中止条件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不代表最终向读者展示的样子",
+      "finding": "固定变更在编辑界面调整赞助标签尺寸，不能证明公开版本或者展示效果。 不把一个软件功能误说成用户需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实跑五项合成判定，覆盖证据齐",
+      "finding": "有两家独立主要资料及固定源代码，并明确实际运行的仅是合成检查。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "截图注明是内部预览还是公开页",
+      "finding": "原创交件结构、提示词及经过失败数据实跑的本地工具，能复制复验。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "缺公开证据、缺素材",
+      "finding": "原创步骤图与成品样图各有用途，用明确标签区分可读回和待返工状态。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "限一场合作、五个交付项、两个位置、一次补证",
+      "finding": "两个可按条件寻找客户的入口、可拒绝开场、小范围试单和停止条件均完整。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "存在赞助交付交接但不是每次都能统一记录的负责人",
+    "problem": "批准内容、对外稿或实际进度可能不一致，需记录交付事实再由负责人确认。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "单平台原生工具能覆盖全部交付，就不必外包",
+    "signals": [
+      {
+        "url": "https://support.google.com/youtube/answer/9385307?hl=en",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/TryGhost/Ghost/commit/898f64d212e317b8c4b9b7c0922bf2c4f9b4eb57",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

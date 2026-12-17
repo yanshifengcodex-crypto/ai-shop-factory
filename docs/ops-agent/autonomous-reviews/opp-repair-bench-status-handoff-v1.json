@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-repair-bench-status-handoff",
+  "version": 1,
+  "digest": "0affe1af7cdffa1dfa1a634852c520b6c0d9d9c4485b37cc142c148d5547c15b",
+  "request_sha256": "0affe1af7cdffa1dfa1a634852c520b6c0d9d9c4485b37cc142c148d5547c15b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方审阅限制交付只到资料表和人工验收，原生平台或手工就够时不卖。所有业务例子是合成，不证明已成交或者提速。",
+  "improvement": "以后可经负责人同意找匿名样本比较人工和 AI 加复核的全部耗时、错误及返工，另询问是否愿再付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "全新绘制的流程图明确人工确认及异常处理，样张使用虚构编号并对照脚本输出，不含第三方素材。",
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/5916478eae69ba1c8e31348fd4a4d88fcc0b7919",
+      "checked_day": "2026-12-17",
+      "finding": "固定提交将处理中与确认态合并的逻辑只讲维修单状态，不代替实物验收。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/get-started/create-a-drop-down-list",
+      "checked_day": "2026-12-17",
+      "finding": "微软官方说明可以列固定下拉选项，手工纸卡加受控表格可替代。"
+    },
+    {
+      "url": "https://support.atlassian.com/jira-software-cloud/docs/what-are-jira-workflows/",
+      "checked_day": "2026-12-17",
+      "finding": "Atlassian 官方展示状态和转换的区分，不要求小店使用 Jira。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "分开处理、复检和待交付的工位卡",
+      "finding": "首单针对确定人群，留下有原始记录可查的结果，能当场解释异常和中止条件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "标签随软件变化，不能把状态名当成店内放行的实物证据",
+      "finding": "固定提交将处理中与确认态合并的逻辑只讲维修单状态，不代替实物验收。 不把一个软件功能误说成用户需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际运行八项合成检查",
+      "finding": "有两家独立主要资料及固定源代码，并明确实际运行的仅是合成检查。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "大概、好像都归待补证",
+      "finding": "原创交件结构、提示词及经过失败数据实跑的本地工具，能复制复验。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "即使有人说交付了也标待补证",
+      "finding": "原创步骤图与成品样图各有用途，用明确标签区分可读回和待返工状态。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "限一个工位、五条小样、一次复核",
+      "finding": "两个可按条件寻找客户的入口、可拒绝开场、小范围试单和停止条件均完整。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "存在维修状态交接但不是每次都能统一记录的负责人",
+    "problem": "批准内容、对外稿或实际进度可能不一致，需记录交付事实再由负责人确认。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果柜台用纸卡已经能交接，就不必买表",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-us/excel/get-started/create-a-drop-down-list",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/odoo/odoo/commit/5916478eae69ba1c8e31348fd4a4d88fcc0b7919",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

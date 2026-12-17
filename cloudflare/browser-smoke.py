@@ -678,7 +678,7 @@ def main():
             if req.url==BASE+'/api/editorial':
                 editorial_requests.append(req.url)
         a.on('request',track_editorial)
-        for route,section in [('resources','goods'),('orders','premium'),('request','demand')]:
+        for route,section in [('resources','goods'),('tools','catalog'),('orders','premium'),('request','demand')]:
             a.goto(BASE+'/'+route)
             expect(a.locator('#'+section)).to_be_visible()
             expect(a.locator('#my')).to_be_hidden()
@@ -688,6 +688,10 @@ def main():
                 expect(a.locator('#goodsCards .card').first).to_be_visible()
             elif route=='orders':
                 expect(a.locator('#commerceCount')).to_contain_text('显示')
+            elif route=='tools':
+                expect(a.locator('#toolCount')).to_contain_text('显示')
+            expect(a.locator('body')).to_have_css('background-color','rgb(247, 246, 242)')
+            expect(a.locator('#'+section+' .sf-page-intro')).to_have_css('border-radius','0px')
             assert a.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             capture(a,'home-'+route+'-mobile.png')
             a.set_viewport_size({'width':1440,'height':1080})

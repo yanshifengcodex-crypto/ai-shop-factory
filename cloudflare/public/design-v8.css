@@ -141,7 +141,7 @@
 .wk-editorial-cover img[data-pending=true]{opacity:0}
 
 /* V9 / Shared editorial tokens and cover treatment. Other V8 routes retain their own palette. */
-.sf-public:is([data-store-view=home],[data-store-view=goods],[data-store-view=my]),.wk-editorial-surface{
+.sf-public:is([data-store-view=home],[data-store-view=goods],[data-store-view=my],[data-store-view=catalog],[data-store-view=premium],[data-store-view=demand],[data-store-view=help],[data-store-view=privacy]),.wk-editorial-surface{
  --wk-editorial-paper:#fff;--wk-editorial-ground:#f7f6f2;--wk-editorial-line:#e2e0da;--wk-editorial-ink:#252522;--wk-editorial-accent:#59467c;
  --wk-editorial-cover:#efede6;--wk-editorial-cover-ink:#49433d;--wk-editorial-radius:14px;--wk-editorial-image-radius:8px;
 }
@@ -242,7 +242,7 @@
 }
 
 /* V9.2 / opportunity decisions, scoped to source-links. */
-.sf-public:is(.wk-opportunity-directory,.wk-benefit-discovery,.wk-learning-directory,.wk-explore-directory,[data-store-view=goods],[data-store-view=my]){--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
+.sf-public:is(.wk-opportunity-directory,.wk-benefit-discovery,.wk-learning-directory,.wk-explore-directory,[data-store-view=goods],[data-store-view=my],[data-store-view=catalog],[data-store-view=premium],[data-store-view=demand],[data-store-view=help],[data-store-view=privacy]){--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
 .sf-public:is([data-store-view=my],.wk-explore-directory){--wk-soft:#eeebf3}
 .sf-public.wk-opportunity-directory .sf-inner-hero{border-bottom:1px solid var(--wk-line);margin-bottom:24px;padding-bottom:20px}
 .sf-public.wk-opportunity-directory .sf-inner-hero .wk-section-kicker{font-size:11px;color:var(--wk-accent);letter-spacing:.12em;margin:0 0 8px}
@@ -381,3 +381,16 @@
  .sf-public.wk-explore-directory .sd-workspace:has(>.sd-preview:not([hidden])) #exploreResults{grid-template-columns:minmax(0,1fr)}
  .sf-public.wk-benefit-discovery #benefitPublic.sd-benefit-reading #benefitList:has(>.sd-reader-index)>.benefit-detail-card{grid-column:2;grid-row:1;justify-self:stretch;max-width:none}
 }
+
+/* V9.7 — remaining customer utility surfaces use the same document rhythm. */
+.sf-public:is([data-store-view=catalog],[data-store-view=premium],[data-store-view=demand],[data-store-view=help],[data-store-view=privacy]) :is(#catalog,#premium,#demand,#help,#privacy){background:transparent;border:0;border-radius:0;padding:0;max-width:1080px;margin:12px auto 32px;box-shadow:none}
+.sf-public:is([data-store-view=catalog],[data-store-view=premium],[data-store-view=demand]) :is(#catalog,#premium,#demand) .sf-page-intro{background:transparent;border:0;border-block:1px solid var(--wk-line);border-radius:0;padding:16px 0;box-shadow:none}
+.sf-public:is([data-store-view=catalog],[data-store-view=premium],[data-store-view=demand]) .sf-page-intro>.sf-page-symbol{display:none}
+.sf-public:is([data-store-view=catalog],[data-store-view=premium]) :is(.sf-tool-card,.sf-order-card,#commerceCards>.card){background:var(--wk-paper);border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none;padding:20px}
+.sf-public[data-store-view=premium] .sf-order-guide{margin:16px 0 24px;border-block:1px solid var(--wk-line);border-radius:0;padding:12px 0;background:transparent}
+.sf-public[data-store-view=premium] .sf-empty-state{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);background:var(--wk-paper);padding:32px 20px}
+.sf-public[data-store-view=demand] :is(.sf-demand-votes,.sf-demand-form){min-width:0;border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);background:var(--wk-paper);padding:22px;box-shadow:none}
+.sf-public[data-store-view=demand] .sf-demand-layout{align-items:start}
+.sf-public[data-store-view=demand] #request input:not([type=checkbox]){min-height:48px;border:1px solid var(--wk-line);border-radius:8px;background:white}
+.sf-public[data-store-view=help] .v2-help-grid article{background:var(--wk-paper);border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none}
+@media(max-width:720px){.sf-public[data-store-view=demand] :is(.sf-demand-votes,.sf-demand-form){padding:18px}.sf-public:is([data-store-view=catalog],[data-store-view=premium]) :is(.sf-tool-card,.sf-order-card,#commerceCards>.card){padding:18px}}

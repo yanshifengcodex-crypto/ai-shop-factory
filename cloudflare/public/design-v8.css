@@ -276,3 +276,35 @@
  .sf-public.wk-opportunity-directory .wk-opportunity-filter button{font-size:12px;padding-inline:9px}
  .sf-public.wk-opportunity-directory #handbookArticle .handbook-markdown{font-size:16px}
 }
+
+/* V9.3 / public benefits only. Admin uses the original layout. */
+.sf-public.wk-benefit-discovery{--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
+.sf-public.wk-benefit-discovery .benefit-intro{border-color:var(--wk-line)}
+.sf-public.wk-benefit-discovery .benefit-catalog-toolbar{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none}
+.sf-public.wk-benefit-discovery .benefit-grid{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sf-public.wk-benefit-discovery #benefitList .benefit-card{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);padding:20px;box-shadow:none;gap:6px}
+.sf-public.wk-benefit-discovery .benefit-card h2{font-size:clamp(19px,2vw,24px);line-height:1.45}
+.sf-public.wk-benefit-discovery .wk-benefit-provider{font-size:13px;color:var(--wk-accent);font-weight:650;overflow-wrap:anywhere}
+.sf-public.wk-benefit-discovery .benefit-card-meta{margin:0}
+.sf-public.wk-benefit-discovery .benefit-tags{margin:0;align-items:center}
+.sf-public.wk-benefit-discovery .wk-benefit-facts{margin:6px 0 12px;padding:0;border:0;border-radius:0;min-width:0}
+.sf-public.wk-benefit-discovery .wk-benefit-facts dl{display:grid;grid-template-columns:minmax(75px,28%) minmax(0,1fr);gap:0;margin:0;border-top:1px solid var(--wk-line);font-size:13px;line-height:1.65}
+.sf-public.wk-benefit-discovery .wk-benefit-facts :is(dt,dd){padding:9px 0;margin:0;border-bottom:1px solid var(--wk-line);overflow-wrap:anywhere}
+.sf-public.wk-benefit-discovery .wk-benefit-facts dt{color:var(--wk-muted);padding-right:8px}
+.sf-public.wk-benefit-discovery .wk-benefit-facts dd{color:var(--wk-ink)}
+.sf-public.wk-benefit-discovery .benefit-detail-card .wk-benefit-facts h3{font-size:20px;margin:0 0 12px}
+.sf-public.wk-benefit-discovery #benefitList .benefit-detail-card{max-width:820px;padding:clamp(18px,4vw,44px)}
+.sf-public.wk-benefit-discovery .benefit-detail-card h2{font-size:clamp(24px,3.5vw,38px)}
+.sf-public.wk-benefit-discovery .wk-benefit-detail-action{display:flex;align-items:center;flex-wrap:wrap;margin:4px 0 20px}
+.sf-public.wk-benefit-discovery .wk-benefit-detail-action a{display:inline-flex;min-height:48px;align-items:center;justify-content:center;border-radius:10px;padding:10px 20px;font-size:15px;font-weight:650}
+.sf-public.wk-benefit-discovery .wk-benefit-detail-action .benefit-claim-primary{background:var(--wk-ink);color:#fff}
+.sf-public.wk-benefit-discovery .wk-benefit-detail-action .benefit-reference-action{border:1px solid var(--wk-line);color:var(--wk-ink)}
+.sf-public.wk-benefit-discovery .benefit-actions :is(a,button){min-height:44px}
+.sf-public.wk-benefit-reading .benefit-intro,.sf-public.wk-benefit-reading .benefit-catalog-toolbar{display:none}
+.sf-public.wk-benefit-reading #benefitShowAll{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+@media(max-width:720px){
+ .sf-public.wk-benefit-discovery .benefit-grid{grid-template-columns:minmax(0,1fr)}
+ .sf-public.wk-benefit-discovery #benefitList .benefit-card{padding:18px}
+ .sf-public.wk-benefit-discovery .wk-benefit-detail-action a{width:100%}
+ .sf-public.wk-benefit-discovery .wk-benefit-facts dl{grid-template-columns:minmax(76px,29%) minmax(0,1fr)}
+}

@@ -293,8 +293,9 @@ def main():
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
         expect(a.locator('.sd-rail')).to_be_hidden()
         expect(a.locator('.wk-v8-feature-link')).to_have_attribute('href','/research')
-        expect(a.locator('.sf-duoyu-hero h1')).to_have_text(re.compile(r'让创意，\s*成为外快。'))
-        assert a.locator('.sf-duoyu-hero').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(255, 255, 255)'
+        expect(a.locator('.sf-duoyu-hero h1')).to_have_text('今天，有什么值得做？')
+        assert a.locator('.wk-v9-intro').evaluate("n=>n.getBoundingClientRect().height<300")
+        assert a.locator('#homeResearch').evaluate("n=>!!(n.compareDocumentPosition(document.querySelector('.wk-v9-brand-note')) & Node.DOCUMENT_POSITION_FOLLOWING)")
         assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(98, 98, 103)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate('(el) => getComputedStyle(el).filter') == 'none'
         expect(a.locator('link[rel=icon]')).to_have_attribute('href','/waikuai-icon.svg?v=7')
@@ -328,6 +329,8 @@ def main():
         assert a.locator('.nav nav').evaluate("n=>n.scrollWidth<=n.clientWidth && Array.from(n.querySelectorAll('a')).every(a=>{const r=a.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.height>=44})")
         print('PASS 320px navigation: every public destination visible without horizontal scroll')
         a.set_viewport_size({'width':390,'height':844})
+        assert a.locator('#homeResearch').evaluate("n=>n.getBoundingClientRect().top<innerHeight*.70")
+        print('PASS V9 content-first mobile layout')
         print('PASS V1.1 sticky navigation, current page, 44px touch target, keyboard skip link, press feedback, reduced motion and 320px layout')
         expect(a.locator('.intel-home-item')).to_have_count(6)
         expect(a.locator('.intel-home-item .sf-illustration svg')).to_have_count(6)

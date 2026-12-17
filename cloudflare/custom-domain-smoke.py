@@ -69,7 +69,7 @@ try:
                 assert "/v8-core.css?v=8.6" in html and "/design-v8.css?v=8.6" in html, (host, path, "V8 stylesheet missing")
                 assert not re.search(r'href="/(?:design-v1|design-v4|store|insights)\.css(?:\?|")', html), (host, path, "legacy CSS")
             home = get(host, "/").decode("utf-8")
-            assert "/waikuai-v8-art.svg" in home and "让创意，" in home and 'id="homeResearchCards"' in home, (host, "V8 home")
+            assert "/waikuai-v8-art.svg" in home and "今天，有什么值得做？" in home and 'id="homeResearchCards"' in home, (host, "V8 home")
             assert b"--wk-paper" in get(host, "/v8-core.css"), (host, "V8 core")
             assert b"sf-duoyu-hero" in get(host, "/design-v8.css"), (host, "V8 discovery")
             assert b"<svg" in get(host, "/waikuai-v8-art.svg"), (host, "V8 art")

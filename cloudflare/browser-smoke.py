@@ -303,6 +303,7 @@ def main():
         assert icon.ok and 'image/svg+xml' in icon.headers.get('content-type','') and '外快 WAIKUAI' in icon.text()
         assert a.locator('.v4-hero-actions .primary').evaluate('(el) => getComputedStyle(el).backgroundColor') == 'rgb(29, 29, 31)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate("n=>n.complete && n.naturalWidth>0")
+        a.locator('#duoyuHello').scroll_into_view_if_needed()
         expect(a.locator('#duoyuHello img')).to_be_visible()
         a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
         expect(a.locator('.nav nav a')).to_have_text(['发现', '副业库', '免费领', '学点啥', '资料库'])
@@ -353,6 +354,8 @@ def main():
         assert a.locator('.sf-home-quicklinks').evaluate('n=>n.scrollWidth<=n.clientWidth+1')
         assert a.locator('.sf-home-quicklinks a').evaluate_all("links=>links.map(x=>x.getAttribute('href'))")==['/source-links','/benefits','/insights?category=guide','/tools','/favorites']
         expect(a.locator('#homeSearchQuery')).to_be_visible()
+        a.locator('#duoyuHello').scroll_into_view_if_needed()
+        a.wait_for_function("document.querySelector('#duoyuHello img')?.naturalWidth > 0")
         assert a.locator('#duoyuHello img').evaluate("n=>n.naturalWidth>0 && n.getAttribute('src')==='/waikuai-v8-art.svg?v=8.1'")
         expect(a.locator('.nav nav a[href="/orders"]')).to_have_count(0)
         expect(a.locator('.nav nav a[href="/admin"]')).to_have_count(0)
@@ -367,6 +370,7 @@ def main():
                 a.wait_for_timeout(100)
             raise AssertionError(f'Hero image did not decode expected {suffix}: {state}')
         expect_hero_source('/waikuai-v8-art.svg?v=8.1')
+        a.evaluate('window.scrollTo(0,0)')
         capture(a,'home-mobile.png')
         a.set_viewport_size({'width':1440,'height':1080})
         expect_hero_source('/waikuai-v8-art.svg?v=8.1', 760)
@@ -1120,8 +1124,20 @@ def main():
         bad=dict(shelf_item,id='opp-ci-cover-bad',title='测试用失效封面',cover={'url':'/api/experience/image/opp-ci-cover-bad/1/'+'b'*64,'alt':'隔离失效测试图'})
         shelf.route('**/api/experience/image/opp-ci-cover-good/1/*',lambda route:route.fulfill(status=200,content_type='image/svg+xml',body='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><rect width="160" height="90" fill="#dddddd"/></svg>'))
         shelf.route('**/api/experience/image/opp-ci-cover-bad/1/*',lambda route:route.fulfill(status=404,body='not found'))
-        shelf.route('**/api/opportunities?offset=0',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[shelf_item,None,shelf_item,good,bad,{'id':'invalid','title':'不应显示'}],'next_offset':None})))
+        shelf_calls=[]
+        def shelf_catalog(route):
+            shelf_calls.append(route.request.url)
+            if len(shelf_calls)==1:
+                route.fulfill(status=503,content_type='application/json',body='{}')
+            else:
+                route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[shelf_item,None,shelf_item,good,bad,{'id':'invalid','title':'不应显示'}],'next_offset':None}))
+        shelf.route('**/api/opportunities?offset=0',shelf_catalog)
         shelf.goto(BASE+'/')
+        expect(shelf.locator('#homeResearchRetry')).to_be_visible()
+        expect(shelf.locator('#homeResearchStatus')).to_contain_text('暂时无法连接')
+        shelf.locator('#homeResearchRetry').click()
+        expect(shelf.locator('#homeResearchRetry')).to_be_hidden()
+        assert len(shelf_calls)==2
         expect(shelf.locator('#homeResearchCards .wk-home-research-card')).to_have_count(3)
         expect(shelf.locator('#homeResearchCards a').first).to_have_attribute('href','/research?id=opp-ci-shelf-test')
         expect(shelf.locator('#homeResearchCards h3').first).to_have_text(shelf_item['title'])
@@ -1140,8 +1156,19 @@ def main():
         expect(badcard.locator('img')).to_have_count(0)
         expect(badcard.locator('.wk-editorial-type')).to_be_visible()
         assert shelf.locator('.wk-home-research-card .wk-editorial-cover').first.evaluate("n=>Math.abs(n.clientWidth/n.clientHeight-16/9)<.05")
-        capture(shelf,'home-v84-research-shelf-mobile.png')
+        shelf.evaluate('window.scrollTo(0,0)')
+        capture(shelf,'home-v9-research-shelf-mobile.png')
+        shelf.set_viewport_size({'width':1440,'height':1080})
+        assert shelf.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        capture(shelf,'home-v9-research-shelf-desktop.png')
         shelf.close()
+        empty_shelf=browser.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')
+        empty_shelf.route('**/api/opportunities?offset=0',lambda route:route.fulfill(status=200,content_type='application/json',body='{"items":[],"next_offset":null}'))
+        empty_shelf.goto(BASE+'/')
+        expect(empty_shelf.locator('#homeResearchStatus')).to_have_text('暂无已审核发布的原创研究。')
+        expect(empty_shelf.locator('#homeResearchCards .wk-home-research-card')).to_have_count(0)
+        expect(empty_shelf.locator('#homeResearchRetry')).to_be_hidden()
+        empty_shelf.close()
         print('PASS V8.4 published research shelf, ID filtering and compact 320px shortcuts with isolated mock')
         # Reproducible cold-context lab measurements. No user telemetry, real feedback, or production writes.
         # A fixed post-load observation window is not a field Web Vitals measurement or an INP estimate.

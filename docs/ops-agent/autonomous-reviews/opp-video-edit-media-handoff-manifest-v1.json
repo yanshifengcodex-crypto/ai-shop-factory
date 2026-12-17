@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-video-edit-media-handoff-manifest",
+  "version": 1,
+  "digest": "27337c24f6eaf806f93a7c996459f8bc02568468753c21f38bb2495e488d95c7",
+  "request_sha256": "27337c24f6eaf806f93a7c996459f8bc02568468753c21f38bb2495e488d95c7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核后不承诺实际提速或已经试单；独立资料只支持现成工具的事实，示例由作者自己合成和复验，保留需要实际人工核对的边界。",
+  "improvement": "后续可在店主授权的少量样本上比较手工与 AI 初步整理加人工核验的总耗时，另行核对是否真实有付费需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示人工检查及异常分流，样例图标明合成且和文中可复制成果一致。",
+  "evidence": [
+    {
+      "url": "https://github.com/KDE/kdenlive/commit/35d980b49bbd440167254c82007e8960d6f0c48d",
+      "finding": "固定变更只在已有源音轨时新增输入及音频映射，不是通用代理限制。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://docs.kdenlive.org/en/project_and_asset_management/file_management/archiving.html",
+      "finding": "官方归档说明提供将工程和相关媒体收齐或打包的路径。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/transfer-projects-from-one-computer-to-another.html",
+      "finding": "Premiere 官方指南给出用 Project Manager 收集和迁移的方法。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "一条短片的媒体清单与隔离复开检查",
+      "finding": "控制交付对象与产物范围，读者能明确带走可核对的公开示例和客户验收方法。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "有源音轨才添加对应参数与映射",
+      "finding": "固定变更只在已有源音轨时新增输入及音频映射，不是通用代理限制。 文章把产品功能和基于它的工作建议明确分开。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "没有打开真实客户工程，也没有实测提速",
+      "finding": "每篇对照独立产品原始说明，标明用例为合成，不推断真实客户效果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不要从文件名推断分辨率、声音、版权",
+      "finding": "原创的提示词、可复制交付列和实际运行的脚本相互验证，不是工具文档翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "下例四行全是合成输入",
+      "finding": "原创流程与交付样例各一张，对照正文中有意义的决策，不伪造截图或客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一条五分钟内的短片、十五个片段、一轮补件",
+      "finding": "两条具体获客路径、可拒绝开场、小范围试单、真实成本口径及停止条件均具备。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "常做剪辑交接且需把材料交给下一位的人",
+    "problem": "输入记录或文件信息可能不全，现成工具也不保证最后的人工核对已经做完。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "能原生收集就先用原生工具",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/premiere/desktop/organize-media/transfer-files/transfer-projects-from-one-computer-to-another.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/KDE/kdenlive/commit/35d980b49bbd440167254c82007e8960d6f0c48d",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-shelf-label-copy-print-proof",
+  "version": 1,
+  "digest": "2998d1d87f34c29244d4674ad4fee65663f0c4da364a3cfc3df87b7c8aa37c6d",
+  "request_sha256": "2998d1d87f34c29244d4674ad4fee65663f0c4da364a3cfc3df87b7c8aa37c6d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核后不承诺实际提速或已经试单；独立资料只支持现成工具的事实，示例由作者自己合成和复验，保留需要实际人工核对的边界。",
+  "improvement": "后续可在店主授权的少量样本上比较手工与 AI 初步整理加人工核验的总耗时，另行核对是否真实有付费需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示人工检查及异常分流，样例图标明合成且和文中可复制成果一致。",
+  "evidence": [
+    {
+      "url": "https://github.com/yWorks/svg2pdf.js/commit/df6f16afb126d34733859e20194277464b950d60",
+      "finding": "固定差异仅按 XML 空白裁剪，测试覆盖保留细空格，不能拿字符数代替渲染。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/word/create-a-sheet-of-nametags-or-address-labels-in-word",
+      "finding": "官方文档现成支持定义标签尺寸和自行使用模板，单量少时可直接上手。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html",
+      "finding": "Adobe 官方区分适应区域和实际大小，后者不缩放也不能免除试印检查。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给每个商品一条放得进标签的短名",
+      "finding": "控制交付对象与产物范围，读者能明确带走可核对的公开示例和客户验收方法。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "输入里的文字与最终纸面宽度不能划等号",
+      "finding": "固定差异仅按 XML 空白裁剪，测试覆盖保留细空格，不能拿字符数代替渲染。 文章把产品功能和基于它的工作建议明确分开。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "六项离线用例覆盖过长、短名",
+      "finding": "每篇对照独立产品原始说明，标明用例为合成，不推断真实客户效果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "短名还要人工查同架近似商品是否混淆",
+      "finding": "原创的提示词、可复制交付列和实际运行的脚本相互验证，不是工具文档翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "14 格只是合成示例，不是任何打印机的可用宽度",
+      "finding": "原创流程与交付样例各一张，对照正文中有意义的决策，不伪造截图或客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一套标签模板、三条商品、一轮返工",
+      "finding": "两条具体获客路径、可拒绝开场、小范围试单、真实成本口径及停止条件均具备。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "常做货架签且需把材料交给下一位的人",
+    "problem": "输入记录或文件信息可能不全，现成工具也不保证最后的人工核对已经做完。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "熟练店员能用现成模板，不必另找服务",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/yWorks/svg2pdf.js/commit/df6f16afb126d34733859e20194277464b950d60",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

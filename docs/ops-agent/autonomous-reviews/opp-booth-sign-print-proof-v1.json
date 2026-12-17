@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-booth-sign-print-proof",
+  "version": 1,
+  "digest": "b0c9bee15218d6c0d6845c785f82a820c7907372010204395247a7fece304f04",
+  "request_sha256": "b0c9bee15218d6c0d6845c785f82a820c7907372010204395247a7fece304f04",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复核后不承诺实际提速或已经试单；独立资料只支持现成工具的事实，示例由作者自己合成和复验，保留需要实际人工核对的边界。",
+  "improvement": "后续可在店主授权的少量样本上比较手工与 AI 初步整理加人工核验的总耗时，另行核对是否真实有付费需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示人工检查及异常分流，样例图标明合成且和文中可复制成果一致。",
+  "evidence": [
+    {
+      "url": "https://github.com/tesseract-ocr/tesseract/commit/9c51dadc6715eae21438018e9118a97fafe1f35a",
+      "finding": "固定提交修正 ALTO 置信字段数字的输出格式，并非识别性能提高。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://support.google.com/drive/answer/176692?hl=en",
+      "finding": "官方帮助说明可从照片或 PDF 转成文字，格式并非都会保留。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/review-documents/compare-documents.html",
+      "finding": "Adobe 官方文档说明对比两个版本 PDF，可替代部分数字比对。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把批准文字、最终纸样和该退回的字段排到同一张校对单",
+      "finding": "控制交付对象与产物范围，读者能明确带走可核对的公开示例和客户验收方法。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "这是输出格式修复，不是 OCR 准确率提高",
+      "finding": "固定提交修正 ALTO 置信字段数字的输出格式，并非识别性能提高。 文章把产品功能和基于它的工作建议明确分开。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实跑六项合成断言",
+      "finding": "每篇对照独立产品原始说明，标明用例为合成，不推断真实客户效果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "第一遍不要把批准答案喂给模型",
+      "finding": "原创的提示词、可复制交付列和实际运行的脚本相互验证，不是工具文档翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "样例数字为合成，没有运行 OCR 或检查真实印品",
+      "finding": "原创流程与交付样例各一张，对照正文中有意义的决策，不伪造截图或客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一张牌、八个字段、一次改后复核",
+      "finding": "两条具体获客路径、可拒绝开场、小范围试单、真实成本口径及停止条件均具备。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "常做展位印前且需把材料交给下一位的人",
+    "problem": "输入记录或文件信息可能不全，现成工具也不保证最后的人工核对已经做完。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一张牌两行字，负责人拿批准稿对着纸样读一遍通常更快",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/share-and-review-documents/review-documents/compare-documents.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/tesseract-ocr/tesseract/commit/9c51dadc6715eae21438018e9118a97fafe1f35a",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

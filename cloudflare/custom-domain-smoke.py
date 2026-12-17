@@ -1,4 +1,5 @@
 """Read-only independent public hostname verification. No credentials or account mutation."""
+import hashlib
 import json
 import re
 import socket
@@ -15,6 +16,11 @@ DEST = Path("live-release-evidence")
 DEST.mkdir(exist_ok=True)
 EXPECTED_RELEASE = re.search(r"ui_release:\s*\x27([^\x27]+)\x27", Path(__file__).with_name("worker.mjs").read_text(encoding="utf-8")).group(1)
 
+PUBLIC_DIR = Path(__file__).with_name("public")
+FRONTEND_REVISION = re.search(r"design-v8\.css\?v=8\.6&amp;editorial=([\d.]+)", (PUBLIC_DIR / "store.html").read_text(encoding="utf-8")).group(1)
+FRONTEND_CSS_SHA = hashlib.sha256((PUBLIC_DIR / "design-v8.css").read_bytes()).hexdigest()
+
+
 def get(host, path):
     req = urllib.request.Request("https://" + host + path, headers={"User-Agent": "WAIKUAI-domain-acceptance/1"})
     with urllib.request.urlopen(req, timeout=12, context=ssl.create_default_context()) as res:
@@ -22,7 +28,36 @@ def get(host, path):
         assert res.geturl().startswith("https://" + host + "/"), (host, path, "unexpected redirect")
         return res.read(2_000_000)
 
-report = {"hostname": NEW, "checks": {}}
+report = {"hostname": NEW, "checks": {}, "frontend": {"expected_revision": FRONTEND_REVISION, "expected_css_sha256": FRONTEND_CSS_SHA, "hosts": {}}}
+
+def verify_frontend():
+    # The Worker health API is a compatibility contract and can remain unchanged
+    # across visual releases. Independently verify the exact HTML/CSS served.
+    for attempt in range(18):
+        for host in (NEW, OLD):
+            observed = {}
+            report["frontend"]["hosts"][host] = observed
+            try:
+                for path in ("/", "/research", "/source-links", "/benefits", "/insights", "/resources", "/account", "/search", "/favorites"):
+                    html = get(host, path).decode("utf-8")
+                    match = re.search(r"design-v8\.css\?v=8\.6&amp;editorial=([\d.]+)", html)
+                    observed[path] = match.group(1) if match else "missing"
+                    if observed[path] != FRONTEND_REVISION:
+                        raise AssertionError((path, observed[path], FRONTEND_REVISION))
+                css = get(host, "/design-v8.css?v=8.6&editorial=" + FRONTEND_REVISION)
+                observed["css_sha256"] = hashlib.sha256(css).hexdigest()
+                observed["matched"] = all(observed[path] == FRONTEND_REVISION for path in ("/", "/research", "/source-links", "/benefits", "/insights", "/resources", "/account", "/search", "/favorites")) and observed["css_sha256"] == FRONTEND_CSS_SHA
+            except Exception as exc:
+                observed["matched"] = False
+                observed["error"] = str(exc)[:250]
+        if all(x.get("matched") for x in report["frontend"]["hosts"].values()):
+            report["checks"]["frontend_revision_and_css_both_hosts"] = True
+            return
+        if attempt < 17:
+            time.sleep(5)
+    report["checks"]["frontend_revision_and_css_both_hosts"] = False
+    raise AssertionError("Frontend version not active on both hosts; inspect frontend.hosts for per-route revision and CSS digest")
+
 try:
     report["addresses"] = sorted({a[4][0] for a in socket.getaddrinfo(NEW, 443, type=socket.SOCK_STREAM)})
     assert report["addresses"]
@@ -61,6 +96,7 @@ try:
         body = get(NEW, path).decode("utf-8")
         assert "外快" in body, path
         report["checks"][path] = True
+    verify_frontend()
     # Read the exact newly deployed visual assets, not just a successful health endpoint.
     if EXPECTED_RELEASE.startswith("v8-"):
         for host in (NEW, OLD):
@@ -74,7 +110,7 @@ try:
             assert b"sf-duoyu-hero" in get(host, "/design-v8.css"), (host, "V8 discovery")
             assert b"<svg" in get(host, "/waikuai-v8-art.svg"), (host, "V8 art")
             research = get(host, "/research").decode("utf-8")
-            assert "/research.css?v=9.1" in research and "/research.js?v=9.1" in research and "editorial=9.6.1" in research and 'id="researchProgress"' in research and "/handbook.css" not in research, (host, "V8 research")
+            assert "/research.css?v=9.1" in research and "/research.js?v=9.1" in research and ("editorial=" + FRONTEND_REVISION) in research and 'id="researchProgress"' in research and "/handbook.css" not in research, (host, "V8 research")
         report["checks"]["v8_public_html_and_assets_both_hosts"] = True
         for host in (NEW, OLD):
             for asset in ("design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg","awesome.js","awesome.css"):

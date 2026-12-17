@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-pod-tote-artwork-ppi-proof",
+  "version": 1,
+  "digest": "766eafabddea38bb65c074c9605c645cbcf6f2b89ec09ee7f5f05b00f2a728b7",
+  "request_sha256": "766eafabddea38bb65c074c9605c645cbcf6f2b89ec09ee7f5f05b00f2a728b7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方优先检验人工替代；只适合条件明确的小单，所有示例为合成，不把一次测试夸为现实经营效果。",
+  "improvement": "在取得授权后对同一小样记录纯手工和 AI 加人员回查的实际耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与合成成品图均已目检并与正文核对，不含第三方图片。",
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/9d72542c08b2bea805ebfb3389b1ab40b88bafdc",
+      "checked_day": "2026-12-18",
+      "finding": "固定代码证实读入 PNG 的密度换算不再取整，不能改善图像本身。"
+    },
+    {
+      "url": "https://help.printful.com/hc/en-us/articles/50264019148177-How-should-I-prepare-my-print-file-for-the-best-results",
+      "checked_day": "2026-12-18",
+      "finding": "Printful 官方指南说明借助产品模板核对区域，已经有可自助手段。"
+    },
+    {
+      "url": "https://helpx.adobe.com/photoshop/desktop/crop-resize-transform/resize-adjust-resolution/printed-image-resolution.html",
+      "checked_day": "2026-12-18",
+      "finding": "Adobe 官方把打印尺寸与像素总量分开说明，不重采样时不是加像素。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张能解释退稿原因的印花送样预检单",
+      "finding": "有明确的小范围交付件和读者能独立复查的实用产物。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "文件里的密度不是实际摆放后每英寸的像素数",
+      "finding": "以承重代码差异和两家独立资料支持，明确手工替代范围。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有上传真实印花稿、下单打样或检测成品",
+      "finding": "列出实跑了哪些合成输入，并区分店内经营效果和离线检查。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "把安全区和整个印区分开",
+      "finding": "原创的交付字段、提示词和异常样例增加了可执行性。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两轴都只有 152.4 PPI",
+      "finding": "流程图保留人工核对，样图可按文中真实数值或符号核算。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一种商品和工艺、一个模板版号、两张合成或已授权稿、一次更正",
+      "finding": "两条具体可合规执行的找客渠道，含可拒绝话术和停止条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "来图印花店经营者",
+    "problem": "帮印花小店做帆布袋预检：别只看文件写着 300 DPI",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主已经可以用供应商模板自行预检",
+    "signals": [
+      {
+        "url": "https://help.printful.com/hc/en-us/articles/50264019148177-How-should-I-prepare-my-print-file-for-the-best-results",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/9d72542c08b2bea805ebfb3389b1ab40b88bafdc",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

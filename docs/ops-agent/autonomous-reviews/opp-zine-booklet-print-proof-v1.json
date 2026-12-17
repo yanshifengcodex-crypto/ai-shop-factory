@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-zine-booklet-print-proof",
+  "version": 1,
+  "digest": "144fd42ed10f383efe4d0e78b7f9ee33e6377dc44ff4e7c52ec5e05feff91ceb",
+  "request_sha256": "144fd42ed10f383efe4d0e78b7f9ee33e6377dc44ff4e7c52ec5e05feff91ceb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方优先检验人工替代；只适合条件明确的小单，所有示例为合成，不把一次测试夸为现实经营效果。",
+  "improvement": "在取得授权后对同一小样记录纯手工和 AI 加人员回查的实际耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与合成成品图均已目检并与正文核对，不含第三方图片。",
+  "evidence": [
+    {
+      "url": "https://github.com/pdfarranger/pdfarranger/commit/f5082ee1e637a9b65207d63d3a9e4db676e91f76",
+      "checked_day": "2026-12-18",
+      "finding": "固定代码内计算补页到四的倍数，再计算小册页位，未解释用户指定封底。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/booklets-posters-banners/print-booklets.html",
+      "checked_day": "2026-12-18",
+      "finding": "Adobe 官方给出双面小册子打印步骤，可作为手工试读的替代。"
+    },
+    {
+      "url": "https://mixam.co.uk/support/pagecount",
+      "checked_day": "2026-12-18",
+      "finding": "印商的说明按具体装订处理页数，实际工作须先询问承印方。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份预售前的页序打样验收",
+      "finding": "有明确的小范围交付件和读者能独立复查的实用产物。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "工具并不知道作者意图把哪页当封底",
+      "finding": "以承重代码差异和两家独立资料支持，明确手工替代范围。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际运行六项合成检查",
+      "finding": "列出实跑了哪些合成输入，并区分店内经营效果和离线检查。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "如果第 10 页必须做封底",
+      "finding": "原创的交付字段、提示词和异常样例增加了可执行性。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "10 页内容补到 12 个位置，三张纸",
+      "finding": "流程图保留人工核对，样图可按文中真实数值或符号核算。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一版、十二页、一轮复查",
+      "finding": "两条具体可合规执行的找客渠道，含可拒绝话术和停止条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立小志作者与排版协作者",
+    "problem": "帮独立刊物做页码样：十页画完，不等于十页能装订",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "作者用现成的小册子打印功能自己折一张就够，不必外包",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/booklets-posters-banners/print-booklets.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/pdfarranger/pdfarranger/commit/f5082ee1e637a9b65207d63d3a9e4db676e91f76",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

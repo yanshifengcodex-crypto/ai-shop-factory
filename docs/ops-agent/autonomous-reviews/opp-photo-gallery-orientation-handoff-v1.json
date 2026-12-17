@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-photo-gallery-orientation-handoff",
+  "version": 1,
+  "digest": "46994238a21e33c45a2dd57cc7f102bc733b70687e51c68290a33e0eb34aafc6",
+  "request_sha256": "46994238a21e33c45a2dd57cc7f102bc733b70687e51c68290a33e0eb34aafc6",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方优先检验人工替代；只适合条件明确的小单，所有示例为合成，不把一次测试夸为现实经营效果。",
+  "improvement": "在取得授权后对同一小样记录纯手工和 AI 加人员回查的实际耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与合成成品图均已目检并与正文核对，不含第三方图片。",
+  "evidence": [
+    {
+      "url": "https://github.com/immich-app/immich/commit/2cdbd0d00f9597d99c9767f7224af1e56e9b79f2",
+      "checked_day": "2026-12-18",
+      "finding": "固定代码在适用的远程 RAW 输出路径读方向并旋转输出，适用范围有限。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/image-orientation",
+      "checked_day": "2026-12-18",
+      "finding": "MDN 对 from-image 的解释引用图像方向信息，不等于所有应用路径一致。"
+    },
+    {
+      "url": "https://helpx.adobe.com/lightroom-classic/desktop/manage-catalogs-and-files/photos.html",
+      "checked_day": "2026-12-18",
+      "finding": "Adobe 手工旋转及翻转可作为替代，真实相册还应按查看端验收。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "为三张展示副本交一页方向核对清单",
+      "finding": "有明确的小范围交付件和读者能独立复查的实用产物。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "不能从此推断所有查看器或格式的行为",
+      "finding": "以承重代码差异和两家独立资料支持，明确手工替代范围。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "六项合成测试均实际通过",
+      "finding": "列出实跑了哪些合成输入，并区分店内经营效果和离线检查。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "屏幕方向、镜像和裁切分别记，不能互相替代",
+      "finding": "原创的交付字段、提示词和异常样例增加了可执行性。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "同一副本被重复旋转",
+      "finding": "流程图保留人工核对，样图可按文中真实数值或符号核算。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一个相册、三张样片、两种查看方式和一次复核",
+      "finding": "两条具体可合规执行的找客渠道，含可拒绝话术和停止条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小型静物摄影工作室",
+    "problem": "帮摄影工作室验收选片相册：不要让竖图在预览里转两次",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "工作室用现有工具在客户端逐张核完，就不必外包",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/lightroom-classic/desktop/manage-catalogs-and-files/photos.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/immich-app/immich/commit/2cdbd0d00f9597d99c9767f7224af1e56e9b79f2",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

@@ -1163,7 +1163,11 @@ def main():
         badcard.scroll_into_view_if_needed()
         expect(badcard.locator('img')).to_have_count(0)
         expect(badcard.locator('.wk-editorial-type')).to_be_visible()
-        assert shelf.locator('.wk-home-research-card .wk-editorial-cover').first.evaluate("n=>Math.abs(n.clientWidth/n.clientHeight-16/9)<.05")
+        # Missing cover is a compact typographic strip; verified evidence remains 16:9.
+        assert shelf.locator('.wk-home-research-card .wk-editorial-cover').first.evaluate("n=>n.clientWidth/n.clientHeight>2")
+        assert goodcard.locator('.wk-editorial-cover').evaluate("n=>Math.abs(n.clientWidth/n.clientHeight-16/9)<.05")
+        assert shelf.locator('.wk-home-research-card').first.evaluate("n=>n.querySelector('h3').getBoundingClientRect().top<n.querySelector('.wk-editorial-cover').getBoundingClientRect().top")
+        assert shelf.locator('.wk-research-shelf .section-head').evaluate("n=>getComputedStyle(n).flexDirection==='row'")
         shelf.evaluate('window.scrollTo(0,0)')
         capture(shelf,'home-v9-research-shelf-mobile.png')
         shelf.set_viewport_size({'width':1440,'height':1080})

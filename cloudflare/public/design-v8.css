@@ -220,3 +220,28 @@
  .sf-public[data-store-view=home] .wk-v9-brand-note{grid-template-columns:minmax(0,1fr);gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.sf-public[data-store-view=home] .wk-home-research-card{transition:none!important}}
+
+/* V9.1.1 — actual screenshot review: lead with the article, not empty cover area. */
+.sf-public[data-store-view=home] .wk-home-research-card:first-child small{order:-3}
+.sf-public[data-store-view=home] .wk-home-research-card:first-child h3{order:-2}
+.sf-public[data-store-view=home] .wk-home-research-card:first-child p{order:-1}
+.sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)){aspect-ratio:16/5;min-height:100px}
+.sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)) .wk-editorial-type{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px}
+.sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)) .wk-cover-brand{grid-column:1/-1;align-self:start}
+.sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)) .wk-cover-heading{font-size:clamp(18px,2vw,25px)}
+.sf-public[data-store-view=home] .wk-home-research-card:only-child .wk-editorial-cover{order:-4}
+@media(min-width:721px){
+ .sf-public[data-store-view=home] .wk-home-research-card:only-child small,.sf-public[data-store-view=home] .wk-home-research-card:only-child h3,.sf-public[data-store-view=home] .wk-home-research-card:only-child p{grid-column:2}
+ .sf-public[data-store-view=home] .wk-home-research-card:only-child .wk-editorial-cover{grid-column:1;grid-row:1/5;align-self:center}
+}
+@media(max-width:720px){
+ .sf-public[data-store-view=home] .wk-research-shelf .section-head{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;flex-wrap:nowrap}
+ .sf-public[data-store-view=home] .wk-research-shelf .section-head>div{min-width:0;flex:1}
+ .sf-public[data-store-view=home] .wk-research-shelf .section-head p.muted{font-size:13px;line-height:1.5}
+ .sf-public[data-store-view=home] .wk-research-shelf .wk-section-link{flex:none;align-self:flex-end}
+ .sf-public[data-store-view=home] .wk-home-research-card:first-child small{order:-3}
+ .sf-public[data-store-view=home] .wk-home-research-card:first-child h3{order:-2}
+ .sf-public[data-store-view=home] .wk-home-research-card:first-child p{order:-1}
+ .sf-public[data-store-view=home] .wk-home-research-card:only-child .wk-editorial-cover{order:0}
+ .sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)) .wk-cover-note{font-size:9px}
+}

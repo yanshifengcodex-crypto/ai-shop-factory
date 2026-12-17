@@ -113,7 +113,6 @@
 .sf-public[data-store-view=home] .wk-home-research-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--wk-canvas)}
 .sf-public[data-store-view=home] .wk-home-research-card .wk-research-read{margin-top:auto;padding-top:12px;display:flex;justify-content:space-between;font-size:13px;color:var(--wk-accent);font-weight:600}
 .sf-public[data-store-view=home] .wk-home-research-card:focus-visible{border-color:var(--wk-accent)}
-@media(hover:hover) and (pointer:fine){.sf-public[data-store-view=home] .wk-home-research-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #1d1d1f0c}}
 @media(max-width:720px){
  .sf-public[data-store-view=home] .sf-home-quicklinks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;scroll-snap-type:none;margin-bottom:32px}
  .sf-public[data-store-view=home] .sf-home-quicklinks a{min-width:0;padding:12px 2px;min-height:72px;gap:6px;font-size:11px;white-space:nowrap;border-radius:14px}
@@ -142,7 +141,7 @@
 .wk-editorial-cover img[data-pending=true]{opacity:0}
 
 /* V9 / Shared editorial tokens and cover treatment. Other V8 routes retain their own palette. */
-.sf-public[data-store-view=home],.wk-editorial-surface{
+.sf-public:is([data-store-view=home],[data-store-view=goods],[data-store-view=my]),.wk-editorial-surface{
  --wk-editorial-paper:#fff;--wk-editorial-ground:#f7f6f2;--wk-editorial-line:#e2e0da;--wk-editorial-ink:#252522;--wk-editorial-accent:#59467c;
  --wk-editorial-cover:#efede6;--wk-editorial-cover-ink:#49433d;--wk-editorial-radius:14px;--wk-editorial-image-radius:8px;
 }
@@ -211,8 +210,7 @@
  .sf-public[data-store-view=home] .wk-section-link{white-space:nowrap;font-size:12px}
  .sf-public[data-store-view=home] .wk-research-cards{grid-template-columns:minmax(0,1fr);gap:10px}
  .sf-public[data-store-view=home] .wk-home-research-card:first-child,.sf-public[data-store-view=home] .wk-home-research-card:only-child{display:flex;grid-column:auto;grid-row:auto;padding:14px}
- .sf-public[data-store-view=home] .wk-home-research-card:first-child h3{order:-1;font-size:21px}
- .sf-public[data-store-view=home] .wk-home-research-card:first-child small{order:-2}
+ .sf-public[data-store-view=home] .wk-home-research-card:first-child h3{font-size:21px}
  .sf-public[data-store-view=home] .wk-home-research-card:not(:first-child){padding:12px;grid-template-columns:minmax(80px,34%) minmax(0,1fr);column-gap:10px}
  .sf-public[data-store-view=home] .wk-home-research-card:not(:first-child) .wk-cover-brand{font-size:8px}
  .sf-public[data-store-view=home] .sf-home-quicklinks{gap:0;margin-bottom:28px}
@@ -239,15 +237,13 @@
  .sf-public[data-store-view=home] .wk-research-shelf .section-head>div{min-width:0;flex:1}
  .sf-public[data-store-view=home] .wk-research-shelf .section-head p.muted{font-size:13px;line-height:1.5}
  .sf-public[data-store-view=home] .wk-research-shelf .wk-section-link{flex:none;align-self:flex-end}
- .sf-public[data-store-view=home] .wk-home-research-card:first-child small{order:-3}
- .sf-public[data-store-view=home] .wk-home-research-card:first-child h3{order:-2}
- .sf-public[data-store-view=home] .wk-home-research-card:first-child p{order:-1}
  .sf-public[data-store-view=home] .wk-home-research-card:only-child .wk-editorial-cover{order:0}
  .sf-public[data-store-view=home] .wk-home-research-card:first-child .wk-editorial-cover:not(:has(img)) .wk-cover-note{font-size:9px}
 }
 
 /* V9.2 / opportunity decisions, scoped to source-links. */
-.sf-public.wk-opportunity-directory{--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
+.sf-public:is(.wk-opportunity-directory,.wk-benefit-discovery,.wk-learning-directory,.wk-explore-directory,[data-store-view=goods],[data-store-view=my]){--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
+.sf-public:is([data-store-view=my],.wk-explore-directory){--wk-soft:#eeebf3}
 .sf-public.wk-opportunity-directory .sf-inner-hero{border-bottom:1px solid var(--wk-line);margin-bottom:24px;padding-bottom:20px}
 .sf-public.wk-opportunity-directory .sf-inner-hero .wk-section-kicker{font-size:11px;color:var(--wk-accent);letter-spacing:.12em;margin:0 0 8px}
 .sf-public.wk-opportunity-directory .wk-opportunity-research{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:14px;font-weight:600}
@@ -278,7 +274,6 @@
 }
 
 /* V9.3 / public benefits only. Admin uses the original layout. */
-.sf-public.wk-benefit-discovery{--wk-canvas:var(--wk-editorial-ground);--wk-paper:var(--wk-editorial-paper);--wk-ink:var(--wk-editorial-ink);--wk-line:var(--wk-editorial-line);--wk-accent:var(--wk-editorial-accent);background:var(--wk-canvas)}
 .sf-public.wk-benefit-discovery .benefit-intro{border-color:var(--wk-line)}
 .sf-public.wk-benefit-discovery .benefit-catalog-toolbar{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none}
 .sf-public.wk-benefit-discovery .benefit-grid{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -310,7 +305,6 @@
 }
 
 /* V9.4 learning and materials; public-only. */
-.sf-public.wk-learning-directory,.sf-public[data-store-view=goods]{--wk-canvas:#f7f6f2;--wk-paper:#fff;--wk-ink:#252522;--wk-line:#e2e0da;--wk-accent:#59467c;background:var(--wk-canvas)}
 .sf-public.wk-learning-directory .intel-main>.intel-hero{border-bottom:1px solid var(--wk-line);padding-bottom:20px;margin-bottom:24px}
 .sf-public.wk-learning-directory .intel-main>.intel-hero h1{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em}
 .sf-public.wk-learning-directory #learnLibrary .learn-layout-head h2{font-size:clamp(22px,3vw,30px)}
@@ -327,7 +321,7 @@
 .sf-public[data-store-view=goods] #goods .sf-page-intro{border:0;border-block:1px solid var(--wk-line);border-radius:0;background:transparent;padding:16px 0}
 .sf-public[data-store-view=goods] #goods .sf-page-symbol{display:none}
 .sf-public[data-store-view=goods] #goods .sf-library-toolbar{border-radius:14px;border-color:var(--wk-line)}
-.sf-public[data-store-view=goods] #goods .sf-kit-card{border:1px solid var(--wk-line);border-radius:14px;box-shadow:none;padding:22px}
+.sf-public[data-store-view=goods] #goods .sf-kit-card{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none;padding:22px}
 .sf-public[data-store-view=goods] #goods .sf-kit-top{display:block}
 .sf-public[data-store-view=goods] #goods .sf-kit-top h3{font-size:clamp(20px,2.3vw,27px);line-height:1.4;letter-spacing:-.02em}
 .sf-public[data-store-view=goods] .wk-kit-formats{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
@@ -342,19 +336,18 @@
 }
 
 /* V9.5 account workspace and search. Public UI only. */
-.sf-public[data-store-view=my],.sf-public.wk-explore-directory{--wk-canvas:#f7f6f2;--wk-paper:#fff;--wk-ink:#252522;--wk-line:#e2e0da;--wk-accent:#59467c;--wk-soft:#eeebf3;background:var(--wk-canvas)}
 .sf-public[data-store-view=my] #my>.section-head{padding-bottom:16px;border-bottom:1px solid var(--wk-line);margin-bottom:20px}
 .sf-public[data-store-view=my] #guest>.wk-guest-intro{background:transparent;border:0;border-radius:0;padding:24px 10px}
 .sf-public[data-store-view=my] .wk-account-kicker,.wk-explore-directory .wk-section-kicker{color:var(--wk-accent);font-size:11px;letter-spacing:.13em;font-weight:650}
 .sf-public[data-store-view=my] .wk-guest-intro h3{font-size:clamp(27px,3.4vw,39px);line-height:1.3;margin:14px 0;max-width:none}
-.sf-public[data-store-view=my] #guest>#emailAuth{border:1px solid var(--wk-line);border-radius:14px;box-shadow:none;padding:clamp(20px,4vw,36px)}
+.sf-public[data-store-view=my] #guest>#emailAuth{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none;padding:clamp(20px,4vw,36px)}
 .sf-public[data-store-view=my] #emailAuth input:not([type=checkbox]){background:#fff;border:1px solid var(--wk-line);border-radius:8px}
 .sf-public[data-store-view=my] #emailAuth .v2-auth-tabs{border-radius:8px}
 .sf-public[data-store-view=my] #emailAuth .v2-auth-tabs button{border-radius:6px}
 .sf-public[data-store-view=my] .sd-account-nav{background:transparent;border-bottom:1px solid var(--wk-line);border-radius:0;padding:0 0 8px}
-.sf-public[data-store-view=my] #member .member-head{border:1px solid var(--wk-line);border-radius:14px;padding:20px}
+.sf-public[data-store-view=my] #member .member-head{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);padding:20px}
 .sf-public[data-store-view=my] #member .sf-account-emblem{border-radius:10px;color:var(--wk-accent)}
-.sf-public[data-store-view=my] #member .sf-member-links a{border:1px solid var(--wk-line);border-radius:14px;min-height:118px;padding:18px;gap:6px}
+.sf-public[data-store-view=my] #member .sf-member-links a{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);min-height:118px;padding:18px;gap:6px}
 .sf-public[data-store-view=my] #member .sf-member-links strong.wk-member-link-label{font-size:20px;letter-spacing:-.02em}
 .sf-public[data-store-view=my] #member :is(.sf-personal-history,.v2-account-settings,.sf-tool-workspace,.v2-email-settings,.v2-email-migration,.sf-security,.danger){border:1px solid var(--wk-line);border-radius:14px}
 .sf-public.wk-explore-directory .benefit-intro{border-color:var(--wk-line);padding:20px 0 12px}
@@ -367,13 +360,13 @@
 .sf-public.wk-explore-directory .wk-explore-identity{margin:0 0 14px;font-size:12px;line-height:1.65;color:var(--wk-muted)}
 .sf-public.wk-explore-directory .wk-explore-identity #exploreAccount{margin:0}
 .sf-public.wk-explore-directory .wk-explore-identity a{display:inline-flex;align-items:center;min-height:44px}
-.sf-public.wk-explore-directory #exploreResults .benefit-card{border:1px solid var(--wk-line);border-radius:14px;padding:20px;box-shadow:none}
+.sf-public.wk-explore-directory #exploreResults .benefit-card{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);padding:20px;box-shadow:none}
 .sf-public.wk-explore-directory #exploreResults .benefit-card[data-selected]{border-color:var(--wk-accent)}
 .sf-public.wk-explore-directory #exploreResults .benefit-card h2{font-size:clamp(19px,2vw,23px);line-height:1.45}
 .sf-public.wk-explore-directory .wk-explore-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .sf-public.wk-explore-directory .wk-explore-storage{font-size:12px;color:var(--wk-muted)}
 .sf-public.wk-explore-directory .explore-result-type{color:var(--wk-accent);font-weight:650}
-.sf-public.wk-explore-directory .sd-preview{border:1px solid var(--wk-line);border-radius:14px;box-shadow:none}
+.sf-public.wk-explore-directory .sd-preview{border:1px solid var(--wk-line);border-radius:var(--wk-editorial-radius);box-shadow:none}
 @media(max-width:720px){
  .sf-public[data-store-view=my] #guest>#emailAuth{grid-row:1}
  .sf-public[data-store-view=my] #guest>.wk-guest-intro{grid-row:2;padding:12px 0}

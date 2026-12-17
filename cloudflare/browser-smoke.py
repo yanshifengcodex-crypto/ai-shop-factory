@@ -525,10 +525,9 @@ def main():
         expect(a.locator('#accountBadge')).to_have_text('游客')
         for width in (320,390):
             a.set_viewport_size({'width':width,'height':844})
-            emblem=a.locator('.sf-account-intro .duoyu-kicker img')
-            expect(emblem).to_be_visible()
-            assert emblem.evaluate("(img)=>Math.abs(img.getBoundingClientRect().width-32)<1")
-            assert a.locator('.sf-account-intro .duoyu-kicker').evaluate("(el)=>el.getBoundingClientRect().height<80")
+            expect(a.locator('.sf-account-intro .wk-account-kicker')).to_be_visible()
+            assert a.locator('.sf-account-intro .wk-account-kicker').evaluate("el=>el.getBoundingClientRect().height<40")
+            assert a.locator('#emailAuth').evaluate("n=>n.getBoundingClientRect().top < document.querySelector('.wk-guest-intro').getBoundingClientRect().top")
             assert a.evaluate("document.documentElement.scrollWidth<=innerWidth")
         a.set_viewport_size({'width':390,'height':844})
         # Format-correct but wrong synthetic key must be rejected; no key is recorded in logs.

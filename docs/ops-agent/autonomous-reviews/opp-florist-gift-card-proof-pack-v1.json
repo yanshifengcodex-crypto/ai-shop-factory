@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-florist-gift-card-proof-pack",
+  "version": 1,
+  "digest": "49648214056fa0b324b437a119a09bffe7ea9224612a153be3d6a7897499b2a6",
+  "request_sha256": "49648214056fa0b324b437a119a09bffe7ea9224612a153be3d6a7897499b2a6",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "复核实物、实际阅读器和实际音频不能由合成脚本替代；成品范围和失败处置已经收窄，只有授权后的自主小试才能核对实际效果。",
+  "improvement": "如获店主或作者授权，再在小样对比人工和 AI 加人工的总时长及错误率，独立核实是否愿意为该交付付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图展示人工核对和失败分支，原创样例图与已复算的合成指标对应，不使用真实人员或客户资料。",
+  "evidence": [
+    {
+      "url": "https://github.com/flmnt/graphemer/commit/62c5bb25ac9916e1766f639e9f0e1dcf5f6da0ef",
+      "finding": "固定提交更新 Unicode 字素属性与测试数据，和商家的实际打印样张是两件事。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://www.unicode.org/reports/tr29/",
+      "finding": "Unicode 标准给出用户感知的字符分段参考，不能实际估计纸卡字体宽度。",
+      "checked_day": "2026-12-17"
+    },
+    {
+      "url": "https://www.adobe.com/express/templates/card/greeting",
+      "finding": "Adobe 官方页面提供贺卡模板，可自行完成固定样式，无需外包制版。",
+      "checked_day": "2026-12-17"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "称呼、签名和确认版本都可回查的贺卡包",
+      "finding": "读者明确，有可以按原材料逐项检查的交件，以及小范围验收规则。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "字素计数不是纸面宽度",
+      "finding": "固定提交更新 Unicode 字素属性与测试数据，和商家的实际打印样张是两件事。 正文还解释何时无需为此单独购买。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有接入花店后台或完成实物试印",
+      "finding": "区分固定代码、独立官方说明及合成用例，不把这些当现实效果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "确认表保存稿版、完整待印文字",
+      "finding": "原创提供可拿走的提示词和表结构，及至少一个经过失败用例检验的脚本。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "示例 F-028、林青 / 12月18日 / 阿禾均为虚构",
+      "finding": "两张原图分别解释业务顺序与样品反馈，数值和失败状态与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一种纸、三条旧单和一次更正",
+      "finding": "有两个定向获客途径、可拒绝的开场、试单上限及有理由的停止条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "确有花店贺卡交付场景的独立创作者或小型机构",
+    "problem": "版本或关键字段可能对不上，需要按批准原记录人工复查。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现成工具已经能让门店自己排卡",
+    "signals": [
+      {
+        "url": "https://www.unicode.org/reports/tr29/",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/flmnt/graphemer/commit/62c5bb25ac9916e1766f639e9f0e1dcf5f6da0ef",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

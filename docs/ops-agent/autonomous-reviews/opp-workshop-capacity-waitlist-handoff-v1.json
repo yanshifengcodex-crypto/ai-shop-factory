@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-workshop-capacity-waitlist-handoff",
+  "version": 1,
+  "digest": "12d58775fa7b029892def475b70e19eac708f9e5881cb3f6c3225a082b1e2d60",
+  "request_sha256": "12d58775fa7b029892def475b70e19eac708f9e5881cb3f6c3225a082b1e2d60",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复查：现成功能可替代单次整理，资料不足时不下结论，不代做外部动作。成品和两图采用合成资料，不能外推真实需求或提效。",
+  "improvement": "后续只用客户自愿授权样本，与人工同口径验证错漏和总用时，再观察客户是否愿为下一次交付付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图明确人工核对、不能放行的分支；原创样品使用自造编号和状态，已对照正文与代码输出。",
+  "evidence": [
+    {
+      "url": "https://github.com/pretix/pretix/commit/faf41c805c898f1be637d9aea2e268e9dfc8aeb9",
+      "checked_day": "2026-12-17",
+      "finding": "候补管理界面的固定变更单列无限配额，并禁用相应功能入口。"
+    },
+    {
+      "url": "https://www.eventbrite.com/features/waitlist/",
+      "checked_day": "2026-12-17",
+      "finding": "Eventbrite 产品官网有候补功能，主办应优先验证是否已满足。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/139706?hl=en",
+      "checked_day": "2026-12-17",
+      "finding": "Google 表单的帮助提供停止收回应答的普通手工辅助路径。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "一张分清确认、临时占位和未占位候补的匿名交接单",
+      "finding": "交付物的对象、边界和验收都很明确，并保留原材料逐项可核的路径。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "无限配额单列提示，且无对应的发放入口",
+      "finding": "候补管理界面的固定变更单列无限配额，并禁用相应功能入口。 已说明何时手工或原生方案更合适。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际运行七种合成场景",
+      "finding": "可追溯的独立原始材料支持事实，实际测试只证明合成规则结果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "到期由主办按原规则认定",
+      "finding": "原创提示词、可复制表头及经过拒绝分支测试的脚本，具有独立操作价值。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "若有 5 人未占位，最多建议补 2",
+      "finding": "实际画出原创流程和样张，相互补充，能看到例子中的分流决定。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只做一场、一次截点、一次返工",
+      "finding": "清楚说明合规获客、缩小首单、人工复核及何时不应进一步交付。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有不同老师与前台交接的工作坊",
+    "problem": "业务资料分散或口径未统一，需要小范围交接和人工复核才能交付。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "平台已能管清名额，就不必另买一张表",
+    "signals": [
+      {
+        "url": "https://www.eventbrite.com/features/waitlist/",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/pretix/pretix/commit/faf41c805c898f1be637d9aea2e268e9dfc8aeb9",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

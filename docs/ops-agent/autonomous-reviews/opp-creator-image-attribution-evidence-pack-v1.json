@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-creator-image-attribution-evidence-pack",
+  "version": 1,
+  "digest": "4ce9a1fc9c0fe584933dc0c15ef8743e68df4b395eec99ee10d4b88645ca3e72",
+  "request_sha256": "4ce9a1fc9c0fe584933dc0c15ef8743e68df4b395eec99ee10d4b88645ca3e72",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复查：现成功能可替代单次整理，资料不足时不下结论，不代做外部动作。成品和两图采用合成资料，不能外推真实需求或提效。",
+  "improvement": "后续只用客户自愿授权样本，与人工同口径验证错漏和总用时，再观察客户是否愿为下一次交付付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图明确人工核对、不能放行的分支；原创样品使用自造编号和状态，已对照正文与代码输出。",
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/openverse/commit/fe9d1af4ac842b7d15e59c81c8130d7294444116",
+      "checked_day": "2026-12-17",
+      "finding": "固定提交把 XML 输出拆成字段，未知值省略，文本转义，不核实实际来源。"
+    },
+    {
+      "url": "https://wiki.creativecommons.org/Recommended_practices_for_attribution",
+      "checked_day": "2026-12-17",
+      "finding": "官方网站建议保留标题作者出处许可四要素，作为编辑交接字段的起点。"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia/en",
+      "checked_day": "2026-12-17",
+      "finding": "正式项目帮助要求查具体文件页的许可资料，团队可以人工逐项做表。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一篇稿件的出处卡和缺项清单",
+      "finding": "交付物的对象、边界和验收都很明确，并保留原材料逐项可核的路径。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "省略未知字段并转义文本",
+      "finding": "固定提交把 XML 输出拆成字段，未知值省略，文本转义，不核实实际来源。 已说明何时手工或原生方案更合适。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际运行五个合成用例",
+      "finding": "可追溯的独立原始材料支持事实，实际测试只证明合成规则结果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "版本用于内部交接，并非某种许可的强制字段",
+      "finding": "原创提示词、可复制表头及经过拒绝分支测试的脚本，具有独立操作价值。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "所有未知明确交给谁办",
+      "finding": "实际画出原创流程和样张，相互补充，能看到例子中的分流决定。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一篇、十张、一轮补项",
+      "finding": "清楚说明合规获客、缩小首单、人工复核及何时不应进一步交付。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "图片多、频繁交接的小团队",
+    "problem": "业务资料分散或口径未统一，需要小范围交接和人工复核才能交付。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "团队能直接从原页手填表格，就不必外包",
+    "signals": [
+      {
+        "url": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia/en",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/WordPress/openverse/commit/fe9d1af4ac842b7d15e59c81c8130d7294444116",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

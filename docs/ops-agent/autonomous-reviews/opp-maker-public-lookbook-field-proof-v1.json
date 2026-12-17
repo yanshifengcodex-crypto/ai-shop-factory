@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-maker-public-lookbook-field-proof",
+  "version": 1,
+  "digest": "c0154f19400af9fdc1d99855d216e1678d9f08784846ed2b3750c5b801bd5a48",
+  "request_sha256": "c0154f19400af9fdc1d99855d216e1678d9f08784846ed2b3750c5b801bd5a48",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "反方复查：现成功能可替代单次整理，资料不足时不下结论，不代做外部动作。成品和两图采用合成资料，不能外推真实需求或提效。",
+  "improvement": "后续只用客户自愿授权样本，与人工同口径验证错漏和总用时，再观察客户是否愿为下一次交付付费。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图明确人工核对、不能放行的分支；原创样品使用自造编号和状态，已对照正文与代码输出。",
+  "evidence": [
+    {
+      "url": "https://github.com/pandas-dev/pandas/commit/68dda2544d640d5183124bd26e2ffe4e9bab6823",
+      "checked_day": "2026-12-17",
+      "finding": "固定提交调整选列与格式化顺序，避免部分索引导错列，工具本身不识别保密级别。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/1218656?hl=en",
+      "checked_day": "2026-12-17",
+      "finding": "官方说明工作表隐藏不等于共享隔离，复制文件后可能取消隐藏。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/redact-pdfs/redacting-sanitizing.html",
+      "checked_day": "2026-12-17",
+      "finding": "官方指南区别内容遮盖和元数据或嵌入内容清理，说明简单筛字段不是最终验收。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按店主批准字段重建的新样册",
+      "finding": "交付物的对象、边界和验收都很明确，并保留原材料逐项可核的路径。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "先用原标签选择，再格式化",
+      "finding": "固定提交调整选列与格式化顺序，避免部分索引导错列，工具本身不识别保密级别。 已说明何时手工或原生方案更合适。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际运行六项合成检查",
+      "finding": "可追溯的独立原始材料支持事实，实际测试只证明合成规则结果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "从空白文件开始，只抄批准值",
+      "finding": "原创提示词、可复制表头及经过拒绝分支测试的脚本，具有独立操作价值。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "成本 18 元和 TEST-INTERNAL-A 是虚构内部字段",
+      "finding": "实际画出原创流程和样张，相互补充，能看到例子中的分流决定。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个合作用途、三件产品、一页、一次更正",
+      "finding": "清楚说明合规获客、缩小首单、人工复核及何时不应进一步交付。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常从内部资料另做公开样册的工作室",
+    "problem": "业务资料分散或口径未统一，需要小范围交接和人工复核才能交付。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "普通工具已经能手工另建独立样册",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/protect-documents/redact-pdfs/redacting-sanitizing.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/pandas-dev/pandas/commit/68dda2544d640d5183124bd26e2ffe4e9bab6823",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

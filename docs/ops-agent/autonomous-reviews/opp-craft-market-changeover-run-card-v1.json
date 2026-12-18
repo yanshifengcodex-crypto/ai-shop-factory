@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-craft-market-changeover-run-card",
+  "version": 1,
+  "digest": "72d043655b796de1adb83d34bd6902b0d418ddd0ada7bd73b34ea5fb65d1a89f",
+  "request_sha256": "72d043655b796de1adb83d34bd6902b0d418ddd0ada7bd73b34ea5fb65d1a89f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照固定代码和两个独立官方来源，审查手工替代、合成边界、授权范围及不采集身份信息。",
+  "improvement": "把常见误读放入实际可复制的合成测试，并写清最后应由谁确认和什么时候暂停。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张自绘图分别呈现人工确认链路与具体合成输出，不放真实客户资料。",
+  "evidence": [
+    {
+      "url": "https://github.com/pretalx/pretalx/commit/059a449251c7278b931c85295bd2b00193d43b6f",
+      "checked_day": "2026-12-18",
+      "finding": "固定代码针对特定可用性检查和休息槽，不代表不会处理其他日程冲突。"
+    },
+    {
+      "url": "https://docs.pretalx.org/user/schedule/",
+      "checked_day": "2026-12-18",
+      "finding": "官方排期页面解释讲者、场地和休息时段等可由负责人实际管理。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/7663148?hl=en-na",
+      "checked_day": "2026-12-18",
+      "finding": "官方打印部分选区让纸表更容易直接用于现场，无需额外系统。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给主办交一张换场卡和待决问题清单",
+      "finding": "按可在一个小范围完成的交付设计读者步骤和验收条件，不把流程功能说成已验证交易。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "无关联投稿时不进该项可用性警告",
+      "finding": "固定代码针对特定可用性检查和休息槽，不代表不会处理其他日程冲突。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "独立来源分别支撑工具边界和现成替代，合成测试单列，不假称已有实际效果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "把时间够用和现场已就绪分开",
+      "finding": "具体合成异常贯穿交付范例与人工退回流程，而非照抄文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "五分钟空档仍短于约定十分钟",
+      "finding": "两张原创中文图分别解释过程和真实不存在的合成样例，标注人须复核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一张桌、最多三个交接点、一次更正",
+      "finding": "包含提示词、合成复验、两类合规获客路径和降低白做风险的退出条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "共用同一张桌轮流办体验的市集主办",
+    "problem": "给主办交一张换场卡和待决问题清单",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一张桌只有两次切换，手填就能讲清",
+    "signals": [
+      {
+        "url": "https://support.google.com/docs/answer/7663148?hl=en-na",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/pretalx/pretalx/commit/059a449251c7278b931c85295bd2b00193d43b6f",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

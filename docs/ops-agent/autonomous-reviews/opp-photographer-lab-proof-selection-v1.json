@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-photographer-lab-proof-selection",
+  "version": 1,
+  "digest": "daaed66ea8981918c43d14aeba70f394cf01d3f4e2e97108ff0cbf45dee444db",
+  "request_sha256": "daaed66ea8981918c43d14aeba70f394cf01d3f4e2e97108ff0cbf45dee444db",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照固定代码和两个独立官方来源，审查手工替代、合成边界、授权范围及不采集身份信息。",
+  "improvement": "把常见误读放入实际可复制的合成测试，并写清最后应由谁确认和什么时候暂停。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张自绘图分别呈现人工确认链路与具体合成输出，不放真实客户资料。",
+  "evidence": [
+    {
+      "url": "https://github.com/darktable-org/darktable/commit/88d445d4e0fed8a3b56a96ff2fe1bd371c0d6b57",
+      "checked_day": "2026-12-18",
+      "finding": "新评分值保留在撤销记录，修改是否可逆并不是签发给实验室。"
+    },
+    {
+      "url": "https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/flag-label-rate-photos.html",
+      "checked_day": "2026-12-18",
+      "finding": "现成旗标和评分筛选可用于基本选片，不需要额外人工做相同事。"
+    },
+    {
+      "url": "https://origin.bayphoto.com/proofing/proof-prints/",
+      "checked_day": "2026-12-18",
+      "finding": "实例描述编号或文件名帮助识别样印，不可套作其他实验室规则。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一份选样表、导出比对记录和异常清单",
+      "finding": "按可在一个小范围完成的交付设计读者步骤和验收条件，不把流程功能说成已验证交易。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "撤销记录保存的是实际新评分",
+      "finding": "新评分值保留在撤销记录，修改是否可逆并不是签发给实验室。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "独立来源分别支撑工具边界和现成替代，合成测试单列，不假称已有实际效果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不能按文件修改时间猜测正确版本",
+      "finding": "具体合成异常贯穿交付范例与人工退回流程，而非照抄文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "A01 是 V2 小样，记录吻合",
+      "finding": "两张原创中文图分别解释过程和真实不存在的合成样例，标注人须复核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一批、六个编号、一次补件复查",
+      "finding": "包含提示词、合成复验、两类合规获客路径和降低白做风险的退出条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多次送静物样张且两人交接的小摄影棚",
+    "problem": "交一份选样表、导出比对记录和异常清单",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "原生星标筛选加手工文件表能完成，就无需外包",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/flag-label-rate-photos.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/darktable-org/darktable/commit/88d445d4e0fed8a3b56a96ff2fe1bd371c0d6b57",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

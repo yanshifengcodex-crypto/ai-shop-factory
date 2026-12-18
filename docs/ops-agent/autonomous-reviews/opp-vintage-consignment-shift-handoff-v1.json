@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-vintage-consignment-shift-handoff",
+  "version": 1,
+  "digest": "106466c9979646e16e630074488caa99b9e2a2c9dbc3f9c89400b8140bc1d44d",
+  "request_sha256": "106466c9979646e16e630074488caa99b9e2a2c9dbc3f9c89400b8140bc1d44d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照固定代码和两个独立官方来源，审查手工替代、合成边界、授权范围及不采集身份信息。",
+  "improvement": "把常见误读放入实际可复制的合成测试，并写清最后应由谁确认和什么时候暂停。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张自绘图分别呈现人工确认链路与具体合成输出，不放真实客户资料。",
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/488c66895e52c15e52a04a022c7eaacd342e2270",
+      "checked_day": "2026-12-18",
+      "finding": "固定处理对多条库存域应用所有者条件，文章仅借鉴追溯并限制工作。"
+    },
+    {
+      "url": "https://www.shopify.com/blog/consignment-inventory",
+      "checked_day": "2026-12-18",
+      "finding": "已公开资料说明寄卖在店与店家所有不是同一信息，不泛化个案。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/get-started/apply-data-validation-to-cells",
+      "checked_day": "2026-12-18",
+      "finding": "输入校验有现成下拉选项，简单换班不一定要外包归一。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张标明物品码、依据组和当班动作的寄卖卡",
+      "finding": "按可在一个小范围完成的交付设计读者步骤和验收条件，不把流程功能说成已验证交易。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "货主过滤同时用于出入和历史完成记录",
+      "finding": "固定处理对多条库存域应用所有者条件，文章仅借鉴追溯并限制工作。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "独立来源分别支撑工具边界和现成替代，合成测试单列，不假称已有实际效果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "取回待交接不是实物已经交付",
+      "finding": "具体合成异常贯穿交付范例与人工退回流程，而非照抄文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "C18 缺组号就暂缓",
+      "finding": "两张原创中文图分别解释过程和真实不存在的合成样例，标注人须复核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一店、一个班次、三件物品",
+      "finding": "包含提示词、合成复验、两类合规获客路径和降低白做风险的退出条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多班经营且需处理物品取回的中古店",
+    "problem": "交一张标明物品码、依据组和当班动作的寄卖卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "当面能签认时，纸卡或下拉表往往更快",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-us/excel/get-started/apply-data-validation-to-cells",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/odoo/odoo/commit/488c66895e52c15e52a04a022c7eaacd342e2270",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

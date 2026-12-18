@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-homestay-room-photo-evidence-card",
+  "version": 1,
+  "digest": "5d6b09c2f89798cfb23b4b922206b4f9bdccc9b2a7531988195c6ab3a397221b",
+  "request_sha256": "5d6b09c2f89798cfb23b4b922206b4f9bdccc9b2a7531988195c6ab3a397221b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "从固定代码和两份独立文档验证边界，合成测试只覆盖录入字段与流程，不承诺任何真实成交与节省。",
+  "improvement": "增加直接的人工替代路径、实际核对步骤以及不适用时的停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "使用两张原创图形标记人审和异常分支，并单独用合成记录展示交付。",
+  "evidence": [
+    {
+      "url": "https://github.com/immich-app/immich/commit/05d8c4c132b08052293ec6e45b8a1ebe7a2eb8e6",
+      "checked_day": "2026-12-18",
+      "finding": "相册固定实现让新旧封面两条查询都排除已撤回项，可以类比照片状态门。"
+    },
+    {
+      "url": "https://www.airbnb.com/help/article/477",
+      "checked_day": "2026-12-18",
+      "finding": "房东帮助将自动房间分配和手动图说编辑并列，直接替代低复杂度场景。"
+    },
+    {
+      "url": "https://help.vrbo.com/articles/upload-photos-to-my-listing",
+      "checked_day": "2026-12-18",
+      "finding": "业主指南给出手动说明及支持房间类型，未把所有公共区归类成可配置房间。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一间房、一页带照片编号的空间说明卡",
+      "finding": "用买家看得懂的单次交付及可逐项验收的内容回答是否值得接单。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "选取和验证封面不再用已撤回照片",
+      "finding": "相册固定实现让新旧封面两条查询都排除已撤回项，可以类比照片状态门。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "没有将开放源代码或第三方帮助文档冒充市场成交或带来提速的证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "公共区域和房内分两列",
+      "finding": "明确处理一个实际工作判断和失败分支，而不是将来源内容翻译或复述。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "落地窗旁有双人沙发",
+      "finding": "图一标人负责的出入口，图二有不同结果的合成对照，均非实际业务证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个房型、三个获准空房角度、三句说明和一次更正",
+      "finding": "既给可复制输入与判断，也设定审批与接单边界，合成验证不冒充真实运营。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "更换陈设或有相似房型的民宿房东",
+    "problem": "一间房、一页带照片编号的空间说明卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "房东已经能用平台现有工具整理照片与图说",
+    "signals": [
+      {
+        "url": "https://github.com/immich-app/immich/commit/05d8c4c132b08052293ec6e45b8a1ebe7a2eb8e6",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.vrbo.com/articles/upload-photos-to-my-listing",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

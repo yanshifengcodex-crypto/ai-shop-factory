@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-livestream-faq-anchor-audit",
+  "version": 1,
+  "digest": "9b1f29bc9ed69025081626d60325e821b59a0ffa42b1ca602c0d21ddf6449178",
+  "request_sha256": "9b1f29bc9ed69025081626d60325e821b59a0ffa42b1ca602c0d21ddf6449178",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "从固定代码和两份独立文档验证边界，合成测试只覆盖录入字段与流程，不承诺任何真实成交与节省。",
+  "improvement": "增加直接的人工替代路径、实际核对步骤以及不适用时的停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "使用两张原创图形标记人审和异常分支，并单独用合成记录展示交付。",
+  "evidence": [
+    {
+      "url": "https://github.com/mozilla/vtt.js/commit/dfb3b1cd0e10bd9e01a5a6c30456bd6201a9a884",
+      "checked_day": "2026-12-18",
+      "finding": "固定解析改动在异常提示里留下原时间输入，有错误并不自动更正字幕。"
+    },
+    {
+      "url": "https://www.w3.org/TR/webvtt/",
+      "checked_day": "2026-12-18",
+      "finding": "WebVTT 用起止时间标记字幕区段，正文的简化分秒检查不是完整规范解析。"
+    },
+    {
+      "url": "https://support.google.com/youtube/answer/15930243?hl=en",
+      "checked_day": "2026-12-18",
+      "finding": "官方转录帮助明确字幕行可跳对应播放点，创作者可以直接完成少量回看。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一份 FAQ 候选清单，让创作者能点回原回放核对",
+      "finding": "用买家看得懂的单次交付及可逐项验收的内容回答是否值得接单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "保留畸形时间戳作为回查线索",
+      "finding": "固定解析改动在异常提示里留下原时间输入，有错误并不自动更正字幕。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "没有将开放源代码或第三方帮助文档冒充市场成交或带来提速的证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "只有问题，没听到回答，就只交问法",
+      "finding": "明确处理一个实际工作判断和失败分支，而不是将来源内容翻译或复述。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "V2 的 01:18 对应人工核过的 S02",
+      "finding": "图一标人负责的出入口，图二有不同结果的合成对照，均非实际业务证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一段、至多五条候选问句和一次回查",
+      "finding": "既给可复制输入与判断，也设定审批与接单边界，合成验证不冒充真实运营。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有重复问题且会重剪回放的演示创作者",
+    "problem": "交一份 FAQ 候选清单，让创作者能点回原回放核对",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "运营能用平台转录快速找完，就不必买服务",
+    "signals": [
+      {
+        "url": "https://github.com/mozilla/vtt.js/commit/dfb3b1cd0e10bd9e01a5a6c30456bd6201a9a884",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/youtube/answer/15930243?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

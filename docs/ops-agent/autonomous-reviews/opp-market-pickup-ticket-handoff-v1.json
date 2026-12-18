@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-market-pickup-ticket-handoff",
+  "version": 1,
+  "digest": "643698cce53ebeb20efe14ae954f1057536da0f9969c517c303b03cb09dd66b2",
+  "request_sha256": "643698cce53ebeb20efe14ae954f1057536da0f9969c517c303b03cb09dd66b2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "从固定代码和两份独立文档验证边界，合成测试只覆盖录入字段与流程，不承诺任何真实成交与节省。",
+  "improvement": "增加直接的人工替代路径、实际核对步骤以及不适用时的停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "使用两张原创图形标记人审和异常分支，并单独用合成记录展示交付。",
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/5aff9f0404371036d9371441969b675ba85639f5",
+      "checked_day": "2026-12-18",
+      "finding": "固定提交确认到店指引显示测试，仅覆盖软件显示，不表示任何方式下已经备货。"
+    },
+    {
+      "url": "https://woocommerce.com/document/local-pickup/",
+      "checked_day": "2026-12-18",
+      "finding": "官方说明允许顾客自己领订单，不保证某个手工摊位具备备货状态记录。"
+    },
+    {
+      "url": "https://squareup.com/help/us/en/article/6923-pickup-orders-on-square-point-of-sale",
+      "checked_day": "2026-12-18",
+      "finding": "履约文档支持按履约时间排序和更新状态，构成用已有工具手动做的反证。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把小票变成按时段排好的就绪表和待核表",
+      "finding": "用买家看得懂的单次交付及可逐项验收的内容回答是否值得接单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "区分到店指引和备货状态",
+      "finding": "固定提交确认到店指引显示测试，仅覆盖软件显示，不表示任何方式下已经备货。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "没有将开放源代码或第三方帮助文档冒充市场成交或带来提速的证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "同号两条都留待核，不选一张盖掉另一张",
+      "finding": "明确处理一个实际工作判断和失败分支，而不是将来源内容翻译或复述。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "A01 上午十点、A02 下午三点半",
+      "finding": "图一标人负责的出入口，图二有不同结果的合成对照，均非实际业务证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一场活动、十张小票、一次换班和一次更正",
+      "finding": "既给可复制输入与判断，也设定审批与接单边界，合成验证不冒充真实运营。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "手作市集里交接同日领取的摊主",
+    "problem": "把小票变成按时段排好的就绪表和待核表",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店里用收银系统或纸表就能交清，不必外包",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/5aff9f0404371036d9371441969b675ba85639f5",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://squareup.com/help/us/en/article/6923-pickup-orders-on-square-point-of-sale",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

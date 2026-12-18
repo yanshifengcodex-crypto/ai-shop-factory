@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-anonymous-workshop-sample-choice-count",
+  "version": 1,
+  "digest": "f88178d8e9abb99f0c43a197d9d99f99059053bc10b4cabc49cb62c61310c7ac",
+  "request_sha256": "f88178d8e9abb99f0c43a197d9d99f99059053bc10b4cabc49cb62c61310c7ac",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照免费和手工替代，仅说明小样及首单探索；不把合成试验当增长结果或已经成交。",
+  "improvement": "下一步用获得许可的小样同时记录全手工和 AI 辅助加人工复核的耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图及合成交件图已目检，保留失败与人工批准，没有用第三方图片。",
+  "evidence": [
+    {
+      "url": "https://github.com/nextcloud/polls/commit/6ae7fa45af9c589f52ae3e9d0a49241092c6d55b",
+      "checked_day": "2026-12-18",
+      "finding": "固定实现对投票和选项文字双重匹配，不能直接把软件规则说成纸卡标准。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/7322334?hl=en",
+      "checked_day": "2026-12-18",
+      "finding": "Google 表单提供单选题，使用时仍要单独核对隐私和收集设置。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/office/use-the-countif-function-in-microsoft-excel-e0de10c6-f885-4e71-abb4-1f464816df34",
+      "checked_day": "2026-12-18",
+      "finding": "Excel COUNTIF 官方方法可按条件计数，简单场次可用小表自助。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一份能追查疑点的匿名选样小结",
+      "finding": "试单对象与可交成品具体，读者能用同一案例练习。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "检查是不是本轮的选项集合",
+      "finding": "固定差异有狭义解释，另有手工替代拒绝硬卖工具。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际通过六项合成测试",
+      "finding": "来源原文和合成测试可查，却没有把演示写成实绩。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "选项未知不要自动归到最近的名称",
+      "finding": "原创提示词与验收样表给出可信的失败处理路径。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "有效四张，两项并列",
+      "finding": "原绘双图有明确不同功能，文字与案例数据逐项核对。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一场、三项、最多三十张和一次复核",
+      "finding": "两个合法找客入口和一条可拒绝的开口，含成本与止损。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "会现场展示纸艺样品并反复开课的小型工作室",
+    "problem": "帮手作课统计匿名选样：旧版选择卡别混进本轮",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "老师手工分叠够快就不必外包",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-us/office/use-the-countif-function-in-microsoft-excel-e0de10c6-f885-4e71-abb4-1f464816df34",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/nextcloud/polls/commit/6ae7fa45af9c589f52ae3e9d0a49241092c6d55b",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

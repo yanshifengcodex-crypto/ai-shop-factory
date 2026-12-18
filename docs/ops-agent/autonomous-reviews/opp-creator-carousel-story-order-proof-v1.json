@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-creator-carousel-story-order-proof",
+  "version": 1,
+  "digest": "bfb3b39e3ee2d5a51ce1dcee0c4283e4bdec612da945b9f8ad62ad92d0790405",
+  "request_sha256": "bfb3b39e3ee2d5a51ce1dcee0c4283e4bdec612da945b9f8ad62ad92d0790405",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照免费和手工替代，仅说明小样及首单探索；不把合成试验当增长结果或已经成交。",
+  "improvement": "下一步用获得许可的小样同时记录全手工和 AI 辅助加人工复核的耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图及合成交件图已目检，保留失败与人工批准，没有用第三方图片。",
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/ff0659d6eb3e76207aeb63fc97c0c6cdd1fe5e20",
+      "checked_day": "2026-12-18",
+      "finding": "Gutenberg 固定差异实现图册内的稳定排序，排序工具没有作者叙事意图。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/gallery-block/",
+      "checked_day": "2026-12-18",
+      "finding": "WordPress 官方案例介绍原生图库手动重排，素材少时可直接用。"
+    },
+    {
+      "url": "https://helpx.adobe.com/lightroom-classic/desktop/slideshows/specifying-slide-layout.html",
+      "checked_day": "2026-12-18",
+      "finding": "Adobe 官方 Lightroom 说明可在支持条件下手动拖动幻灯片图片顺序。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "四张图的叙事验收卡",
+      "finding": "试单对象与可交成品具体，读者能用同一案例练习。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "按日期排序并不会理解故事",
+      "finding": "固定差异有狭义解释，另有手工替代拒绝硬卖工具。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "六项合成用例已实际跑过",
+      "finding": "来源原文和合成测试可查，却没有把演示写成实绩。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "只按已批准说明给候选理由",
+      "finding": "原创提示词与验收样表给出可信的失败处理路径。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "图都在，却把步骤 B 和 C 互换",
+      "finding": "原绘双图有明确不同功能，文字与案例数据逐项核对。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只做一组四图、一个目标端、一次更正",
+      "finding": "两个合法找客入口和一条可拒绝的开口，含成本与止损。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有编辑同伴、多端改稿或反复发图册的独立创作者",
+    "problem": "帮创作者验收四张轮播图：图都在，故事顺序也要对",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "图少且作者自己拖动就够，不必外包",
+    "signals": [
+      {
+        "url": "https://wordpress.org/documentation/article/gallery-block/",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/ff0659d6eb3e76207aeb63fc97c0c6cdd1fe5e20",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

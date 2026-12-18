@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-vintage-garment-fiber-source-proof",
+  "version": 1,
+  "digest": "5fc83cdba7a86b448e131d8e0804679983de55a3d9ac443cc8126572ec5a0585",
+  "request_sha256": "5fc83cdba7a86b448e131d8e0804679983de55a3d9ac443cc8126572ec5a0585",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照免费和手工替代，仅说明小样及首单探索；不把合成试验当增长结果或已经成交。",
+  "improvement": "下一步用获得许可的小样同时记录全手工和 AI 辅助加人工复核的耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图及合成交件图已目检，保留失败与人工批准，没有用第三方图片。",
+  "evidence": [
+    {
+      "url": "https://github.com/PaddlePaddle/PaddleOCR/commit/ade18e13bea1157554fd7070c45ed38ecd199463",
+      "checked_day": "2026-12-18",
+      "finding": "旧 PaddleOCR 推理将非空白字符识别概率聚合成分数，分数并不是成分证明。"
+    },
+    {
+      "url": "https://support.google.com/drive/answer/176692?hl=en",
+      "checked_day": "2026-12-18",
+      "finding": "Google Drive 官方说明可从图片转文字，但表格等版式可能不能保留。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/onenote/onenote-help-and-learning/copy-text-from-pictures-and-file-printouts-using-ocr-in-onenote?nochrome=true",
+      "checked_day": "2026-12-18",
+      "finding": "Microsoft OneNote 官方给出复制图中文字的方法，人工抄录核证是替代路线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按衣物编号制作一张成分来源卡",
+      "finding": "试单对象与可交成品具体，读者能用同一案例练习。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "识别分数不是面料事实",
+      "finding": "固定差异有狭义解释，另有手工替代拒绝硬卖工具。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "七项合成检查已实跑",
+      "finding": "来源原文和合成测试可查，却没有把演示写成实绩。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不同衣服的内外层分开登记",
+      "finding": "原创提示词与验收样表给出可信的失败处理路径。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "80% 棉写成 90% 就退回",
+      "finding": "原绘双图有明确不同功能，文字与案例数据逐项核对。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试两件衣服，最多四个局部",
+      "finding": "两个合法找客入口和一条可拒绝的开口，含成本与止损。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "古着寄售、需要定期做商品上架且批次经常变化的店主",
+    "problem": "帮二手衣店做成分来源卡：看不清的成分标，不猜",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "标签清楚而店主手抄就够，不用外包",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-gb/onenote/onenote-help-and-learning/copy-text-from-pictures-and-file-printouts-using-ocr-in-onenote?nochrome=true",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/PaddlePaddle/PaddleOCR/commit/ade18e13bea1157554fd7070c45ed38ecd199463",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

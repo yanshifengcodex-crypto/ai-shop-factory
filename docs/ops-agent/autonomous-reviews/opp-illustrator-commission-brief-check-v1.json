@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-illustrator-commission-brief-check",
+  "version": 1,
+  "digest": "15e868048421f924473a2c6fe9a83b2ed25630f3902d3e06b5ac788f589720c3",
+  "request_sha256": "15e868048421f924473a2c6fe9a83b2ed25630f3902d3e06b5ac788f589720c3",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "独立来源和固定版本已经检查，合成逻辑与人工操作明确分开，不为实际成交和业务效果背书。",
+  "improvement": "限制进入试单的数据并用实际投放之外的合成负例核验拒绝路径。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图按流程和样品交付分别绘制，保留人确认与无法通过分支。",
+  "evidence": [
+    {
+      "url": "https://github.com/formbricks/formbricks/commit/59310bac9338d8f7c8d7564bb1dd9fc5964bddd8",
+      "checked_day": "2026-12-18",
+      "finding": "表单代码检查其他的文字非空，没有表单外的订单确认或商业授权能力。"
+    },
+    {
+      "url": "https://help.ko-fi.com/hc/en-us/articles/360016170433-What-are-Ko-fi-Commissions",
+      "checked_day": "2026-12-18",
+      "finding": "创作者平台官方说明支持由创作者设定委托预期，不直接覆盖画师例外选择。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/2839737?co=GENIE.Platform%3DDesktop&hl=en",
+      "checked_day": "2026-12-18",
+      "finding": "原生表单能设为必填，能快速解决漏填时不必购买额外人工服务。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给画师交一张委托规格表和一张缺项需求单",
+      "finding": "清楚划出首次小单实际交付对象和需复验的结果，不将泛工具功能当需求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "必答多选的其他不能没有具体说明",
+      "finding": "表单代码检查其他的文字非空，没有表单外的订单确认或商业授权能力。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "用两份项目外可查一手文档，对解释和现成做法给出分别适用的限制。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "把可初审和已接稿分开",
+      "finding": "原创模板处理买家流程的一个常见模糊处，不照抄文档或提供无法实现的功能。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "其他填了三人也仍然待画师确认",
+      "finding": "原创两张图分别讲执行停点和样品结果，不冒充实际案例或产品照片。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一个委托种类、一页规格和六条合成需求",
+      "finding": "有具体找客户办法、短期试单、工时算式和终止判据，实际仅在合成场景测试。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常接同类小单的独立插画师",
+    "problem": "给画师交一张委托规格表和一张缺项需求单",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一张纸表或原生表单就能避免漏问，无需外包",
+    "signals": [
+      {
+        "url": "https://support.google.com/docs/answer/2839737?co=GENIE.Platform%3DDesktop&hl=en",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/formbricks/formbricks/commit/59310bac9338d8f7c8d7564bb1dd9fc5964bddd8",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

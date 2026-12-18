@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-swatch-lighting-disclosure-proof",
+  "version": 1,
+  "digest": "c6b1fc20ae3cca4ac37463d67ba6ff36f8e0e8fda93957fdd3f4e9dada940d56",
+  "request_sha256": "c6b1fc20ae3cca4ac37463d67ba6ff36f8e0e8fda93957fdd3f4e9dada940d56",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "独立来源和固定版本已经检查，合成逻辑与人工操作明确分开，不为实际成交和业务效果背书。",
+  "improvement": "限制进入试单的数据并用实际投放之外的合成负例核验拒绝路径。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图按流程和样品交付分别绘制，保留人确认与无法通过分支。",
+  "evidence": [
+    {
+      "url": "https://github.com/darktable-org/darktable/commit/bcb308e0da52827e165f0192c6917256450d09ce",
+      "checked_day": "2026-12-18",
+      "finding": "观察条件在模拟代码中缺失就失败；文中不把模拟器规则用作手机测色标准。"
+    },
+    {
+      "url": "https://www.xrite.com/-/media/xrite/files/literature/l10/l10-500_l10-599/l10-534_pantone3_lightbooth_sell_sheet/l10-534_pantone-3-light-booth_en.pdf#page=1",
+      "checked_day": "2026-12-18",
+      "finding": "光源箱说明提供不同光线下观察可能有差异的依据，不代表真实货品测色结果。"
+    },
+    {
+      "url": "https://www.adobe.com/uk/creativecloud/photography/discover/white-balance.html",
+      "checked_day": "2026-12-18",
+      "finding": "白平衡指南提供灰卡等人工参照方法，能替代或辅助简单商品拍摄。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给同一件实物做一张双光源说明卡",
+      "finding": "清楚划出首次小单实际交付对象和需复验的结果，不将泛工具功能当需求。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "没有观察光源就报错退出",
+      "finding": "观察条件在模拟代码中缺失就失败；文中不把模拟器规则用作手机测色标准。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "用两份项目外可查一手文档，对解释和现成做法给出分别适用的限制。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "区别观察实物与相机处理照片",
+      "finding": "原创模板处理买家流程的一个常见模糊处，不照抄文档或提供无法实现的功能。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "同一块纸在窗边和暖灯下分别拍摄",
+      "finding": "原创两张图分别讲执行停点和样品结果，不冒充实际案例或产品照片。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一个样品、两个场景和一次文字更正",
+      "finding": "有具体找客户办法、短期试单、工时算式和终止判据，实际仅在合成场景测试。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小批量上新相近色纸品的店主",
+    "problem": "给同一件实物做一张双光源说明卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用两张对照图就能写明白时，不必增加 AI",
+    "signals": [
+      {
+        "url": "https://www.adobe.com/uk/creativecloud/photography/discover/white-balance.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/darktable-org/darktable/commit/bcb308e0da52827e165f0192c6917256450d09ce",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

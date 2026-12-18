@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-bakery-preorder-window-board",
+  "version": 1,
+  "digest": "faae147a14efc264fb3cd46b6476b2d64732d203774d0c4715935420eafb0c75",
+  "request_sha256": "faae147a14efc264fb3cd46b6476b2d64732d203774d0c4715935420eafb0c75",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "核过固定提交和原始说明；稿内明确合成测试和正式交付条件不同，未接触真实顾客资料或验证成交。",
+  "improvement": "将异常退回一项明确人工动作，加入首单验收用例及无需求时不继续的条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创中文图分开讲追溯和一份合成输出，用脚注明确不是真实客户。",
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/3b480643d3a383524fa6567edeba494cf9494aae",
+      "checked_day": "2026-12-18",
+      "finding": "代码把状态转成共享标签，没有保证外部截图会跟随已发生的状态改变。"
+    },
+    {
+      "url": "https://squareup.com/help/us/en/article/8285-sell-items-as-preorders-with-square-online",
+      "checked_day": "2026-12-18",
+      "finding": "帮助说明预订窗口与截止，可作为直接设置或手工公告的清晰对照。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states",
+      "checked_day": "2026-12-18",
+      "finding": "库存说明明确区分物理在手和可销售，并把已承诺项单独列出。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张有明确截点和失效规则的预订看板",
+      "finding": "清晰界定具体买家和一单能拿走的交付,没有把功能或热度当成需求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "把库存状态映射成共享预览标记",
+      "finding": "代码把状态转成共享标签，没有保证外部截图会跟随已发生的状态改变。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "固定版本和两个来源提供不同信息，比较现成工具并排除真实成交的推断。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不把看到旧图当成店主已经接单",
+      "finding": "新的中文交付流程和失败样本由编辑从用户场景设计，而非复述官方说明。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "正午恰好到截点就是已截止",
+      "finding": "两张原创分别呈现执行流程和具体样品判读，并明确样品并非真实业务证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一个周末、三个批次、一次替换",
+      "finding": "提供复制模板、模拟试验、客户筛选和停止动作，并用签核留出人工责任。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "周末多批次且还靠手工更图的小烘焙店",
+    "problem": "交一张有明确截点和失效规则的预订看板",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用现成工具或一张日期纸表就能管好，不必外包",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/inventory-and-locations/fundamentals/inventory-states",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/3b480643d3a383524fa6567edeba494cf9494aae",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

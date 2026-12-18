@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-3d-print-dimension-reopen-proof",
+  "version": 1,
+  "digest": "0cb8b99145558b8468aae5d9f115da02841506ad3a75bf8e546606930a9c5930",
+  "request_sha256": "0cb8b99145558b8468aae5d9f115da02841506ad3a75bf8e546606930a9c5930",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "先检查人工及现有工具能否解决，再界定受控小试单；演示不当成客户结果，业务操作保留给负责人。",
+  "improvement": "对同一个已授权小样测现有人工和 AI 整理加核对的总耗时，记录异常和返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际原创流程和合成交件图均人工查看，无第三方图片，并核对文中的样例规则。",
+  "evidence": [
+    {
+      "url": "https://github.com/prusa3d/PrusaSlicer/commit/e138ec65c52b7f5b3a40726fa197c09d7617f532",
+      "checked_day": "2026-12-18",
+      "finding": "固定 PrusaSlicer 变更给重新加载保留最初英寸或米转换，非实物质量承诺。"
+    },
+    {
+      "url": "https://3mf.io/wp-content/uploads/sites/55/2025/02/3MF_Core_Specification_v1.3.0.pdf",
+      "checked_day": "2026-12-18",
+      "finding": "3MF 规范在 model 上描述 unit，重新导入仍应查看最终尺寸。"
+    },
+    {
+      "url": "https://help.prusa3d.com/article/object-manipulation-panel_1757?product=prusaslicer",
+      "checked_day": "2026-12-18",
+      "finding": "Prusa 官方操作面板可读尺寸并调整比例，单次文件可用该原生流程手工对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张最终文件重新导入的尺寸核对单",
+      "finding": "面向具体客户给可带走的交付格式，且边界不假定需求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "找到原来的单位转换不等于尺寸已经复核",
+      "finding": "固定代码与两条独立资料共同支持关键解释，保留替代反证。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "五项合成计算实际通过",
+      "finding": "合成结果实际运行，明确没有真实业务验证，不夸大外部证据。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "AI 不补单位，也不批准公差",
+      "finding": "原创简化步骤、可复制的提示与脚本，并主动留出失败分支。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "同样的数字误标成毫米就偏差",
+      "finding": "两张原创图有不同功能，已检查案例、字号和状态均清晰。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一份模型、三轴、一轮复查",
+      "finding": "讲清可执行找客途径、试单验收和停止条件，不假设成交。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "接桌面托盘、展示摆牌等非承重摆件样品的小型 3D 打印工作室",
+    "problem": "帮桌面小件打印工作室验文件：重新导入后，尺寸还对吗",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用切片器两次核清就无需外包",
+    "signals": [
+      {
+        "url": "https://help.prusa3d.com/article/object-manipulation-panel_1757?product=prusaslicer",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/prusa3d/PrusaSlicer/commit/e138ec65c52b7f5b3a40726fa197c09d7617f532",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

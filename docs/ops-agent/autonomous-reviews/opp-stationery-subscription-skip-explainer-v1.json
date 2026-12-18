@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-stationery-subscription-skip-explainer",
+  "version": 1,
+  "digest": "65d6dc7e3655e71e615a7697fa30590fe563c27d6a0e0cfac34f18e918c80113",
+  "request_sha256": "65d6dc7e3655e71e615a7697fa30590fe563c27d6a0e0cfac34f18e918c80113",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "先检查人工及现有工具能否解决，再界定受控小试单；演示不当成客户结果，业务操作保留给负责人。",
+  "improvement": "对同一个已授权小样测现有人工和 AI 整理加核对的总耗时，记录异常和返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际原创流程和合成交件图均人工查看，无第三方图片，并核对文中的样例规则。",
+  "evidence": [
+    {
+      "url": "https://github.com/Automattic/woocommerce-subscriptions-core/commit/91120f512f74ee38ba38bd0fa82f841255e9f75f",
+      "checked_day": "2026-12-18",
+      "finding": "固定实现根据已有 next_payment 和续订次数等条件计算下一次付款日期，不是跳过功能。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/purchase-options/subscriptions/shopify-subscriptions/customer-experience",
+      "checked_day": "2026-12-18",
+      "finding": "Shopify 说明用户可在支持的账户入口自行管理、暂停或跳过，原生功能够用时不必外包。"
+    },
+    {
+      "url": "https://support.getrecharge.com/hc/en-us/articles/14501283487895-Instructions-for-your-customers-using-the-Prima-customer-portal-theme",
+      "checked_day": "2026-12-18",
+      "finding": "Recharge Prima 门户按具体一期给出 Skip 或 Unskip 路径，状态以商家实际系统为准。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张能核对期次和状态的客服说明卡",
+      "finding": "面向具体客户给可带走的交付格式，且边界不假定需求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不能靠上次日期推下一期",
+      "finding": "固定代码与两条独立资料共同支持关键解释，保留替代反证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "九条合成判断实际通过",
+      "finding": "合成结果实际运行，明确没有真实业务验证，不夸大外部证据。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "把客户的要求和平台确认分成两栏",
+      "finding": "原创简化步骤、可复制的提示与脚本，并主动留出失败分支。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "请求中不等于跳过已生效",
+      "finding": "两张原创图有不同功能，已检查案例、字号和状态均清晰。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个期次、两条回复、一次复核",
+      "finding": "讲清可执行找客途径、试单验收和停止条件，不假设成交。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经营非食品文具订阅、常要解释跳过与暂停的小店",
+    "problem": "帮文具订阅店写清「跳过本期」：别把请求写成已生效",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "原生门户已经讲清楚就不必外包",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/products/purchase-options/subscriptions/shopify-subscriptions/customer-experience",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/Automattic/woocommerce-subscriptions-core/commit/91120f512f74ee38ba38bd0fa82f841255e9f75f",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-craft-studio-front-desk-answer-triage",
+  "version": 1,
+  "digest": "3898bb564d27d0304cbc160c1bc71238b6572955ee16c4b1b6b3c1729b9e2172",
+  "request_sha256": "3898bb564d27d0304cbc160c1bc71238b6572955ee16c4b1b6b3c1729b9e2172",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "先检查人工及现有工具能否解决，再界定受控小试单；演示不当成客户结果，业务操作保留给负责人。",
+  "improvement": "对同一个已授权小样测现有人工和 AI 整理加核对的总耗时，记录异常和返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际原创流程和合成交件图均人工查看，无第三方图片，并核对文中的样例规则。",
+  "evidence": [
+    {
+      "url": "https://github.com/RasaHQ/rasa/commit/22847cca7c1e0bb0fcd9a3b7238b2a2af5a69f4d",
+      "checked_day": "2026-12-18",
+      "finding": "固定 Rasa 现有回退分数来自配置，不是未匹配问题答案的真实依据。"
+    },
+    {
+      "url": "https://docs.cloud.google.com/dialogflow/cx/docs/concept/intent",
+      "checked_day": "2026-12-18",
+      "finding": "Google Dialogflow 对匹配不满足条件时定义单独 no-match，适用时人工分流。"
+    },
+    {
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408844187034-Creating-macros-for-repetitive-ticket-responses-and-actions",
+      "checked_day": "2026-12-18",
+      "finding": "Zendesk 官方操作支持工作人员手动套用已有宏常用回复。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把有依据与尚无答案分开的一张转审表",
+      "finding": "面向具体客户给可带走的交付格式，且边界不假定需求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "机器匹配分数不能当成店主批准",
+      "finding": "固定代码与两条独立资料共同支持关键解释，保留替代反证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "七项合成分流检查实际运行",
+      "finding": "合成结果实际运行，明确没有真实业务验证，不夸大外部证据。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不把样品可以看推成可以外借",
+      "finding": "原创简化步骤、可复制的提示与脚本，并主动留出失败分支。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "只找到旧 v1 就是缺依据",
+      "finding": "两张原创图有不同功能，已检查案例、字号和状态均清晰。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一家、五条短句、三个话题、一次复核",
+      "finding": "讲清可执行找客途径、试单验收和停止条件，不假设成交。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有轮班前台、常解释公开材料与样品的手作工作室",
+    "problem": "帮手作工作室整理前台答复：有确认过的规则才写",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "前台手卡能稳定回答就不用另买工具",
+    "signals": [
+      {
+        "url": "https://support.zendesk.com/hc/en-us/articles/4408844187034-Creating-macros-for-repetitive-ticket-responses-and-actions",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/RasaHQ/rasa/commit/22847cca7c1e0bb0fcd9a3b7238b2a2af5a69f4d",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

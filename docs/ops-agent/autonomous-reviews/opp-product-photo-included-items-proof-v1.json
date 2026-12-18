@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-product-photo-included-items-proof",
+  "version": 1,
+  "digest": "9b4462cb7153b9724cd12178f374608b35c3af06632990e169bd58198ff19244",
+  "request_sha256": "9b4462cb7153b9724cd12178f374608b35c3af06632990e169bd58198ff19244",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "以手工替代和受控小样反审承诺。本文给可复制交件但没有实单或收入证明，超出范围必须请负责人确认。",
+  "improvement": "下一步可在获得授权后用同一样本测人工和 AI 加复核的完整耗时，包含失败及返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和虚构交件样张均已目检，规则与文章中实际测试相互对应。",
+  "evidence": [
+    {
+      "url": "https://github.com/Shopify/dawn/commit/55d2d5cfc372ee25ce3cab850bd0f43610fcf712",
+      "checked_day": "2026-12-18",
+      "finding": "Dawn 固定变更改用原商品区块查找返回页的媒体，并在快购情形重建图册。"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/6324449?hl=en",
+      "checked_day": "2026-12-18",
+      "finding": "Google 官方说明商家自组主商品组合须按整套设置标题、描述和图片。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/bundles/eligibility-and-considerations",
+      "checked_day": "2026-12-18",
+      "finding": "Shopify 官方帮助说明固定组合可用原生工具组织组件，清楚时无需额外购买。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张图号对应的随单件说明卡",
+      "finding": "交付给明确经营者一张有验收条件的样表，读者可以直接照做。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不同入口可能需要单独确认显示结果",
+      "finding": "固定代码差异和独立官方原文均有边界，并列明现有手工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际运行七项合成检查",
+      "finding": "实际测试用合成数据，关键结论能核算，没有写成商家实绩。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不从图片判断承诺数量",
+      "finding": "原创验收字段和失败示例，用自己的小规模脚本复现关键差别。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "杯和托盘随单，茶巾和干花只作布景",
+      "finding": "按流程和合成案例分别绘制并查看；读者不靠颜色也能区分结果。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个套装、两条入口、三张图和一次返工",
+      "finding": "两条合法可实施的获取试单路线，带退出条件和独立验收。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立商品摄影、小套装店铺和代做上架的经营者",
+    "problem": "帮小店写清随单件：商品图里的道具不一定一起卖",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现有组合配置和图注已经清楚，就不用外包",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/products/bundles/eligibility-and-considerations",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/Shopify/dawn/commit/55d2d5cfc372ee25ce3cab850bd0f43610fcf712",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

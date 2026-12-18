@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-paper-workshop-material-scaling",
+  "version": 1,
+  "digest": "17c2f937b610cef39ce1e165cff24fc1934277ec4635e30dcc253d5fe4e93807",
+  "request_sha256": "17c2f937b610cef39ce1e165cff24fc1934277ec4635e30dcc253d5fe4e93807",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "以手工替代和受控小样反审承诺。本文给可复制交件但没有实单或收入证明，超出范围必须请负责人确认。",
+  "improvement": "下一步可在获得授权后用同一样本测人工和 AI 加复核的完整耗时，包含失败及返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和虚构交件样张均已目检，规则与文章中实际测试相互对应。",
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/9465bd1c1f2e37f4110b9703f623d70787890443",
+      "checked_day": "2026-12-18",
+      "finding": "Odoo 固定提交在嵌套清单的中间换算传入 round=False，避免量过早被取整。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/bill-of-materials",
+      "checked_day": "2026-12-18",
+      "finding": "ERPNext 官方物料清单以一批成品产量与材料用量相对应。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/ceiling-math-function",
+      "checked_day": "2026-12-18",
+      "finding": "微软 CEILING.MATH 官方给出表格取整，表格手算已经够用时不应外包。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "老师能复核的人数换算页",
+      "finding": "交付给明确经营者一张有验收条件的样表，读者可以直接照做。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "中间换算保留分数，到备整张和买整包时才处理",
+      "finding": "固定代码差异和独立官方原文均有边界，并列明现有手工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "七项合成计算通过",
+      "finding": "实际测试用合成数据，关键结论能核算，没有写成商家实绩。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不可把固定定额混入共用量",
+      "finding": "原创验收字段和失败示例，用自己的小规模脚本复现关键差别。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "先把每人 3.5 错算成 4",
+      "finding": "按流程和合成案例分别绘制并查看；读者不靠颜色也能区分结果。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个课程版本、两种纸品和一次复核",
+      "finding": "两条合法可实施的获取试单路线，带退出条件和独立验收。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复开纸艺体验课且人数经常变化的小工作室",
+    "problem": "帮手作课算耗材：先按人数算总量，再按整包装",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "简单场次用普通表格手算就够",
+    "signals": [
+      {
+        "url": "https://support.microsoft.com/en-us/excel/functions/ceiling-math-function",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/odoo/odoo/commit/9465bd1c1f2e37f4110b9703f623d70787890443",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "id": "opp-bilingual-lesson-vocabulary-handoff",
+  "version": 1,
+  "digest": "85b157dbe456bc8963fe0b08a7e2922ebdc3c4fb00a704a88da1737e72575a45",
+  "request_sha256": "85b157dbe456bc8963fe0b08a7e2922ebdc3c4fb00a704a88da1737e72575a45",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "以手工替代和受控小样反审承诺。本文给可复制交件但没有实单或收入证明，超出范围必须请负责人确认。",
+  "improvement": "下一步可在获得授权后用同一样本测人工和 AI 加复核的完整耗时，包含失败及返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和虚构交件样张均已目检，规则与文章中实际测试相互对应。",
+  "evidence": [
+    {
+      "url": "https://github.com/WeblateOrg/weblate/commit/896b2cad5f160977d17f5084a1ff353b24ce5013",
+      "checked_day": "2026-12-18",
+      "finding": "Weblate 固定版本将新加专用词条标记的变化纳入历史，不能保证译文。"
+    },
+    {
+      "url": "https://docs.cloud.google.com/translate/docs/advanced/glossary",
+      "checked_day": "2026-12-18",
+      "finding": "Google Cloud 原生 glossary 可以控制特定短语，规则稳定时能自行维护。"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/globalization/localization/localization-elements",
+      "checked_day": "2026-12-18",
+      "finding": "Microsoft 指南说明本地化时要考虑界面术语、上下文及其识别。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一页双语讲义和一张不可改词表",
+      "finding": "交付给明确经营者一张有验收条件的样表，读者可以直接照做。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Glossary 可以作为自己维护术语的办法",
+      "finding": "固定代码差异和独立官方原文均有边界，并列明现有手工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际通过七项合成测试",
+      "finding": "实际测试用合成数据，关键结论能核算，没有写成商家实绩。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不是每个词都应保留原文",
+      "finding": "原创验收字段和失败示例，用自己的小规模脚本复现关键差别。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "8 mm 错写成 8 cm",
+      "finding": "按流程和合成案例分别绘制并查看；读者不靠颜色也能区分结果。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一课一页、四步、一次更正",
+      "finding": "两条合法可实施的获取试单路线，带退出条件和独立验收。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "售卖软件或手作操作小课、会反复修订双语材料的独立讲师",
+    "problem": "帮独立讲师整理双语操作讲义：说明可以翻译，按钮名别改",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "讲师有足够的双语词表并能逐步验证，就不必外包",
+    "signals": [
+      {
+        "url": "https://docs.cloud.google.com/translate/docs/advanced/glossary",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/WeblateOrg/weblate/commit/896b2cad5f160977d17f5084a1ff353b24ce5013",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

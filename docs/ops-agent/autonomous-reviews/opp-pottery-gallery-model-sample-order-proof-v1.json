@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-pottery-gallery-model-sample-order-proof",
+  "version": 1,
+  "digest": "1cb40f5bbeed3f2217e6771bf4b339a4d5c267b731edcd009aa0d447752066b7",
+  "request_sha256": "1cb40f5bbeed3f2217e6771bf4b339a4d5c267b731edcd009aa0d447752066b7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "编辑复核过实际代码和官方资料，区分现成手工做法与合成实验，未处理真实客户或媒体。",
+  "improvement": "新增同一批次人工验收和负面合成用例，明确缺授权或已可自行完成就不售卖。",
+  "visual_mode": "original-assets",
+  "visual_reason": "使用两份以合成字段绘制的原图独立说明流程和样例判读，不冒充真实客户。",
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/5019a36b2248cebbe3a166028aec9454273654d0",
+      "checked_day": "2026-12-18",
+      "finding": "规格事件的输入 ID 兼容更广，固定实现未识别图像内容或商品实物。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/product-media/add-images-variants",
+      "checked_day": "2026-12-18",
+      "finding": "平台自己就能手工绑定不同规格图，只有进一步用途梳理才可能有价值。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/186103",
+      "checked_day": "2026-12-18",
+      "finding": "下拉设置允许约束展示用途字段，手工核图仍可直接做。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张图库用途和款号对照表",
+      "finding": "具体指出目标买家最小交付的范围、最终由谁验收及不该代做的决定。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "把数字字符串转为可用的规格和图片标识",
+      "finding": "规格事件的输入 ID 兼容更广，固定实现未识别图像内容或商品实物。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "引用固定源码和两个独立维护方的原始证据，实际结果限本次合成逻辑。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "只改标签，不从杯形推定实物款号",
+      "finding": "原创样品贯穿失败分支和核对条件，不抄来源说明或声称商业需求。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "P01 是样品展示，P02 才是同款参考",
+      "finding": "流程图保留人工确认和退回分流，样品图编号与正文的合成例对得上。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一间店、至多两款三图和一次更正",
+      "finding": "文章有现场验证、两条合规获客路径、时间及成本试算和停止点。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "同时发作品集和销售同系列陶艺的小店",
+    "problem": "交一张图库用途和款号对照表",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一张正确的规格照，直接在后台手绑更快",
+    "signals": [
+      {
+        "url": "https://help.shopify.com/en/manual/products/product-media/add-images-variants",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/5019a36b2248cebbe3a166028aec9454273654d0",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

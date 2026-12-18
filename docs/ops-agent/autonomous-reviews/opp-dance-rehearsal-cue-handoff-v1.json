@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-dance-rehearsal-cue-handoff",
+  "version": 1,
+  "digest": "97f377435974320cacb5f26010aa2aed13bc20e57e4859cc5ee0664e402c18a1",
+  "request_sha256": "97f377435974320cacb5f26010aa2aed13bc20e57e4859cc5ee0664e402c18a1",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "编辑复核过实际代码和官方资料，区分现成手工做法与合成实验，未处理真实客户或媒体。",
+  "improvement": "新增同一批次人工验收和负面合成用例，明确缺授权或已可自行完成就不售卖。",
+  "visual_mode": "original-assets",
+  "visual_reason": "使用两份以合成字段绘制的原图独立说明流程和样例判读，不冒充真实客户。",
+  "evidence": [
+    {
+      "url": "https://github.com/mixxxdj/mixxx/commit/7251d43ae1efa3d7c356afb1b37ee9510bf62bf8",
+      "checked_day": "2026-12-18",
+      "finding": "末端无静音的检测已修正，但分析结果不等于舞团确认的起跳位置。"
+    },
+    {
+      "url": "https://manual.mixxx.org/2.7/en_gb/chapters/djing_with_mixxx",
+      "checked_day": "2026-12-18",
+      "finding": "原生单点与区段提示是不同类型，排练版次仍由领排确认。"
+    },
+    {
+      "url": "https://manual.audacityteam.org/man/label_tracks.html",
+      "checked_day": "2026-12-18",
+      "finding": "标签轨支持手动标记区间，遇到简单现场不必让第三方重做。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张按口令和文件版次找时间点的排练卡",
+      "finding": "具体指出目标买家最小交付的范围、最终由谁验收及不该代做的决定。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "修正音轨末尾没有静音时的信号检测",
+      "finding": "末端无静音的检测已修正，但分析结果不等于舞团确认的起跳位置。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "引用固定源码和两个独立维护方的原始证据，实际结果限本次合成逻辑。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "把检测到声音与领排确认的入拍分开",
+      "finding": "原创样品贯穿失败分支和核对条件，不抄来源说明或声称商业需求。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成 V2 从第 15 秒播到第 42 秒",
+      "finding": "流程图保留人工确认和退回分流，样品图编号与正文的合成例对得上。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一支舞、两版以内、最多六个口令",
+      "finding": "文章有现场验证、两条合规获客路径、时间及成本试算和停止点。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "排练里需要替班播放员的小舞团",
+    "problem": "交一张按口令和文件版次找时间点的排练卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一首歌一个人放，用标签轨和手写卡更快",
+    "signals": [
+      {
+        "url": "https://manual.audacityteam.org/man/label_tracks.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/mixxxdj/mixxx/commit/7251d43ae1efa3d7c356afb1b37ee9510bf62bf8",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

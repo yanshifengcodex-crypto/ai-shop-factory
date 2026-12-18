@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-craft-carton-fold-insert-proof",
+  "version": 1,
+  "digest": "548097437a331b259e4ab25f37929368fb660370077c91b0a22d37a6c0a14acc",
+  "request_sha256": "548097437a331b259e4ab25f37929368fb660370077c91b0a22d37a6c0a14acc",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "编辑复核过实际代码和官方资料，区分现成手工做法与合成实验，未处理真实客户或媒体。",
+  "improvement": "新增同一批次人工验收和负面合成用例，明确缺授权或已可自行完成就不售卖。",
+  "visual_mode": "original-assets",
+  "visual_reason": "使用两份以合成字段绘制的原图独立说明流程和样例判读，不冒充真实客户。",
+  "evidence": [
+    {
+      "url": "https://github.com/GIGAJOHUB/OpenDieline/commit/c012efa763237d94b830a3bc7f71fb242078a311",
+      "checked_day": "2026-12-18",
+      "finding": "同一固定盒型的预览将面板、侧翼和插舌分成阶段，不是通用纸盒操作标准。"
+    },
+    {
+      "url": "https://www.pack.ly/en/help-center/post/can-i-add-windows-or-cuts-on-my-packaging",
+      "checked_day": "2026-12-18",
+      "finding": "包装印前工具将切的位置和折的位置分开，适合做人工查看的参考。"
+    },
+    {
+      "url": "https://helpx.adobe.com/uk/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html",
+      "checked_day": "2026-12-18",
+      "finding": "官方手工打印缩放选项可控制纸面检查，不替代实物折叠。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张可改折盒说明和版次核对记录",
+      "finding": "具体指出目标买家最小交付的范围、最终由谁验收及不该代做的决定。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "该盒型先演示盒身，再侧片，最后插舌",
+      "finding": "同一固定盒型的预览将面板、侧翼和插舌分成阶段，不是通用纸盒操作标准。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "引用固定源码和两个独立维护方的原始证据，实际结果限本次合成逻辑。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不把切线写成折线，不靠颜色辨识",
+      "finding": "原创样品贯穿失败分支和核对条件，不抄来源说明或声称商业需求。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "B2 顺序为面板、侧翼、插舌",
+      "finding": "流程图保留人工确认和退回分流，样品图编号与正文的合成例对得上。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一个盒型、一张印样和一次更正",
+      "finding": "文章有现场验证、两条合规获客路径、时间及成本试算和停止点。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "改过盒型、反复发材料包的小店",
+    "problem": "交一张可改折盒说明和版次核对记录",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用普通模板印一张自己试折，更省事",
+    "signals": [
+      {
+        "url": "https://helpx.adobe.com/uk/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/GIGAJOHUB/OpenDieline/commit/c012efa763237d94b830a3bc7f71fb242078a311",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

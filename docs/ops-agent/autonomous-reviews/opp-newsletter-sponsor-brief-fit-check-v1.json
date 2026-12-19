@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-newsletter-sponsor-brief-fit-check",
+  "version": 1,
+  "digest": "9c4061c15e422a09ab3a0c8a4a52e715e9fa3c5aaa4882d583d5d57434c24605",
+  "request_sha256": "9c4061c15e422a09ab3a0c8a4a52e715e9fa3c5aaa4882d583d5d57434c24605",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照固定源码、两份官方资料及可运行合成样本，未使用真实客户资料，也未把手工替代当付费证据。",
+  "improvement": "添加场景许可、边界和实际核对动作，另加一条不能放行的负样本。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和样品卡各承担一项说明，不缩写为只有标题或封面图。",
+  "evidence": [
+    {
+      "url": "https://github.com/TryGhost/Ghost/commit/b11736f08857ff70ace8287f8f9693f4c2f058c7",
+      "checked_day": "2026-12-19",
+      "finding": "赞助标签是展示字段，无权决定本期编辑是否接受来稿。"
+    },
+    {
+      "url": "https://ghost.org/help/cards/",
+      "checked_day": "2026-12-19",
+      "finding": "项目帮助把 CTA 卡和可选标签描述为排版功能，和合作选择分开。"
+    },
+    {
+      "url": "https://www.beehiiv.com/support/article/17507491038231-ad-network-faq",
+      "checked_day": "2026-12-19",
+      "finding": "另一平台已有偏好和反馈功能，可作为低成本的原生替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张按位置、类别和样例分流的初筛表",
+      "finding": "围绕具名岗位的实际小交付，说明操作和抽查标准，不拿工具热度当需求信号。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "渲染路径改为读取可配置的赞助标签",
+      "finding": "赞助标签是展示字段，无权决定本期编辑是否接受来稿。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "真实固定差异与后续两份官方资料有清楚边界，未将合成检验说成真实实验。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "缺资料不等于这期明确不接",
+      "finding": "把失败条件、人工退回和责任人与明确的本地流程结合，文章例子为独立创作。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "资源页末合规则交编辑初审",
+      "finding": "两张自绘中文图分别说明经过分流的过程和可读的合成结果，没有使用真实客户数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一期、三份简述和一次更正",
+      "finding": "明确哪些素材能用、怎么找到潜在客户、怎样验收以及不该继续试单的条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有当期编辑范围的小型独立通讯",
+    "problem": "交一张按位置、类别和样例分流的初筛表",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "编辑用一张纸表或原生偏好就能筛清，不必外包",
+    "signals": [
+      {
+        "url": "https://www.beehiiv.com/support/article/17507491038231-ad-network-faq",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/TryGhost/Ghost/commit/b11736f08857ff70ace8287f8f9693f4c2f058c7",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

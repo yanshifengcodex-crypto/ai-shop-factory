@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-tutor-option-feedback-proof",
+  "version": 1,
+  "digest": "6058777350eca1376ec0db3ec8829c0a1d925341d03a6866367c084064217612",
+  "request_sha256": "6058777350eca1376ec0db3ec8829c0a1d925341d03a6866367c084064217612",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "对照固定源码、两份官方资料及可运行合成样本，未使用真实客户资料，也未把手工替代当付费证据。",
+  "improvement": "添加场景许可、边界和实际核对动作，另加一条不能放行的负样本。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和样品卡各承担一项说明，不缩写为只有标题或封面图。",
+  "evidence": [
+    {
+      "url": "https://github.com/h5p/h5p-multi-choice/commit/0b310c61cf2a34acd28b6dc05785781359f74ab4",
+      "checked_day": "2026-12-19",
+      "finding": "固定脚本修正选项反馈的文字属性拼写，不代表纸面阅读或学习效果。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "checked_day": "2026-12-19",
+      "finding": "W3C 要求颜色不能成为唯一信息载体，此处借用做静态卡的文本复检。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/7032287",
+      "checked_day": "2026-12-19",
+      "finding": "Google 测验可设置答案反馈，已有流程时不必另外做功能相似的一套。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张不用回传答案的选项自查反馈卡",
+      "finding": "围绕具名岗位的实际小交付，说明操作和抽查标准，不拿工具热度当需求信号。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "四处反馈属性从 ariaLabel 改为 aria-label",
+      "finding": "固定脚本修正选项反馈的文字属性拼写，不代表纸面阅读或学习效果。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "真实固定差异与后续两份官方资料有清楚边界，未将合成检验说成真实实验。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "把下一步写成具体的复核动作",
+      "finding": "把失败条件、人工退回和责任人与明确的本地流程结合，文章例子为独立创作。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "不能只有红色，没有解释",
+      "finding": "两张自绘中文图分别说明经过分流的过程和可读的合成结果，没有使用真实客户数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三道单选、每题最多四项、一次修改",
+      "finding": "明确哪些素材能用、怎么找到潜在客户、怎样验收以及不该继续试单的条件。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复讲同一批自编题的独立讲师",
+    "problem": "交一张不用回传答案的选项自查反馈卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两三道题，老师用文档手写更快",
+    "signals": [
+      {
+        "url": "https://support.google.com/docs/answer/7032287",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/h5p/h5p-multi-choice/commit/0b310c61cf2a34acd28b6dc05785781359f74ab4",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

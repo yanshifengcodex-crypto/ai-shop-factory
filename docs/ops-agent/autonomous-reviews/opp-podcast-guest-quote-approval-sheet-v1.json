@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-podcast-guest-quote-approval-sheet",
+  "version": 1,
+  "digest": "2b44345dc325e448f12cb6fa1d517a7e4d1cf142b085d7e87bda7a8e581fff76",
+  "request_sha256": "2b44345dc325e448f12cb6fa1d517a7e4d1cf142b085d7e87bda7a8e581fff76",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/audacity/audacity/commit/ac88f0820952dcec30f2eb5a55b12aed299482fe",
+      "checked_day": "2026-12-19",
+      "finding": "固定修改在选中项起点及终点都存在时才更新时段，不是剪辑授权或引用判断。"
+    },
+    {
+      "url": "https://manual.audacityteam.org/man/label_tracks.html",
+      "checked_day": "2026-12-19",
+      "finding": "Audacity 官方手册区分单点标签及区域标签，手工标两端并复听是可选基线。"
+    },
+    {
+      "url": "https://oralhistory.org/best-practices/",
+      "checked_day": "2026-12-19",
+      "finding": "美国口述史协会最佳实践强调知情同意并提供公开前确认机会，可借作审阅设计。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "一张把原句、版次和渠道放在一起的确认单",
+      "finding": "替独立节目形成能回到原声并识别旧版批准的简短可编辑确认表。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有两条时，手工标起止并复听就是基线",
+      "finding": "固定选时行为与两条官方文档对读，并保留纯手工标签作为替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "这条固定改动不提供授权",
+      "finding": "没有许可不处理，不把区域标签或未回复当成授权，声明无真实嘉宾验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "修改切口、文案或渠道，都要回到确认",
+      "finding": "分别处理点与片段、旧版与新版、批准渠道与越界使用三种常见混淆。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成样卡有缺终点和过期批准两类退回",
+      "finding": "流程及两种退回卡已经原创渲染查图，时间和版本与脚本一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "同一期、十分钟内、最多两条引语",
+      "finding": "提供脚本、计时复验、核上下文、两条自愿获客轨道和明确止损。"
+    }
+  },
+  "note": "固定差异及官方参考已核读，原创图片与实跑合成样品相互对照。没有声称存在真实客户、成交或投放效果。",
+  "improvement": "加入具体的买家路径、可复制模板、实际检查结果和传输权限边界，未核时留给现场负责人。",
+  "visual_mode": "original-assets",
+  "visual_reason": "每篇制成一张原创流程图和一张合成样品，实际上传后比对了服务端资产摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常做嘉宾访谈且还靠聊天记录确认推广片段的独立播客制作人",
+    "problem": "点标不等于片段，旧文本或一个渠道的确认也不等于批准新稿和新渠道。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两条时，手工标起止并复听就是基线",
+    "signals": [
+      {
+        "url": "https://github.com/audacity/audacity/commit/ac88f0820952dcec30f2eb5a55b12aed299482fe",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://oralhistory.org/best-practices/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-solo-cancel-reschedule-status-card",
+  "version": 1,
+  "digest": "686778a83e88f2f95b98dd74339282903895cbd135426fcdde002ce792a21113",
+  "request_sha256": "686778a83e88f2f95b98dd74339282903895cbd135426fcdde002ce792a21113",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/alextselegidis/easyappointments/commit/43c90b9a620d8cea9f7a97170eb67d02dca991c6",
+      "checked_day": "2026-12-19",
+      "finding": "固定改动将取消失败路径显示的成功标题改为通用问题提示，不改变店主自己的预约规则。"
+    },
+    {
+      "url": "https://calendly.com/help/how-to-cancel-a-meeting",
+      "checked_day": "2026-12-19",
+      "finding": "Calendly 官方说明将打开取消入口和最终确认分为不同操作，并说明确认后的通知。"
+    },
+    {
+      "url": "https://squareup.com/us/en/appointments/features/cancellation-policy",
+      "checked_day": "2026-12-19",
+      "finding": "Square 官方说明模板区分通知办法、申请时点和例外，是店主自己填一页现行说明的替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "收到申请不是改约成功",
+      "finding": "准确拆开请求与成功两种信息，能直接由独立店主交给客服做首次确认。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有两条规则时自己手写反而更快",
+      "finding": "结合固定失败提示改动、两家既有实操资料，给店主保留无需模型的方式。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定修复改的是失败页面的标题",
+      "finding": "证据限定页面行为与来源，不将模板等同店规或涉及真实款项纠纷。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "没确认不猜旧时段仍留着",
+      "finding": "用等待状态及旧时段是否释放这个未确认项构成可操作的反例。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "样卡分别写明取消等待与改约确认",
+      "finding": "两张原创图呈现盲读核对动作与三种合成状态，实际渲染效果已核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个服务、取消和改约两条、一次修订",
+      "finding": "可复制模板、脚本、材料边界、两条客户发现路径和计时比较齐备。"
+    }
+  },
+  "note": "固定差异及官方参考已核读，原创图片与实跑合成样品相互对照。没有声称存在真实客户、成交或投放效果。",
+  "improvement": "加入具体的买家路径、可复制模板、实际检查结果和传输权限边界，未核时留给现场负责人。",
+  "visual_mode": "original-assets",
+  "visual_reason": "每篇制成一张原创流程图和一张合成样品，实际上传后比对了服务端资产摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "自己通过消息接预约的独立摄影、造型或创意服务工作室",
+    "problem": "店主回收到，客人误认为已完成取消或已确认新时段。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两条规则时自己手写反而更快",
+    "signals": [
+      {
+        "url": "https://github.com/alextselegidis/easyappointments/commit/43c90b9a620d8cea9f7a97170eb67d02dca991c6",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://squareup.com/us/en/appointments/features/cancellation-policy",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

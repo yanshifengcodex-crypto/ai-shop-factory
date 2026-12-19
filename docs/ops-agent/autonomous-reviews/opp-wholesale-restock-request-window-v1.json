@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-wholesale-restock-request-window",
+  "version": 1,
+  "digest": "d619d1939688174c404072604aaa4f71fe9474408bbdabe8cab61c7f67d3d799",
+  "request_sha256": "d619d1939688174c404072604aaa4f71fe9474408bbdabe8cab61c7f67d3d799",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/cc8e815d96a05117fe6fe35fa8e9e0ec45dc5d36",
+      "checked_day": "2026-12-19",
+      "finding": "固定改动向采购值计算传递选定供应商与本次数量，避免多供应商场景使用错误时效。"
+    },
+    {
+      "url": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/replenishment/lead_times.html",
+      "checked_day": "2026-12-19",
+      "finding": "官方文档区分供应商提前期和买方目标日，不支持用一个旧估计保证到货。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/request-for-quotation",
+      "checked_day": "2026-12-19",
+      "finding": "官方询价流程将所需日期及数量作为发给供应商的输入，回应仍是单独的环节。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把买家希望日期和店主批准的预计日期分列",
+      "finding": "让供货小店把客户想要与内部已核的交付估计分开，不需要重新部署工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "手工表已经能查准，没必要换系统",
+      "finding": "固定差异确立供应商数量的关系，并比较两家原始文档的不同阶段。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定修复同时传递订购数量和选定供应商",
+      "finding": "合成脚本覆盖单位、失效日期及不匹配来源，未验证任何实际运输。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "预计晚于希望日期，不写成确认单",
+      "finding": "用买家日期与供应商估计晚两三天的样例说明怎样答复又不承诺。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成卡保留不同的目标与窗口",
+      "finding": "两张实际原创图匹配流程及源记录，证据编号、套数和日期可读。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个 SKU、最多两档、三种合成询问",
+      "finding": "有可复制上下游字段、八条测试、真实可试的获客渠道及止损线。"
+    }
+  },
+  "note": "固定差异及官方参考已核读，原创图片与实跑合成样品相互对照。没有声称存在真实客户、成交或投放效果。",
+  "improvement": "加入具体的买家路径、可复制模板、实际检查结果和传输权限边界，未核时留给现场负责人。",
+  "visual_mode": "original-assets",
+  "visual_reason": "每篇制成一张原创流程图和一张合成样品，实际上传后比对了服务端资产摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "相同货品有不同数量档或供货来源的独立供货店",
+    "problem": "把买家希望日期、某个旧预计或错误数量档写成店家的交期承诺。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "手工表已经能查准，没必要换系统",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/cc8e815d96a05117fe6fe35fa8e9e0ec45dc5d36",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.frappe.io/erpnext/request-for-quotation",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

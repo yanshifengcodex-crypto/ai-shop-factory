@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-paper-craft-bilingual-care-memory",
+  "version": 1,
+  "digest": "0610e639646f79c6c6d85ee32de53ca04b08c31df8b9381425f1cf8c8a2b161f",
+  "request_sha256": "0610e639646f79c6c6d85ee32de53ca04b08c31df8b9381425f1cf8c8a2b161f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "实际固定差异、独立一手资料和合成检查均已审阅，未使用真实客户材料，也未验证付费。",
+  "improvement": "提前暴露冲突、缺项和版本问题，界定真人何时要复核以及什么才可交付。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示何时待核，样品图演示实际输出文字，均明确是合成。",
+  "evidence": [
+    {
+      "url": "https://github.com/translate/translate/commit/e42ec354c6a0571c8dbb937c5f2ee1614f7e1adb",
+      "checked_day": "2026-12-19",
+      "finding": "术语格式能保存语言别以及备注适用层次，不是对实际译文的验证。"
+    },
+    {
+      "url": "https://www.w3.org/TR/its20/",
+      "checked_day": "2026-12-19",
+      "finding": "国际化规范把不可翻译作为独立设置，支撑不让模型改掉品牌自有词。"
+    },
+    {
+      "url": "https://support.deepl.com/hc/en-us/articles/360021634540-About-the-glossary",
+      "checked_day": "2026-12-19",
+      "finding": "词汇表介绍源术语与目标译法的映射，属于可手工对照的已有方式。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一组带概念号和锁词的中英维护母卡",
+      "finding": "用潜在买家买到的最小成品定义首单，明确不用客户、主办或商家交出不必要资料。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "各语言术语的备选和备注分开保存",
+      "finding": "术语格式能保存语言别以及备注适用层次，不是对实际译文的验证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "固定源码和两份一手资料分别支撑场景与替代，未将合成测试当真实订单。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "版号变化时两列一起重新签核",
+      "finding": "新的提示词、失败样本及过程符合具体场景，不照抄原始材料。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "PaperFold 原样保留，不改成 PaperFolder",
+      "finding": "两张原创中文程序图有清楚的流程和输出差异，不冒充实拍或经营证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三条原句、一个中英语言对和一轮更正",
+      "finding": "可执行小样、人工复核、获客条件、试验成本和不要继续的界线均明确。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复改双语展签的纸艺工作室",
+    "problem": "交一组带概念号和锁词的中英维护母卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有几条说明，人工并排表就够",
+    "signals": [
+      {
+        "url": "https://support.deepl.com/hc/en-us/articles/360021634540-About-the-glossary",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/translate/translate/commit/e42ec354c6a0571c8dbb937c5f2ee1614f7e1adb",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

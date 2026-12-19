@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-craft-return-repack-insert",
+  "version": 1,
+  "digest": "3efc3759fc599749806860cef3a37a48a31cecf62294d83274e01ac775d90f52",
+  "request_sha256": "3efc3759fc599749806860cef3a37a48a31cecf62294d83274e01ac775d90f52",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "实际固定差异、独立一手资料和合成检查均已审阅，未使用真实客户材料，也未验证付费。",
+  "improvement": "提前暴露冲突、缺项和版本问题，界定真人何时要复核以及什么才可交付。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示何时待核，样品图演示实际输出文字，均明确是合成。",
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/4e7ba65fa7c2803fd89a901e5790c74fcd6a460a",
+      "checked_day": "2026-12-19",
+      "finding": "固定源码区分内部目的地与相反移动，限定为记录方向而不构成装箱规范。"
+    },
+    {
+      "url": "https://www.ups.com/us/en/support/shipping-support/packaging-tips",
+      "checked_day": "2026-12-19",
+      "finding": "承运商一般说明可作箱况和缓冲的基本参考，具体店铺仍需各自复装。"
+    },
+    {
+      "url": "https://www.fedex.com/content/dam/fedex/apac-asia-pacific/downloads/fedex-comprehensive-packing-guide-en-kr.pdf#page=3",
+      "checked_day": "2026-12-19",
+      "finding": "另一承运商公开指引提供同箱件分开的参考，不能替代店铺实测。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张有版次和异常停点的回寄重装卡",
+      "finding": "用潜在买家买到的最小成品定义首单，明确不用客户、主办或商家交出不必要资料。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "增加物流目的地属于内部的条件",
+      "finding": "固定源码区分内部目的地与相反移动，限定为记录方向而不构成装箱规范。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "固定源码和两份一手资料分别支撑场景与替代，未将合成测试当真实订单。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "回寄不是重复出库，不沿用出库说明",
+      "finding": "新的提示词、失败样本及过程符合具体场景，不照抄原始材料。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "缺隔片或盒湿先找店员确认",
+      "finding": "两张原创中文程序图有清楚的流程和输出差异，不冒充实拍或经营证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一款非电木牌、一版和一次更正",
+      "finding": "可执行小样、人工复核、获客条件、试验成本和不要继续的界线均明确。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有可拆底座和多个小件的桌面手作饰品店",
+    "problem": "交一张有版次和异常停点的回寄重装卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一款稳定装法，店员拍三张手写就够用",
+    "signals": [
+      {
+        "url": "https://www.fedex.com/content/dam/fedex/apac-asia-pacific/downloads/fedex-comprehensive-packing-guide-en-kr.pdf#page=3",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/odoo/odoo/commit/4e7ba65fa7c2803fd89a901e5790c74fcd6a460a",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

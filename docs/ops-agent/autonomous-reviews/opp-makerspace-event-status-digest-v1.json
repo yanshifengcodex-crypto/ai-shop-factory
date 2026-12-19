@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-makerspace-event-status-digest",
+  "version": 1,
+  "digest": "552f40fb8b0f831bdc6d6467b261a9eb74ee88b505f65f69d84e8237405a1b21",
+  "request_sha256": "552f40fb8b0f831bdc6d6467b261a9eb74ee88b505f65f69d84e8237405a1b21",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "note": "实际固定差异、独立一手资料和合成检查均已审阅，未使用真实客户材料，也未验证付费。",
+  "improvement": "提前暴露冲突、缺项和版本问题，界定真人何时要复核以及什么才可交付。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示何时待核，样品图演示实际输出文字，均明确是合成。",
+  "evidence": [
+    {
+      "url": "https://github.com/pretalx/pretalx/commit/2a6060cb89786069832a305c15174dafd525b29f",
+      "checked_day": "2026-12-19",
+      "finding": "固定可见性设置变更只影响该段时段实现，不代表页面仍在就可报名。"
+    },
+    {
+      "url": "https://developers.google.com/search/docs/appearance/structured-data/event",
+      "checked_day": "2026-12-19",
+      "finding": "官方结构化数据把取消时的状态和原时间地点一起保留，解释旧页仍存在。"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5545",
+      "checked_day": "2026-12-19",
+      "finding": "事件状态定义明确区分确认、暂定与取消，适合人工先分栏。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一页可追溯活动简报和核对表",
+      "finding": "用潜在买家买到的最小成品定义首单，明确不用客户、主办或商家交出不必要资料。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "时段可见性要求开始值且已确认",
+      "finding": "固定可见性设置变更只影响该段时段实现，不代表页面仍在就可报名。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "真实付费需求尚未验证",
+      "finding": "固定源码和两份一手资料分别支撑场景与替代，未将合成测试当真实订单。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "先保留状态原话，不按旧海报猜",
+      "finding": "新的提示词、失败样本及过程符合具体场景，不照抄原始材料。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "M02 拟定只能另列暂定，不写成确认",
+      "finding": "两张原创中文程序图有清楚的流程和输出差异，不冒充实拍或经营证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只试一期、最多五条和一次更正",
+      "finding": "可执行小样、人工复核、获客条件、试验成本和不要继续的界线均明确。"
+    }
+  },
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "每周从多个来源维护简报的社区创客空间",
+    "problem": "交一页可追溯活动简报和核对表",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "活动只有一两条，编辑手动核验就够",
+    "signals": [
+      {
+        "url": "https://www.rfc-editor.org/rfc/rfc5545",
+        "type": "counterevidence"
+      },
+      {
+        "url": "https://github.com/pretalx/pretalx/commit/2a6060cb89786069832a305c15174dafd525b29f",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

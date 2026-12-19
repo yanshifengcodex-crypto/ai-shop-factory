@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-market-entrance-detour-fact-card",
+  "version": 1,
+  "digest": "5a7946589b3b4ff49cc045c8d2235fb9c0979cded36b71d92fc3a8f22e152faf",
+  "request_sha256": "5a7946589b3b4ff49cc045c8d2235fb9c0979cded36b71d92fc3a8f22e152faf",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/GIScience/openrouteservice/commit/e3a6bfb43c095c29f175c91b5945d4b3339759ba",
+      "checked_day": "2026-12-19",
+      "finding": "固定差异将施工加入轮椅路由不通行分类，此规则不是对某个现场入口的通行核验。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/teach-advocate/accessible-presentations/",
+      "checked_day": "2026-12-19",
+      "finding": "可访问活动指南建议提前联络场地并提供进入场地及会场的相关路线等信息。"
+    },
+    {
+      "url": "https://adata.org/guide/planning-guide-making-temporary-events-accessible-people-disabilities/",
+      "checked_day": "2026-12-19",
+      "finding": "临时活动指南给出标牌位置一致易找的设计办法，为可擦写牌加当班交接提供人工基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "一张能按班次更新和撤换的入口事实卡",
+      "finding": "把现场已知与未知写成可撤换的入口事实卡，并通过当班确认避免沿用旧状态。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "一个门只变一次，人工走查和可擦写牌更直接",
+      "finding": "固定路由差异只是设计线索，独立活动指南与可擦写人工基线提供对照。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "施工分类的变化不是现场通行核验",
+      "finding": "没有现场勘验则不判断通行或法规合规，将开放事实与坡道等待核分开。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "开放不等于无障碍通行已核",
+      "finding": "把常漏的班次过期和双载体同步作为主要交付，不做路径规划和代运营。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "南门昨日记录在内部栏撤下",
+      "finding": "原创示意准确呈现关闭、开放与过期三分支，未虚构场地或导航图。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一场、一个时段、三个入口以内",
+      "finding": "有现场核对、短稿复读、店方撤换、试单费用和六条可复验断言。"
+    }
+  },
+  "note": "固定差异、官方说明、原创视觉和实跑合成结果独立核对。无真实成交验证，在作者建议中保留人工作为反证。",
+  "improvement": "补足买家渠道、试单止损、合成边界和可复制的试做成果；只提交可匿名验证的视觉资产。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图一张原创建模流程、一张用合成样品说明购买或审核者能看到什么，已对照正文。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "常在临时场地举办活动且场地信息容易变化的市集主理人",
+    "problem": "游客看到的是昨天的入口提示，网页或纸牌把未经核实的线路当成现行安排。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一个门只变一次，人工走查和可擦写牌更直接",
+    "signals": [
+      {
+        "url": "https://github.com/GIScience/openrouteservice/commit/e3a6bfb43c095c29f175c91b5945d4b3339759ba",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://adata.org/guide/planning-guide-making-temporary-events-accessible-people-disabilities/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

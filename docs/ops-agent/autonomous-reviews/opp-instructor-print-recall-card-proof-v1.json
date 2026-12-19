@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-instructor-print-recall-card-proof",
+  "version": 1,
+  "digest": "21d34a6fc306f725ac953551bde10a23275dbc4db394011184a2e7d9a51d69ce",
+  "request_sha256": "21d34a6fc306f725ac953551bde10a23275dbc4db394011184a2e7d9a51d69ce",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/ankitects/anki/commit/12b69af9b22fb2640d6b39d9ece5314cad337c15",
+      "checked_day": "2026-12-19",
+      "finding": "固定差异扫描正背模板实际使用的填空字段，解决预览识别问题，不是纸张打印功能。"
+    },
+    {
+      "url": "https://docs.ankiweb.net/editing.html",
+      "checked_day": "2026-12-19",
+      "finding": "官方编辑手册讲解挖空隐藏一个词的设置，便于将正面提示与答案分开。"
+    },
+    {
+      "url": "https://educationendowmentfoundation.org.uk/news/supporting-revision-and-the-seven-step-model/",
+      "checked_day": "2026-12-19",
+      "finding": "独立教育机构的复习示例建议教师展示好坏卡片，由老师先试听试答而非承诺成绩。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一面只放一个提示，翻面才看到答案",
+      "finding": "用每卡一问的纸样替代讲义缩印，让讲师验明翻面回答及出处而不接触学员数据。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两三张卡，讲师直接手写通常更省事",
+      "finding": "固定源码和两个一手出处对照，分清数字填空预览与纸样验收的边界。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定改动的范围是样例预览",
+      "finding": "有实际七项合成检查，不声称实物打印、真实学习效果或付费需求。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "正背同号，先遮住再翻开",
+      "finding": "提供同号正背、先闭答案盲答再比对的交付方式，不是重新设计课堂练习。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "C01 背面写反面并标出处 S1",
+      "finding": "正面、背面、错配退回在自制交付样品上可见，与正文对应并实校图片。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单只做一课、六张、一次修订",
+      "finding": "包含可复制提示词、可执行脚本、获客渠道和带观察标准的试单止损。"
+    }
+  },
+  "note": "固定差异、官方说明、原创视觉和实跑合成结果独立核对。无真实成交验证，在作者建议中保留人工作为反证。",
+  "improvement": "补足买家渠道、试单止损、合成边界和可复制的试做成果；只提交可匿名验证的视觉资产。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图一张原创建模流程、一张用合成样品说明购买或审核者能看到什么，已对照正文。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复开设成人手作课且已有自编讲义的独立讲师",
+    "problem": "缩印讲义仍是一整段内容，学员不能先尝试复述，再翻面核答案。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两三张卡，讲师直接手写通常更省事",
+    "signals": [
+      {
+        "url": "https://github.com/ankitects/anki/commit/12b69af9b22fb2640d6b39d9ece5314cad337c15",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://educationendowmentfoundation.org.uk/news/supporting-revision-and-the-seven-step-model/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

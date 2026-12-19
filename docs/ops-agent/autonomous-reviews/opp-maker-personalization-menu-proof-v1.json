@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-maker-personalization-menu-proof",
+  "version": 1,
+  "digest": "9d005d3a73579b73280a1633e5f414b5f9d052c7c06dbe743f6926d622c95a68",
+  "request_sha256": "9d005d3a73579b73280a1633e5f414b5f9d052c7c06dbe743f6926d622c95a68",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/saleor/saleor/commit/67ea7047e6bccffc47d2ae971ab872f4d7d6a49d",
+      "checked_day": "2026-12-19",
+      "finding": "固定改动按属性组合检测批量新变体的重复，另有单独的 SKU 检测，并不判断制造能力。"
+    },
+    {
+      "url": "https://help.etsy.com/hc/en-us/articles/115015440167-How-to-Request-a-Personalized-or-Custom-Item",
+      "checked_day": "2026-12-19",
+      "finding": "官方帮助区分卖家开设定制和买家在商品页填写要求，支持选择与输入两个层次。"
+    },
+    {
+      "url": "https://woocommerce.com/document/variable-product/",
+      "checked_day": "2026-12-19",
+      "finding": "官方可变商品文档建议明确填写每一变体属性，避免宽泛选项带来重叠，可手填作为基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给买家一张选项卡，给店主一份规则底表",
+      "finding": "一个买家选项卡和店主底表消除列间的错误组合，不依赖真实订单访问。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两三个固定选项用手写表和平台原生设置通常够用",
+      "finding": "从固定变体组合判重扩展到个性化输入和手动商品设置，明确平台差异。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "这个变更不能判断手作工艺",
+      "finding": "七个合成断言覆盖边界，并指出未核的工艺和真实客户数据都不在测试中。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不要把总上限偷换成全部六字",
+      "finding": "用两个不等上限的形状和边型演示，拒绝把组合未知等同于禁止或可买。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "未验证的搭配在交付样卡里单列",
+      "finding": "自制样卡直观区分四字、六字、未验证，未展示真实姓名或实物样品。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单一款、最多六行、一次修改",
+      "finding": "收束于一款六行的一次修改，有现场答题验收、工时试算、获客与停止条件。"
+    }
+  },
+  "note": "固定差异、官方说明、原创视觉和实跑合成结果独立核对。无真实成交验证，在作者建议中保留人工作为反证。",
+  "improvement": "补足买家渠道、试单止损、合成边界和可复制的试做成果；只提交可匿名验证的视觉资产。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图一张原创建模流程、一张用合成样品说明购买或审核者能看到什么，已对照正文。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要反复解答搭配能不能做的个人手作卖家",
+    "problem": "形状和边型单独能做，不意味着两项可以任意搭配；文案可能承诺没试过的组合。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两三个固定选项用手写表和平台原生设置通常够用",
+    "signals": [
+      {
+        "url": "https://github.com/saleor/saleor/commit/67ea7047e6bccffc47d2ae971ab872f4d7d6a49d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://woocommerce.com/document/variable-product/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

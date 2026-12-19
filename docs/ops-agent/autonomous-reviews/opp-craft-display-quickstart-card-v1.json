@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-craft-display-quickstart-card",
+  "version": 1,
+  "digest": "18c09befd473f52ba4bc67961b231240978faff8324cb98043556bf1207a69fb",
+  "request_sha256": "18c09befd473f52ba4bc67961b231240978faff8324cb98043556bf1207a69fb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/b23e214d03b9de587ebcd1af943e9dd52c6cbaa1",
+      "checked_day": "2026-12-19",
+      "finding": "固定版本新增 Details 区块且由 showContent 控制是否展开，必要内容有被折起的可能。"
+    },
+    {
+      "url": "https://design-system.service.gov.uk/components/details/",
+      "checked_day": "2026-12-19",
+      "finding": "官方组件指南明确不应折叠大多数人完成任务需要的信息，可作为卡片正面取舍原则。"
+    },
+    {
+      "url": "https://developers.google.com/style/procedures",
+      "checked_day": "2026-12-19",
+      "finding": "官方流程写作指南建议编号、明确动作与顺序，是用现成工具手写短卡的基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张首用动作卡和两次试装记录",
+      "finding": "把反复口头指导变成新手首次可照做的动作卡，有清楚的首次验证条件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "店主用现成工具手写短卡也能做成",
+      "finding": "比对固定网页折叠行为、可见性规范和操作文档指南，兼顾手工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定源码里的展开开关不是装配规范",
+      "finding": "证据限定为内容排版和写作，实物方法由店主确认而未声称测过真品。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "第一次使用的人也知道何时该停",
+      "finding": "以首次使用者和插反场景设计正面停手线，不写一份泛化的产品说明。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "正面样卡把不硬推写在第二步",
+      "finding": "正面样卡有对槽、滑入和验稳的原创动作符号，句子在导出图中常显。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单只做一款、一种装配、一页说明",
+      "finding": "有可复制验证脚本、两条渠道、工时试算、范围排除及两情景验收门槛。"
+    }
+  },
+  "note": "实读固定来源和独立官方参考，按同样输入对比手工可行性。仅使用合成资料，不暗示真实客户、成交、实物或上线结果。",
+  "improvement": "实跑文中判定脚本并校对原创配图，保留人工核准权、试单边界及未验证市场需求声明。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图为原创和实际上传的资产，分别说明客户作业步骤与合成样品的验收分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "总要给顾客重复演示非电小陈列架的手作店",
+    "problem": "长说明折起了槽口方向和停手条件，第一次装的人容易把槽口插反。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主用现成工具手写短卡也能做成",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/b23e214d03b9de587ebcd1af943e9dd52c6cbaa1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developers.google.com/style/procedures",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-overnight-poster-timetable-proof",
+  "version": 1,
+  "digest": "21fa8b7a947320d21db0e52f20482c9ca4f3a9a1c53601fe4e96a098c3df033a",
+  "request_sha256": "21fa8b7a947320d21db0e52f20482c9ca4f3a9a1c53601fe4e96a098c3df033a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fullcalendar/fullcalendar/commit/2a141b4f5d9d4b35bbfaaca4830f01ccae9c3fe2",
+      "checked_day": "2026-12-19",
+      "finding": "固定改动优先返回当天覆盖列；仅前日扩展覆盖时可落在前日列，不判断排期冲突。"
+    },
+    {
+      "url": "https://fullcalendar.io/docs/event-parsing",
+      "checked_day": "2026-12-19",
+      "finding": "FullCalendar 事件解析把结束时间视为非包含端点，用于明确相接不是重叠。"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5545",
+      "checked_day": "2026-12-19",
+      "finding": "iCalendar 对 VEVENT 的结束时间采用非包含定义，为两段相接的处理规则提供规范对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "先留海报原句，再判断实际日期",
+      "finding": "把海报原句和日期放在一行，给场地运营者一眼可回核的冲突和待确认信息。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两行活动手动画轴通常更快",
+      "finding": "核对固定改动与两个端点说明，区分日历显示、实际日期和现场清场规则。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定改动只调整当前时间指示器的显示",
+      "finding": "结论只覆盖同场地及明确日期的区间运算，不从代码推断OCR准确率。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "同场地重叠 10 分钟",
+      "finding": "用同时跨日和相邻不重叠的两个样例讲清最容易漏判的区间边界。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "跨零点轴上标出了 A、B 与交叠",
+      "finding": "时间轴两个区段按分钟画出，准确表现两段为什么重叠了十分钟。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只接一期、一个场地、最多八行",
+      "finding": "提供行表、提示词、六条实测断言、两种获客方式及可执行止损。"
+    }
+  },
+  "note": "实读固定来源和独立官方参考，按同样输入对比手工可行性。仅使用合成资料，不暗示真实客户、成交、实物或上线结果。",
+  "improvement": "实跑文中判定脚本并校对原创配图，保留人工核准权、试单边界及未验证市场需求声明。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图为原创和实际上传的资产，分别说明客户作业步骤与合成样品的验收分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "发布多张夜场海报的社区活动和场地运营人员",
+    "problem": "把跨午夜的海报按栏目分表可能漏掉次日同场地的真实重叠。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两行活动手动画轴通常更快",
+    "signals": [
+      {
+        "url": "https://github.com/fullcalendar/fullcalendar/commit/2a141b4f5d9d4b35bbfaaca4830f01ccae9c3fe2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.rfc-editor.org/rfc/rfc5545",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

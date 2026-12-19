@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-community-workshop-public-recap-consent-map",
+  "version": 1,
+  "digest": "657791872883583bdd9877f379c24d0c603302405da1d3ef6a6cb7962594b379",
+  "request_sha256": "657791872883583bdd9877f379c24d0c603302405da1d3ef6a6cb7962594b379",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/pretalx/pretalx/commit/b71376155a8cc18508b7e6a329889418c2d1340e",
+      "checked_day": "2026-12-19",
+      "finding": "固定修改在导出数据里附带 do_not_record 字段，传递标记但不执行录制或对外授权。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/183965?hl=en",
+      "checked_day": "2026-12-19",
+      "finding": "官方发布帮助说明公开发布可能让网络用户看到文档，适合单独准备干净候选稿。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f",
+      "checked_day": "2026-12-19",
+      "finding": "官方检查器文档建议在副本中检查隐藏内容，提供成稿交付前额外的人工检查。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "只把已批准的活动事实交给 AI",
+      "finding": "替频繁出活动回顾的人节省写初稿工时，不必索取整份原料或私人内容。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "三行事实，用干净文档手工整理更快",
+      "finding": "固定代码只保留标记，和实际发布范围、干净副本的额外检查作对照。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "传递标记并不代表授权",
+      "finding": "两套独立工具文档支持副本与可见性，未声称用代码自动判断真实许可。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "区分公开候选和内部限定",
+      "finding": "选择人工按事实批准后才送入模型的流程，演示容易遗漏的未知状态。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "自造 A01、A02、A03 三条对照",
+      "finding": "原创三卡并列可交候选、内部不送和未知不送三种处置，示意清晰。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一场活动、三条事实、一页候选稿",
+      "finding": "提供明确上下游分工、可运行七例门检、候选稿验收和停止试单条件。"
+    }
+  },
+  "note": "实读固定来源和独立官方参考，按同样输入对比手工可行性。仅使用合成资料，不暗示真实客户、成交、实物或上线结果。",
+  "improvement": "实跑文中判定脚本并校对原创配图，保留人工核准权、试单边界及未验证市场需求声明。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图为原创和实际上传的资产，分别说明客户作业步骤与合成样品的验收分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常组织公开手作活动并有指定发布负责人的工作坊",
+    "problem": "整份内部纪要不适合交给模型或公开；复盘只要经过批准的活动事实。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "三行事实，用干净文档手工整理更快",
+    "signals": [
+      {
+        "url": "https://github.com/pretalx/pretalx/commit/b71376155a8cc18508b7e6a329889418c2d1340e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/office/remove-hidden-data-and-personal-information-by-inspecting-documents-presentations-or-workbooks-356b7b5d-77af-44fe-a07f-9aa4d085966f",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

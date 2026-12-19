@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-shop-photo-contact-sheet-proof",
+  "version": 1,
+  "digest": "f72bc01a4a04bf8a5d24f21d8671de85c83c8862fc0c319e2da0dcc475ddc296",
+  "request_sha256": "f72bc01a4a04bf8a5d24f21d8671de85c83c8862fc0c319e2da0dcc475ddc296",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/darktable-org/darktable/commit/b3f24b5a0ca6fdfb98828a548c36a2aaa6a2e9fe",
+      "checked_day": "2026-12-19",
+      "finding": "固定改动为分组状态增加判断，未启用分组时不沿用展开组编号。"
+    },
+    {
+      "url": "https://docs.darktable.org/usermanual/5.8/en/lighttable/digital-asset-management/grouping/",
+      "checked_day": "2026-12-19",
+      "finding": "官方手册解释组内图片可以由一张代表缩略图显示，不代表只有一张原图。"
+    },
+    {
+      "url": "https://helpx.adobe.com/bridge/desktop/fix-and-prep-photos/create-pdf-contact-sheet-in-the-output-workspace.html",
+      "checked_day": "2026-12-19",
+      "finding": "官方手册说明联络表能布置缩略图和文件名，提供不依赖模型的人工基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "少哪个角度，比哪张图最好看更重要",
+      "finding": "把补拍任务系到明确款号和图号，可移交给店主或摄影师，不用改生产商品。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "十来张照片用人工联络表反而更快",
+      "finding": "检查固定改动并与官方文档和手工流程交叉比对，没有用工具流行度证明购买需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "分组修复不是 AI 选片准确率的实测",
+      "finding": "固定改动为分组状态增加判断，未启用分组时不沿用展开组编号。 且明确限定结论，不外推到所有平台或客户。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "N 款的底部图不能替 M 款补缺",
+      "finding": "把相似图片聚合降级成初筛，并用不同款的底部细节演示最容易误补的一类。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "流程图和交付样表均使用三张合成记录",
+      "finding": "原创流程和样品分别解释操作顺序与失败示例，已经渲染核图并逐一比对资产摘要。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "两周试五位明确有兴趣的店主",
+      "finding": "可复制的脚本、受限试单、两个意向渠道和用户验收齐备，未检测实际商业结果。"
+    }
+  },
+  "note": "只使用已核查的公开技术资料与自制合成示例，不声称真实成交、真实客户或产品转化；保留手工过程作为反证。",
+  "improvement": "提供单次试单的具体边界、出错处理与验收交接；不承诺站外附件或真实业务操作。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图均为外快原创，一张解释实际操作顺序，一张展示可由脚本复验的合成反例及待核点。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "同批拍摄多个近似款的手作网店",
+    "problem": "相似图片被分组后，选片时把其他款的细节当成当前款可用原图。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "十来张照片用人工联络表反而更快",
+    "signals": [
+      {
+        "url": "https://github.com/darktable-org/darktable/commit/b3f24b5a0ca6fdfb98828a548c36a2aaa6a2e9fe",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/bridge/desktop/fix-and-prep-photos/create-pdf-contact-sheet-in-the-output-workspace.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

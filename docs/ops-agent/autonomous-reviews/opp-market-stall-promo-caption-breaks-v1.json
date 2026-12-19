@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-market-stall-promo-caption-breaks",
+  "version": 1,
+  "digest": "6534368387e5088c5e10a0f0fa6acf250aecdf30bfe79305bb4af4fb0262564d",
+  "request_sha256": "6534368387e5088c5e10a0f0fa6acf250aecdf30bfe79305bb4af4fb0262564d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/SubtitleEdit/subtitleedit/commit/8fb8381497bb200916fb98eb23d9b722c18907f8",
+      "checked_day": "2026-12-19",
+      "finding": "固定改动仅在同一条字幕内移动单词的两个操作中关闭自动断行，保障人工选定断点。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/media/av/captions/",
+      "checked_day": "2026-12-19",
+      "finding": "W3C说明字幕需要与原音同步，并包含对理解必要的非语音声音信息。"
+    },
+    {
+      "url": "https://support.google.com/youtube/answer/2734796?hl=en",
+      "checked_day": "2026-12-19",
+      "finding": "YouTube的官方帮助提供手动输入或上传字幕文件，可做不用模型的替代基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "让观众在没开声音时仍看清地点",
+      "finding": "聚焦短片口播地点、摊位及人为断点，提供可编辑示例和实机校对清单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "熟手处理两三句，手工断行不一定比 AI 慢",
+      "finding": "检查固定改动并与官方文档和手工流程交叉比对，没有用工具流行度证明购买需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定修复只处理同一条字幕内移动单词",
+      "finding": "固定改动仅在同一条字幕内移动单词的两个操作中关闭自动断行，保障人工选定断点。 且明确限定结论，不外推到所有平台或客户。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "批准的人工断点不能被导出前的自动重排覆盖",
+      "finding": "用一句自造市场口播演示锁词被切、文字被改和人工断点被覆盖三种问题。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两种断法用同一句合成口播并排比较",
+      "finding": "原创流程和样品分别解释操作顺序与失败示例，已经渲染核图并逐一比对资产摘要。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一条60秒内单人清晰口播",
+      "finding": "可复制的脚本、受限试单、两个意向渠道和用户验收齐备，未检测实际商业结果。"
+    }
+  },
+  "note": "只使用已核查的公开技术资料与自制合成示例，不声称真实成交、真实客户或产品转化；保留手工过程作为反证。",
+  "improvement": "提供单次试单的具体边界、出错处理与验收交接；不承诺站外附件或真实业务操作。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图均为外快原创，一张解释实际操作顺序，一张展示可由脚本复验的合成反例及待核点。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "固定发布活动预告的市集摊主和小型快剪团队",
+    "problem": "自动换行拆开入口名，人工排过的两行也可能在再次自动排版后失效。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "熟手处理两三句，手工断行不一定比 AI 慢",
+    "signals": [
+      {
+        "url": "https://github.com/SubtitleEdit/subtitleedit/commit/8fb8381497bb200916fb98eb23d9b722c18907f8",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/youtube/answer/2734796?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

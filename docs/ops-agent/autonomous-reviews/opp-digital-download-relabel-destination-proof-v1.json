@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-digital-download-relabel-destination-proof",
+  "version": 1,
+  "digest": "fad9fefa4852d8a23d8de757eca21398c39edfc98aa1240045af6d41804514a8",
+  "request_sha256": "fad9fefa4852d8a23d8de757eca21398c39edfc98aa1240045af6d41804514a8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/8944792a6958d4733f5285a021276ff84fb7f9eb",
+      "checked_day": "2026-12-19",
+      "finding": "固定代码的迁移场景需要匹配变体同一文件地址并检查已有下载授权。"
+    },
+    {
+      "url": "https://woocommerce.com/document/digital-downloadable-product-handling/",
+      "checked_day": "2026-12-19",
+      "finding": "官方文档区分编辑原有下载行与新增文件行，历史购买受影响的条件不同。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/digital-service-product/digital-downloads",
+      "checked_day": "2026-12-19",
+      "finding": "官方帮助分别说明编辑外链和替换上传文件的行为，两类都不能仅凭链接文字推断。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "链接可打开，不等于文件版次正确",
+      "finding": "把新旧测试样本拆成两格，实际核文件版次，不用连商店后台管理权限。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "只改商品名且不动文件的，通常不必购买这项服务",
+      "finding": "检查固定改动并与官方文档和手工流程交叉比对，没有用工具流行度证明购买需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定修补发生在简单商品转变体时",
+      "finding": "固定代码的迁移场景需要匹配变体同一文件地址并检查已有下载授权。 且明确限定结论，不外推到所有平台或客户。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "新测试样本 B 打开 V1，仍是错版",
+      "finding": "把下载能打开与拿到正确版分开，用同一变体两组样本揭示常见误判。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "双样本图把预期和打开的版次放在同一行",
+      "finding": "原创流程和样品分别解释操作顺序与失败示例，已经渲染核图并逐一比对资产摘要。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单只验一个变体的两条路径",
+      "finding": "可复制的脚本、受限试单、两个意向渠道和用户验收齐备，未检测实际商业结果。"
+    }
+  },
+  "note": "只使用已核查的公开技术资料与自制合成示例，不声称真实成交、真实客户或产品转化；保留手工过程作为反证。",
+  "improvement": "提供单次试单的具体边界、出错处理与验收交接；不承诺站外附件或真实业务操作。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张图均为外快原创，一张解释实际操作顺序，一张展示可由脚本复验的合成反例及待核点。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "计划更新可打印模板或拆分变体的独立店主",
+    "problem": "两个组都能打开下载链接，但实际拿到的文件版次不一定符合店主批准的预期。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只改商品名且不动文件的，通常不必购买这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/8944792a6958d4733f5285a021276ff84fb7f9eb",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/products/digital-service-product/digital-downloads",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

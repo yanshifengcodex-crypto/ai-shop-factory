@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-studio-package-choice-tree",
+  "version": 1,
+  "digest": "e301036fe8e51cca9abaa8cf371ef5701b343e3af20573e087a8e37a12a4abd4",
+  "request_sha256": "e301036fe8e51cca9abaa8cf371ef5701b343e3af20573e087a8e37a12a4abd4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/LimeSurvey/LimeSurvey/commit/4b5e24038fc940c221153146247baf7325f5485b",
+      "checked_day": "2026-12-20",
+      "finding": "固定修复只将相关且未隐藏题组放进该层必答校验，不能替店主定义适用规则。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/141062?hl=en",
+      "checked_day": "2026-12-20",
+      "finding": "Google表单官方说明单选或下拉可按答案去不同区段，可不用模型手工设置。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/forms/use-branching-logic-in-your-form",
+      "checked_day": "2026-12-20",
+      "finding": "Microsoft Forms 官方帮助说明按分支转到后面问题并提供预览方式，可同一份手画树对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "只问会改变选择结果的问题",
+      "finding": "帮助已有两种套餐的店主避免让不需要回答的人误以为不能参加。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两个套餐条件简单，手画一页就够",
+      "finding": "固定差异、两家一手表单做法及纸笔替代各有明确用途，没有扩大业务。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定修复只检查相关且未隐藏的题组",
+      "finding": "首单仅限经确认的两种规则，不接触真实报名或宣称实际咨询数量提升。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "需要带教不再追问工具",
+      "finding": "用带教与工具的反例切断不相关必答项，未知输出人工而不是制造结果。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成样卡体现不适用和待确认",
+      "finding": "精确画出要带教的直达分支和自助的多种结果，同时呈现可编辑样品。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "两个套餐、两道问题、一次修改",
+      "finding": "试单覆盖两种路径与未知，含规则字段、可执行测试、两渠道与成本。"
+    }
+  },
+  "note": "实读固定差异与两家官方材料，执行合成测试并核对原创图与可复制字段。不声称真实现场或商业结果。",
+  "improvement": "补足可执行的试单条件、两条获客方式以及人工替代和实际跑过的边界测试。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及交付样图均已实际渲染、查看、上传并验证摘要，合成例清楚标注。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有自助和带教两种服务、前台重复解释选项的小型手作工作室",
+    "problem": "不适用的问题被设为所有客人必答，想带教的人误以为无工具不能参加。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两个套餐条件简单，手画一页就够",
+    "signals": [
+      {
+        "url": "https://github.com/LimeSurvey/LimeSurvey/commit/4b5e24038fc940c221153146247baf7325f5485b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/forms/use-branching-logic-in-your-form",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

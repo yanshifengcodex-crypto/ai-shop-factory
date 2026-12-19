@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-shop-staff-escalation-flow-map",
+  "version": 1,
+  "digest": "3c9453af1b46b89fb9c3844c2a615e21ac67df50695eae75274f521ea2c85b20",
+  "request_sha256": "3c9453af1b46b89fb9c3844c2a615e21ac67df50695eae75274f521ea2c85b20",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/mermaid-js/mermaid/commit/6f98e0a3da5f8f745f6a327f57ae47e9a458d7c1",
+      "checked_day": "2026-12-20",
+      "finding": "固定差异允许在 SVG 流程渲染中保持超长单词并撑宽节点，属于布局不是业务判断。"
+    },
+    {
+      "url": "https://mermaid.js.org/syntax/flowchart.html",
+      "checked_day": "2026-12-20",
+      "finding": "官方流程图手册给出给连线命名的语法，可把每种回答明确标到出口。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/visio/create-a-basic-flowchart-in-visio",
+      "checked_day": "2026-12-20",
+      "finding": "Microsoft 的流程图指南介绍手工拖入简单步骤和连线，不要求模型或自动化。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "什么能直接发，什么必须找值班负责人",
+      "finding": "面向轮岗小店，说明信息不齐和下架时的人工出口，避免复用不适用模板。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "门店规则只有一句时，用纸手画反而更快",
+      "finding": "固定排版变化用独立绘图说明和纸笔基线对照，避免混同规则有效性。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定差异改的是图形排版而非流程",
+      "finding": "正文标注测试限制和无需接触客户数据，未暗示实际门店测量或成交。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不能拿名字接近的旧链接顶替",
+      "finding": "让店员盲走缺页数与下架两种分支，而不是交一张无出口的通用流程。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两道判断都明确是，才发批准链接",
+      "finding": "原创实画分支有文字及连线，两项否或未知合并到交值班负责人。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个问题、最多六个节点、一次修订",
+      "finding": "有可复制脚本、原话收集、两个客户入口、定量试单和可执行止损。"
+    }
+  },
+  "note": "实读固定差异与两家官方材料，执行合成测试并核对原创图与可复制字段。不声称真实现场或商业结果。",
+  "improvement": "补足可执行的试单条件、两条获客方式以及人工替代和实际跑过的边界测试。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及交付样图均已实际渲染、查看、上传并验证摘要，合成例清楚标注。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "常轮班并反复解释模板选择的图文打印店和设计工作室",
+    "problem": "新人从旧群消息找相似链接，不能区分当前模板适用和需要交给负责人。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "门店规则只有一句时，用纸手画反而更快",
+    "signals": [
+      {
+        "url": "https://github.com/mermaid-js/mermaid/commit/6f98e0a3da5f8f745f6a327f57ae47e9a458d7c1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/visio/create-a-basic-flowchart-in-visio",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

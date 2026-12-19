@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-craft-fair-map-legend-proof",
+  "version": 1,
+  "digest": "2ab9a2fe57685b4a81c1fb64dd367dbf40ba34cdfb01cd825291a9186a601541",
+  "request_sha256": "2ab9a2fe57685b4a81c1fb64dd367dbf40ba34cdfb01cd825291a9186a601541",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/qgis/QGIS/commit/856f626722dd531722797e7f17400e7d9efbecab",
+      "checked_day": "2026-12-20",
+      "finding": "固定差异在多关联地图过滤图例时按图层处理合并可见范围，非手工市集地图绘制。"
+    },
+    {
+      "url": "https://docs.qgis.org/3.44/en/docs/user_manual/print_layout/layout_items/layout_legend.html",
+      "checked_day": "2026-12-20",
+      "finding": "QGIS布局手册说明可以只显示关联地图中的可见图例项，支持从最终版对回。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "checked_day": "2026-12-20",
+      "finding": "W3C 用色解释建议不只依赖颜色表达信息，本例仅借形状文字原则而非印刷标准。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "图例不是整个活动的分类词典",
+      "finding": "给已定版折页补上实际符号解释，防止多余类别使访客误会当前分区。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有两种符号，拿笔圈完可能更快",
+      "finding": "从固定地图改动联系实际可见项，独立用色资料与直接人工对照相互限制。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定代码按图层合并可见范围",
+      "finding": "明确只验证合成条目集合，不验证 PDF、真实黑白打印或地理正确性。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "图上有图例没有，是漏释义",
+      "finding": "将旧圆圈留在内部改版记录，交付对客图例只呈现新稿实际有的项。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "圆圈只在旧版，留在内部对照",
+      "finding": "图上三角及方框可与短名称对照，删除项有文字标注而不依赖颜色。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一页、一版、最多六个类别",
+      "finding": "有独立图例对照表、七项脚本案例、可执行查漏验收和获客止损。"
+    }
+  },
+  "note": "实读固定差异与两家官方材料，执行合成测试并核对原创图与可复制字段。不声称真实现场或商业结果。",
+  "improvement": "补足可执行的试单条件、两条获客方式以及人工替代和实际跑过的边界测试。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及交付样图均已实际渲染、查看、上传并验证摘要，合成例清楚标注。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有获准底图且不同期会更换展区类别的小市集主办方",
+    "problem": "改版后仍留有旧图例，黑白打印时类别如果只靠颜色便难分辨。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两种符号，拿笔圈完可能更快",
+    "signals": [
+      {
+        "url": "https://github.com/qgis/QGIS/commit/856f626722dd531722797e7f17400e7d9efbecab",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

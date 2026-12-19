@@ -1,30 +1,20 @@
 <view class="shell">
   <image class="brand-lockup" src="/assets/brand/lockup.png" mode="aspectFit" aria-label="外快 WAIKUAI"/>
-  <view class="home-hero">
-    <view class="hero-copy">
-      <text class="hero-kicker">WAIKUAI / 每日发现</text>
-      <view class="headline">让创意，</view><view class="headline">成为<text class="hero-accent">外快。</text></view>
-      <view class="page-description">从真实需求出发，发现值得尝试的副业。用一个小成果，迈出你的第一步。</view>
-      <view class="hero-actions">
-        <button class="primary" bindtap="showResearch">探索原创研究</button>
-        <button class="outline-button" data-kind="materials" bindtap="openLibrary">查看实操资料</button>
-      </view>
-    </view>
-    <image class="hero-art" src="/assets/brand/idea.jpg" mode="widthFix" aria-label="外快原创抽象雕塑：机会的形状"/>
+  <view class="home-intro">
+    <view class="headline">今天，有什么值得做？</view>
+    <view class="page-description">发现真实需求、研究可行方法，找到适合自己的第一步。</view>
   </view>
 
   <view class="quick-grid" aria-label="资源栏目">
-    <button wx:for="{{shortcuts}}" wx:key="kind" class="quick quick-{{item.kind}}" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
+    <button wx:for="{{shortcuts}}" wx:key="kind" class="quick" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
       <image class="quick-icon" src="/assets/brand/{{item.kind}}.png" mode="aspectFit" aria-hidden="true"/>
-      <view>
-        <view class="quick-title">{{item.title}}</view>
-        <view class="quick-description">{{item.description}}</view>
-      </view>
+      <text class="quick-title">{{item.title}}</text>
     </button>
   </view>
 
-  <view class="section-heading" id="research">
-    <text class="section-title">原创研究</text>
+  <view class="section-heading">
+    <text class="section-title">值得深入的机会</text>
+    <button class="section-jump" bindtap="showResearch">原创研究</button>
   </view>
   <button
     wx:if="{{featured && !query}}"
@@ -36,7 +26,7 @@
   >
     <view class="feature-copy">
       <text class="feature-title">{{featured.title}}</text>
-      <text class="feature-link">阅读文章 <text class="feature-arrow">›</text></text>
+      <text wx:if="{{featured.summary}}" class="entry-summary">{{featured.summary}}</text>
     </view>
     <image
       wx:if="{{featured.cover && failedCover !== featured.key}}"
@@ -46,7 +36,10 @@
       data-key="{{featured.key}}"
       binderror="onFeatureCoverError"
     />
+    <text class="feature-link">阅读文章 <text aria-hidden="true">›</text></text>
   </button>
 
-  <include src="../../templates/catalog.wxml"/>
+  <view id="research">
+    <include src="../../templates/catalog.wxml"/>
+  </view>
 </view>

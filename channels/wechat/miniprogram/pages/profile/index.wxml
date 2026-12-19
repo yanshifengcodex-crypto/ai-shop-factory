@@ -4,45 +4,49 @@
     <view class="page-description">收藏与账户</view>
   </view>
 
-  <button class="account-banner" hover-class="feature-pressed" bindtap="toggleAccount" aria-expanded="{{accountExpanded}}">
-    <image class="account-emblem" src="/assets/brand/mark.png" mode="aspectFit" aria-hidden="true"/>
-    <view class="account-caption">
-      <text class="account-name">{{account ? account.nickname : '微信账户'}}</text>
-      <text class="account-state">{{account ? '已关联网站账户' : '管理登录与绑定'}}</text>
-    </view>
-    <text class="account-arrow" aria-hidden="true">{{accountExpanded ? '⌄' : '›'}}</text>
-  </button>
-
-  <view wx:if="{{accountExpanded}}" class="settings-panel">
-    <view wx:if="{{accountReadError}}" class="notice">
+  <view wx:if="{{!account}}" class="settings-panel guest-panel">
+    <view class="settings-title">微信登录</view>
+    <view wx:if="{{accountChecking}}" class="muted" aria-role="status">正在检查微信登录状态…</view>
+    <view wx:elif="{{accountReadError}}" class="notice">
       <text>暂时无法读取微信账户状态，本机收藏仍可使用。</text>
       <button class="subtle-button" bindtap="refreshAccount" disabled="{{accountBusy}}">重试账户读取</button>
     </view>
-    <view wx:elif="{{!enabled}}" class="muted">微信账户服务尚未开放，公开阅读和本机收藏仍可使用。</view>
-    <block wx:elif="{{!account}}">
-      <view class="settings-title">登录与绑定</view>
-      <view class="muted">微信身份用于绑定你本人已有的网站邮箱账号。会话凭证仅在本次小程序运行中保留。</view>
+    <view wx:elif="{{!enabled}}" class="muted">微信账户服务尚未开放。你可以继续阅读和使用本机收藏。</view>
+    <block wx:else>
+      <view class="muted">首次使用需关联已有的外快邮箱账号。登录后可查看跨端「免费领」收藏。</view>
       <checkbox-group bindchange="consentChange">
         <label class="consent">
-          <checkbox value="agree" checked="{{consent}}" color="#6945A5"/>
-          <text>我同意处理微信身份以关联我的账户。</text>
+          <checkbox value="agree" checked="{{consent}}" color="#59467C"/>
+          <text>我同意使用微信身份关联我的外快账号。</text>
         </label>
       </checkbox-group>
-      <view class="button-group">
-        <button class="primary" data-mode="login" bindtap="connect" disabled="{{accountBusy || !consent}}">微信登录</button>
-        <button class="outline-button" data-mode="pair" bindtap="connect" disabled="{{accountBusy || !consent}}">绑定网站账户</button>
-      </view>
+      <button class="primary login-primary" data-mode="{{bindingRequired && !pairCode ? 'pair' : 'login'}}" bindtap="connect" disabled="{{accountBusy || !consent}}">
+        {{accountBusy ? '正在处理…' : pairCode ? '已在网站确认，返回登录' : bindingRequired ? '生成绑定码' : '微信登录'}}
+      </button>
+      <button wx:if="{{!bindingRequired || pairCode}}" class="subtle-button login-secondary" data-mode="pair" bindtap="connect" disabled="{{accountBusy || !consent}}">
+        {{pairCode ? '重新生成绑定码' : '首次使用，绑定网站账号'}}
+      </button>
       <view wx:if="{{pairCode}}" class="notice code-notice">
         <text class="settings-title">绑定码</text>
         <text class="pair-code" selectable>{{pairCode}}</text>
-        <text class="muted">5 分钟有效。请在网站确认自己的绑定码，再回小程序登录。</text>
+        <text class="muted">5 分钟有效。登录外快网站并确认绑定码，然后回到这里登录。</text>
         <view class="button-group">
           <button class="subtle-button" bindtap="copyPair">复制绑定码</button>
           <button class="subtle-button" bindtap="copyConnect">复制网站绑定页</button>
         </view>
       </view>
     </block>
-    <block wx:else>
+  </view>
+  <block wx:else>
+    <button class="account-banner" hover-class="feature-pressed" bindtap="toggleAccount" aria-expanded="{{accountExpanded}}">
+      <image class="account-emblem" src="/assets/brand/mark.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="account-caption">
+        <text class="account-name">{{account.nickname || '外快账号'}}</text>
+        <text class="account-state">已使用微信登录 · 账户设置</text>
+      </view>
+      <text class="account-arrow" aria-hidden="true">{{accountExpanded ? '⌄' : '›'}}</text>
+    </button>
+    <view wx:if="{{accountExpanded}}" class="settings-panel">
       <view wx:if="{{webLogin}}" class="web-login">
         <view class="settings-title">确认网页登录</view>
         <view class="muted">仅确认你本人打开的外快网页。</view>
@@ -55,9 +59,9 @@
         <button class="outline-button" bindtap="signOut" disabled="{{accountBusy}}">退出微信会话</button>
         <button class="subtle-button" bindtap="copyConnect">复制解绑页地址</button>
       </view>
-    </block>
-    <view wx:if="{{accountNotice}}" class="notice account-notice" aria-role="status">{{accountNotice}}</view>
-  </view>
+    </view>
+  </block>
+  <view wx:if="{{accountNotice}}" class="notice account-notice" aria-role="status">{{accountNotice}}</view>
 
   <view class="section-heading collection-heading">
     <text class="section-title">收藏空间</text>
@@ -79,7 +83,12 @@
       <view class="cloud-expired"><text class="entry-title">{{item.title}}</text><text class="muted">已失效</text></view>
       <button class="subtle-button" bindtap="removeCloud" data-id="{{item.id}}" disabled="{{accountBusy}}">清理</button>
     </view>
-    <view wx:if="{{!cloudSaved.length && !cloudUnavailable.length}}" class="state">暂无跨端免费领收藏。</view>
+    <view wx:if="{{accountReadError}}" class="notice">
+      <text>跨端收藏暂时无法更新。</text>
+      <button class="subtle-button" bindtap="refreshAccount" disabled="{{accountBusy}}">重试读取</button>
+    </view>
+    <view wx:elif="{{accountChecking}}" class="state" aria-role="status">正在读取跨端收藏…</view>
+    <view wx:elif="{{!cloudSaved.length && !cloudUnavailable.length}}" class="state">暂无跨端免费领收藏。</view>
   </view>
   <block wx:else>
     <include src="../../templates/catalog.wxml"/>

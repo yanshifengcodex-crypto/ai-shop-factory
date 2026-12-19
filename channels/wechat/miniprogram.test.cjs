@@ -17,7 +17,7 @@ function runtime(read) {
       const path = url.slice(C.ORIGIN.length);
       Promise.resolve().then(() => read(path)).then(data => {
         success({statusCode: 200, data});
-      }, error => error.status ? success({statusCode: error.status}) : fail(error));
+      }, error => error.status ? success({statusCode: error.status, data: error.data}) : fail(error));
     },
     navigateTo: ({url}) => navigation.push(url),
     switchTab: ({url}) => navigation.push(url),
@@ -268,4 +268,51 @@ test('正文目录只能跳到实际标题，我的页可以折叠账号但不�
   profile.setData({account:{nickname:'Fixture'}});
   profile.chooseSavedView(event({view:'cloud'}));
   assert.equal(profile.data.savedView,'cloud');
+});
+
+test('微信登录保留首次关联步骤，关联确认后登录并保留本机收藏入口', async () => {
+  const accountApi = require('./miniprogram/lib/account');
+  const user = {nickname: '测试用户'};
+  let linked = false, logins = 0;
+  runtime(path => {
+    if (path === '/api/wechat/status') return {enabled: true, binding_required: true, web_login: true};
+    if (path === '/api/wechat/pair') return {code: '0123456789ab', expires: Math.floor(Date.now()/1000)+300};
+    if (path === '/api/wechat/me') return {user};
+    if (path === '/api/wechat/benefit-personal') return {saved: [], active: []};
+    if (path === '/api/wechat/logout') return {};
+    if (path === '/api/wechat/login') {
+      if (!linked) throw {status: 409, data: {state: 'binding-required'}};
+      return {state: 'signed-in', token: 'a'.repeat(64), expires: Math.floor(Date.now()/1000)+300, user};
+    }
+    throw Error(path);
+  });
+  wx.login = ({success}) => {
+    logins++;
+    success({code: 'mock-code'});
+  };
+  accountApi.clear();
+  const profile = page('profile');
+  try {
+    await profile.refreshAccount();
+    assert.equal(profile.data.accountChecking, false);
+    await profile.connect(event({mode: 'login'}));
+    assert.equal(logins, 0);
+    profile.consentChange({detail: {value: ['agree']}});
+    await profile.connect(event({mode: 'login'}));
+    assert.equal(profile.data.bindingRequired, true);
+    await profile.connect(event({mode: 'pair'}));
+    assert.equal(profile.data.pairCode, '0123456789ab');
+    await profile.connect(event({mode: 'login'}));
+    assert.equal(profile.data.pairCode, '0123456789ab');
+    linked = true;
+    await profile.connect(event({mode: 'login'}));
+    assert.deepEqual(profile.data.account, user);
+    assert.equal(profile.data.pairCode, '');
+    assert.equal(profile.data.savedView, 'local');
+    await profile.signOut();
+    assert.equal(accountApi.signed(), false);
+    assert.equal(profile.data.account, null);
+  } finally {
+    accountApi.clear();
+  }
 });

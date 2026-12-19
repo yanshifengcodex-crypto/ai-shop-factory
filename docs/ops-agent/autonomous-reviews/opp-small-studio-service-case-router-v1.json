@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-small-studio-service-case-router",
+  "version": 1,
+  "digest": "f9332595066d7f6d77c48e13931881dfbf59759b99013b8cb70c8e37a3340578",
+  "request_sha256": "f9332595066d7f6d77c48e13931881dfbf59759b99013b8cb70c8e37a3340578",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/737fe7d35edc84fdb96221e99429769e17f6124d",
+      "checked_day": "2026-12-20",
+      "finding": "固定界面从手输分类标签改为选择已有术语，选项绑定术语编号，不判断业务是否在做。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/query-loop-block/",
+      "checked_day": "2026-12-20",
+      "finding": "WordPress官方文档说明可以用分类和标签决定查询循环展示的帖子。"
+    },
+    {
+      "url": "https://support.squarespace.com/hc/en-us/articles/360035611791-Portfolio-pages",
+      "checked_day": "2026-12-20",
+      "finding": "Squarespace官方手册说明作品集主页可连接项目页，可手工整理少量项目作为替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按买家会问的任务整理案例索引",
+      "finding": "从潜在买家的问法组织作品，并告诉他当下接不接，避免误导咨询。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "现有作品集和手工表就能解决少量案例",
+      "finding": "核固定编号逻辑和另一个产品的手工索引，强调平台不能代替展出许可。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定改动只让编辑选现有术语编号",
+      "finding": "真实站点、咨询成交不在本测试，第五和第六种未知分类均被拦截。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "案例做过和服务现在接是两件事",
+      "finding": "案例授权和现接范围两张表独立，C08不进入公稿、C07不承诺现接。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成页把可接、仅历史、不展示分开",
+      "finding": "三色状态有文字，不只靠颜色；交付和失败样卡均为原创合成。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单三案例、两服务类、一次修改",
+      "finding": "有可复用小表和脚本，保留陌生人验收、自愿渠道、成本与停手线。"
+    }
+  },
+  "note": "实读固定差异与官方资料，复验正文的合成断言及原创视觉，没有宣称真实成交和获客结果。",
+  "improvement": "增加可照着做的客户试单规则和真实边界，并通过可复制脚本检验重要异常。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程和样品均实际绘制及上传，比对了服务器保存的摘要和本地原创图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有几个旧项目却总需口头澄清现在接什么的独立展陈设计工作室",
+    "problem": "作品集上做过一次全场展陈，访客误以为此刻仍接这一服务。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现有作品集和手工表就能解决少量案例",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/737fe7d35edc84fdb96221e99429769e17f6124d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.squarespace.com/hc/en-us/articles/360035611791-Portfolio-pages",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

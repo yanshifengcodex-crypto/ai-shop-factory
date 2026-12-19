@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-craft-exhibit-plain-language-object-label",
+  "version": 1,
+  "digest": "ba588526e4e107389d710c4cebd5b760cf20e7d33e578a67b9468f4b0989472f",
+  "request_sha256": "ba588526e4e107389d710c4cebd5b760cf20e7d33e578a67b9468f4b0989472f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/omeka/plugin-ExhibitBuilder/commit/1c0e636226c8045a0d129bbcfb17d39bfe50518b",
+      "checked_day": "2026-12-20",
+      "finding": "固定视图函数缺展项时图注为空，缺对象则返回空值，不把其他展项说明放进去。"
+    },
+    {
+      "url": "https://exhibits.si.edu/wp-content/uploads/2021/09/SI-Guide-to-Interpretive-Writing-for-Exhibitions.pdf",
+      "checked_day": "2026-12-20",
+      "finding": "史密森尼展览写作指南建议让非专业观众能懂，并在需要时简短解释术语。"
+    },
+    {
+      "url": "https://www.archives.gov/open/plain-writing/10-principles.html",
+      "checked_day": "2026-12-20",
+      "finding": "美国国家档案馆建议用日常词语与短句，适合手写展签并现场读出作基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "让观众读一眼就知道看哪里",
+      "finding": "为面对实体的人提供能定位具体作品和可见细节的短标签，不只把术语改短。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "三件东西资料齐，用两句模板手写可能更快",
+      "finding": "对照固定代码与展览原始指南，另核白话手写基线和换件后现场确认。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "缺展项不填图注，缺对象不借别的物件",
+      "finding": "照片、实物到场与史料并未实测，编号门禁不会替代批准或事实核验。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不替主理人补作者和年代",
+      "finding": "不取未到站物件的信息、看不准的年代单列退回，避免盲目填满版面。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三条合成展签各有明确去留",
+      "finding": "三种合成展签以可交、不可挂牌、缺证据对照，图文互相支持。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一场、三件已指认物件、一种语言",
+      "finding": "可直接试小范围改稿，说明授权素材、脚本、现场验收、报价试算和终止。"
+    }
+  },
+  "note": "实读固定差异与官方资料，复验正文的合成断言及原创视觉，没有宣称真实成交和获客结果。",
+  "improvement": "增加可照着做的客户试单规则和真实边界，并通过可复制脚本检验重要异常。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程和样品均实际绘制及上传，比对了服务器保存的摘要和本地原创图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "手作工作室、书店小展陈或社区手艺活动的主理人",
+    "problem": "依靠旧图或文案填展签，可能把错物件或未经证实的年代写上牌。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "三件东西资料齐，用两句模板手写可能更快",
+    "signals": [
+      {
+        "url": "https://github.com/omeka/plugin-ExhibitBuilder/commit/1c0e636226c8045a0d129bbcfb17d39bfe50518b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.archives.gov/open/plain-writing/10-principles.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

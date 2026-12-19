@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-creator-broll-shot-map-proof",
+  "version": 1,
+  "digest": "4c25caa7168c9ef411ed7ee44dfa0697acaf6588c9f8cef6d264e68e38e404e6",
+  "request_sha256": "4c25caa7168c9ef411ed7ee44dfa0697acaf6588c9f8cef6d264e68e38e404e6",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/KDE/kdenlive/commit/b97138f3fdd7f0c38db99792cdce95526743ed66",
+      "checked_day": "2026-12-20",
+      "finding": "固定改动按片段上下界约束目标标记帧并比对原帧，不是自动选镜或剪辑系统。"
+    },
+    {
+      "url": "https://docs.kdenlive.org/en/cutting_and_assembling/markers.html",
+      "checked_day": "2026-12-20",
+      "finding": "Kdenlive官方文档说明标记可以加到源片，使镜头提议可重新定位到素材。"
+    },
+    {
+      "url": "https://helpx.adobe.com/premiere/desktop/get-started/source-and-program-monitor-adjustments/set-in-and-out-points-in-the-source-monitor.html",
+      "checked_day": "2026-12-20",
+      "finding": "Premiere官方源监视器说明可选择原片入出点，可手工选段和交接，不依赖模型。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "一张能让剪辑师定位并试放的补充镜头表",
+      "finding": "将剪辑返工拆成定位原素材、确认用途和试放三个独立步骤，有明确的小单交件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有两个镜头，剪辑师手工标起止更快",
+      "finding": "固定差异说明标记行为，源片手册和另一家剪辑器边界清楚，涵盖人工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "这个改动不是自动选镜",
+      "finding": "毫秒区间和一倍速送检得以实际验证，但不声称验证真实帧率、素材和模型。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "源第 6 秒不等于成片第 12 秒",
+      "finding": "不同坐标分列，并在版本变化和缺片场景保留待核或选择原画面。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "样图分别标出源片和成片的三秒时段",
+      "finding": "两张原创图的时段、版本、使用目的均和正文、合成检查数据一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一条 60 秒内短片、五个建议镜头",
+      "finding": "试单限时限量，带可运行检查、可复制提示、两条获客建议和止损。"
+    }
+  },
+  "note": "实读固定差异与官方资料，复验正文的合成断言及原创视觉，没有宣称真实成交和获客结果。",
+  "improvement": "增加可照着做的客户试单规则和真实边界，并通过可复制脚本检验重要异常。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程和样品均实际绘制及上传，比对了服务器保存的摘要和本地原创图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "外包同类短视频剪辑且重复使用自有素材的个人创作者",
+    "problem": "源片第六秒与成片第十二秒承担不同用途，口头写一个时间很容易返工。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两个镜头，剪辑师手工标起止更快",
+    "signals": [
+      {
+        "url": "https://github.com/KDE/kdenlive/commit/b97138f3fdd7f0c38db99792cdce95526743ed66",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/premiere/desktop/get-started/source-and-program-monitor-adjustments/set-in-and-out-points-in-the-source-monitor.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

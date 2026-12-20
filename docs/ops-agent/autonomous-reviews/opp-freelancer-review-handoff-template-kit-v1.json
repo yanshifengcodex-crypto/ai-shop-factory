@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-freelancer-review-handoff-template-kit",
+  "version": 1,
+  "digest": "0222c87f3e92b644db37694d30d932ed0cf09bd75fc01d28da25c06446ff1e50",
+  "request_sha256": "0222c87f3e92b644db37694d30d932ed0cf09bd75fc01d28da25c06446ff1e50",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/jgm/pandoc/commit/db559e100c02ca1f95953f3eeeca005fdc01b595",
+      "checked_day": "2026-12-20",
+      "finding": "固定 OpenXML 模板为标题和正文提供独立变量，不替作者确认真实稿件。"
+    },
+    {
+      "url": "https://pandoc.org/MANUAL.html",
+      "checked_day": "2026-12-20",
+      "finding": "Pandoc 手册说明参考 DOCX 用于样式和文档属性，正文内容不带入新文档。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/word/save-a-word-document-as-a-template",
+      "checked_day": "2026-12-20",
+      "finding": "Word 正式指南介绍将文档保存为模板，可由设计师手动做空版而无需 AI。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "复用问题结构，不复用上次答案",
+      "finding": "给经常发审稿单的人，不拿客户资料即可练习把当前版本和问题明确填上。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "空白母版手填够快就不需要 AI",
+      "finding": "固定模板及编辑器手册形成两条独立来源，识别原样式和填写内容边界。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定模板将标题与正文分别填入",
+      "finding": "脚本只核形式和合成字段，没有声称实际改稿、发送和客户回复结果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "分别从空白开始，不从上一个项目复制",
+      "finding": "同一母版分开造两份样段并比较附件版次，解决全新稿的来源串用问题。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成样卡将空白母版和两个项目并列",
+      "finding": "原创母版以及两个样本编号与文章和脚本一致，已实际查看。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一种交付物、一个母版、两个合成案例",
+      "finding": "可直接复制的母版、两类测试、两个自愿获客路径和成本止损齐备。"
+    }
+  },
+  "note": "已复核固定代码、官方说明及原创合成样品，未声称有真实任务、付费、照料指导或商业结果。",
+  "improvement": "给出适用和不适用边界，并用可复验脚本与原始例子验证关键交付字段。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和合成交付样卡都认真核图并实际上传，通过摘要对照所保存的视觉。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "每周反复发初稿或修订稿且经常复制旧消息的独立设计师",
+    "problem": "旧客户项目编号、版次和问题容易被复制到另一个项目。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "空白母版手填够快就不需要 AI",
+    "signals": [
+      {
+        "url": "https://github.com/jgm/pandoc/commit/db559e100c02ca1f95953f3eeeca005fdc01b595",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/word/save-a-word-document-as-a-template",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-pet-sitter-routine-handoff-only",
+  "version": 1,
+  "digest": "8fc1366af13e83d1ae9d5ae3ade3b9041d922fb74c0ce5386877afd498b2a98b",
+  "request_sha256": "8fc1366af13e83d1ae9d5ae3ade3b9041d922fb74c0ce5386877afd498b2a98b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/tasks/tasks/commit/804c0f974ae9d65b21e95f27910aa3d61bb33ada",
+      "checked_day": "2026-12-20",
+      "finding": "固定改动在选择重复而没有日期时设置当天起点，只是该软件交互，不是照护安排。"
+    },
+    {
+      "url": "https://support.rover.com/hc/en-us/articles/206195383-How-do-I-add-edit-or-delete-a-pet-profile",
+      "checked_day": "2026-12-20",
+      "finding": "Rover 官方说明宠物档案用于记录日常行动和习惯，不代表应复制完整档案。"
+    },
+    {
+      "url": "https://support.apple.com/en-us/102484",
+      "checked_day": "2026-12-20",
+      "finding": "Apple官方提醒事项说明可手工录入时间及频率，少量已明确条目无需额外工具。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "哪些每次做，哪些只做一次",
+      "finding": "减少轮班时把仅一次动作重复执行的风险，明确范围不是提供专业照顾。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "三条明确便条用纸卡也够",
+      "finding": "固定例行日期行为只作为反例，对照公开档案说明和简单提醒事项。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "自动绑定当天不是照料规则",
+      "finding": "测试明确只处理合成的玩具生活动作，没有触及医疗、地点或安全流程。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "没给起点就停，不用当天代填",
+      "finding": "设置有起始和停止范围及缺条件交主人，不能混同一般待办或系统设置。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成卡分例行、一次和待核",
+      "finding": "原创 R01/R02/R03 顺序体现三种频次或退回，纸面易核对。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三条便条、最多两次上门交接",
+      "finding": "包含两条自愿渠道、两班试单及九项可复制断言，设置停止规则。"
+    }
+  },
+  "note": "已复核固定代码、官方说明及原创合成样品，未声称有真实任务、付费、照料指导或商业结果。",
+  "improvement": "给出适用和不适用边界，并用可复验脚本与原始例子验证关键交付字段。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和合成交付样卡都认真核图并实际上传，通过摘要对照所保存的视觉。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有正式照护档案、轮班会交换生活便条的小型上门照料团队",
+    "problem": "一次性回报和每次归位玩具在交班时常被简写成同样的频率。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "三条明确便条用纸卡也够",
+    "signals": [
+      {
+        "url": "https://github.com/tasks/tasks/commit/804c0f974ae9d65b21e95f27910aa3d61bb33ada",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.apple.com/en-us/102484",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

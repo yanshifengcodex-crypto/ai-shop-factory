@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-moving-cross-box-finder-worksheet",
+  "version": 1,
+  "digest": "e02eff4959f6eb9a5f741ce21e275f8d54382fa8e21b3e2f765820befff95d2f",
+  "request_sha256": "e02eff4959f6eb9a5f741ce21e275f8d54382fa8e21b3e2f765820befff95d2f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/sysadminsmedia/homebox/commit/dd9f40e7d0e34785ac5ecec402a86346c00d6669",
+      "checked_day": "2026-12-20",
+      "finding": "固定代码和回读测试允许父件及其子件以不同地点保存和读取，不是搬家真值验证。"
+    },
+    {
+      "url": "https://www.ikea.com/kr/en/ideas/prepare-your-way-to-a-stress-free-move-pubb034673f/",
+      "checked_day": "2026-12-20",
+      "finding": "宜家官方搬家说明建议按类别或房间收包并加箱贴，可作为低成本人工起点。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/7663148?hl=en",
+      "checked_day": "2026-12-20",
+      "finding": "Google Sheets 官方打印帮助介绍可直接手工整理再打印选中内容，不依赖 AI。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "配件属于哪一套，不等于配件在哪一箱",
+      "finding": "为搬家先拆配件这个实在问题提供一页可填写表，不只是箱子分类。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两三个箱子不分装，纸笔记箱号就够用",
+      "finding": "读固定父子件异地测试，核人工贴标签和直接表格打印，并留手工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定测试把主件和子件放在不同地点再读回",
+      "finding": "测试只比对记录且无实际物件，声明有输入缺失或没有打印时不虚报。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "箱号缺失就待核，不回退到主件箱",
+      "finding": "给出同套不同箱、找不到箱号的反例，不因为归属关系自动替换位置。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成样卡上 A01 与 B03 是两只箱",
+      "finding": "原创箱卡标实际位置，字段、箱号与文中脚本实际使用值相符。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一页模板、一个合成样例、一次改版",
+      "finding": "有能直接复制的双表、六项合成测试、试用渠道和计算清楚的成本假设。"
+    }
+  },
+  "note": "已复核固定代码、官方说明及原创合成样品，未声称有真实任务、付费、照料指导或商业结果。",
+  "improvement": "给出适用和不适用边界，并用可复验脚本与原始例子验证关键交付字段。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图和合成交付样卡都认真核图并实际上传，通过摘要对照所保存的视觉。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有独立整理服务、想试做纸质或表格小商品的整理师",
+    "problem": "同一套物件可能分装不同箱，按房间贴标签无法指出某个独立配件在哪箱。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两三个箱子不分装，纸笔记箱号就够用",
+    "signals": [
+      {
+        "url": "https://github.com/sysadminsmedia/homebox/commit/dd9f40e7d0e34785ac5ecec402a86346c00d6669",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/7663148?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

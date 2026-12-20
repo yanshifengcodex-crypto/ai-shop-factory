@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-creator-hook-jargon-proof",
+  "version": 1,
+  "digest": "8db210b5df4b46bee811bd8c3701223ccd2416a96f3575091fd767363726ab3c",
+  "request_sha256": "8db210b5df4b46bee811bd8c3701223ccd2416a96f3575091fd767363726ab3c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/vale-cli/vale/commit/9e606e9a8c28e26bff84398bc6d41c03c1655476",
+      "checked_day": "2026-12-20",
+      "finding": "固定测试允许部分句首缩写通过句式大小写规则，不代表内容容易被听众理解。"
+    },
+    {
+      "url": "https://design.homeoffice.gov.uk/design-and-content/content/content-style-guide",
+      "checked_day": "2026-12-20",
+      "finding": "英国 Home Office 写作指南建议首次展开不为受众熟悉的缩写，提供人工作法。"
+    },
+    {
+      "url": "https://www.cdc.gov/ccindex/tool/page-7.html",
+      "checked_day": "2026-12-20",
+      "finding": "CDC 清晰传播索引建议使用目标受众平常使用的词，可以对照试读而非模型评分。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "两版开场讲同一件交付",
+      "finding": "小创作者保留交付内容承诺，只对听不懂的表达进行最小幅度比较，有明确验收结果。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有一条短稿，作者自己换词再找人试听通常更省事",
+      "finding": "把固定语言范围检查与两家独立白话资料区分，不声称能预测读者或播放表现。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "大小写通过不等于观众听懂",
+      "finding": "合成断言只查缩写、原稿身份和人工标识，明确尚无真实盲听及成交结果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "两版都说不清就改，不选赢家",
+      "finding": "改一个词再听两遍，误听成替人剪完视为承诺发生变化，这是具体的反例。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成对照不预填听众结果",
+      "finding": "两版样句和不预填的复述问题实际绘图复核，标为合成且不捏造表现。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一条稿、两版开头、两次自愿试听",
+      "finding": "具备可复制命令、外包边界、公开自愿获客、成本与停止试做的规则。"
+    }
+  },
+  "note": "围绕固定代码与官方文档核读，人工复核真实可交的边界和原创合成示例，不声称存在成交。",
+  "improvement": "将测试限制和手工基线写到正文，包含可复验的数据、两种意愿渠道和止损。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程与合成样品均渲染查看后上传，实际保存的资产与本地哈希相符。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续做面向新手的口播教程且常用专业术语的独立创作者",
+    "problem": "缩写拼对了但听众可能无法复述「拿到什么」，甚至误听成更大的承诺。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一条短稿，作者自己换词再找人试听通常更省事",
+    "signals": [
+      {
+        "url": "https://github.com/vale-cli/vale/commit/9e606e9a8c28e26bff84398bc6d41c03c1655476",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.cdc.gov/ccindex/tool/page-7.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

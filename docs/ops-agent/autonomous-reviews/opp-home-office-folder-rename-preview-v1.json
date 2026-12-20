@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-home-office-folder-rename-preview",
+  "version": 1,
+  "digest": "bd2cbacd7e1f2412805fabf1e5933fae2bd12086acdc0741c310ac4bf963e103",
+  "request_sha256": "bd2cbacd7e1f2412805fabf1e5933fae2bd12086acdc0741c310ac4bf963e103",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/rclone/rclone/commit/3b8098fce708c86ede1f70454b7499a624c841e7",
+      "checked_day": "2026-12-20",
+      "finding": "固定改动在标志为大小写不敏感的分块后端比较远端块名，以免将应保留的块误删，不定义网盘行为。"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file",
+      "checked_day": "2026-12-20",
+      "finding": "微软命名文档提醒应用不要假设名称区分大小写，支持保守冲突提示。"
+    },
+    {
+      "url": "https://support.apple.com/guide/mac-help/rename-files-folders-and-disks-mchlp1144/mac",
+      "checked_day": "2026-12-20",
+      "finding": "Apple Finder 官方说明介绍手动改名或批量选项，用少量文件可直接人工核对。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "先交一张清单，不动任何文件",
+      "finding": "交付小组能直接核对的冲突与旧名，且一步都不需要原文件或生产凭据。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "三个名字已定，负责人手工处理往往更快",
+      "finding": "固定变更限定在分块后端，联合微软命名规则和 Finder 手工起步法。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "固定修复只涉及标记为忽略大小写的分块后端",
+      "finding": "只用合成英文名称检查，明确不适用真实同步共享、Unicode与其他文件系统规则。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "Client-A 不能和 client-a 当成无关",
+      "finding": "把保守大小写撞名与可送审的行分开，保留人工决定而非整盘移动。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成样表能从新名反查旧名",
+      "finding": "两种正反例与不执行标签对应代码输出，实际查看与上传资产摘要一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一层、十个名称、一次修订",
+      "finding": "包含旧新名对照、可运行离线检查、有限试单与易判断的停止条件。"
+    }
+  },
+  "note": "围绕固定代码与官方文档核读，人工复核真实可交的边界和原创合成示例，不声称存在成交。",
+  "improvement": "将测试限制和手工基线写到正文，包含可复验的数据、两种意愿渠道和止损。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程与合成样品均渲染查看后上传，实际保存的资产与本地哈希相符。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "希望让标签和目录能被新同事读懂的独立工作室及行政助理",
+    "problem": "看似不同的 Client-A 和 client-a 可能在目标环境冲突，改动前先用清单排查。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "三个名字已定，负责人手工处理往往更快",
+    "signals": [
+      {
+        "url": "https://github.com/rclone/rclone/commit/3b8098fce708c86ede1f70454b7499a624c841e7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.apple.com/guide/mac-help/rename-files-folders-and-disks-mchlp1144/mac",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

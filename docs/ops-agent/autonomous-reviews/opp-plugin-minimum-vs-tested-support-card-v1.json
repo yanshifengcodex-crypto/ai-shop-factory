@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "kind": "opportunity",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "id": "opp-plugin-minimum-vs-tested-support-card",
+  "version": 1,
+  "digest": "bd659ea2450aa284a54db5a4e07f9f71f330bc18cbd680387e0a708d9aed74ce",
+  "request_sha256": "bd659ea2450aa284a54db5a4e07f9f71f330bc18cbd680387e0a708d9aed74ce",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/wordpress-develop/commit/1586c43c8daf68741d5401fdf3525806188509df",
+      "checked_day": "2026-12-20",
+      "finding": "固定历史改动在启用前区分最低 WordPress 和 PHP 版本，低于门槛返回错误，并非兼容组合验证。"
+    },
+    {
+      "url": "https://developer.wordpress.org/plugins/plugin-basics/header-requirements/",
+      "checked_day": "2026-12-20",
+      "finding": "当前插件头手册描述两种最低要求字段，不将它们视为完整实测报告。"
+    },
+    {
+      "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+      "checked_day": "2026-12-20",
+      "finding": "官方 GitHub 说明可以浏览发行版、说明与文件；作者可以手工核对同一发行版的证据。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "最低门槛与已测范围分开答",
+      "finding": "让作者准确回答达标而未测的组合，测试活动和发布包没有被混为一个字段。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "记录齐，作者手写回复表就能做",
+      "finding": "并排阅读固定历史行为与当前插件字段手册及发行版来源，给出手工查找路径。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "历史改动不等于当前实现",
+      "finding": "明确示例版本组合是合成，未运行实际插件，也不建议更改线上部署。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "版本达标不等于这个组合已经测试",
+      "finding": "用达标但未测的组合形成一条可以直接复用的答疑流程，不夸大版本保证。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "样卡分别展示门槛、有记录和待测",
+      "finding": "以三类样卡显示门槛、唯一有记录组合及待测条目，图文一致并实际核图。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一版、三组以内、一次修改",
+      "finding": "复用需求、证据表、版本边界、脚本、两种获客方式和明确止损齐全。"
+    }
+  },
+  "note": "围绕固定代码与官方文档核读，人工复核真实可交的边界和原创合成示例，不声称存在成交。",
+  "improvement": "将测试限制和手工基线写到正文，包含可复验的数据、两种意愿渠道和止损。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程与合成样品均渲染查看后上传，实际保存的资产与本地哈希相符。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "维护小型网站插件且重复回答升级前兼容问题的作者",
+    "problem": "使用者容易把最低版本误解成所有高版本组合都有实测记录。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "记录齐，作者手写回复表就能做",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/wordpress-develop/commit/1586c43c8daf68741d5401fdf3525806188509df",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

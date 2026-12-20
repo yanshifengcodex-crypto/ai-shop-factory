@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-small-shop-filtered-collection-links",
+  "version": 1,
+  "digest": "8c315f918094a492deff1a1ebb8c9372f6096674cb1d049c5730c447f1b4886e",
+  "request_sha256": "8c315f918094a492deff1a1ebb8c9372f6096674cb1d049c5730c447f1b4886e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/a06f4fbd91a914838b2c899cc0b79bdb8a4f8002",
+      "checked_day": "2026-12-20",
+      "finding": "WooCommerce 固定改动将筛选查询解出再编码，对比规范化地址，避免仅因表示差异而跳转。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams",
+      "checked_day": "2026-12-20",
+      "finding": "MDN 对查询参数解析举例区分空格与字面加号，规则取决于实际解析方式。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/online-store/storefront-search/search-and-discovery-filters",
+      "checked_day": "2026-12-20",
+      "finding": "Shopify 店面筛选官方说明让顾客缩小商品集合或搜索范围，可手动操作。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三张带场景短名、公开原链接和用途说明的入口卡",
+      "finding": "交付集中在一个明确买家要解决的实际环节，试单和退回条件可核对。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "WooCommerce 固定修复把部分筛选查询先解出再编码，再比较地址；MDN 区分字面加号与空格；Shopify 文档说明集合和搜索结果如何按筛选缩小",
+      "finding": "WooCommerce 固定改动将筛选查询解出再编码，对比规范化地址，避免仅因表示差异而跳转。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "三条入口本来就清楚，店主自己复制更快",
+      "finding": "Shopify 店面筛选官方说明让顾客缩小商品集合或搜索范围，可手动操作。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "看到你在找分类文案外协。",
+      "finding": "到允许外协的独立店公开招募区搜「独立站 商品分类 外协」，筛有可用公开集合、至少三个重复答疑场景的人。另在电商内容设计协作区搜「选品页 文案协作」，找明确有店方委托且想看合成样卡的"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "相比 desk+tray，desk+yarn 是另一种搜索",
+      "finding": "两张原创素材一张说明人工最后把关与工作次序，另一张展示本文特定样例。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "6 项合成断言实际通过",
+      "finding": "提供确实重跑的六个边界例、范围、接单途径和人工复核办法，不将合成当实测。"
+    }
+  },
+  "note": "独立于初稿核对原说明和人工替代、合成测试、样例图与原文一致。尚未验证付费需求或现场应用。",
+  "improvement": "下一步仅在自愿授权的真实小单记录总时间与误差，不把演示扩为顾客数据。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张各自原创的图展示不同内容：读者工作顺序及单个可复算的交付物。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有公开独立店铺、经常解释如何找商品的店主",
+    "problem": "顾客描述使用场景，店家只能反复解释后台术语对应的公开分类",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "三条入口本来就清楚，店主自己复制更快",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/a06f4fbd91a914838b2c899cc0b79bdb8a4f8002",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/online-store/storefront-search/search-and-discovery-filters",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-music-repeat-practice-route-card",
+  "version": 1,
+  "digest": "51b4a3034b830d26c380fed1e568456a3b85465c875bf9e2921cb388fd88224f",
+  "request_sha256": "51b4a3034b830d26c380fed1e568456a3b85465c875bf9e2921cb388fd88224f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/musescore/MuseScore/commit/c7b39c20ce11f6da10f012ce31430c067d2fdb11",
+      "checked_day": "2026-12-20",
+      "finding": "固定实现记录最后跳过的小节，以便跳过开放尾房后从正确小节接续。"
+    },
+    {
+      "url": "https://www.w3.org/2021/06/musicxml40/musicxml-reference/elements/ending/",
+      "checked_day": "2026-12-20",
+      "finding": "MusicXML 的 ending number 标明多个结尾适用的遍次，不能仅根据显示字符串。"
+    },
+    {
+      "url": "https://handbook.musescore.org/notation/repeats/repeat-signs",
+      "checked_day": "2026-12-20",
+      "finding": "MuseScore 手册说明反复符号和多个尾房，可按教师确认的版面手动画路线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "带中文练习口令的两遍路线卡和对照记录",
+      "finding": "交付集中在一个明确买家要解决的实际环节，试单和退回条件可核对。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "MuseScore 固定补丁在跳过开放尾房时跟踪最后跳过的小节；标准的 ending number 则明确两个结尾的编号",
+      "finding": "固定实现记录最后跳过的小节，以便跳过开放尾房后从正确小节接续。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "老师手画两个箭头已经足够，就不用买卡",
+      "finding": "MuseScore 手册说明反复符号和多个尾房，可按教师确认的版面手动画路线。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我做了一张只用小节编号的两遍练习卡，先给你看虚构版。",
+      "finding": "在允许互助的乐器教师社区搜「反复记号 第二遍 学生易错」「自编小练习 尾房」，优先回应正在试教同一小段的教师。再问熟悉的琴行能否转发虚构路线图，只筛有自制基础练习并愿做一次试读的老"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "第二遍如果进第 4 小节就停",
+      "finding": "两张原创素材一张说明人工最后把关与工作次序，另一张展示本文特定样例。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "6 项合成断言实际通过",
+      "finding": "提供确实重跑的六个边界例、范围、接单途径和人工复核办法，不将合成当实测。"
+    }
+  },
+  "note": "独立于初稿核对原说明和人工替代、合成测试、样例图与原文一致。尚未验证付费需求或现场应用。",
+  "improvement": "下一步仅在自愿授权的真实小单记录总时间与误差，不把演示扩为顾客数据。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张各自原创的图展示不同内容：读者工作顺序及单个可复算的交付物。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "维护自创初级练习谱的乐器老师与小型谱作者",
+    "problem": "初学者看得懂单小节，却在第二遍走进错误的尾房",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "老师手画两个箭头已经足够，就不用买卡",
+    "signals": [
+      {
+        "url": "https://github.com/musescore/MuseScore/commit/c7b39c20ce11f6da10f012ce31430c067d2fdb11",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://handbook.musescore.org/notation/repeats/repeat-signs",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

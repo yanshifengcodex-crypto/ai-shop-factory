@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-cafe-quarter-hour-counter-map",
+  "version": 1,
+  "digest": "8d87221615d158f9badc29154c4e55be493d7051d1f5e67697115bd67f0ca94c",
+  "request_sha256": "8d87221615d158f9badc29154c4e55be493d7051d1f5e67697115bd67f0ca94c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/pandas-dev/pandas/commit/5078dac04d1c3c11ecac462db1d59d8b750bae50",
+      "checked_day": "2026-12-20",
+      "finding": "固定修复限制不适用 origin 时的区间默认处理，说明标签和归档右端不是同一回事。"
+    },
+    {
+      "url": "https://pandas.pydata.org/pandas-docs/stable/reference/api/pandas.DataFrame.resample.html",
+      "checked_day": "2026-12-20",
+      "finding": "重采样官方文档将 closed 与 label 分列，定义区间边界与使用的显示标签。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/floor-function",
+      "checked_day": "2026-12-20",
+      "finding": "微软 FLOOR 示例示范按指定倍数向下取整，可作为小量数据人工对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "十五分钟客流图、可编辑底表和缺档清单",
+      "finding": "交付集中在一个明确买家要解决的实际环节，试单和退回条件可核对。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "pandas 的修复让不使用 origin 的频率不再因 origin=end 改变分组默认值",
+      "finding": "固定修复限制不适用 origin 时的区间默认处理，说明标签和归档右端不是同一回事。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "一页整齐记录，画格手算往往更快",
+      "finding": "微软 FLOOR 示例示范按指定倍数向下取整，可作为小量数据人工对照。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我可以先发一张虚构客流图，把真零和漏记分开。",
+      "finding": "在允许供需的咖啡摊主社区搜「咖啡摊 客流手记」「早餐快闪 忙时怎么算」，只回应已手记且主动求助的人。另一条是请熟悉的同城市集主理人自愿转发合成图，筛连续两天有记录和相同早间营业时段"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "08:30 漏记不等于没人来",
+      "finding": "两张原创素材一张说明人工最后把关与工作次序，另一张展示本文特定样例。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "6 项合成断言实际通过",
+      "finding": "提供确实重跑的六个边界例、范围、接单途径和人工复核办法，不将合成当实测。"
+    }
+  },
+  "note": "独立于初稿核对原说明和人工替代、合成测试、样例图与原文一致。尚未验证付费需求或现场应用。",
+  "improvement": "下一步仅在自愿授权的真实小单记录总时间与误差，不把演示扩为顾客数据。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张各自原创的图展示不同内容：读者工作顺序及单个可复算的交付物。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已手记匿名到台小计的咖啡摊主",
+    "problem": "老板知道早晨忙，但不能区分已观察到的时段与漏记时段",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一页整齐记录，画格手算往往更快",
+    "signals": [
+      {
+        "url": "https://github.com/pandas-dev/pandas/commit/5078dac04d1c3c11ecac462db1d59d8b750bae50",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/functions/floor-function",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-language-club-form-branch-proof",
+  "version": 1,
+  "digest": "136eb16f3c4f8291e87704a0c20b05aa7e7cb92411a2e6bb0878900e26b922b4",
+  "request_sha256": "136eb16f3c4f8291e87704a0c20b05aa7e7cb92411a2e6bb0878900e26b922b4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/surveyjs/survey-library/commit/9ce6f280c8396b02d013abe1058d53c02e343413",
+      "checked_day": "2026-12-20",
+      "finding": "SurveyJS 固定回归用例检查完成响应时隐藏依赖值是否按设定清除。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/141062?hl=en",
+      "checked_day": "2026-12-20",
+      "finding": "Google 表单帮助说明单选或下拉的答案可以选不同章节交互。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/forms/use-branching-logic-in-microsoft-forms",
+      "checked_day": "2026-12-20",
+      "finding": "Microsoft 表单分支帮助说明可以跳到后续问题或结束，路径可人工列出。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "两条报名路径的预期导出卡和离线示例",
+      "finding": "交付与目标读者责任边界清楚，成果的试单和人工验收都可直接执行。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "SurveyJS 的固定回归例把页面状态与保存结果分别检查",
+      "finding": "SurveyJS 固定回归用例检查完成响应时隐藏依赖值是否按设定清除。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一条路径，人工写预期和走查更快",
+      "finding": "Microsoft 表单分支帮助说明可以跳到后续问题或结束，路径可人工列出。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我能用虚构答案写两条报名路径的验收卡",
+      "finding": "在允许协作的成人兴趣群搜「语言角 表单运营 招募」，筛每月重复且有分支的主办方；也在活动助理协作板搜「线上报名 测试样例 外协」，先发虚构卡，获场方授权后只收匿名草图。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "旁听路径的预期导出只有模式",
+      "finding": "两张原创配图分别给出操作流程与合成的交付成品，图文一致，不冒充现场。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言实际跑过",
+      "finding": "包含实际跑过的边界检查、人工对照和找客路线，未把演示当作现场效果。"
+    }
+  },
+  "note": "检查读者任务、真实来源、合成样例和两张原创配图。对事先假设严格标明未验证，不声称成交。",
+  "improvement": "下一步仅在获得读者自愿授权的受限试单里复验结论并记录核对时间。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创箭头流程图和相互对照的合成示例卡可一眼核对文中不同输入与输出。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "每月重复办活动、已有两个匿名报名路径的成人语言角",
+    "problem": "报名人临时改选旁听，组织者只想保留新路径所需的字段",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一条路径，人工写预期和走查更快",
+    "signals": [
+      {
+        "url": "https://github.com/surveyjs/survey-library/commit/9ce6f280c8396b02d013abe1058d53c02e343413",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/forms/use-branching-logic-in-microsoft-forms",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

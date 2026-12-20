@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-open-studio-public-map-pin-pack",
+  "version": 1,
+  "digest": "0cb203db022f96c47444dc7240f06ea8c0e9e1d9c0eb0f64b4cc628683ed4149",
+  "request_sha256": "0cb203db022f96c47444dc7240f06ea8c0e9e1d9c0eb0f64b4cc628683ed4149",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/Leaflet/Leaflet/commit/46885de00d76207d8974d092d1caff1e2ef03d35",
+      "checked_day": "2026-12-20",
+      "finding": "Leaflet 固定修改仍逆转前两个数组位置交给 LatLng，同时传入第三个高度字段。"
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc7946",
+      "checked_day": "2026-12-20",
+      "finding": "RFC 七九四六说明 GeoJSON 地理位置顺序为经度、纬度，可选再有高度。"
+    },
+    {
+      "url": "https://support.google.com/mymaps/answer/3024836?hl=en",
+      "checked_day": "2026-12-20",
+      "finding": "Google My Maps 指南支持有地点信息的表格导入，也可由主办方逐个核对。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "可复制的公开点位 CSV 和逐场出处及验收记录",
+      "finding": "交付与目标读者责任边界清楚，成果的试单和人工验收都可直接执行。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Leaflet 固定改动在转换 GeoJSON 点时保留先经度后纬度的读法，增加可选第三参数",
+      "finding": "Leaflet 固定修改仍逆转前两个数组位置交给 LatLng，同时传入第三个高度字段。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一两个地点，主办方手动核点更省事",
+      "finding": "Google My Maps 指南支持有地点信息的表格导入，也可由主办方逐个核对。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我能把三处已公开位置整成一张可核对表，先发合成例",
+      "finding": "在允许协作的开放日活动主办板搜「多场地 开放日 地图 协作」，筛有三处公开活动链接的主理人；或请熟悉的文化活动运营伙伴自愿转发虚构点位表，找公开招协作的多场地项目，不收参观者名"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "交换两列后落在预期范围之外",
+      "finding": "两张原创配图分别给出操作流程与合成的交付成品，图文一致，不冒充现场。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言实际跑过",
+      "finding": "包含实际跑过的边界检查、人工对照和找客路线，未把演示当作现场效果。"
+    }
+  },
+  "note": "检查读者任务、真实来源、合成样例和两张原创配图。对事先假设严格标明未验证，不声称成交。",
+  "improvement": "下一步仅在获得读者自愿授权的受限试单里复验结论并记录核对时间。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创箭头流程图和相互对照的合成示例卡可一眼核对文中不同输入与输出。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "协调三处以上已公开活动场地的开放日组织者",
+    "problem": "每个场地用不同格式发位置，给地图合并时容易把两个数字填反",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一两个地点，主办方手动核点更省事",
+    "signals": [
+      {
+        "url": "https://github.com/Leaflet/Leaflet/commit/46885de00d76207d8974d092d1caff1e2ef03d35",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/mymaps/answer/3024836?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

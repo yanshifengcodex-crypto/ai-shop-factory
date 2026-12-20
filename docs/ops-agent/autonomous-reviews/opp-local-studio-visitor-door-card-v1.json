@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-studio-visitor-door-card",
+  "version": 1,
+  "digest": "413409bf44c576589274c2a6b8135ee1d306b4d3ddafc75b04410e28072516fc",
+  "request_sha256": "413409bf44c576589274c2a6b8135ee1d306b4d3ddafc75b04410e28072516fc",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/openstreetmap/id/commit/a757142146b5ac7342938d348ee0fc05137becd7",
+      "checked_day": "2026-12-20",
+      "finding": "固定变更新增独立停车库入口出口预设，与一般入口出口分开。"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:entrance",
+      "checked_day": "2026-12-20",
+      "finding": "入口键词条列出不同用途，地图数据中的标记不证明现实通行。"
+    },
+    {
+      "url": "https://support.google.com/business/answer/2853879?hl=en",
+      "checked_day": "2026-12-20",
+      "finding": "商家帮助解释可由业主手动调整图钉，图钉本身不等于现场门牌。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张注明门名、用途和版本的公开访客卡",
+      "finding": "交付与目标读者责任边界清楚，成果的试单和人工验收都可直接执行。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "iD 的固定差异把停车库入口与普通入口分成两个标记",
+      "finding": "固定变更新增独立停车库入口出口预设，与一般入口出口分开。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一扇门且现有信息一致，店主自己补一句就够",
+      "finding": "商家帮助解释可由业主手动调整图钉，图钉本身不等于现场门牌。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我试做一张把楼栋定位和实际门名分开的入口卡",
+      "finding": "在允许服务帖的同城摄影社区搜「影棚 访客 找不到门」，只回应已有公开说明且主动求助的店主；也可请熟悉的摄影师自愿转给合作园区里有多扇门的场地，等负责人主动回复。不索要访客名单。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "西门是车库，不作访客入口",
+      "finding": "两张原创配图分别给出操作流程与合成的交付成品，图文一致，不冒充现场。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言实际跑过",
+      "finding": "包含实际跑过的边界检查、人工对照和找客路线，未把演示当作现场效果。"
+    }
+  },
+  "note": "检查读者任务、真实来源、合成样例和两张原创配图。对事先假设严格标明未验证，不声称成交。",
+  "improvement": "下一步仅在获得读者自愿授权的受限试单里复验结论并记录核对时间。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创箭头流程图和相互对照的合成示例卡可一眼核对文中不同输入与输出。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "位于多入口楼栋、反复解释怎么进门的独立摄影棚",
+    "problem": "地图点标到了楼栋，却没告诉访客该认哪扇对外开放的门",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一扇门且现有信息一致，店主自己补一句就够",
+    "signals": [
+      {
+        "url": "https://github.com/openstreetmap/id/commit/a757142146b5ac7342938d348ee0fc05137becd7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/business/answer/2853879?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

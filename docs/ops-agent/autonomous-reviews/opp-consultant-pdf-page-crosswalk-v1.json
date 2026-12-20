@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-consultant-pdf-page-crosswalk",
+  "version": 1,
+  "digest": "45bbbb8127d288942a74eef4368505637c49e6ac0648b460bd53df8fe8e1cac5",
+  "request_sha256": "45bbbb8127d288942a74eef4368505637c49e6ac0648b460bd53df8fe8e1cac5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/LibreOffice/core/commit/31bbaf478783e3a2c21bd3ea94ddf39299a63d1e",
+      "checked_day": "2026-12-20",
+      "finding": "固定回归测试将原第二和第三页导出，检查非首张原页上的链接落到成品第一张。"
+    },
+    {
+      "url": "https://help.libreoffice.org/latest/en-US/text/shared/01/ref_pdf_export_general.html",
+      "checked_day": "2026-12-20",
+      "finding": "LibreOffice 官方导出说明允许明确指定页范围，不需要总是导出整份。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-links-and-attachments/link-destinations.html",
+      "checked_day": "2026-12-20",
+      "finding": "Adobe 文档说明 PDF 内跳转目的地可手工设置，导出后仍需实际复核。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "选页简版、白话索引和原页到成品页对照表",
+      "finding": "目标买家要交付的成品、范围和验收都明确，可复查，不只介绍软件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "LibreOffice 的固定回归测试导出原第 2、3 页，检查原第 2 页上的链接现在位于成品第 1 页",
+      "finding": "固定回归测试将原第二和第三页导出，检查非首张原页上的链接落到成品第一张。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "两页、没索引，自己抽页再打开确认通常更快",
+      "finding": "Adobe 文档说明 PDF 内跳转目的地可手工设置，导出后仍需实际复核。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我能用授权的少量页面做一张原页到成品的对照，先发合成样例",
+      "finding": "在项目协作区搜「方案 PDF 简版 目录 外协」，筛有反复向不同读者交简版的独立顾问；到文档设计协作区搜「服务手册 客户版 目录校对」，只应有原作者许可且愿先用公开或虚构"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原第 2 页在成品第 1 页",
+      "finding": "原创流程图呈现手工和模型的分工，原创实物示意图用文中具体样例复核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言已实跑通过",
+      "finding": "提供实际可复跑的正常与拒绝例、人工对照和明确停单条件，未夸大成果。"
+    }
+  },
+  "note": "逐项核对证据、人工备选、原创图和合成样例。保留现实验收限界，不声称已验证付费或成交。",
+  "improvement": "下一步只在读者主动授权的小试单确认真实交付与耗时，不扩大数据范围。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程示意配另一张独立制作的合成成果图；均与本文数值、步骤和待核规则一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常从自有长方案做客户简版的独立顾问",
+    "problem": "选出几页后，旧索引引用的页码容易跳到错误内容",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两页、没索引，自己抽页再打开确认通常更快",
+    "signals": [
+      {
+        "url": "https://github.com/LibreOffice/core/commit/31bbaf478783e3a2c21bd3ea94ddf39299a63d1e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-links-and-attachments/link-destinations.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-appliance-manual-model-proof",
+  "version": 1,
+  "digest": "e15f0dc5723df61af8526c1191aa40acc9acf292f4a2cc107aa25bc12f3c09eb",
+  "request_sha256": "e15f0dc5723df61af8526c1191aa40acc9acf292f4a2cc107aa25bc12f3c09eb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/home-assistant/core/commit/c53c2d7e640df464257938d6083fb6d2e88dbd69",
+      "checked_day": "2026-12-20",
+      "finding": "Home Assistant 固定实现将有值的 Matter 产品标识另存为型号标识，不替代原显示名。"
+    },
+    {
+      "url": "https://www.bosch-home.com/ne/service/get-support/manual-search",
+      "checked_day": "2026-12-20",
+      "finding": "博世区域站点允许按带斜杠后缀的 E-Nr 查找手册，而不是只搜商品名。"
+    },
+    {
+      "url": "https://www.whirlpool.com/services/manuals.html",
+      "checked_day": "2026-12-20",
+      "finding": "惠而浦说明书入口也以型号为条件，人工查证适合清楚的单一设备。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "逐台可回到厂商官网的型号索引和待核清单",
+      "finding": "目标买家要交付的成品、范围和验收都明确，可复查，不只介绍软件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Home Assistant 的改动保留名称，并在 Matter 设备登记中单独保存标识",
+      "finding": "Home Assistant 固定实现将有值的 Matter 产品标识另存为型号标识，不替代原显示名。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "一台设备型号清楚，自己查当地官网就好",
+      "finding": "惠而浦说明书入口也以型号为条件，人工查证适合清楚的单一设备。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我做了一张不含真实住户资料的说明书索引，先发虚构页",
+      "finding": "在允许问答或供需的同城社区搜「入住 家电说明」「洗衣机 型号 后缀」，只回应主动求多台索引的人；也可请有合作的独立整理师自愿转发合成图，筛有入住交接需求的自愿住户，不要第"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "AB/02 不能贴到 AB/01 的索引项",
+      "finding": "原创流程图呈现手工和模型的分工，原创实物示意图用文中具体样例复核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言已实跑通过",
+      "finding": "提供实际可复跑的正常与拒绝例、人工对照和明确停单条件，未夸大成果。"
+    }
+  },
+  "note": "逐项核对证据、人工备选、原创图和合成样例。保留现实验收限界，不声称已验证付费或成交。",
+  "improvement": "下一步只在读者主动授权的小试单确认真实交付与耗时，不扩大数据范围。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程示意配另一张独立制作的合成成果图；均与本文数值、步骤和待核规则一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "刚搬家或经常做入住交接的住户与整理师",
+    "problem": "同系列的两台家电可能需要不同文档，搜到 PDF 不等于适用",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一台设备型号清楚，自己查当地官网就好",
+    "signals": [
+      {
+        "url": "https://github.com/home-assistant/core/commit/c53c2d7e640df464257938d6083fb6d2e88dbd69",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.whirlpool.com/services/manuals.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

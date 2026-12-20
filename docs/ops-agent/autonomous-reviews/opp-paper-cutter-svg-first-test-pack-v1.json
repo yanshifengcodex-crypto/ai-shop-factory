@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-paper-cutter-svg-first-test-pack",
+  "version": 1,
+  "digest": "254e9bf3269f8069640ce5ae492246c7a5690a41e8b7bc90e6bd94cde7f410c8",
+  "request_sha256": "254e9bf3269f8069640ce5ae492246c7a5690a41e8b7bc90e6bd94cde7f410c8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fonttools/fonttools/commit/099c8e0f8bad43650ccf17a041a2c3f3a5828991",
+      "checked_day": "2026-12-20",
+      "finding": "FontTools 固定补丁在执行绘图调用之前拒绝不从移动命令开始的非空路径。"
+    },
+    {
+      "url": "https://www.w3.org/TR/svg-paths/",
+      "checked_day": "2026-12-20",
+      "finding": "W3C SVG 路径规范定义移动起点和关闭子路径，开放路径依然可以合法。"
+    },
+    {
+      "url": "https://help.cricut.com/hc/en-us/articles/360009556313-How-to-upload-images-into-Design-Space",
+      "checked_day": "2026-12-20",
+      "finding": "Cricut 导入说明支持矢量文件和形状预览；预览不是使用纸张实切的证据。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "单层 SVG、实际导入预览和边角纸试切记录",
+      "finding": "目标买家要交付的成品、范围和验收都明确，可复查，不只介绍软件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "FontTools 的固定修复为非空 SVG 路径增加起点检查；W3C 规范中 M 或 m 用来移动到起点，Z 或 z 结束并闭合",
+      "finding": "FontTools 固定补丁在执行绘图调用之前拒绝不从移动命令开始的非空路径。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "作者会画简单轮廓，自己试切就是人工基线",
+      "finding": "Cricut 导入说明支持矢量文件和形状预览；预览不是使用纸张实切的证据。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我先发一枚不涉及你原稿的样例",
+      "finding": "在允许服务答复的电子纸艺群搜「SVG 导入 单层」「外轮廓 切不下来」，回应主动求助且有原创输入的人；再请熟悉的材料店或共享手作空间自愿转发样包，筛愿用自己设备验证的一枚"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "开头 L 的示例不能通过本单初筛",
+      "finding": "原创流程图呈现手工和模型的分工，原创实物示意图用文中具体样例复核。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言已实跑通过",
+      "finding": "提供实际可复跑的正常与拒绝例、人工对照和明确停单条件，未夸大成果。"
+    }
+  },
+  "note": "逐项核对证据、人工备选、原创图和合成样例。保留现实验收限界，不声称已验证付费或成交。",
+  "improvement": "下一步只在读者主动授权的小试单确认真实交付与耗时，不扩大数据范围。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程示意配另一张独立制作的合成成果图；均与本文数值、步骤和待核规则一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有原创装饰草图却没做过切割交付的纸艺作者",
+    "problem": "浏览器能显示一张图，不代表切割软件得到一个闭合、尺寸正确的轮廓",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "作者会画简单轮廓，自己试切就是人工基线",
+    "signals": [
+      {
+        "url": "https://github.com/fonttools/fonttools/commit/099c8e0f8bad43650ccf17a041a2c3f3a5828991",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.cricut.com/hc/en-us/articles/360009556313-How-to-upload-images-into-Design-Space",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

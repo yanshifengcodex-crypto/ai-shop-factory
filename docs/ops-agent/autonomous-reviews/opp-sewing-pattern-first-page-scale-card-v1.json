@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-sewing-pattern-first-page-scale-card",
+  "version": 1,
+  "digest": "cf719063687337d0fd1aa6be72a125062b51044afcc3caf99e76cebbfe7d0d7a",
+  "request_sha256": "cf719063687337d0fd1aa6be72a125062b51044afcc3caf99e76cebbfe7d0d7a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/mozilla/pdf.js/commit/3c326974a0d4c821a6bddba4e4a30dd37bacdd2b",
+      "checked_day": "2026-12-20",
+      "finding": "固定源码取第一页尺寸形成 CSS 打印页规则，发现混合尺寸给出提示。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/page-size.html",
+      "checked_day": "2026-12-20",
+      "finding": "Adobe 官方文档区分实际大小和自动适应，可先验证是否使用缩放。"
+    },
+    {
+      "url": "https://blog.closetcorepatterns.com/how-to-print-and-assemble-pdf-patterns/",
+      "checked_day": "2026-12-20",
+      "finding": "纸样商实操指南用实体尺按其自家框线规则复核，不是行业容差。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一款、一版、一种纸张的试印卡",
+      "finding": "把常见售后答疑缩成一款一版一纸型的独立交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "当时的 Firefox 打印服务加 CSS 打印页尺寸",
+      "finding": "固定源码取第一页尺寸形成 CSS 打印页规则，发现混合尺寸给出提示。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "原说明已明确测试页和读数规则，就直接照做",
+      "finding": "纸样商实操指南用实体尺按其自家框线规则复核，不是行业容差。文中保留原始链接。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "让反复被问试印的作者主动联系",
+      "finding": "将潜在客户缩小到多版纸样作者，用可拒绝的试读验证。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "横边 49 mm，竖边 50 mm",
+      "finding": "两张独立原创素材分别说明操作与本例结果，图文对应 sew 的独有数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "6 项合成断言实际通过",
+      "finding": "已实际重跑离线合成检查，同时写清楚人审验收与停止边界。"
+    }
+  },
+  "note": "正反核验已复核，保留人工方法和现实限制，仅使用合成样本，不表述为实际成交、收益或外部操作。",
+  "improvement": "下一步仅可在用户自愿授权的最小试单中实测复核时间和遗漏项。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原图分别展示独立工作流程和带数值的交接成果，保持合成样例、风险和正文说明一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "发布家用 PDF 的独立纸样作者",
+    "problem": "买家试印方框超差却继续打印整份纸样",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "原说明已明确测试页和读数规则，就直接照做",
+    "signals": [
+      {
+        "url": "https://github.com/mozilla/pdf.js/commit/3c326974a0d4c821a6bddba4e4a30dd37bacdd2b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://blog.closetcorepatterns.com/how-to-print-and-assemble-pdf-patterns/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

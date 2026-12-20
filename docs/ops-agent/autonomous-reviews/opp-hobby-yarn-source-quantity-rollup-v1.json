@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-hobby-yarn-source-quantity-rollup",
+  "version": 1,
+  "digest": "14a0c97ea6ebfa116bd5d7135299434e07d52b76208dc81e0763421cf2b1e6bb",
+  "request_sha256": "14a0c97ea6ebfa116bd5d7135299434e07d52b76208dc81e0763421cf2b1e6bb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/mealie-recipes/mealie/commit/b8c004d953b9f17bec2dffd8f6d3a2b9a09ceb43",
+      "checked_day": "2026-12-20",
+      "finding": "Mealie 固定修复会在合并不同单位时对食谱引用数量也换算，保留可核对的来源。"
+    },
+    {
+      "url": "https://www.nist.gov/pml/owm/metric-si-prefixes",
+      "checked_day": "2026-12-20",
+      "finding": "NIST 的国际单位前缀表给出 kilo 倍数，只能用于已知长度。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/office/sumif-function-169b8c99-c05c-4483-a712-1697a653039b",
+      "checked_day": "2026-12-20",
+      "finding": "微软条件求和可针对纳入行算已核总量，是不需要 AI 的人工对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "逐场来源底表、已核总量、待核清单和撤场演示",
+      "finding": "按场次留明细与撤销演示，成果可由讲师逐行复核。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "也转换每个食谱的引用数量",
+      "finding": "Mealie 固定修复会在合并不同单位时对食谱引用数量也换算，保留可核对的来源。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "一两条清楚的来源，用条件求和可能更快",
+      "finding": "微软条件求和可针对纳入行算已核总量，是不需要 AI 的人工对照。文中保留原始链接。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "找服务多位讲师且明确愿接合成样例的助理",
+      "finding": "由课程协作与多讲师助理两渠道测试认可，不冒充成交。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "撤回 N2 后只合计 120 m",
+      "finding": "两张独立原创素材分别说明操作与本例结果，图文对应 yarn 的独有数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "6 项合成断言实际通过",
+      "finding": "已实际重跑离线合成检查，同时写清楚人审验收与停止边界。"
+    }
+  },
+  "note": "正反核验已复核，保留人工方法和现实限制，仅使用合成样本，不表述为实际成交、收益或外部操作。",
+  "improvement": "下一步仅可在用户自愿授权的最小试单中实测复核时间和遗漏项。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原图分别展示独立工作流程和带数值的交接成果，保持合成样例、风险和正文说明一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "连续开班的独立编织讲师及课程助理",
+    "problem": "老师合并两场长度后无法追溯取消场次的数量",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一两条清楚的来源，用条件求和可能更快",
+    "signals": [
+      {
+        "url": "https://github.com/mealie-recipes/mealie/commit/b8c004d953b9f17bec2dffd8f6d3a2b9a09ceb43",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/office/sumif-function-169b8c99-c05c-4483-a712-1697a653039b",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

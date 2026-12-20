@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-fabric-dimension-unit-handoff",
+  "version": 1,
+  "digest": "5ff272bc0ca14106ae8eafad8f29b26bec0f297ea8b2f129db0289c36f87454c",
+  "request_sha256": "5ff272bc0ca14106ae8eafad8f29b26bec0f297ea8b2f129db0289c36f87454c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/freesewing/freesewing/commit/c2b733cea0e48aefc8143b43c7f10df45b346dc7",
+      "checked_day": "2026-12-20",
+      "finding": "固定提交在测量单位选项下明确改变后须保存，不能把界面选择当最终确认。"
+    },
+    {
+      "url": "https://www.nist.gov/pml/owm/si-units-length",
+      "checked_day": "2026-12-20",
+      "finding": "美国标准机构说明一英寸恰为二十五点四毫米，避免误用近似值。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/convert-function",
+      "checked_day": "2026-12-20",
+      "finding": "微软提供可人工录入和复算的带单位转换，机械换算不需要 AI。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交付可编辑尺寸交接单",
+      "finding": "只把非穿戴尺寸交接单作为成果，没越界到设置裁剪规格。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在测量单位选项下提示改变后须保存",
+      "finding": "固定提交在测量单位选项下明确改变后须保存，不能把界面选择当最终确认。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只换算一两个尺寸，用计算器比做交接流程更快",
+      "finding": "微软提供可人工录入和复算的带单位转换，机械换算不需要 AI。文中保留原始链接。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "让感兴趣的人主动来，不收名单",
+      "finding": "给出布艺协作者的两个自愿入口和可复制小单话术。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "裁片宽 45 cm 转为 450 mm",
+      "finding": "两张独立原创素材分别说明操作与本例结果，图文对应 fabric 的独有数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "6 项合成断言实际通过",
+      "finding": "已实际重跑离线合成检查，同时写清楚人审验收与停止边界。"
+    }
+  },
+  "note": "正反核验已复核，保留人工方法和现实限制，仅使用合成样本，不表述为实际成交、收益或外部操作。",
+  "improvement": "下一步仅可在用户自愿授权的最小试单中实测复核时间和遗漏项。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原图分别展示独立工作流程和带数值的交接成果，保持合成样例、风险和正文说明一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小批量制作靠枕和布艺摆件的工作室",
+    "problem": "原始尺寸所指不一致导致工作室误把裁片当成品",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只换算一两个尺寸，用计算器比做交接流程更快",
+    "signals": [
+      {
+        "url": "https://github.com/freesewing/freesewing/commit/c2b733cea0e48aefc8143b43c7f10df45b346dc7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/functions/convert-function",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

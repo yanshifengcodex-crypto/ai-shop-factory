@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-small-shop-support-wait-owner",
+  "version": 1,
+  "digest": "248e8c4c4c7dde7e8dc5b3d57cfaaad659fad945542fa602be7ed571aaa0678c",
+  "request_sha256": "248e8c4c4c7dde7e8dc5b3d57cfaaad659fad945542fa602be7ed571aaa0678c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/chatwoot/chatwoot/commit/a5c50354fcd32fb61a16a62908c88ecab28808c2",
+      "checked_day": "2026-12-21",
+      "finding": "固定修改在相应版本的分配机制开启时，把解决与暂缓两种转换纳入可能重新分配的触发点。"
+    },
+    {
+      "url": "https://www.chatwoot.com/hc/user-guide/articles/1677229173-lesson-1-your-first-chatwoot-conversation",
+      "checked_day": "2026-12-21",
+      "finding": "Chatwoot 教程分开阐述完成处理的解决与等待时使用的暂缓。"
+    },
+    {
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408843029658-About-open-vs-pending-and-on-hold-tickets",
+      "checked_day": "2026-12-21",
+      "finding": "Zendesk 状态说明区分等待发起者与等待其它人，适合作为手工标记的参考。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "标出等谁、下一班做什么和完成凭据的一页接班单",
+      "finding": "把买家实际任务拆到一项可直接试做的交付，手工边界明确。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Chatwoot 固定变更的分配机制会考虑会话状态转换，但没有把暂缓当成解决",
+      "finding": "固定修改在相应版本的分配机制开启时，把解决与暂缓两种转换纳入可能重新分配的触发点。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "两三条未完的事，店主手写共享便笺就够",
+      "finding": "Zendesk 状态说明区分等待发起者与等待其它人，适合作为手工标记的参考。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我在试做一页交接单，先发虚构例，只看等谁和下一步",
+      "finding": "在允许供需的店铺运营群搜「晚班 客服 交接」「已回 未解决」，只答主动求助且不需要代回消息的店主。再请认识的店铺运营搭档自愿转给有两班轮值的店主，由对方联系，不拿名单。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "等店内确认清晰版是否已经发布",
+      "finding": "不同的原创图分别画操作顺序及演示结果，不能冒充现场或收益。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "实际跑过六条合成断言",
+      "finding": "含可跑的错误样例、复核方法、获客和明确的停止条件，没有夸大未实测结论。"
+    }
+  },
+  "note": "核对一手来源、反证、离线样本和文图；不作实际客户或收入推断，不建议未经授权的外部更改。",
+  "improvement": "只在用户批准的一项试单里测总耗时和结果，不将合成推出普遍效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与另一张工作样例图分别展示手工步骤和输入输出，明确为演示。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "白晚两班交接且经常有待回复小事的独立店主",
+    "problem": "晚班只看到白班已回复，误把还在等同事的事当成已办完",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两三条未完的事，店主手写共享便笺就够",
+    "signals": [
+      {
+        "url": "https://github.com/chatwoot/chatwoot/commit/a5c50354fcd32fb61a16a62908c88ecab28808c2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.zendesk.com/hc/en-us/articles/4408843029658-About-open-vs-pending-and-on-hold-tickets",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

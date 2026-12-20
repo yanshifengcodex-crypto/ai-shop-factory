@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-coupon-threshold-copy-proof",
+  "version": 1,
+  "digest": "ec8d526a4f7c8081f06343b52588ca11eeed0b29737b50dd4f0e5337e64acdad",
+  "request_sha256": "ec8d526a4f7c8081f06343b52588ca11eeed0b29737b50dd4f0e5337e64acdad",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/dc0108a9c3133719b538fcfca5e43d6b133b3a48",
+      "checked_day": "2026-12-21",
+      "finding": "WooCommerce 固定改动先规整地区小数格式，再比较上下限，处理的是设置比较。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/discounts/discount-types/percentage-fixed-amount",
+      "checked_day": "2026-12-21",
+      "finding": "Shopify 官方说明针对指定商品或集合的此类折扣，只让指定商品计入最低金额。"
+    },
+    {
+      "url": "https://woocommerce.com/document/coupon-management/",
+      "checked_day": "2026-12-21",
+      "finding": "WooCommerce 券说明给出最小和最大消费额区间，也可由店主手算核文案。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一条页面短句、一条客服解释和一组边界演示",
+      "finding": "把买家实际任务拆到一项可直接试做的交付，手工边界明确。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "WooCommerce 的固定修改把小数规整放到上下限比较前",
+      "finding": "WooCommerce 固定改动先规整地区小数格式，再比较上下限，处理的是设置比较。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一张规则明确的券，手写短句再用计算器就够",
+      "finding": "WooCommerce 券说明给出最小和最大消费额区间，也可由店主手算核文案。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我有张刚到门槛的虚构样卡，可先看",
+      "finding": "在允许招募的零售协作区搜「店铺 活动文案 外协」，找已有配置却解释不一致的店主。再到运营服务商协作板搜「电商活动 提示语 协作」，只把虚构数轴给确认有店家授权的人，不收会员或交易数"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "只达到金额，不代表该券一定可用",
+      "finding": "不同的原创图分别画操作顺序及演示结果，不能冒充现场或收益。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "实际跑过六条合成断言",
+      "finding": "含可跑的错误样例、复核方法、获客和明确的停止条件，没有夸大未实测结论。"
+    }
+  },
+  "note": "核对一手来源、反证、离线样本和文图；不作实际客户或收入推断，不建议未经授权的外部更改。",
+  "improvement": "只在用户批准的一项试单里测总耗时和结果，不将合成推出普遍效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与另一张工作样例图分别展示手工步骤和输入输出，明确为演示。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "优惠已配置，但商品页和客服说法不一致的小电商",
+    "problem": "购物车合计达标，不等于参与商品的小计也达标",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一张规则明确的券，手写短句再用计算器就够",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/dc0108a9c3133719b538fcfca5e43d6b133b3a48",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://woocommerce.com/document/coupon-management/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

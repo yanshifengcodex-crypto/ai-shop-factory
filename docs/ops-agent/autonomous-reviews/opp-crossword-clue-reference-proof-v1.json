@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-crossword-clue-reference-proof",
+  "version": 1,
+  "digest": "0d0f222bdd66aeadde29f7f2b82fe4c8a51fb0cdb28d5d30d3fedce36d2d2806",
+  "request_sha256": "0d0f222bdd66aeadde29f7f2b82fe4c8a51fb0cdb28d5d30d3fedce36d2d2806",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/crosshare-org/crosshare/commit/09608a7ce4f3bc771cf6c17c5376649cf301bf5f",
+      "checked_day": "2026-12-21",
+      "finding": "Crosshare 固定修复调整部分编号引用的边界识别，并让提示框显示题号。"
+    },
+    {
+      "url": "https://crosshare.org/construct",
+      "checked_day": "2026-12-21",
+      "finding": "Crosshare 制作器说明对英文方向和题号如何建立引用，而不是理解作者意图。"
+    },
+    {
+      "url": "https://www.crossword-compiler.com/en/help/html/printingthepuzzle.htm",
+      "checked_day": "2026-12-21",
+      "finding": "Crossword Compiler 的打印帮助提供输出网格与题目的人工校对途径。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "作者意图与成品方向编号的引用核对和差异单",
+      "finding": "把买家实际任务拆到一项可直接试做的交付，手工边界明确。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Crosshare 的固定差异分别识别方向与编号，并处理某些紧跟括号的标记",
+      "finding": "Crosshare 固定修复调整部分编号引用的边界识别，并让提示框显示题号。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "引用只有一两条，直接在两份打印稿对照更快",
+      "finding": "Crossword Compiler 的打印帮助提供输出网格与题目的人工校对途径。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我做了个编号存在却指错题的样例，有兴趣只核五条编号和方向，不需要谜底或后台",
+      "finding": "在开放的谜题作者和同人刊组招募区搜「填字试解」「重编号 找校对」，只回应最近改网格的作者。再问熟悉的小刊物编辑是否自愿转发合成图，只接主动联系、不索取订阅资料。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "1D 存在，却不是作者要指的题",
+      "finding": "不同的原创图分别画操作顺序及演示结果，不能冒充现场或收益。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "实际跑过六条合成断言",
+      "finding": "含可跑的错误样例、复核方法、获客和明确的停止条件，没有夸大未实测结论。"
+    }
+  },
+  "note": "核对一手来源、反证、离线样本和文图；不作实际客户或收入推断，不建议未经授权的外部更改。",
+  "improvement": "只在用户批准的一项试单里测总耗时和结果，不将合成推出普遍效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与另一张工作样例图分别展示手工步骤和输入输出，明确为演示。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "刚重排题号的独立填字作者与小刊物编辑",
+    "problem": "旧编号在新版其实存在，却可能指向错误条目",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "引用只有一两条，直接在两份打印稿对照更快",
+    "signals": [
+      {
+        "url": "https://github.com/crosshare-org/crosshare/commit/09608a7ce4f3bc771cf6c17c5376649cf301bf5f",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.crossword-compiler.com/en/help/html/printingthepuzzle.htm",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

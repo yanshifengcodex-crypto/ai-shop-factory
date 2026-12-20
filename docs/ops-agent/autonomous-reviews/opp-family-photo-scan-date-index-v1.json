@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-family-photo-scan-date-index",
+  "version": 1,
+  "digest": "662a094da19bd46c0aca3d576d76e632691ebd2ce62df901c5181a1884cca835",
+  "request_sha256": "662a094da19bd46c0aca3d576d76e632691ebd2ce62df901c5181a1884cca835",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/immich-app/immich/commit/333ca8827e45a6f06e69d3d21309c6b4a9c01145",
+      "checked_day": "2026-12-21",
+      "finding": "Immich 固定版本在计算相册范围时优先使用拍摄元数据，缺少时使用另一文件日期。"
+    },
+    {
+      "url": "https://developer.adobe.com/xmp/docs/xmp-namespaces/exif/",
+      "checked_day": "2026-12-21",
+      "finding": "Adobe 的 EXIF 字段文档区分原图时间与数字化时间，字段不能互相替代。"
+    },
+    {
+      "url": "https://support.apple.com/en-am/guide/photos/phta4e5a733f/mac",
+      "checked_day": "2026-12-21",
+      "finding": "苹果照片说明允许人工核对并调整日期，单张清楚时可以直接手工记入。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "区分拍摄证据、年级精度、扫描日期和待核状态的离线索引",
+      "finding": "交付路径能落到具体买家、具体成品与明确的退回标准，不仅是工具介绍。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Immich 的固定差异优先用 EXIF 拍摄时间来算相册的日期范围，缺字段时回退，不意味着替代日期等于拍摄日",
+      "finding": "Immich 固定版本在计算相册范围时优先使用拍摄元数据，缺少时使用另一文件日期。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有少数且纸背清楚，自己抄年份更快",
+      "finding": "苹果照片说明允许人工核对并调整日期，单张清楚时可以直接手工记入。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我能先发一张区分拍摄年代和扫描时间的虚构索引",
+      "finding": "到允许公开协作的影像整理社区搜「老照片 扫描 年份整理」，只回应已有明确授权的整理师。另一条是请有合作的照片扫描店自愿转发合成索引，筛愿先用匿名编号测试、不要传整套影像的人。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "仅写 1998 年，就只按年份排",
+      "finding": "两张不同的原创图分别展示顺序及具体合成结果，标注边界，不冒充真实客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言实际跑过",
+      "finding": "合成边界实跑、获客和人工验收条件齐全，不能把离线检查替代实际操作。"
+    }
+  },
+  "note": "逐项校对固定来源、人工反证、合成边界及图片示例，未声称真实客户、实际收益或节时。",
+  "improvement": "仅在读者主动授权的小单验证实际可交付性，并记录含复核的总时间。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创操作箭头图和一张合成输入与验证结果图分别说明步骤、依据和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "要交家庭旧照片扫描结果的独立整理师和本地扫描店",
+    "problem": "扫描日期可确定，成像年代可能只有一个年份，按新文件时间排序会误导",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有少数且纸背清楚，自己抄年份更快",
+    "signals": [
+      {
+        "url": "https://github.com/immich-app/immich/commit/333ca8827e45a6f06e69d3d21309c6b4a9c01145",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.apple.com/en-am/guide/photos/phta4e5a733f/mac",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

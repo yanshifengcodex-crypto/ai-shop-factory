@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-freelance-draft-revision-brief",
+  "version": 1,
+  "digest": "5e327ac4078bf4591dcdebc6f244502837e5759d2c9f619ab211e4e157eb9bed",
+  "request_sha256": "5e327ac4078bf4591dcdebc6f244502837e5759d2c9f619ab211e4e157eb9bed",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/git/git/commit/882749a04f828fccd795deec4d0bf10ba09ae549",
+      "checked_day": "2026-12-21",
+      "finding": "Git 固定提交将旧彩色功能推广到多种词级 diff 输出，不会判断变化的业务含义。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/word/compare-document-differences-using-the-legal-blackline-option",
+      "checked_day": "2026-12-21",
+      "finding": "微软比较说明允许选按词或字符比较，并可在新文档显示差异结果。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/18512262?hl=en",
+      "checked_day": "2026-12-21",
+      "finding": "谷歌文档比较帮助说明可生成第三份建议修改文件，并有布局不能比较的边界。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一页引用前后原句、写清待确认问题的改版说明",
+      "finding": "交付路径能落到具体买家、具体成品与明确的退回标准，不仅是工具介绍。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Git 的固定改动引入更一般的词级差异输出",
+      "finding": "Git 固定提交将旧彩色功能推广到多种词级 diff 输出，不会判断变化的业务含义。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有两段短文，现成对比配手写一句更省事",
+      "finding": "谷歌文档比较帮助说明可生成第三份建议修改文件，并有布局不能比较的边界。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我做了一页只挑关键改动的样例，可以先免费发虚构版",
+      "finding": "在允许供需公开回复的自由职业社区搜「文案二稿 复核」「客户改稿 对版本」，只回应正在整理多版本的人。再请熟悉的排版设计师自愿转发合成样卡，筛公开接教程代写且按轮交付的作者。不要客户"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "P2 的一句纳入和不纳入不能混写",
+      "finding": "两张不同的原创图分别展示顺序及具体合成结果，标注边界，不冒充真实客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言实际跑过",
+      "finding": "合成边界实跑、获客和人工验收条件齐全，不能把离线检查替代实际操作。"
+    }
+  },
+  "note": "逐项校对固定来源、人工反证、合成边界及图片示例，未声称真实客户、实际收益或节时。",
+  "improvement": "仅在读者主动授权的小单验证实际可交付性，并记录含复核的总时间。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创操作箭头图和一张合成输入与验证结果图分别说明步骤、依据和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "每周反复交教程或非敏感文案修订稿的自由撰稿人",
+    "problem": "满页修改痕迹藏着一处改变交付内容的否定词",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两段短文，现成对比配手写一句更省事",
+    "signals": [
+      {
+        "url": "https://github.com/git/git/commit/882749a04f828fccd795deec4d0bf10ba09ae549",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/18512262?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

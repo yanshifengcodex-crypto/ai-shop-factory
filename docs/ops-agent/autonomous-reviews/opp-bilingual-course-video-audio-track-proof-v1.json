@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-bilingual-course-video-audio-track-proof",
+  "version": 1,
+  "digest": "ea824e944d8fa0b439a5294378c7548eda6acad21f158121ad603b971842ef10",
+  "request_sha256": "ea824e944d8fa0b439a5294378c7548eda6acad21f158121ad603b971842ef10",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/HandBrake/HandBrake/commit/d56195c73d807738717b96f8f2d7c9af7e7ec011",
+      "checked_day": "2026-12-21",
+      "finding": "固定实现启用了选轨但没有命中对应语言时，可回退到任意语言的第一条。"
+    },
+    {
+      "url": "https://ffmpeg.org/ffprobe.html",
+      "checked_day": "2026-12-21",
+      "finding": "FFmpeg 探测工具用于看成品音频流及容器标记，不依据元数据判断人声语言。"
+    },
+    {
+      "url": "https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/audio.html",
+      "checked_day": "2026-12-21",
+      "finding": "VideoLAN 指南说明如何在播放器切换音轨，是可用的人工试听基线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "成品音轨表、三个试听点和具体返工意见",
+      "finding": "交付路径能落到具体买家、具体成品与明确的退回标准，不仅是工具介绍。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "HandBrake 固定代码在启用选择却无语言匹配时可回退",
+      "finding": "固定实现启用了选轨但没有命中对应语言时，可回退到任意语言的第一条。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一个样片，老师自己切两轨听通常更快",
+      "finding": "VideoLAN 指南说明如何在播放器切换音轨，是可用的人工试听基线。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "我能帮核一次两条成品音轨，写明默认语种和试听点",
+      "finding": "在允许协作的创作者板搜「双语网课 导出 后期协作」，筛同文件两条轨而不是两份单语视频。再到独立剪辑协作区搜「双语课程 后期验收 外协」，先给合成卡，只接已获讲师许可的短片。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "只检测到英文轨，不能当双语成品交",
+      "finding": "两张不同的原创图分别展示顺序及具体合成结果，标注边界，不冒充真实客户。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "六项合成断言实际跑过",
+      "finding": "合成边界实跑、获客和人工验收条件齐全，不能把离线检查替代实际操作。"
+    }
+  },
+  "note": "逐项校对固定来源、人工反证、合成边界及图片示例，未声称真实客户、实际收益或节时。",
+  "improvement": "仅在读者主动授权的小单验证实际可交付性，并记录含复核的总时间。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创操作箭头图和一张合成输入与验证结果图分别说明步骤、依据和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "维护同一视频两条语言音轨的独立双语讲师",
+    "problem": "编辑项目显示两轨，最终导出可能只剩一轨或默认轨不对",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一个样片，老师自己切两轨听通常更快",
+    "signals": [
+      {
+        "url": "https://github.com/HandBrake/HandBrake/commit/d56195c73d807738717b96f8f2d7c9af7e7ec011",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.videolan.me/vlc-user/desktop/3.0/en/basic/audio.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

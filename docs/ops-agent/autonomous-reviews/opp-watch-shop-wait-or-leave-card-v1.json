@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-watch-shop-wait-or-leave-card",
+  "version": 1,
+  "digest": "ebc74fa4bd8d40da84bae4da58f2f7b168069b93b37cd306749236528c6f8381",
+  "request_sha256": "ebc74fa4bd8d40da84bae4da58f2f7b168069b93b37cd306749236528c6f8381",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/9fc66c5c192e921dfcc5d198f34300ac278bed4e",
+      "checked_day": "2026-12-22",
+      "finding": "Odoo 固定补丁将销售单经营主体传给维修单，不能将公司等同于物理门店。"
+    },
+    {
+      "url": "https://support.apple.com/watch/repair",
+      "checked_day": "2026-12-22",
+      "finding": "Apple 手表服务页面分列到店和寄送等方式，不证明店铺可现场完成。"
+    },
+    {
+      "url": "https://www.timpson.co.uk/repairs/watch",
+      "checked_day": "2026-12-22",
+      "finding": "Timpson 对修表服务给出取决于配件和门店实际情况的现场服务示例。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张向顾客解释到店后该问什么的受理卡",
+      "finding": "面向不同服务受理方式不同的独立修表店设清晰的首单交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "创建维修单时的公司归属",
+      "finding": "Odoo 固定补丁将销售单经营主体传给维修单，不能将公司等同于物理门店。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一种先检查规则，店主亲自写一句就够",
+      "finding": "Timpson 对修表服务给出取决于配件和门店实际情况的现场服务示例。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "材料、人员和来源缺失就待核",
+      "finding": "针对顾客把可以到店检查误读成可以现场取走制作可复制步骤与实际运行合成检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "候选不等于已受理",
+      "finding": "分别给出了操作流程和样件示意，其中示例图是东店合成样卡区分现场候选、留件候选和信息不足。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "验收两店员复述一致",
+      "finding": "给出人工对照、首单验收、试算和退出条件，不虚构市场需求或现场效果。"
+    }
+  },
+  "note": "固定证据、反证、人工替代、原创图和实际合成结果均走查，不把虚构案例类推到真实商家、效果或成交。",
+  "improvement": "实际试单若取得明确授权，再比较人工总用时及误读次数。",
+  "visual_mode": "original-assets",
+  "visual_reason": "一图具体解释操作顺序，一图用独立合成结果说明能交什么和何处应停。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "不同服务受理方式不同的独立修表店",
+    "problem": "顾客把可以到店检查误读成可以现场取走",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一种先检查规则，店主亲自写一句就够",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/9fc66c5c192e921dfcc5d198f34300ac278bed4e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.timpson.co.uk/repairs/watch",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

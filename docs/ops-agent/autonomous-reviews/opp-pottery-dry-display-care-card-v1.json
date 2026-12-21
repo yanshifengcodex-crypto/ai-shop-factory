@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-pottery-dry-display-care-card",
+  "version": 1,
+  "digest": "ce8eca5754657baf23ad68eafcb985b65a3dfff550006c845d021dae8e9ff1d4",
+  "request_sha256": "ce8eca5754657baf23ad68eafcb985b65a3dfff550006c845d021dae8e9ff1d4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/jgm/pandoc/commit/ab9c2e258c1cc436f9335fec5fecefb6b3b4779b",
+      "checked_day": "2026-12-22",
+      "finding": "Pandoc 固定修复转义换行后的字面列表标记，避免渲染为另一级列表。"
+    },
+    {
+      "url": "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/care-ceramics-glass.html",
+      "checked_day": "2026-12-22",
+      "finding": "加拿大保护研究所藏品指南说明清洁方式依赖物件表面和状况。"
+    },
+    {
+      "url": "https://www.archives.gov/open/plain-writing/10-principles.html",
+      "checked_day": "2026-12-22",
+      "finding": "美国国家档案馆白话原则列出使用日常词汇、短句的编辑替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给非食用装饰件的随盒短卡和原句对照",
+      "finding": "面向已有批准养护说明、同类非食用摆件有多款的陶艺工作室设清晰的首单交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "字面列表符号被读成嵌套列表",
+      "finding": "Pandoc 固定修复转义换行后的字面列表标记，避免渲染为另一级列表。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "单款两句话，请同事手工改写再读回通常更快",
+      "finding": "美国国家档案馆白话原则列出使用日常词汇、短句的编辑替代。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "条件动作放同一段",
+      "finding": "针对把限定于可触及且不拆件的动作删成适合任何情况制作可复制步骤与实际运行合成检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "凹槽可触及且无需拆件",
+      "finding": "分别给出了操作流程和样件示意，其中示例图是虚构陶牌干软布通用，干软刷必须满足两个前置条件。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "另一人按终稿复述条件",
+      "finding": "给出人工对照、首单验收、试算和退出条件，不虚构市场需求或现场效果。"
+    }
+  },
+  "note": "固定证据、反证、人工替代、原创图和实际合成结果均走查，不把虚构案例类推到真实商家、效果或成交。",
+  "improvement": "实际试单若取得明确授权，再比较人工总用时及误读次数。",
+  "visual_mode": "original-assets",
+  "visual_reason": "一图具体解释操作顺序，一图用独立合成结果说明能交什么和何处应停。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有批准养护说明、同类非食用摆件有多款的陶艺工作室",
+    "problem": "把限定于可触及且不拆件的动作删成适合任何情况",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "单款两句话，请同事手工改写再读回通常更快",
+    "signals": [
+      {
+        "url": "https://github.com/jgm/pandoc/commit/ab9c2e258c1cc436f9335fec5fecefb6b3b4779b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.archives.gov/open/plain-writing/10-principles.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

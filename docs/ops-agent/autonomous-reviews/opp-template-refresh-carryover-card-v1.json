@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-template-refresh-carryover-card",
+  "version": 1,
+  "digest": "056670861e29eac3c91a89eed881d733b1f4b6a4c18afe43bdbb3efe9bf6b9be",
+  "request_sha256": "056670861e29eac3c91a89eed881d733b1f4b6a4c18afe43bdbb3efe9bf6b9be",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/frappe/commit/92e632b1c76d18bce62b76dc8d6c189e27b88bd2",
+      "checked_day": "2026-12-22",
+      "finding": "Frappe 固定更新在显式字段映射成功时不提示，未匹配仍提示。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/data-import",
+      "checked_day": "2026-12-22",
+      "finding": "ERPNext 官方导入说明给出人工调整导入列到目标字段的方式。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/xlookup-function",
+      "checked_day": "2026-12-22",
+      "finding": "Microsoft XLOOKUP 文档说明默认精确匹配，不会识别业务字段含义。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张字段搬运卡、三条虚构演示和待确认清单",
+      "finding": "面向发布新版表格后常被问怎么搬旧数据的模板作者设清晰的首单交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "成功显式映射后不产生提示",
+      "finding": "Frappe 固定更新在显式字段映射成功时不提示，未匹配仍提示。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只改一两列且作者已懂口径，手写前后对照更快",
+      "finding": "Microsoft XLOOKUP 文档说明默认精确匹配，不会识别业务字段含义。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不从同义词猜用法，不改单位和数据格式",
+      "finding": "针对买家把旧金额粘到新口径，或把文本编号变数字制作可复制步骤与实际运行合成检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "001、0007、010 完整保留",
+      "finding": "分别给出了操作流程和样件示意，其中示例图是合成编号保留前导零，金额暂停，退役备注留旧表。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "不丢前导零、不覆盖原表才交",
+      "finding": "给出人工对照、首单验收、试算和退出条件，不虚构市场需求或现场效果。"
+    }
+  },
+  "note": "固定证据、反证、人工替代、原创图和实际合成结果均走查，不把虚构案例类推到真实商家、效果或成交。",
+  "improvement": "实际试单若取得明确授权，再比较人工总用时及误读次数。",
+  "visual_mode": "original-assets",
+  "visual_reason": "一图具体解释操作顺序，一图用独立合成结果说明能交什么和何处应停。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "发布新版表格后常被问怎么搬旧数据的模板作者",
+    "problem": "买家把旧金额粘到新口径，或把文本编号变数字",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只改一两列且作者已懂口径，手写前后对照更快",
+    "signals": [
+      {
+        "url": "https://github.com/frappe/frappe/commit/92e632b1c76d18bce62b76dc8d6c189e27b88bd2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/functions/xlookup-function",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -322,3 +322,28 @@ test('微信登录保留首次关联步骤，关联确认后登录并保留本�
     accountApi.clear();
   }
 });
+
+test('首页资料区独立重试并能打开真实资料详情', async () => {
+  let materialsOffline = true;
+  const {navigation} = runtime(path => {
+    if (path.startsWith('/api/opportunities?')) return {items: [research], next_offset: null};
+    if (path === '/api/customer/catalog') {
+      if (materialsOffline) throw Error('offline');
+      return {goods: [material, {...material, id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', state: 'draft'}]};
+    }
+    throw Error(path);
+  });
+  const discover = page('discover');
+  await discover.onLoad();
+  assert.equal(discover.data.materialsError, true);
+  assert.equal(discover.data.visible[0].id, articleId);
+  materialsOffline = false;
+  await discover.loadMaterials();
+  assert.deepEqual(discover.data.materials, [{id: materialId, title: material.title}]);
+  materialsOffline = true;
+  await discover.loadMaterials();
+  assert.equal(discover.data.materialsError, true);
+  assert.equal(discover.data.materials[0].id, materialId);
+  discover.open(event({kind: 'materials', id: materialId}));
+  assert.equal(navigation.at(-1), '/pages/article/index?kind=materials&id=' + materialId);
+});

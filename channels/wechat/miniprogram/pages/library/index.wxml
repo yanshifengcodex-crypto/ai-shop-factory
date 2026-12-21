@@ -8,6 +8,10 @@
       {{item.label}}
     </button>
   </view>
+  <view class="library-intro">
+    <text class="library-title">{{intros[kind].title}}</text>
+    <text class="library-description">{{intros[kind].description}}</text>
+  </view>
   <include src="../../templates/catalog-search.wxml"/>
   <include src="../../templates/catalog.wxml"/>
 </view>

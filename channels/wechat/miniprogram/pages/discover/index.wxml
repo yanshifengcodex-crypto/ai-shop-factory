@@ -1,40 +1,15 @@
-<view class="shell">
-  <image class="brand-lockup" src="/assets/brand/lockup.png" mode="aspectFit" aria-label="外快 WAIKUAI"/>
+<view class="shell discover-shell">
   <view class="home-intro">
-    <view class="headline">今天，有什么值得做？</view>
-    <view class="page-description">发现真实需求、研究可行方法，找到适合自己的第一步。</view>
+    <view class="home-heading">
+      <view class="headline">今天，有什么值得做？</view>
+      <image class="home-mark" src="/assets/brand/mark.png" mode="aspectFit" aria-hidden="true"/>
+    </view>
+    <view class="page-description">找副业案例、免费资源和实操资料。</view>
   </view>
 
   <view class="home-search">
     <include src="../../templates/catalog-search.wxml"/>
   </view>
-
-  <view class="section-heading">
-    <text class="section-title">{{query ? '研究搜索结果' : '值得深入的机会'}}</text>
-    <button wx:if="{{!query && visible.length > 1}}" class="section-jump" bindtap="showResearch">全部研究 <text aria-hidden="true">›</text></button>
-  </view>
-  <button
-    wx:if="{{featured && !query}}"
-    class="feature"
-    data-kind="{{featured.kind}}"
-    data-id="{{featured.id}}"
-    hover-class="feature-pressed"
-    bindtap="open"
-  >
-    <view class="feature-copy">
-      <text class="feature-title">{{featured.title}}</text>
-      <text wx:if="{{featured.summary}}" class="entry-summary">{{featured.summary}}</text>
-    </view>
-    <image
-      wx:if="{{featured.cover && failedCover !== featured.key}}"
-      class="feature-cover"
-      src="{{featured.cover}}"
-      mode="aspectFit"
-      data-key="{{featured.key}}"
-      binderror="onFeatureCoverError"
-    />
-    <text class="feature-link">阅读文章 <text aria-hidden="true">›</text></text>
-  </button>
 
   <view wx:if="{{!query}}" class="quick-grid" aria-label="资源栏目">
     <button wx:for="{{shortcuts}}" wx:key="kind" class="quick" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
@@ -42,6 +17,23 @@
       <text class="quick-title">{{item.title}}</text>
     </button>
   </view>
+
+  <view class="section-heading research-heading">
+    <text class="section-title">{{query ? '研究搜索结果' : '原创研究'}}</text>
+    <button wx:if="{{!query && visible.length > 1}}" class="section-jump" bindtap="showResearch">查看列表 <text aria-hidden="true">›</text></button>
+  </view>
+  <button
+    wx:if="{{visible.length && !query}}"
+    class="feature"
+    data-kind="research"
+    data-id="{{visible[0].id}}"
+    hover-class="feature-pressed"
+    bindtap="open"
+  >
+    <text class="feature-title">{{visible[0].title}}</text>
+    <text wx:if="{{visible[0].summary}}" class="entry-summary feature-summary">{{visible[0].summary}}</text>
+    <text class="feature-link">阅读研究 <text aria-hidden="true">›</text></text>
+  </button>
 
   <view id="research">
     <include src="../../templates/catalog.wxml"/>

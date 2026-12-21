@@ -237,7 +237,7 @@ test('微信域名拒绝时显示请求配置提示，保留公开内容重试�
   assert.deepEqual(discover.data.visible, []);
 });
 
-test('精选使用公开目录中的真实文章，只接受同源封面并允许降级', async () => {
+test('发现保留真实目录顺序，图片仍只接受同源审核封面', async () => {
   const cover = '/api/experience/image/' + articleId + '/2/' + 'a'.repeat(64);
   const other = {...research, id: 'opp-another', cover: {url: 'https://elsewhere.test/cover.jpg'}};
   runtime(() => ({items: [other,{...research, cover: {url: cover}}], next_offset: null}));
@@ -246,10 +246,7 @@ test('精选使用公开目录中的真实文章，只接受同源封面并允�
   const [first, second] = discover.data.visible;
   assert.equal(first.cover, null);
   assert.equal(second.cover, C.ORIGIN + cover);
-  assert.equal(discover.data.featured.id, articleId);
-  discover.onFeatureCoverError(event(second));
-  assert.equal(discover.data.failedCover, second.key);
-  assert.equal(discover.data.visible[0].id, other.id);
+  assert.deepEqual(discover.data.visible.map(item => item.id), [other.id, articleId]);
 });
 
 test('正文目录只能跳到实际标题，我的页可以折叠账号但不暴露游客的跨端收藏', async () => {

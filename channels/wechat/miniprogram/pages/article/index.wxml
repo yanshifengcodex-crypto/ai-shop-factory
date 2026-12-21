@@ -67,8 +67,8 @@
       <view wx:if="{{favoriteError}}" class="toolbar-notice" aria-role="status">{{favoriteError}}</view>
       <view class="reader-actions">
         <button wx:if="{{favoriteError}}" class="outline-button" bindtap="readSaved">重试读取收藏</button>
-        <button wx:else class="outline-button {{saved ? 'is-saved' : ''}}" bindtap="save" aria-pressed="{{saved}}">{{saved ? '取消本机收藏' : '本机收藏'}}</button>
-        <button open-type="share" class="primary">分享</button>
+        <button wx:else class="primary {{saved ? 'is-saved' : ''}}" bindtap="save" aria-pressed="{{saved}}">{{saved ? '取消本机收藏' : '本机收藏'}}</button>
+        <button open-type="share" class="outline-button">分享</button>
       </view>
     </view>
   </block>

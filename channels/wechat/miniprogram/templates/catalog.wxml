@@ -5,7 +5,7 @@
 
 <view class="entry-list">
   <block wx:for="{{visible}}" wx:key="key">
-    <button wx:if="{{kind !== 'research' || query || item.key !== featured.key}}" class="entry" hover-class="entry-pressed" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}">
+    <button wx:if="{{kind !== 'research' || query || index > 0}}" class="entry" hover-class="entry-pressed" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}">
       <view wx:if="{{kind !== 'research' && kind !== 'saved'}}" class="entry-symbol" aria-hidden="true"><image class="entry-icon" src="/assets/brand/{{item.kind}}.png" mode="aspectFit"/></view>
       <view class="entry-copy">
         <text wx:if="{{kind === 'saved'}}" class="entry-category">{{item.label}}</text>

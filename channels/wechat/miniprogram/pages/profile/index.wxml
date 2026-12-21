@@ -1,7 +1,6 @@
 <view class="shell">
   <view class="page-heading">
     <view class="headline">个人中心</view>
-    <view class="page-description">收藏与账户</view>
   </view>
 
   <view wx:if="{{!account}}" class="settings-panel guest-panel">

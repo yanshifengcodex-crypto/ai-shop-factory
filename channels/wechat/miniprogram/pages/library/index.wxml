@@ -1,10 +1,9 @@
 <view class="shell">
   <view class="page-heading">
     <view class="headline">资源</view>
-    <view class="page-description">工具、教程与实战资料</view>
   </view>
 
-  <view class="tabs" aria-label="资源分类">
+  <view class="tabs resource-tabs" aria-label="资源分类">
     <button wx:for="{{tabs}}" wx:key="kind" class="tab {{kind === item.kind ? 'active' : ''}}" data-kind="{{item.kind}}" aria-pressed="{{kind === item.kind}}" bindtap="choose">
       {{item.label}}
     </button>

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-salon-menu-duration-starting-price-proof",
+  "version": 1,
+  "request_sha256": "17080ceed19a5f56f902e26691deb958452611bcfafc3bcdaaa25ab855a358e2",
+  "digest": "17080ceed19a5f56f902e26691deb958452611bcfafc3bcdaaa25ab855a358e2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "顾客在店里才发现加做定型要另问",
+      "finding": "服务规则易混导致柜台重复解释，交付物能直接供店员遮住底表试读。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "新增两项测试分别以两分钟和负金额为无效输入",
+      "finding": "分别研究三个系统的时长和价格字段，说明测试变动不是价格规则。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "这里没有测真实门店、节时或咨询量",
+      "finding": "区分合成样本、行业工具能力和真实店铺效果，没有拿报价当成交。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "预计时长保留『约』",
+      "finding": "短句指令、复述和六项本地门检构成完整小试单而非照搬预约教程。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "图上的两档不是市场报价",
+      "finding": "流程图含退回，合成双卡用强文字标识固定与起价，同时标注预计。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一店两档，一次修改",
+      "finding": "有两类实际寻找入口、可拷开场、已批准输入要求和低成本停止。"
+    }
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/alextselegidis/easyappointments/commit/baafdd1e59a7dc837b19e7cf681a280b266e99bc",
+      "checked_day": "2026-12-22",
+      "finding": "新增两项测试分别以两分钟和负金额为无效输入，不是发布新定价规则。"
+    },
+    {
+      "url": "https://squareup.com/help/gb/en/article/6487-create-a-service-from-the-square-appointments-app",
+      "checked_day": "2026-12-22",
+      "finding": "Square 服务帮助将预计服务时长、金额和价型作为可分别维护的字段。"
+    },
+    {
+      "url": "https://help.acuityscheduling.com/hc/en-us/articles/16676922487949-Add-or-edit-services-on-your-scheduling-page",
+      "checked_day": "2026-12-22",
+      "finding": "Acuity 帮助分别说明预约类型的时长和价钱，不提供理发门店的收费依据。"
+    }
+  ],
+  "note": "围绕已有多档已批准服务规则的小型理发店的单一任务，测试、配图和获客均核对；仅为探索，未验证商业成交。",
+  "improvement": "未来经经营者明确授权，可计同一份脱敏材料的人工与辅助路径耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示人工退回路径，独立合成样图示范实际交付内容，非现实业务截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有多档已批准服务规则的小型理发店",
+    "problem": "预约页标了起价而海报漏写，顾客以为含加做",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "价型本来就清楚的两行，店主手填更快",
+    "signals": [
+      {
+        "url": "https://github.com/alextselegidis/easyappointments/commit/baafdd1e59a7dc837b19e7cf681a280b266e99bc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.acuityscheduling.com/hc/en-us/articles/16676922487949-Add-or-edit-services-on-your-scheduling-page",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

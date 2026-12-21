@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-catering-split-pickup-balance",
+  "version": 1,
+  "request_sha256": "9ce00b0e001f9f935c9ca7ffb62fe217507a48f2ca98a8d3376c223654f9994c",
+  "digest": "9ce00b0e001f9f935c9ca7ffb62fe217507a48f2ca98a8d3376c223654f9994c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "接班人如果两条都当实交，就会误报已取完",
+      "finding": "针对轮班把计划箱数误计入已交的问题限定同一规格并给了明确验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "历史修正在余量重算后过滤已取消的关联移动",
+      "finding": "先查固定 diff 与对应源码，再与现成的按件履约和条件求和对比。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本例没测 AI 节时",
+      "finding": "合成测试只证明预定规则，未将测试结果冒充员工数据或时间节约。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "相同批次重号、合计超总数",
+      "finding": "规则可复制，实际执行六个断言，包括重复批次和超计划拒绝分支。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "第二趟仍是暂缓，所以余量是",
+      "finding": "流程图分出人工确认和退回，样卡用实心空心、标签与数字区分两趟。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "最多三趟、改一次",
+      "finding": "获客、开场、上限、复述验收和无样本或基线不优时的停止都有交代。"
+    }
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/d6909f42ad23840ba7a670aad7195c5df06401c9",
+      "checked_day": "2026-12-22",
+      "finding": "历史修正在余量重算后过滤已取消的关联移动，再重新计算包装操作的原始订购量。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/fulfillment/fulfilling-orders/single-fulfillment",
+      "checked_day": "2026-12-22",
+      "finding": "按部分数量履约是现成的操作路径；不是线下已经完成交接的证明。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/sum-values-based-on-multiple-conditions",
+      "checked_day": "2026-12-22",
+      "finding": "同一张表可按多个条件求和；有规则的简短订单不一定需要 AI。"
+    }
+  ],
+  "note": "围绕经常接团体自取、需要柜台换班的简餐小店的单一任务，测试、配图和获客均核对；仅为探索，未验证商业成交。",
+  "improvement": "未来经经营者明确授权，可计同一份脱敏材料的人工与辅助路径耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示人工退回路径，独立合成样图示范实际交付内容，非现实业务截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常接团体自取、需要柜台换班的简餐小店",
+    "problem": "预约箱数被误算成已交，接班人误以为取齐",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一单和两趟，手写两行通常就够",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/d6909f42ad23840ba7a670aad7195c5df06401c9",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/sum-values-based-on-multiple-conditions",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

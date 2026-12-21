@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-interview-guest-pullquote-approval-card",
+  "version": 1,
+  "request_sha256": "632ae5adc4231d6c1f810d56f71b0d3edbefb244b3702f89d495f9f0270468e7",
+  "digest": "632ae5adc4231d6c1f810d56f71b0d3edbefb244b3702f89d495f9f0270468e7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "指出改字、错署名和挪用途",
+      "finding": "为已获得嘉宾确认的作者提供可交付的复核卡，明确不替嘉宾确认。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "固定修复改变强调引语的署源元素为 cite",
+      "finding": "核对编辑器固定变动，再将口述史实践和建议式编辑手工替代区分。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有明确确认记录则只交差异",
+      "finding": "研究区分排版结构、行业实践与实际许可，合成引语非真实发言。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "两处同时不同，清单要分别保留",
+      "finding": "有独立的原话署名用途映射及六条本地断言，并指出首错返回限制。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "字不改而放到海报也是用途差异",
+      "finding": "流程标记确认责任，两张上下排列的样卡同时读出漏字与换用途。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限三条、正文一种用途",
+      "finding": "两条主动询问渠道、匿名三句试单、返工上限和停止条件都写清楚。"
+    }
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/9a21a08013468efa5dee58af8d9b25c72c52553c",
+      "checked_day": "2026-12-22",
+      "finding": "固定修复改变强调引语的署源元素为 cite，正文与署源仍是两个独立可编辑字段。"
+    },
+    {
+      "url": "https://oralhistory.org/wp-content/uploads/2025/10/2025-OHA-Principles-and-Best-Practices-Complete.pdf",
+      "checked_day": "2026-12-22",
+      "finding": "口述史指南主张让讲述者有机会对公开使用进行审阅，并不替商业访谈认定实际授权。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/6033474",
+      "checked_day": "2026-12-22",
+      "finding": "建议编辑允许接受或拒绝文字改动；它不自动构成对不同用途的许可。"
+    }
+  ],
+  "note": "围绕已经收集嘉宾确认的独立访谈作者和编辑的单一任务，测试、配图和获客均核对；仅为探索，未验证商业成交。",
+  "improvement": "未来经经营者明确授权，可计同一份脱敏材料的人工与辅助路径耗时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图显示人工退回路径，独立合成样图示范实际交付内容，非现实业务截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已经收集嘉宾确认的独立访谈作者和编辑",
+    "problem": "排版改了原话或把批准用于正文的句子移到海报",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一两句话直接在共享文档里逐字核对更省事",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/9a21a08013468efa5dee58af8d9b25c72c52553c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/6033474",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

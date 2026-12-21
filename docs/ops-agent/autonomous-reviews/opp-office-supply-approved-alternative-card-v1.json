@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-office-supply-approved-alternative-card",
+  "version": 1,
+  "digest": "b1df0a9a860e62658bfc45e682b1bcd52c0c2c366657bb2e6bb6afb5bd815f05",
+  "request_sha256": "b1df0a9a860e62658bfc45e682b1bcd52c0c2c366657bb2e6bb6afb5bd815f05",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/0dfc5a6cfbae808f2dc5c7042bc07180eaa49e9a",
+      "checked_day": "2026-12-21",
+      "finding": "Odoo 固定 CSS 改动在没有动态内容行时隐藏空推荐区，不验证库存。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/online-store/search-and-discovery/product-recommendations",
+      "checked_day": "2026-12-21",
+      "finding": "Shopify 区分相关和搭配推荐，也说明某些允许缺货销售的商品可显示。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/186103",
+      "checked_day": "2026-12-21",
+      "finding": "Google Sheets 官方说明可通过数据验证限制输入类别，适合作手工替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张写清差异、可主动留空的替换卡",
+      "finding": "针对顾客常补买常用办公耗材、同用途有多个款的文具店设计可单独验收的首单方案。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在没有动态内容行时隐藏空备选区",
+      "finding": "Odoo 固定 CSS 改动在没有动态内容行时隐藏空推荐区，不验证库存。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有两款，店员对照实物手写可能更快",
+      "finding": "Google Sheets 官方说明可通过数据验证限制输入类别，适合作手工替代。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "孔数相同也不推出孔距相同",
+      "finding": "围绕店员把同叫 A4 的货品当作等同替换，漏掉顾客现有内页的必要孔位制作可复制流程、独立合成例及实际运行检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "A4 两孔薄款已经由店员核对孔距",
+      "finding": "两张原图分别讲顺序与结果，示意内容是原款两孔、候选薄款和四孔排除项的合成差异卡。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "未知不放对客候选",
+      "finding": "明确人工替代、验收、停止条件、获取授权样本方法与劳时假设。"
+    }
+  },
+  "note": "已复核固定证据、人工替代和合成流程，未将未经现场检验的动作、状态或模拟劳时当成事实。",
+  "improvement": "如有获准的真实试单，比较完整人工时间和错误率，保留不能改善的样本。",
+  "visual_mode": "original-assets",
+  "visual_reason": "第一张原创图给工作顺序，第二张用合成例展示交付与出错边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "顾客常补买常用办公耗材、同用途有多个款的文具店",
+    "problem": "店员把同叫 A4 的货品当作等同替换，漏掉顾客现有内页的必要孔位",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两款，店员对照实物手写可能更快",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/0dfc5a6cfbae808f2dc5c7042bc07180eaa49e9a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/186103",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

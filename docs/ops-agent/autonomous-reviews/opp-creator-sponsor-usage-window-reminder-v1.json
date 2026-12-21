@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-sponsor-usage-window-reminder",
+  "version": 1,
+  "digest": "e56cc465c5de7c9d033d4edb05ee7a88d221d4d8442372d58584f0436951b31f",
+  "request_sha256": "e56cc465c5de7c9d033d4edb05ee7a88d221d4d8442372d58584f0436951b31f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/publishpress/PublishPress-Future/commit/f29305485fe7dd4f3165a17a3e3b0cab76367662",
+      "checked_day": "2026-12-21",
+      "finding": "PublishPress Future 固定修复把存好的时间戳直接传给调度器，避免再换算。"
+    },
+    {
+      "url": "https://ads.tiktok.com/resources/help/article/how-to-create-spark-ads-for-smart-campaigns-on-tiktok-ads-manager",
+      "checked_day": "2026-12-21",
+      "finding": "TikTok 的 Spark Ads 说明描述创作者授权时长选项，不证明真实素材状态。"
+    },
+    {
+      "url": "https://support.google.com/calendar/answer/37064?hl=en",
+      "checked_day": "2026-12-21",
+      "finding": "Google Calendar 官方说明允许人工给事项指定时区，可手动对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "期限复核卡、日历草稿和异常清单",
+      "finding": "针对同时维护数条平台合作素材记录的独立创作者设计可单独验收的首单方案。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "把已保存的时间戳直接交给调度器",
+      "finding": "PublishPress Future 固定修复把存好的时间戳直接传给调度器，避免再换算。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一项且本人已核平台，手填带时区提醒就够",
+      "finding": "Google Calendar 官方说明允许人工给事项指定时区，可手动对照。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不要写「确认已失效」",
+      "finding": "围绕聊天中的旧截图或无时区写法使提醒偏离经本人确认的复核时刻制作可复制流程、独立合成例及实际运行检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "与当日 02:00 UTC 是同一时刻",
+      "finding": "两张原图分别讲顺序与结果，示意内容是北京时间十点与 UTC 两点的合成卡，旧版及无时区先暂停。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "看本地和 UTC 是否对应同一时刻",
+      "finding": "明确人工替代、验收、停止条件、获取授权样本方法与劳时假设。"
+    }
+  },
+  "note": "已复核固定证据、人工替代和合成流程，未将未经现场检验的动作、状态或模拟劳时当成事实。",
+  "improvement": "如有获准的真实试单，比较完整人工时间和错误率，保留不能改善的样本。",
+  "visual_mode": "original-assets",
+  "visual_reason": "第一张原创图给工作顺序，第二张用合成例展示交付与出错边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "同时维护数条平台合作素材记录的独立创作者",
+    "problem": "聊天中的旧截图或无时区写法使提醒偏离经本人确认的复核时刻",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一项且本人已核平台，手填带时区提醒就够",
+    "signals": [
+      {
+        "url": "https://github.com/publishpress/PublishPress-Future/commit/f29305485fe7dd4f3165a17a3e3b0cab76367662",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/calendar/answer/37064?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

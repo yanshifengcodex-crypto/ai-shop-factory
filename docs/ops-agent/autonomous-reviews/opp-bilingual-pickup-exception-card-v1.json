@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-bilingual-pickup-exception-card",
+  "version": 1,
+  "digest": "c3a7cb4fe622ac37d55f608a40e071061a379b9ebd3cfcb93e7eb990a8aed2a9",
+  "request_sha256": "c3a7cb4fe622ac37d55f608a40e071061a379b9ebd3cfcb93e7eb990a8aed2a9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WeblateOrg/weblate/commit/48247722318004cfdcb64c05eb7d538df1db8465",
+      "checked_day": "2026-12-21",
+      "finding": "Weblate 固定更改在找不到唯一占位项时不会贸然替换该文本。"
+    },
+    {
+      "url": "https://docs.weblate.org/en/latest/user/checks.html",
+      "checked_day": "2026-12-21",
+      "finding": "Weblate 文档给出格式检查和占位符的实例，核字段不等于核语义。"
+    },
+    {
+      "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/tone-of-voice/clear-language/",
+      "checked_day": "2026-12-21",
+      "finding": "英国政府写作指南建议面向非英语母语读者采用简短清楚的表达。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张中英双语柜台例外卡",
+      "finding": "针对有双语顾客、柜台常被问预订例外的独立小店设计可单独验收的首单方案。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在没有唯一匹配的数字占位项时保留原文",
+      "finding": "Weblate 固定更改在找不到唯一占位项时不会贸然替换该文本。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "一两条稳定规则，双语同事手写并复读就够",
+      "finding": "英国政府写作指南建议面向非英语母语读者采用简短清楚的表达。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不能只说“之后”，也不能替店主补决定",
+      "finding": "围绕英文未保留截止点恰好发生时的咨询动作，顾客误以为还能直接下单制作可复制流程、独立合成例及实际运行检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "16:00 起先问柜台，不保证能订",
+      "finding": "两张原图分别讲顺序与结果，示意内容是合成双语店牌写明十六点起先问柜台且不保证能订。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "各能复述截止点和下一步",
+      "finding": "明确人工替代、验收、停止条件、获取授权样本方法与劳时假设。"
+    }
+  },
+  "note": "已复核固定证据、人工替代和合成流程，未将未经现场检验的动作、状态或模拟劳时当成事实。",
+  "improvement": "如有获准的真实试单，比较完整人工时间和错误率，保留不能改善的样本。",
+  "visual_mode": "original-assets",
+  "visual_reason": "第一张原创图给工作顺序，第二张用合成例展示交付与出错边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有双语顾客、柜台常被问预订例外的独立小店",
+    "problem": "英文未保留截止点恰好发生时的咨询动作，顾客误以为还能直接下单",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一两条稳定规则，双语同事手写并复读就够",
+    "signals": [
+      {
+        "url": "https://github.com/WeblateOrg/weblate/commit/48247722318004cfdcb64c05eb7d538df1db8465",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/tone-of-voice/clear-language/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

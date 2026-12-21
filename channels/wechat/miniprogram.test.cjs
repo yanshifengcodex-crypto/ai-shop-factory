@@ -247,6 +247,10 @@ test('发现保留真实目录顺序，图片仍只接受同源审核封面', as
   assert.equal(first.cover, null);
   assert.equal(second.cover, C.ORIGIN + cover);
   assert.deepEqual(discover.data.visible.map(item => item.id), [other.id, articleId]);
+  discover.hideFailedCover(event({id: articleId}));
+  assert.equal(discover.data.failedCovers[articleId], true);
+  await discover.reload();
+  assert.deepEqual(discover.data.failedCovers, {});
 });
 
 test('正文目录只能跳到实际标题，我的页可以折叠账号但不暴露游客的跨端收藏', async () => {

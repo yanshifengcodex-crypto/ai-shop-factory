@@ -59,7 +59,9 @@ async function main() {
   try {
     await app.switchTab('/pages/discover/index');
     const discover = await ready(app, 'pages/discover/index', data => !data.busy && data.visible.length > 1);
-    const home = await bounds(app, ['.quick-grid', '.quick', '.feature', '.entry']);
+    const home = await bounds(app, ['.home-intro', '.home-heading', '.home-art', '.quick-grid', '.quick', '.feature', '.feature-image', '.feature-title', '.entry']);
+    fits(home['.home-intro'][0], [...home['.home-heading'], ...home['.home-art']]);
+    assert.ok(home['.home-heading'][0].right <= home['.home-art'][0].left, 'Brand image overlaps the heading');
     assert.equal(home['.quick'].length, 4);
     fits(home['.quick-grid'][0], home['.quick']);
     for (const [index, button] of home['.quick'].entries()) {
@@ -67,6 +69,10 @@ async function main() {
       if (index > 0) assert.ok(home['.quick'][index - 1].right <= button.left, 'Category buttons overlap');
     }
     fullWidth(home['.quick-grid'][0], [...home['.feature'], ...home['.entry']]);
+    fits(home['.feature'][0], home['.feature-image']);
+    assert.ok(home['.feature'][0].width - home['.feature-image'][0].width <= 2,
+      'Cover did not fill the inside of its bordered card');
+    assert.ok(home['.feature-image'][0].bottom <= home['.feature-title'][0].top, 'Cover overlaps the research title');
 
     await app.switchTab('/pages/library/index');
     await ready(app, 'pages/library/index', data => !data.busy && data.visible.length > 0);

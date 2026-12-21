@@ -7,6 +7,17 @@ page.data.shortcuts=[
  {kind:'learn',title:'学点啥'},
  {kind:'materials',title:'资料库'}
 ];
+page.data.failedCovers={};
+const reload=page.reload;
+page.reload=function(){
+ this.setData({failedCovers:{}});
+ return reload.call(this);
+};
+page.hideFailedCover=function(e){
+ const key=e.currentTarget.dataset.id;
+ if(this.data.failedCovers[key])return;
+ this.setData({failedCovers:{...this.data.failedCovers,[key]:true}});
+};
 page.showResearch=function(){
  wx.pageScrollTo({selector:'#research',duration:220})
 };

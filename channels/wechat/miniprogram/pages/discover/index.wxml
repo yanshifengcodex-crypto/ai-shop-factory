@@ -2,9 +2,9 @@
   <view class="home-intro">
     <view class="home-heading">
       <view class="headline">今天，有什么值得做？</view>
-      <image class="home-mark" src="/assets/brand/mark.png" mode="aspectFit" aria-hidden="true"/>
+      <view class="page-description">找副业案例、免费资源和实操资料。</view>
     </view>
-    <view class="page-description">找副业案例、免费资源和实操资料。</view>
+    <image class="home-art" src="/assets/brand/idea.jpg" mode="aspectFill" aria-hidden="true"/>
   </view>
 
   <view class="home-search">
@@ -30,9 +30,15 @@
     hover-class="feature-pressed"
     bindtap="open"
   >
-    <text class="feature-title">{{visible[0].title}}</text>
-    <text wx:if="{{visible[0].summary}}" class="entry-summary feature-summary">{{visible[0].summary}}</text>
-    <text class="feature-link">阅读研究 <text aria-hidden="true">›</text></text>
+    <view class="feature-media">
+      <image wx:if="{{visible[0].cover && !failedCovers[visible[0].id]}}" class="feature-image" src="{{visible[0].cover}}" mode="aspectFit" data-id="{{visible[0].id}}" binderror="hideFailedCover" aria-label="研究封面"/>
+      <image wx:else class="feature-image" src="/assets/brand/idea.jpg" mode="aspectFill" aria-hidden="true"/>
+    </view>
+    <view class="feature-copy">
+      <text class="feature-title">{{visible[0].title}}</text>
+      <text wx:if="{{visible[0].summary}}" class="entry-summary feature-summary">{{visible[0].summary}}</text>
+      <text class="feature-link">阅读研究 <text aria-hidden="true">›</text></text>
+    </view>
   </button>
 
   <view id="research">

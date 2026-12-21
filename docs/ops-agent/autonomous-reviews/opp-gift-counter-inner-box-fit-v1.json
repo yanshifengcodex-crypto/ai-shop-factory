@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-gift-counter-inner-box-fit",
+  "version": 1,
+  "digest": "375a4456cc96f71417961d402ea28300b5a3e10a54f6272e9fede0979fcdb5f5",
+  "request_sha256": "375a4456cc96f71417961d402ea28300b5a3e10a54f6272e9fede0979fcdb5f5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/895a24696fa514c2d0e272f3f177762f8197e18d",
+      "checked_day": "2026-12-21",
+      "finding": "WooCommerce 固定提交为商品变体独立增加尺寸读取与存储。"
+    },
+    {
+      "url": "https://woocommerce.com/document/variable-product/",
+      "checked_day": "2026-12-21",
+      "finding": "WooCommerce 正式商品变体说明包含变体层面的尺寸字段。"
+    },
+    {
+      "url": "https://www.uline.com/CustomerService/ULINE_FAQ_Ans?FAQ_id=57&ShowAsWindow=TRUE",
+      "checked_day": "2026-12-21",
+      "finding": "Uline 量盒指引明确该供应商按盒内尺寸标注，可作人工量尺对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一套可编辑的试装卡和待量清单",
+      "finding": "面向同尺寸名下有多个商品、柜台共用多款礼盒的独立礼品店，首单有范围、动作与明确验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "给不同商品变体新增长宽高",
+      "finding": "WooCommerce 固定提交为商品变体独立增加尺寸读取与存储。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一款商品和一个礼盒，用尺量一次再写便笺就够",
+      "finding": "Uline 量盒指引明确该供应商按盒内尺寸标注，可作人工量尺对照。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不能用总体积代替逐边比较",
+      "finding": "针对把礼盒外部标注和商品含托垫外廓直接比较，导致无法合盖原创独立案例、流程和可运行规则。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "盒内净空 125×85×45 mm，只标待试装",
+      "finding": "原创操作图与合成示意分别展示顺序和结果；合成摆件含托垫与两种礼盒净空逐边比较。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "店员实装合盖，未实装只标候选",
+      "finding": "提供了定量工时假设、合成断言、人工替代、找客户方法和停止条件。"
+    }
+  },
+  "note": "已复核固定源码、人工替代、合成试做与原创图示；没有把模拟数据、工具能力或工时假设当成真实成交。",
+  "improvement": "下一步争取一份小规模授权材料，比较完整人工用时与说明理解错误。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程与独立的合成交付示意分别给出可操作顺序和可检验的交付结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "同尺寸名下有多个商品、柜台共用多款礼盒的独立礼品店",
+    "problem": "把礼盒外部标注和商品含托垫外廓直接比较，导致无法合盖",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一款商品和一个礼盒，用尺量一次再写便笺就够",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/895a24696fa514c2d0e272f3f177762f8197e18d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.uline.com/CustomerService/ULINE_FAQ_Ans?FAQ_id=57&ShowAsWindow=TRUE",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

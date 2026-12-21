@@ -85,6 +85,7 @@ button[disabled] { opacity: .52; }
 }
 .home-heading { flex: 1; min-width: 0; }
 .home-heading .headline { font-size: 24px; }
+.home-heading .headline text { display: block; }
 .home-heading .page-description { color: #eee8f5; font-size: 13px; line-height: 1.45; }
 .home-art { flex: none; width: 36%; height: 86px; border-radius: 11px; }
 .home-search { margin: 13px 0 12px; }

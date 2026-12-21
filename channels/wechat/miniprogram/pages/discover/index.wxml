@@ -1,8 +1,8 @@
 <view class="shell discover-shell">
   <view class="home-intro">
     <view class="home-heading">
-      <view class="headline">今天，有什么值得做？</view>
-      <view class="page-description">找副业案例、免费资源和实操资料。</view>
+      <view class="headline"><text>今天，</text><text>有什么值得做？</text></view>
+      <view class="page-description">副业案例、资源与实操资料</view>
     </view>
     <image class="home-art" src="/assets/brand/idea.jpg" mode="aspectFill" aria-hidden="true"/>
   </view>

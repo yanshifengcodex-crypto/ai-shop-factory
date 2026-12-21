@@ -89,7 +89,7 @@ button[disabled] { opacity: .52; }
 .home-heading .headline text { display: block; }
 .home-heading .page-description { margin-top: 5px; font-size: 13px; line-height: 1.4; }
 .home-art { flex: none; width: 46%; height: 133px; }
-.home-search { margin: 0 0 10px; }
+.home-search { margin: 10px 0 0; }
 .home-search .search-box { margin-top: 2px; border-radius: 14px; }
 .section-jump { display: flex; align-items: center; gap: 4px; flex: none; min-height: 44px; padding: 0 0 0 10px; background: transparent; color: var(--accent); font-size: 13px; font-weight: 650; }
 .research-heading { margin-top: 9px; }
@@ -215,6 +215,9 @@ button[disabled] { opacity: .52; }
 .reader-headline { margin-top: 9px; font-size: 28px; line-height: 1.24; font-weight: 800; letter-spacing: -1.5rpx; overflow-wrap: anywhere; }
 .reader-summary { margin-top: 19rpx; color: var(--body); font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reader-version { margin-top: 16rpx; color: var(--muted); font-size: 23rpx; }
+.material-delivery { margin: 14px 0; padding: 12px; border-radius: 12px; background: var(--wash); color: var(--ink); font-size: 14px; }
+.material-delivery .subtle-button { color: var(--accent); padding: 0; justify-content: flex-start; }
+.material-delivery .muted { display: block; }
 .reader-image { display: block; width: 100%; border-radius: 10rpx; margin: 23rpx 0; }
 .reader-cover { margin: 28rpx 0; }
 .reader-toc { border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); margin-top: 25rpx; }

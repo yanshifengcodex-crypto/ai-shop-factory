@@ -59,9 +59,10 @@ async function main() {
   try {
     await app.switchTab('/pages/discover/index');
     const discover = await ready(app, 'pages/discover/index', data => !data.busy && data.visible.length > 1);
-    const home = await bounds(app, ['.home-intro', '.home-heading', '.home-art', '.quick-grid', '.quick', '.feature', '.feature-media', '.feature-image', '.feature-title', '.material-grid', '.material-card', '.entry']);
+    const home = await bounds(app, ['.home-intro', '.home-heading', '.home-art', '.home-search', '.quick-grid', '.quick', '.feature', '.feature-media', '.feature-image', '.feature-title', '.material-grid', '.material-card', '.entry']);
     fits(home['.home-intro'][0], [...home['.home-heading'], ...home['.home-art']]);
     assert.ok(home['.home-heading'][0].right <= home['.home-art'][0].left, 'Brand image overlaps the heading');
+    assert.ok(home['.home-search'][0].bottom <= home['.feature'][0].top, 'Search must appear before the featured case');
     assert.equal(home['.quick'].length, 4);
     fits(home['.quick-grid'][0], home['.quick']);
     for (const [index, button] of home['.quick'].entries()) {

@@ -347,3 +347,23 @@ test('首页资料区独立重试并能打开真实资料详情', async () => {
   discover.open(event({kind: 'materials', id: materialId}));
   assert.equal(navigation.at(-1), '/pages/article/index?kind=materials&id=' + materialId);
 });
+
+test('资料正文复制对应的正式站地址并反馈剪贴板结果', async () => {
+  runtime(path => {
+    if (path === '/api/materials/detail/' + materialId) {
+      return {id: materialId, version: 3, kit: {title: material.title, sections: [{heading: '用法', body: '步骤'}]}};
+    }
+    throw Error(path);
+  });
+  const article = page('article');
+  await article.onLoad({kind: 'materials', id: materialId});
+  wx.setClipboardData = ({fail}) => fail();
+  article.copyMaterialPage();
+  assert.match(article.data.materialNotice, /复制链接失败/);
+  wx.setClipboardData = ({data, success}) => {
+    assert.equal(data, C.ORIGIN + '/resources?kit=' + materialId);
+    success();
+  };
+  article.copyMaterialPage();
+  assert.match(article.data.materialNotice, /已复制/);
+});

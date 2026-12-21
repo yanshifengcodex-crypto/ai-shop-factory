@@ -7,6 +7,10 @@
     <image class="home-art" src="/assets/brand/workbench.jpg" mode="aspectFill" aria-hidden="true"/>
   </view>
 
+  <view class="home-search">
+    <include src="../../templates/catalog-search.wxml"/>
+  </view>
+
   <block wx:if="{{!query}}">
     <view class="section-heading research-heading">
       <text class="section-title">先看一个实战</text>
@@ -41,7 +45,7 @@
 
     <view wx:if="{{materials.length || materialsBusy || materialsError}}" class="materials-shelf">
       <view class="section-heading">
-        <text class="section-title">拿来就能用</text>
+        <text class="section-title">实操资料</text>
         <button class="section-jump" data-kind="materials" bindtap="openLibrary">资料库 <text aria-hidden="true">›</text></button>
       </view>
       <view class="material-grid">
@@ -58,9 +62,6 @@
   <view id="research" class="research-list">
     <view class="section-heading">
       <text class="section-title">{{query ? '研究搜索结果' : '原创研究'}}</text>
-    </view>
-    <view class="home-search">
-      <include src="../../templates/catalog-search.wxml"/>
     </view>
     <include src="../../templates/catalog.wxml"/>
   </view>

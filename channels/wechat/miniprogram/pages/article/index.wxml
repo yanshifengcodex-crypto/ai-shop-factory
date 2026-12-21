@@ -10,6 +10,11 @@
       <view wx:if="{{article.summary}}" class="reader-summary">{{article.summary}}</view>
       <view wx:if="{{article.version}}" class="reader-version">已发布版本 v{{article.version}}</view>
     </view>
+    <view wx:if="{{article.kind === 'materials'}}" class="material-delivery">
+      <text>正文和行动表可以直接阅读。附件请到外快网站查看领取方式。</text>
+      <button class="subtle-button" bindtap="copyMaterialPage">复制这份资料的网页链接</button>
+      <text wx:if="{{materialNotice}}" class="muted" aria-role="status">{{materialNotice}}</text>
+    </view>
     <image wx:if="{{article.cover}}" src="{{article.cover}}" mode="widthFix" class="reader-image reader-cover" lazy-load/>
 
     <view wx:if="{{headings.length >= 3}}" class="reader-toc">
@@ -59,7 +64,6 @@
     </view>
 
     <view wx:if="{{article.kind === 'benefits'}}" class="notice">福利以原平台规则及实际可用性为准。小程序暂不提供外部领取或推广跳转。</view>
-    <view wx:if="{{article.kind === 'materials'}}" class="notice">此处可阅读公开正文和行动表格。领取私有附件请前往外快网站。</view>
     <button wx:if="{{article.kind === 'benefits' && cloudAvailable}}" class="outline-button more" bindtap="saveCloud" disabled="{{cloudBusy}}">{{cloudSaved ? '取消跨端收藏' : '同步收藏到网站账户'}}</button>
     <view wx:if="{{cloudNotice}}" class="notice">{{cloudNotice}}</view>
 

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-freelance-internal-focus-time-rollup",
+  "version": 1,
+  "digest": "09efa68a83913314bc58d3a2472f8e8efb72c18ed226be170626ac5c56282f78",
+  "request_sha256": "09efa68a83913314bc58d3a2472f8e8efb72c18ed226be170626ac5c56282f78",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/kimai/kimai/commit/5fa10dfdf1a7320e928573da63280b2dc9716c9b",
+      "checked_day": "2026-12-21",
+      "finding": "Kimai 固定改动明确设置起点的时分并清零秒和微秒，不代表知道真实启动时间。"
+    },
+    {
+      "url": "https://www.kimai.org/documentation/weekly-times.html",
+      "checked_day": "2026-12-21",
+      "finding": "Kimai 周视图允许同项目和活动的多笔记录分别存在，不要求压成单格。"
+    },
+    {
+      "url": "https://support.microsoft.com/ko-kr/excel/calculate-the-difference-between-two-times-in-excel",
+      "checked_day": "2026-12-21",
+      "finding": "微软官方例子用两个时刻相减和分钟倍率，手算不能自动判断是否重叠。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "单日按分钟的已核小计、待核记录和改进说明",
+      "finding": "目标买家、操作与交付边界明确，试做仅涉及已有授权的素材。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Kimai 的固定实现让默认起始用明确的时和分，清零更细单位，不该据此替真人补时间",
+      "finding": "Kimai 固定改动明确设置起点的时分并清零秒和微秒，不代表知道真实启动时间。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有两笔明确便条，手画时间轴更快",
+      "finding": "微软官方例子用两个时刻相减和分钟倍率，手算不能自动判断是否重叠。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "可以先发一页虚构小计示例",
+      "finding": "在远程行政公开招募板搜「自由职业 工作复盘 外协」，筛每周自己整理且有去标识小样的助理；再去文职外协板搜「排版团队 周报整理 招募」，只回应明确允许商务接洽和已批准输入的负责人。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "已核 35 分钟，不重复算重叠便条",
+      "finding": "两张用途各不相同的原创图分别呈现人工流程和可复算的图形示例。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "实际执行六项合成检查",
+      "finding": "含实际断言验证、人工替代、获客及停单条件，未声称证实需求。"
+    }
+  },
+  "note": "事实回原证、人工对照与样例均核对，独立图文不冒充实际交易或现场结果。",
+  "improvement": "下一步在用户自愿授权的最小试单测试实际过程，不把合成推广成效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程与本题独立绘制的工作样件分别标明操作顺序和合成交付效果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "自己维护工作便条的独立助理和小型排版团队",
+    "problem": "归类时把同一段时间算了两次，还以为全部证据都齐",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两笔明确便条，手画时间轴更快",
+    "signals": [
+      {
+        "url": "https://github.com/kimai/kimai/commit/5fa10dfdf1a7320e928573da63280b2dc9716c9b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/ko-kr/excel/calculate-the-difference-between-two-times-in-excel",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

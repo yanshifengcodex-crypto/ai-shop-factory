@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-serial-podcast-season-copy-pack",
+  "version": 1,
+  "digest": "b70b738be55486dc3ec0001f2a24245f7ea89bc4f33fa445656fa35fb03184f8",
+  "request_sha256": "b70b738be55486dc3ec0001f2a24245f7ea89bc4f33fa445656fa35fb03184f8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/Podcastindex-org/podcast-namespace/commit/d5151fa09a03e079a07b7f3012942beef77c67e2",
+      "checked_day": "2026-12-21",
+      "finding": "固定 Namespace README 修订明确在采用季与集元素时数字节点必填。"
+    },
+    {
+      "url": "https://podcasters.apple.com/support/3143-how-to-set-the-order-of-podcast-episodes",
+      "checked_day": "2026-12-21",
+      "finding": "Apple 连载排序指南区分季编号、预告类型及适用的呈现规则。"
+    },
+    {
+      "url": "https://support.spotify.com/us/creators/article/trailers/",
+      "checked_day": "2026-12-21",
+      "finding": "Spotify 指南区分本平台托管与外部托管的预告设定路径。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "两条逐项可粘贴的发布字段和一份核对记录",
+      "finding": "针对准备换季、使用连载结构并自行发布的独立播客主设可单独验收的首单交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "明确采用季与集元素时数字是必填值",
+      "finding": "固定 Namespace README 修订明确在采用季与集元素时数字节点必填。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "熟悉两个上架入口时，作者手填两条通常就够",
+      "finding": "Spotify 指南区分本平台托管与外部托管的预告设定路径。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不把空集号填成 0",
+      "finding": "围绕节目标题看似正确，季号或预告与正片类型却复制错制作可复制流程、独立合成例和实际执行的规则检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "E1 被选成预告，即使题目对也退回",
+      "finding": "原创图分别给操作顺序与结果，示意内容为第二季预告与首集的合成发布卡，E1 类型写反要退回。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "逐项读回类型、季号和适用集号",
+      "finding": "稿件包含人工对照、验收条件、停单、获取授权样本与劳时假设。"
+    }
+  },
+  "note": "固定证据、人工替代、原图和合成流程均复核，不把开发线索或合成数据当成实际效果和成交。",
+  "improvement": "如获得店主或作者允许的小样，比较完整人工时间、理解错误与返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "首张原创图说明操作顺序，第二张合成案例呈现可检查的交付结果和错误分流。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "准备换季、使用连载结构并自行发布的独立播客主",
+    "problem": "节目标题看似正确，季号或预告与正片类型却复制错",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "熟悉两个上架入口时，作者手填两条通常就够",
+    "signals": [
+      {
+        "url": "https://github.com/Podcastindex-org/podcast-namespace/commit/d5151fa09a03e079a07b7f3012942beef77c67e2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.spotify.com/us/creators/article/trailers/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

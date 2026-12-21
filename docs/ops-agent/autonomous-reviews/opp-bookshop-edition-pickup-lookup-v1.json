@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-bookshop-edition-pickup-lookup",
+  "version": 1,
+  "digest": "0d1171bd6d9229fa865d38ea7e288a51c573deaa6e9f12692188f4ca8b63d732",
+  "request_sha256": "0d1171bd6d9229fa865d38ea7e288a51c573deaa6e9f12692188f4ca8b63d732",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/kovidgoyal/calibre/commit/65105e3f5393756d992abb74644f14e227fcebbe",
+      "checked_day": "2026-12-21",
+      "finding": "Calibre 固定处理统一标识类型大小写，校验分隔符后的 ISBN 值。"
+    },
+    {
+      "url": "https://grp.isbn-international.org/content/about-isbn/349",
+      "checked_day": "2026-12-21",
+      "finding": "国际 ISBN 机构说明版本、语言和不同产品形式的 ISBN 设置规则。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/xlookup-function",
+      "checked_day": "2026-12-21",
+      "finding": "Microsoft XLOOKUP 默认精确匹配但返回首条结果，不适于按同名书直接选。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "辨版筛选表和拿不准时的异常清单",
+      "finding": "针对有同名或多版本目录、依赖轮班柜台的旧书店设可单独验收的首单交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "校验冒号后号码，不代表识别了实物",
+      "finding": "Calibre 固定处理统一标识类型大小写，校验分隔符后的 ISBN 值。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "熟悉表格的店员直接筛选所有同名候选，通常更快",
+      "finding": "Microsoft XLOOKUP 默认精确匹配但返回首条结果，不适于按同名书直接选。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "同名候选全列，不选首条，不补 ISBN",
+      "finding": "围绕书名命中一条记录就交付，忽略纸本版次和同版单册签码制作可复制流程、独立合成例和实际执行的规则检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "P 下有 C07、C12 两册",
+      "finding": "原创图分别给操作顺序与结果，示意内容为合成同名书两册纸本 C07 与 C12，另一版是电子样。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "员工要能指出该追问什么",
+      "finding": "稿件包含人工对照、验收条件、停单、获取授权样本与劳时假设。"
+    }
+  },
+  "note": "固定证据、人工替代、原图和合成流程均复核，不把开发线索或合成数据当成实际效果和成交。",
+  "improvement": "如获得店主或作者允许的小样，比较完整人工时间、理解错误与返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "首张原创图说明操作顺序，第二张合成案例呈现可检查的交付结果和错误分流。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有同名或多版本目录、依赖轮班柜台的旧书店",
+    "problem": "书名命中一条记录就交付，忽略纸本版次和同版单册签码",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "熟悉表格的店员直接筛选所有同名候选，通常更快",
+    "signals": [
+      {
+        "url": "https://github.com/kovidgoyal/calibre/commit/65105e3f5393756d992abb74644f14e227fcebbe",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/functions/xlookup-function",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-accessory-shop-reserve-shelf-cue",
+  "version": 1,
+  "digest": "d6fe6f72c5f941b091a0f4a7e957571d0224de4986b296c2ef48c6e97d487a14",
+  "request_sha256": "d6fe6f72c5f941b091a0f4a7e957571d0224de4986b296c2ef48c6e97d487a14",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/87fd6b7692e121fb54f89cf8c9c5e74101e6dde3",
+      "checked_day": "2026-12-21",
+      "finding": "固定 Odoo 改动向存放规则传递包装资料，不改变现实货架。"
+    },
+    {
+      "url": "https://www.odoo.com/documentation/18.0/applications/inventory_and_mrp/inventory/shipping_receiving/daily_operations/putaway.html",
+      "checked_day": "2026-12-21",
+      "finding": "Odoo 官方文档把包装类型列为货物存放规则条件之一。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/inventory-and-locations/setup/bin-locations",
+      "checked_day": "2026-12-21",
+      "finding": "Shopify 货格指引给出按地点记录货格的现成替代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "用款号写清整袋备用架和散件柜台格的补位指引",
+      "finding": "针对共用备用货架、经常轮班的小配件店设可单独验收的首单交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "查存放位置时传入包装信息",
+      "finding": "固定 Odoo 改动向存放规则传递包装资料，不改变现实货架。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一款商品，店长面对货架写两张便签就够",
+      "finding": "Shopify 货格指引给出按地点记录货格的现成替代。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "俗称重名、起止不明、出处冲突列待核",
+      "finding": "围绕补位时把整袋备用架、柜台散件格和相似款混成一个位置制作可复制流程、独立合成例和实际执行的规则检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "P01 从 B03 整袋备用架到 A01 散件柜台格",
+      "finding": "原创图分别给操作顺序与结果，示意内容为P01 从 B03 整袋备用架补到 A01 柜台格，不拿相似 P02。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "让没看过原说明的人指出两处位置",
+      "finding": "稿件包含人工对照、验收条件、停单、获取授权样本与劳时假设。"
+    }
+  },
+  "note": "固定证据、人工替代、原图和合成流程均复核，不把开发线索或合成数据当成实际效果和成交。",
+  "improvement": "如获得店主或作者允许的小样，比较完整人工时间、理解错误与返工。",
+  "visual_mode": "original-assets",
+  "visual_reason": "首张原创图说明操作顺序，第二张合成案例呈现可检查的交付结果和错误分流。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "共用备用货架、经常轮班的小配件店",
+    "problem": "补位时把整袋备用架、柜台散件格和相似款混成一个位置",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一款商品，店长面对货架写两张便签就够",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/87fd6b7692e121fb54f89cf8c9c5e74101e6dde3",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/inventory-and-locations/setup/bin-locations",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

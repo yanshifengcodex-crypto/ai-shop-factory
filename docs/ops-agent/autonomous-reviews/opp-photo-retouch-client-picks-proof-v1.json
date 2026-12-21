@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-photo-retouch-client-picks-proof",
+  "version": 1,
+  "digest": "578f1b43839355a1e30eb692c66ddfb88d99192f2c78ff5ac18775929872daa1",
+  "request_sha256": "578f1b43839355a1e30eb692c66ddfb88d99192f2c78ff5ac18775929872daa1",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/darktable-org/darktable/commit/019c31294f424e64df813307b769c0645e7447dc",
+      "checked_day": "2026-12-21",
+      "finding": "darktable 固定改动统一导入 XMP 评级，负一值作为拒选而非星数。"
+    },
+    {
+      "url": "https://help.pixieset.com/hc/en-us/articles/115002991071-Reviewing-favorite-activity",
+      "checked_day": "2026-12-21",
+      "finding": "Pixieset 官方指引说明从客户收藏列表导出文件名供离线对照。"
+    },
+    {
+      "url": "https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/flag-label-rate-photos.html",
+      "checked_day": "2026-12-21",
+      "finding": "Lightroom Classic 说明旗标有独立状态，星级并不替代客户批准。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份待复核的精修草单和一张冲突表",
+      "finding": "具体服务对象为经常同时拿到两份不同选片名单的独立摄影棚，给出可验收的最小范围。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "统一读入 XMP 评级",
+      "finding": "darktable 固定改动统一导入 XMP 评级，负一值作为拒选而非星数。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "若棚主已有一份批准表、编号又唯一，直接手工对照即可",
+      "finding": "Lightroom Classic 说明旗标有独立状态，星级并不替代客户批准。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "一号多图就另列。不用星级补项",
+      "finding": "围绕把摄影师星标或客户收藏导出误认为最终批准的精修范围形成独立的输入约束、实测脚本与交付步骤。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "A002 未选 5 星，不进精修",
+      "finding": "原图分别记录操作顺序与交付结果，案例为三个虚构编号区分可复核、未选和客选与棚内拒选冲突。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "查是否错进、漏进、把冲突当可修",
+      "finding": "用合成测试、试单边界和停单条件闭环，明言付费证据未获验证。"
+    }
+  },
+  "note": "核实固定改动、人工对照、原图与合成试验，不夸大工具适用范围，不把实验当市场成交。",
+  "improvement": "在有意愿的用户授权小样上比较包括人工核对在内的全流程用时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图分别用于操作顺序和读者可检验的合成交付例。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常同时拿到两份不同选片名单的独立摄影棚",
+    "problem": "把摄影师星标或客户收藏导出误认为最终批准的精修范围",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若棚主已有一份批准表、编号又唯一，直接手工对照即可",
+    "signals": [
+      {
+        "url": "https://github.com/darktable-org/darktable/commit/019c31294f424e64df813307b769c0645e7447dc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/flag-label-rate-photos.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

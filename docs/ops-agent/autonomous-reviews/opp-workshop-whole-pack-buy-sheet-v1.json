@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-workshop-whole-pack-buy-sheet",
+  "version": 1,
+  "digest": "b9a212f00ece46be3a4c724663680d15cb59d122e735b346ba9b29af0815166b",
+  "request_sha256": "b9a212f00ece46be3a4c724663680d15cb59d122e735b346ba9b29af0815166b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/erpnext/commit/4f99ce9544dd29896c1b041211e0ee4ae365294d",
+      "checked_day": "2026-12-21",
+      "finding": "ERPNext 固定提交使用换算系数对齐采购单位和收货进度累计。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/purchasing-in-different-unit",
+      "checked_day": "2026-12-21",
+      "finding": "ERPNext 文档区分采购单位、换算系数与库存保存数量。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/roundup-function",
+      "checked_day": "2026-12-21",
+      "finding": "微软 ROUNDUP 提供向上取整函数，可用于同规格的手工采购单。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张能带去店里的整包采购单",
+      "finding": "具体服务对象为重复开班、材料分散记在备课文字里的手作老师，给出可验收的最小范围。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在收货进度的规则里通过换算系数对齐采购单位",
+      "finding": "ERPNext 固定提交使用换算系数对齐采购单位和收货进度累计。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "如果就三样材料且包装都确定，用计算器手算更省事",
+      "finding": "微软 ROUNDUP 提供向上取整函数，可用于同规格的手工采购单。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不拿不同纸型互抵",
+      "finding": "围绕实际用品按件耗用但按整包采购，库存和不同材料规格不能混用形成独立的输入约束、实测脚本与交付步骤。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "到手共 24 张，余 1 张",
+      "finding": "原图分别记录操作顺序与交付结果，案例为23 张彩纸减可用的 4 张，10 张每包，买 2 包余 1 张。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "随机三条追到原说明",
+      "finding": "用合成测试、试单边界和停单条件闭环，明言付费证据未获验证。"
+    }
+  },
+  "note": "核实固定改动、人工对照、原图与合成试验，不夸大工具适用范围，不把实验当市场成交。",
+  "improvement": "在有意愿的用户授权小样上比较包括人工核对在内的全流程用时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图分别用于操作顺序和读者可检验的合成交付例。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "重复开班、材料分散记在备课文字里的手作老师",
+    "problem": "实际用品按件耗用但按整包采购，库存和不同材料规格不能混用",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果就三样材料且包装都确定，用计算器手算更省事",
+    "signals": [
+      {
+        "url": "https://github.com/frappe/erpnext/commit/4f99ce9544dd29896c1b041211e0ee4ae365294d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/functions/roundup-function",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

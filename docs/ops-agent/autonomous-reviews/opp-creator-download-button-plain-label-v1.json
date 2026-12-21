@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-download-button-plain-label",
+  "version": 1,
+  "digest": "095557d3ca32656c84a7c6357b82389395ff121485b9b2a7383c61905161adf8",
+  "request_sha256": "095557d3ca32656c84a7c6357b82389395ff121485b9b2a7383c61905161adf8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/66a865b44c4c2e04c732498e38758ba719c6678a",
+      "checked_day": "2026-12-21",
+      "finding": "Gutenberg 固定改动为编辑器链接输入与应用控件补名称，并未改公开按钮。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
+      "checked_day": "2026-12-21",
+      "finding": "W3C 链接目的指导说明明确的链接文字可帮助读者选择目的地。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/file-block/",
+      "checked_day": "2026-12-21",
+      "finding": "WordPress File Block 文档提供直接更改下载按钮文字的手工途径。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "能单独读懂的按钮文案和一份盲选结果",
+      "finding": "具体服务对象为一页发放多份模板或练习资料的独立创作者，给出可验收的最小范围。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "给编辑器里的链接输入与 Apply 操作加了名称",
+      "finding": "Gutenberg 固定改动为编辑器链接输入与应用控件补名称，并未改公开按钮。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有两条且文件都清楚，作者自己更新按钮更快",
+      "finding": "WordPress File Block 文档提供直接更改下载按钮文字的手工途径。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不要仅凭文件名猜是否填好",
+      "finding": "围绕多个按钮只叫下载，读者点了才知道文件是空白模板还是完成示例形成独立的输入约束、实测脚本与交付步骤。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "下载空白练习表（XLSX）与下载填写示例（PDF）",
+      "finding": "原图分别记录操作顺序与交付结果，案例为两个下载按钮对比空白练习表 XLSX 与填写示例 PDF。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "两名盲选者均能选对",
+      "finding": "用合成测试、试单边界和停单条件闭环，明言付费证据未获验证。"
+    }
+  },
+  "note": "核实固定改动、人工对照、原图与合成试验，不夸大工具适用范围，不把实验当市场成交。",
+  "improvement": "在有意愿的用户授权小样上比较包括人工核对在内的全流程用时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图分别用于操作顺序和读者可检验的合成交付例。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "一页发放多份模板或练习资料的独立创作者",
+    "problem": "多个按钮只叫下载，读者点了才知道文件是空白模板还是完成示例",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有两条且文件都清楚，作者自己更新按钮更快",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/66a865b44c4c2e04c732498e38758ba719c6678a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://wordpress.org/documentation/article/file-block/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -5,16 +5,13 @@
     <view class="page-description">发现真实需求、研究可行方法，找到适合自己的第一步。</view>
   </view>
 
-  <view class="quick-grid" aria-label="资源栏目">
-    <button wx:for="{{shortcuts}}" wx:key="kind" class="quick" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
-      <image class="quick-icon" src="/assets/brand/{{item.kind}}.png" mode="aspectFit" aria-hidden="true"/>
-      <text class="quick-title">{{item.title}}</text>
-    </button>
+  <view class="home-search">
+    <include src="../../templates/catalog-search.wxml"/>
   </view>
 
   <view class="section-heading">
-    <text class="section-title">值得深入的机会</text>
-    <button class="section-jump" bindtap="showResearch">原创研究</button>
+    <text class="section-title">{{query ? '研究搜索结果' : '值得深入的机会'}}</text>
+    <button wx:if="{{!query && visible.length > 1}}" class="section-jump" bindtap="showResearch">全部研究 <text aria-hidden="true">›</text></button>
   </view>
   <button
     wx:if="{{featured && !query}}"
@@ -38,6 +35,13 @@
     />
     <text class="feature-link">阅读文章 <text aria-hidden="true">›</text></text>
   </button>
+
+  <view wx:if="{{!query}}" class="quick-grid" aria-label="资源栏目">
+    <button wx:for="{{shortcuts}}" wx:key="kind" class="quick" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
+      <image class="quick-icon" src="/assets/brand/{{item.kind}}.png" mode="aspectFit" aria-hidden="true"/>
+      <text class="quick-title">{{item.title}}</text>
+    </button>
+  </view>
 
   <view id="research">
     <include src="../../templates/catalog.wxml"/>

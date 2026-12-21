@@ -9,5 +9,6 @@
       {{item.label}}
     </button>
   </view>
+  <include src="../../templates/catalog-search.wxml"/>
   <include src="../../templates/catalog.wxml"/>
 </view>

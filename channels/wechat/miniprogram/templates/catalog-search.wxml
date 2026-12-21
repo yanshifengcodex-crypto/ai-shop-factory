@@ -1,0 +1,6 @@
+<view class="search-box">
+  <view class="search-icon" aria-hidden="true"></view>
+  <input class="search-input" placeholder="{{kind === 'research' ? '搜索已加载的原创研究' : '搜索已加载内容'}}" placeholder-class="search-placeholder" aria-label="搜索已加载内容" value="{{query}}" bindinput="search" maxlength="100" confirm-type="search"/>
+  <button wx:if="{{query}}" class="search-clear" bindtap="clearSearch" aria-label="清除搜索关键词">清除</button>
+</view>
+<view wx:if="{{query}}" class="list-meta" aria-role="status">已加载内容中找到 {{visible.length}} 条</view>

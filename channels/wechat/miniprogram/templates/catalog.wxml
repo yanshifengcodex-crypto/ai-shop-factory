@@ -1,9 +1,3 @@
-<view class="search-box">
-  <view class="search-icon" aria-hidden="true"></view>
-  <input class="search-input" placeholder="搜索已加载内容" placeholder-class="search-placeholder" aria-label="搜索已加载内容" value="{{query}}" bindinput="search" maxlength="100" confirm-type="search"/>
-</view>
-<view wx:if="{{query}}" class="list-meta">已加载内容中找到 {{visible.length}} 条</view>
-
 <view wx:if="{{partial && !error}}" class="notice list-notice">
   <text>部分教程源暂不可用，已显示可读取的内容。</text>
   <button class="subtle-button" bindtap="reload" disabled="{{busy}}">重新读取</button>

@@ -8,6 +8,7 @@ function createListPage(kinds,initial){
  select(kind){if(!kinds.includes(kind)||kind===this.data.kind)return;this._epoch++;this.setData({kind,query:'',rows:[],visible:[],next:0,busy:false,error:'',partial:false});return this.reload()},
  choose(e){return this.select(e.currentTarget.dataset.kind)},
  search(e){this.setData({query:e.detail.value});this.render()},
+ clearSearch(){this.setData({query:''});this.render()},
  render(){this.setData({visible:C.filter(this.data.rows,this.data.query)})},
  saved(){
   try{

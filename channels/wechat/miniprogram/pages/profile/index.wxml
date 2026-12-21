@@ -91,6 +91,7 @@
     <view wx:elif="{{!cloudSaved.length && !cloudUnavailable.length}}" class="state">暂无跨端免费领收藏。</view>
   </view>
   <block wx:else>
+    <include src="../../templates/catalog-search.wxml"/>
     <include src="../../templates/catalog.wxml"/>
   </block>
 </view>

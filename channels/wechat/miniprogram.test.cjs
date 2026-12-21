@@ -53,6 +53,11 @@ test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () 
   wx.pageScrollTo = ({selector}) => jumps.push(selector);
   discover.showResearch();
   assert.deepEqual(jumps, ['#research']);
+  discover.search({detail: {value: '没有命中的词'}});
+  assert.equal(discover.data.visible.length, 0);
+  discover.clearSearch();
+  assert.equal(discover.data.query, '');
+  assert.equal(discover.data.visible[0].id, articleId);
   discover.open(event(discover.data.visible[0]));
   assert.equal(navigation.at(-1), '/pages/article/index?kind=research&id=' + articleId);
 

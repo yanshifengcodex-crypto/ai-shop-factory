@@ -59,7 +59,9 @@ button[disabled] { opacity: .52; }
 
 /* V9 discovery puts published research ahead of brand artwork. */
 .brand-lockup { display: block; width: 194rpx; height: 62rpx; margin: 0 0 14rpx; }
-.home-intro { padding-bottom: 20rpx; }
+.home-intro { padding-bottom: 8rpx; }
+.home-search { padding-bottom: 18rpx; border-bottom: 1rpx solid var(--line); }
+.home-search .search-box { margin-top: 12rpx; border-radius: 999rpx; }
 .home-intro .headline { font-size: 58rpx; }
 .home-intro .page-description { margin-top: 10rpx; font-size: 27rpx; }
 .section-jump { flex: none; min-height: 84rpx; padding: 0 0 0 10rpx; background: transparent; color: var(--accent); font-size: 25rpx; font-weight: 650; }
@@ -78,7 +80,7 @@ button[disabled] { opacity: .52; }
 .feature-title { display: block; font-size: 39rpx; font-weight: 720; line-height: 1.34; overflow-wrap: anywhere; }
 .feature-link { display: block; margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx solid var(--line); color: var(--accent); font-size: 25rpx; font-weight: 650; }
 
-.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 14rpx; border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); }
+.quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20rpx 0 14rpx; border-top: 1rpx solid var(--line); border-bottom: 1rpx solid var(--line); }
 .quick { display: flex; align-items: center; justify-content: center; gap: 5rpx; min-width: 0; min-height: 90rpx; padding: 8rpx 2rpx; white-space: nowrap; background: transparent; border-radius: 0; }
 .quick + .quick { border-left: 1rpx solid var(--line); }
 .quick-icon { flex: none; width: 34rpx; height: 34rpx; }
@@ -92,6 +94,7 @@ button[disabled] { opacity: .52; }
 .search-icon { flex: none; width: 22rpx; height: 22rpx; border: 3rpx solid var(--muted); border-radius: 50%; position: relative; margin-right: 4rpx; }
 .search-icon::after { content: ""; position: absolute; width: 11rpx; height: 3rpx; right: -8rpx; bottom: -4rpx; transform: rotate(45deg); background: var(--muted); }
 .search-input { flex: 1; min-width: 0; height: 80rpx; color: var(--ink); font-size: 28rpx; }
+.search-clear { flex: none; min-height: 80rpx; padding: 0 14rpx; background: transparent; color: var(--accent); font-size: 25rpx; }
 .search-placeholder { color: var(--muted); }
 .list-meta { padding: 10rpx 0 5rpx; }
 .entry-list { margin-top: 12rpx; }

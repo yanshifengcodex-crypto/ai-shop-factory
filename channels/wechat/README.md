@@ -41,3 +41,14 @@ V0.3 verification note: initial backend test used an invalid ID while expecting 
 网页从个人中心打开「使用微信登录网页」，生成 5 分钟有效的一次性登录码。用已绑定同一邮箱账户的微信登录外快小程序，在「我的」确认自己浏览器上的登录码，再回网页完成登录。首次绑定仍通过已有邮箱账户确认，账号不会按昵称或邮箱猜测合并。
 
 线上开通需要在微信公众平台为正式小程序配置 `https://aiwaik.cn` 为 `request` 合法域名，并在现有 Worker 私有环境配置 `SHOP_WECHAT_APPID`、`SHOP_WECHAT_SECRET` 和 `SHOP_WECHAT_ENABLED=1`。访客仍可读公开内容。AppSecret 只保存在服务端。
+
+### 小程序原生布局回归
+
+在独立游客项目中启动微信开发者工具自动化。使用本地安装的官方 `miniprogram-automator@0.13.0`，将脚本连到工具的自动化端口。端口与开发者工具 HTTP 服务端口分别配置。
+
+```sh
+WAIKUAI_WECHAT_AUTOMATOR=/absolute/path/to/node_modules/miniprogram-automator \
+  node channels/wechat/native-layout-smoke.cjs 9420
+```
+
+脚本通过微信原生节点坐标检查发现栏目的间距与点按尺寸、研究和资源卡片宽度、阅读底栏和登录入口。游客项目需要能读取现网公开目录。

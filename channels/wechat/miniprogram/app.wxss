@@ -25,6 +25,22 @@ button {
 }
 button::after { border: 0; }
 button[disabled] { opacity: .52; }
+/* The native v2 button defaults to 184px wide and centers itself.
+   Reset its width and side margins so grids and rows can size their children. */
+.shell button {
+  width: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.shell .feature, .shell .entry, .shell .more, .shell .account-banner,
+.shell .login-primary, .shell .login-secondary, .shell .toc-heading, .shell .toc-item {
+  width: 100% !important;
+}
+.shell .primary[disabled] {
+  background: var(--wash) !important;
+  color: var(--muted) !important;
+  opacity: 1;
+}
 .shell { box-sizing: border-box; max-width: 560px; margin: 0 auto; padding: 16px 16px 32px; }
 .page-heading { margin: 0 0 16px; }
 .headline { font-size: 29px; font-weight: 750; line-height: 1.2; letter-spacing: -.7px; }
@@ -63,7 +79,7 @@ button[disabled] { opacity: .52; }
 .home-mark { flex: none; width: 33px; height: 28px; margin-top: 2px; }
 .home-search { margin: 13px 0 12px; }
 .home-search .search-box { margin: 0; border-radius: 14px; }
-.section-jump { flex: none; min-height: 44px; padding: 0 0 0 12px; background: transparent; color: var(--accent); font-size: 14px; font-weight: 650; }
+.section-jump { display: flex; align-items: center; gap: 4px; flex: none; min-height: 44px; padding: 0 0 0 12px; background: transparent; color: var(--accent); font-size: 14px; font-weight: 650; }
 .research-heading { margin-top: 15px; }
 
 .feature {
@@ -140,6 +156,11 @@ button[disabled] { opacity: .52; }
 .guest-panel { margin-top: 0; }
 .login-primary { width: 100%; margin-top: 22rpx; }
 .login-secondary { width: 100%; margin-top: 6rpx; color: var(--accent); }
+.shell .login-secondary[disabled] {
+  background: transparent !important;
+  color: var(--muted) !important;
+  opacity: 1;
+}
 .code-notice, .account-notice { margin-top: 20rpx; }
 .pair-code { display: block; font-family: Menlo, monospace; font-size: 27rpx; margin-bottom: 8rpx; }
 .standalone-input { margin: 18rpx 0; }

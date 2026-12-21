@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-seller-measurement-datum-reply-card",
+  "version": 1,
+  "digest": "f4fd2e581a233b78afc44aea06ec73a400507bc9ae42eb2492ea244aeed74246",
+  "request_sha256": "f4fd2e581a233b78afc44aea06ec73a400507bc9ae42eb2492ea244aeed74246",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/3f23301f3f4e8c739725b8f7968673be938a5a21",
+      "checked_day": "2026-12-21",
+      "finding": "固定运输尺寸输入块分开处理宽、长、高和单位，不能识别真实测量点位。"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/11018531",
+      "checked_day": "2026-12-21",
+      "finding": "Google 商品长度规范列出单位和尺寸属性一致性要求，不能替店主量尺。"
+    },
+    {
+      "url": "https://www.ebay.com/sellercenter/listings/item-specifics",
+      "checked_day": "2026-12-21",
+      "finding": "eBay 卖家中心提供商品详情的手工填写手段，可作为单款商品的低成本对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一款商品的测量示意、可复制答复和证据表",
+      "finding": "明确目标客户为反复被问收纳用品尺寸、有现货的小网店，交付可单独验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "分开处理宽、长、高和单位",
+      "finding": "固定运输尺寸输入块分开处理宽、长、高和单位，不能识别真实测量点位。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "商品详情里已有准确标注，直接贴原图或手填一张表就够了",
+      "finding": "eBay 卖家中心提供商品详情的手工填写手段，可作为单款商品的低成本对照。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "证据编号与商品款号绑定",
+      "finding": "围绕小店把商品外宽、内底宽和运输包装宽混称为同一宽度编写并实际执行独立使用的规则检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "外沿最宽 24 cm，内底宽 20 cm，外箱宽 27 cm",
+      "finding": "流程图与合成交付图分别解释操作顺序和结果：合成托盘外沿24厘米与内底20厘米，右侧外箱27厘米。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "能指出三数字分别量哪，错一处即返工",
+      "finding": "含可执行的验收停止线、两渠道获客和工时对照，不声称完成现实试单。"
+    }
+  },
+  "note": "反方核对固定源码、替代流程、合成结果与人工边界，未把工具功能和模拟结果当成收入或成交。",
+  "improvement": "下一步可用授权的首单对照记录完整人工时间和错误类型，不提前宣称新流程更快。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程和独立合成交付示意分别解释证据核对顺序及样本结果边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复被问收纳用品尺寸、有现货的小网店",
+    "problem": "小店把商品外宽、内底宽和运输包装宽混称为同一宽度",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "商品详情里已有准确标注，直接贴原图或手填一张表就够了",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/3f23301f3f4e8c739725b8f7968673be938a5a21",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.ebay.com/sellercenter/listings/item-specifics",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-music-studio-session-prep-card",
+  "version": 1,
+  "digest": "e902fe78d9883a5e846d82b49e09eca19725d7f231e9ca6eff4a5ccc1952b8c5",
+  "request_sha256": "e902fe78d9883a5e846d82b49e09eca19725d7f231e9ca6eff4a5ccc1952b8c5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/alextselegidis/easyappointments/commit/9828cd2fbf7c2ff36e01ce1786feec9f9c21e30f",
+      "checked_day": "2026-12-21",
+      "finding": "固定通知模板新增服务说明展示，未给出哪些物品必须带的分类规则。"
+    },
+    {
+      "url": "https://www.blueskystudios.org/resources/what-should-i-bring-to-a-recording-studio-session",
+      "checked_day": "2026-12-21",
+      "finding": "Blue Sky Studios 分别介绍歌词、项目素材以及参考曲等本地录音准备要点。"
+    },
+    {
+      "url": "https://help.acuityscheduling.com/hc/en-us/articles/25780559174797-Appointment-information-for-clients",
+      "checked_day": "2026-12-21",
+      "finding": "Acuity 官方确认邮件指南允许调整客户预约说明，可人工保留两种文本。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "两张能贴进原预约消息的准备卡",
+      "finding": "明确目标客户为同时提供自带伴奏和棚方伴奏两类服务的独立录音棚，交付可单独验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在预约保存通知增加服务说明",
+      "finding": "固定通知模板新增服务说明展示，未给出哪些物品必须带的分类规则。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一种服务或三条稳定说明时，手写往往更划算",
+      "finding": "Acuity 官方确认邮件指南允许调整客户预约说明，可人工保留两种文本。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "服务类型｜原句编号｜物品｜类别｜触发条件｜棚主确认",
+      "finding": "围绕碎片说明把按项目需要带的材料与可选参考混成固定必备项编写并实际执行独立使用的规则检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "自带版本才增加伴奏文件",
+      "finding": "流程图与合成交付图分别解释操作顺序和结果：合成样卡中歌词必带、伴奏依项目而定、参考曲可选。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "把找资料和返工也计时",
+      "finding": "含可执行的验收停止线、两渠道获客和工时对照，不声称完成现实试单。"
+    }
+  },
+  "note": "反方核对固定源码、替代流程、合成结果与人工边界，未把工具功能和模拟结果当成收入或成交。",
+  "improvement": "下一步可用授权的首单对照记录完整人工时间和错误类型，不提前宣称新流程更快。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程和独立合成交付示意分别解释证据核对顺序及样本结果边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "同时提供自带伴奏和棚方伴奏两类服务的独立录音棚",
+    "problem": "碎片说明把按项目需要带的材料与可选参考混成固定必备项",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一种服务或三条稳定说明时，手写往往更划算",
+    "signals": [
+      {
+        "url": "https://github.com/alextselegidis/easyappointments/commit/9828cd2fbf7c2ff36e01ce1786feec9f9c21e30f",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.acuityscheduling.com/hc/en-us/articles/25780559174797-Appointment-information-for-clients",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

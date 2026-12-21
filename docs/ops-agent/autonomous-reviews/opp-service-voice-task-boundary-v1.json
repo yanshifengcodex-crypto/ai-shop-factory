@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-service-voice-task-boundary",
+  "version": 1,
+  "digest": "df317049fa414f9f5af800e3ef82f22124c8cd00bc19e16eeb3febd3828e0fc6",
+  "request_sha256": "df317049fa414f9f5af800e3ef82f22124c8cd00bc19e16eeb3febd3828e0fc6",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/SYSTRAN/faster-whisper/commit/5090cc9d0d3048731d63b4e2fe4bf7cd73ccbfdc",
+      "checked_day": "2026-12-21",
+      "finding": "固定变更取消窗口末尾按末词位置调整的启发式，非中文否定能力测试。"
+    },
+    {
+      "url": "https://github.com/openai/whisper/blob/main/model-card.md",
+      "checked_day": "2026-12-21",
+      "finding": "Whisper 模型卡披露转录可能产生原声没有的内容，需人工查明显错误。"
+    },
+    {
+      "url": "https://manual.audacityteam.org/man/navigation_tips.html",
+      "checked_day": "2026-12-21",
+      "finding": "Audacity 操作指南给出选择音频片段与控制播放的人工对照方式。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一页带原句依据的内部任务草稿",
+      "finding": "明确目标客户为有轮班交接的本地小店或小工作室老板，交付可单独验收。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "根据窗口结尾和末词位置调整定位",
+      "finding": "固定变更取消窗口末尾按末词位置调整的启发式，非中文否定能力测试。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "只有一两句短话时，老板自己手写更省事",
+      "finding": "Audacity 操作指南给出选择音频片段与控制播放的人工对照方式。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "片段编号｜原句｜动作｜条件或排除｜状态",
+      "finding": "围绕语音摘要把否定和先决条件错误写成下一班要执行的事编写并实际执行独立使用的规则检查。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "「补说明」送审，「发布」排除",
+      "finding": "流程图与合成交付图分别解释操作顺序和结果：补服务说明可以送审，先别发则不执行。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "否定和听不清不进执行栏",
+      "finding": "含可执行的验收停止线、两渠道获客和工时对照，不声称完成现实试单。"
+    }
+  },
+  "note": "反方核对固定源码、替代流程、合成结果与人工边界，未把工具功能和模拟结果当成收入或成交。",
+  "improvement": "下一步可用授权的首单对照记录完整人工时间和错误类型，不提前宣称新流程更快。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程和独立合成交付示意分别解释证据核对顺序及样本结果边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有轮班交接的本地小店或小工作室老板",
+    "problem": "语音摘要把否定和先决条件错误写成下一班要执行的事",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一两句短话时，老板自己手写更省事",
+    "signals": [
+      {
+        "url": "https://github.com/SYSTRAN/faster-whisper/commit/5090cc9d0d3048731d63b4e2fe4bf7cd73ccbfdc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://manual.audacityteam.org/man/navigation_tips.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 // Avatar images stay in WeChat's local app storage, scoped to the signed-in UID.
 const key=id=>'waikuai:avatar:'+id;
-const seenKey=id=>'waikuai:profile-seen:'+id;
+const seenKey=(id,section)=>section==='phone'?'waikuai:phone-profile-seen:'+id:'waikuai:profile-seen:'+id;
 
 function read(id){
  try{
@@ -8,11 +8,11 @@ function read(id){
   return typeof path==='string'?path:'';
  }catch{return ''}
 }
-function seen(id){
- try{return wx.getStorageSync(seenKey(id))===true}catch{return false}
+function seen(id,section){
+ try{return wx.getStorageSync(seenKey(id,section))===true}catch{return false}
 }
-function markSeen(id){
- try{wx.setStorageSync(seenKey(id),true)}catch{}
+function markSeen(id,section){
+ try{wx.setStorageSync(seenKey(id,section),true)}catch{}
 }
 function discard(path){
  if(!path)return;
@@ -30,6 +30,6 @@ async function save(id,tempFilePath){
 }
 function remove(id){
  discard(read(id));
- try{wx.removeStorageSync(key(id));wx.removeStorageSync(seenKey(id))}catch{}
+ try{wx.removeStorageSync(key(id));wx.removeStorageSync(seenKey(id));wx.removeStorageSync(seenKey(id,'phone'))}catch{}
 }
 module.exports={read,seen,markSeen,save,remove};

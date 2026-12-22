@@ -1,6 +1,7 @@
 import {initCustomers,currentCustomerSession,customerSessionCookie,limit,opaqueIP,profileNickname} from './customer.mjs';
 import {personalBenefits} from './benefits.mjs';
 import {json,sameOrigin,security} from './http.mjs';
+import {validPhoneCode,verifyWechatPhone} from './wechat-phone.mjs';
 
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
@@ -15,11 +16,12 @@ const WEB_SESSION_SECONDS=7*86400;
 const OAUTH_SECONDS=300;
 const OAUTH_COOKIE='__Host-sf_wx_oauth';
 const WEB_CALLBACK='/api/wechat/web-callback';
-export const WECHAT_AUTH_REVISION=9;
+export const WECHAT_AUTH_REVISION=10;
 
 const configured=env=>typeof env.SHOP_PASSWORD==='string'&&env.SHOP_PASSWORD.length>=16;
 export const wechatReady=env=>configured(env)&&env.SHOP_WECHAT_ENABLED==='1'&&
  APPID.test(env.SHOP_WECHAT_APPID||'')&&SECRET.test(env.SHOP_WECHAT_SECRET||'');
+const phoneReady=env=>env.SHOP_WECHAT_PHONE_ENABLED==='1'&&wechatReady(env);
 function webConfig(env){
  const {SHOP_WECHAT_WEB_APPID:appid,SHOP_WECHAT_WEB_SECRET:secret,SHOP_WECHAT_WEB_ORIGIN:origin}=env;
  if(!configured(env)||!APPID.test(appid||'')||appid===env.SHOP_WECHAT_APPID||!SECRET.test(secret||''))return null;
@@ -36,13 +38,19 @@ export async function initWechat(db){
   db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_provider_uid ON sf_wechat_provider_identities(uid)'),
   db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_native_sessions(bearer_hash TEXT PRIMARY KEY,anchor_hash TEXT NOT NULL UNIQUE REFERENCES sf_sessions(token_hash) ON DELETE CASCADE,subject TEXT NOT NULL REFERENCES sf_wechat_provider_identities(subject) ON DELETE CASCADE)'),
   db.prepare("CREATE TABLE IF NOT EXISTS sf_wechat_oauth_states(state_hash TEXT PRIMARY KEY,browser_hash TEXT NOT NULL,expires INTEGER NOT NULL,next_url TEXT NOT NULL,delete_anchor TEXT REFERENCES sf_sessions(token_hash) ON DELETE CASCADE)"),
-  db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_oauth_expiry ON sf_wechat_oauth_states(expires)')
+  db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_oauth_expiry ON sf_wechat_oauth_states(expires)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_verified_phones(uid TEXT PRIMARY KEY REFERENCES sf_users(id) ON DELETE CASCADE, last4 TEXT NOT NULL, verified_at INTEGER NOT NULL)'),
+  db.prepare('CREATE TABLE IF NOT EXISTS sf_wechat_phone_attempts(code_hash TEXT PRIMARY KEY, expires INTEGER NOT NULL)'),
+  db.prepare('CREATE INDEX IF NOT EXISTS sf_wechat_phone_attempt_expiry ON sf_wechat_phone_attempts(expires)')
  ]);
 }
-export async function pruneWechatOAuth(db,env,t=now()){
- if(!webConfig(env))return;
+export async function pruneWechatState(db,env,t=now()){
+ if(!webConfig(env)&&!wechatReady(env))return;
  await initWechat(db);
- await q(db,'DELETE FROM sf_wechat_oauth_states WHERE expires<=?',t).run();
+ await db.batch([
+  q(db,'DELETE FROM sf_wechat_oauth_states WHERE expires<=?',t),
+  q(db,'DELETE FROM sf_wechat_phone_attempts WHERE expires<=?',t)
+ ]);
 }
 
 const fetchWechat=(url,options)=>globalThis.fetch(url,options);
@@ -284,7 +292,44 @@ async function completeOAuth(db,req,url,config,fetcher,t){
  return result;
 }
 
-const operations={status:'GET',login:'POST',me:'GET',logout:'POST',delete:'POST','update-profile':'POST',
+async function nativeProfile(db,user,env){
+ const {id,nickname,auth_method}=user;
+ const phone_enabled=phoneReady(env);
+ if(!phone_enabled)return {id,nickname,auth_method,phone_enabled:false,phone_last4:null};
+ const phone=await q(db,'SELECT last4 FROM sf_wechat_verified_phones WHERE uid=?',id).first();
+ return {id,nickname,auth_method,phone_enabled:true,phone_last4:phone?.last4||null};
+}
+const phoneSessionGuard=`EXISTS(SELECT 1 FROM sf_sessions s WHERE s.token_hash=? AND s.uid=? AND s.expires>?)
+ AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE uid=?)`;
+async function verifyPhone(req,env,user,fetcher,t){
+ if(!phoneReady(env))return json({error:'微信手机号验证暂未开放'},503);
+ const db=env.DB,d=await readBody(req);
+ if(!permitted(d,['code'])||!validPhoneCode(d.code))return json({error:'请重新授权微信手机号'},400);
+ if(!await limit(db,'wechat-phone:'+user.id,5,900,t)||!await limit(db,'wechat-phone:daily',100,86400,t))
+  return json({error:'申请次数过多，请稍后重试'},429);
+
+ const started=performance.now();
+ const codeHash=await hash('waikuai-wechat-phone-v1:'+env.SHOP_WECHAT_APPID+':'+d.code);
+ const [,reserved]=await db.batch([
+  q(db,'DELETE FROM sf_wechat_phone_attempts WHERE expires<=?',t),
+  q(db,`INSERT INTO sf_wechat_phone_attempts(code_hash,expires)
+   SELECT ?,? WHERE ${phoneSessionGuard} ON CONFLICT(code_hash) DO NOTHING`,codeHash,t+600,user.anchor,user.id,t,user.id)
+ ]);
+ if(reserved.meta.changes!==1)return json({error:'授权凭证已处理，请重新授权'},409);
+ const result=await verifyWechatPhone(fetcher,{appid:env.SHOP_WECHAT_APPID,secret:env.SHOP_WECHAT_SECRET},d.code);
+ if(result.failure==='credential')return json({error:'微信手机号凭证已失效，请重新授权'},422);
+ if(result.failure==='rate')return json({error:'微信手机号验证次数受限，请稍后重试'},429);
+ if(result.failure)return json({error:'微信手机号验证暂不可用，请稍后重试'},503);
+
+ const verifiedAt=t+Math.floor((performance.now()-started)/1000);
+ const saved=await q(db,`INSERT INTO sf_wechat_verified_phones(uid,last4,verified_at)
+  SELECT ?,?,? WHERE ${phoneSessionGuard} ON CONFLICT(uid) DO UPDATE SET last4=excluded.last4,verified_at=excluded.verified_at`,
+  user.id,result.last4,verifiedAt,user.anchor,user.id,verifiedAt,user.id).run();
+ if(saved.meta.changes!==1)return json({error:'微信会话已失效'},401);
+ return json({phone_last4:result.last4});
+}
+
+const operations={status:'GET',login:'POST',me:'GET',logout:'POST',delete:'POST','update-profile':'POST','verify-phone':'POST',
  'benefit-personal':'GET','benefit-save':'POST','web-start':'GET','web-callback':'GET'};
 export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
  if(!path.startsWith('/api/wechat/'))return null;
@@ -294,7 +339,7 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
  const url=new URL(req.url),config=webConfig(env),db=env.DB;
  const native=!!db&&wechatReady(env);
  const web=!!db&&config?.origin===url.origin;
- if(op==='status')return json({enabled:native,registration:native,web_login:web,revision:WECHAT_AUTH_REVISION});
+ if(op==='status')return json({enabled:native,registration:native,web_login:web,phone_enabled:native&&phoneReady(env),revision:WECHAT_AUTH_REVISION});
  const browser=op==='web-start'||op==='web-callback';
  if(browser?!web:!native)return json({error:'微信账户服务暂未开放'},503);
  try{
@@ -313,11 +358,12 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
    const user=await resolveIdentity(db,env.SHOP_WECHAT_APPID,identity,false,t);
    if(!user)return json({error:'微信身份无法关联，请联系外快处理',state:'identity-conflict'},409);
    const bearer=await issueNative(db,user,identity.subject,t);
-   return bearer?json({state:'signed-in',token:bearer,expires:t+NATIVE_SESSION_SECONDS,user}):json({error:'账户暂不可用'},403);
+   return bearer?json({state:'signed-in',token:bearer,expires:t+NATIVE_SESSION_SECONDS,user:await nativeProfile(db,user,env)}):json({error:'账户暂不可用'},403);
   }
   const user=await nativeUser(db,req,t);
   if(!user)return json({error:'微信会话无效'},401);
-  if(op==='me')return json({user:{id:user.id,nickname:user.nickname,auth_method:user.auth_method}});
+  if(op==='me')return json({user:await nativeProfile(db,user,env)});
+  if(op==='verify-phone')return await verifyPhone(req,env,user,fetcher,t);
   if(op==='update-profile'){
    const d=await readBody(req);
    if(!permitted(d,['nickname']))return json({error:'请填写昵称'},400);
@@ -328,7 +374,7 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
     SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?
    ) AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE uid=sf_users.id)`,nickname,user.id,user.anchor,user.id,t).run();
    if(changed.meta.changes!==1)return json({error:'微信会话无效'},401);
-   return json({user:{id:user.id,nickname,auth_method:user.auth_method}});
+   return json({user:await nativeProfile(db,{...user,nickname},env)});
   }
   if(op==='logout'){
    await q(db,'DELETE FROM sf_sessions WHERE token_hash=?',user.anchor).run();

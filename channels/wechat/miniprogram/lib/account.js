@@ -1,6 +1,6 @@
 // Only the short-lived external application session is stored in WeChat's app-local storage.
 const {ORIGIN}=require('./content');
-const operations=['login','me','logout','delete','update-profile','benefit-personal','benefit-save'];
+const operations=['login','me','logout','delete','update-profile','verify-phone','benefit-personal','benefit-save'];
 const timeout=12000;
 const storageKey='waikuai:account-session';
 const tokenShape=/^[a-f0-9]{64}$/;

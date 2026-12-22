@@ -273,5 +273,7 @@ button[disabled] { opacity: .52; }
   box-sizing: border-box; min-height: 84rpx; margin-top: 8rpx; padding: 12rpx 18rpx;
   border: 1rpx solid var(--line); border-radius: 18rpx; color: var(--ink);
 }
+.profile-phone { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12rpx; font-size: 27rpx; }
+.profile-phone button { flex: none; }
 .profile-sheet-actions { display: flex; gap: 16rpx; margin-top: 22rpx; }
 .profile-sheet-actions button { flex: 1; min-width: 0; }

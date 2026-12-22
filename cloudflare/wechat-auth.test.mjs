@@ -351,7 +351,93 @@ test('native profile edits validate the nickname without accepting any other ide
   }
   const update=await call('update-profile',post({nickname:' 外快读者 '},headers));
   assert.equal(update.status,200);
-  assert.deepEqual((await update.json()).user,{id:login.user.id,nickname:'外快读者',auth_method:'wechat'});
+  assert.deepEqual((await update.json()).user,{id:login.user.id,nickname:'外快读者',auth_method:'wechat',phone_enabled:false,phone_last4:null});
   assert.equal((await (await call('me',{headers})).json()).user.nickname,'外快读者');
+ }finally{DB.close()}
+});
+
+test('native phone verification uses the app token, reserves the one-time code, and stores only the tail', async () => {
+ let tokenCalls=0,phoneCalls=0;
+ const accessToken='phone_fixture_token_only';
+ const syntheticPhone='13800002649';
+ const authorised='synthetic-authorised-phone-code';
+ const expired='synthetic-expired-phone-code';
+ const foreign='synthetic-foreign-phone-code';
+ const {DB,env,call}=fixture((raw,options)=>{
+  const url=new URL(raw);
+  if(url.pathname==='/sns/jscode2session')return provider(raw,options);
+  assert.equal(url.origin,'https://api.weixin.qq.com');
+  assert.equal(options.method,'POST');
+  assert.equal(options.redirect,'manual');
+  const data=JSON.parse(options.body);
+  if(url.pathname==='/cgi-bin/stable_token'){
+   tokenCalls++;
+   assert.equal(url.search,'');
+   assert.deepEqual(data,{appid,secret,grant_type:'client_credential',force_refresh:false});
+   return Response.json({access_token:accessToken,expires_in:7200});
+  }
+  assert.equal(url.pathname,'/wxa/business/getuserphonenumber');
+  assert.equal(url.searchParams.get('access_token'),accessToken);
+  assert.deepEqual(Object.keys(data),['code']);
+  phoneCalls++;
+  if(data.code===expired)return Response.json({errcode:40029});
+  assert.ok([authorised,foreign].includes(data.code));
+  return Response.json({errcode:0,phone_info:{purePhoneNumber:syntheticPhone,watermark:{appid:data.code===authorised?appid:webAppid}}});
+ });
+ try{
+  const login=await (await call('login',post(loginCode))).json();
+  const auth=bearer(login.token);
+  assert.equal(login.user.phone_enabled,false);
+  assert.equal((await call('verify-phone',post({code:authorised},auth))).status,503);
+  env.SHOP_WECHAT_PHONE_ENABLED='1';
+  assert.equal((await (await call('status')).json()).phone_enabled,true);
+  assert.equal((await call('verify-phone',post({code:authorised}))).status,401);
+  assert.equal((await call('verify-phone',post({code:authorised,phone:syntheticPhone},auth))).status,400);
+  assert.equal(tokenCalls,0);
+  assert.equal(phoneCalls,0);
+  const replies=await Promise.all([call('verify-phone',post({code:authorised},auth)),call('verify-phone',post({code:authorised},auth))]);
+  assert.deepEqual(replies.map(r=>r.status).sort(),[200,409]);
+  assert.deepEqual(await replies.find(r=>r.ok).json(),{phone_last4:'2649'});
+  assert.equal(tokenCalls,1);
+  assert.equal(phoneCalls,1);
+  const stored=await DB.prepare('SELECT * FROM sf_wechat_verified_phones').first();
+  assert.deepEqual({...stored},{uid:login.user.id,last4:'2649',verified_at:t});
+  const me=await (await call('me',{headers:auth})).json();
+  assert.equal(me.user.phone_last4,'2649');
+  assert.equal(JSON.stringify(me).includes(syntheticPhone),false);
+  const secondLogin=await (await call('login',post({code:'native-alice-retry',consent:true}))).json();
+  assert.equal(secondLogin.user.phone_last4,'2649');
+  assert.equal((await call('verify-phone',post({code:expired},auth))).status,422);
+  assert.equal((await call('verify-phone',post({code:foreign},auth))).status,503);
+  assert.equal(phoneCalls,3);
+  assert.equal(tokenCalls,1);
+  assert.equal((await call('me',{headers:auth})).status,200);
+  assert.equal((await call('delete',post({code:'native-alice-retry',confirm:true},auth))).status,200);
+  assert.equal(await DB.prepare('SELECT * FROM sf_wechat_verified_phones').first(),null);
+ }finally{DB.close()}
+});
+
+test('phone consent cannot write if the native session is revoked during the provider call', async () => {
+ let entered,release;
+ const phoneEntered=new Promise(resolve=>{entered=resolve});
+ const response=new Promise(resolve=>{release=resolve});
+ const {DB,env,call}=fixture((raw,opts)=>{
+  const path=new URL(raw).pathname;
+  if(path==='/sns/jscode2session')return provider(raw,opts);
+  if(path==='/cgi-bin/stable_token')return Response.json({access_token:'synthetic_rule_token',expires_in:7200});
+  assert.equal(path,'/wxa/business/getuserphonenumber');
+  entered();
+  return response;
+ });
+ try{
+  env.SHOP_WECHAT_PHONE_ENABLED='1';
+  const login=await (await call('login',post(loginCode))).json();
+  const auth=bearer(login.token);
+  const pending=call('verify-phone',post({code:'fixture-phone-revoked'},auth));
+  await phoneEntered;
+  assert.equal((await call('logout',post({},auth))).status,200);
+  release(Response.json({errcode:0,phone_info:{purePhoneNumber:'13800000143',watermark:{appid}}}));
+  assert.equal((await pending).status,401);
+  assert.equal(await DB.prepare('SELECT * FROM sf_wechat_verified_phones').first(),null);
  }finally{DB.close()}
 });

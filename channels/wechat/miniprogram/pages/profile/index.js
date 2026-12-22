@@ -21,6 +21,8 @@ p.data={
  profileAvatar:'',
  profileNickname:'',
  profileNotice:'',
+ phoneBusy:false,
+ phoneNotice:'',
  savedView:'local',
  cloudSaved:[],
  cloudUnavailable:[]
@@ -93,7 +95,9 @@ p.signIn=async function(){
  }
  if(user){
   const read=this.readAccount(user);
-  if(user.nickname==='微信用户'&&!Avatar.seen(user.id))this.openProfileEditor();
+  const newProfile=user.nickname==='微信用户'&&!Avatar.seen(user.id);
+  const needsPhone=user.phone_enabled&&!user.phone_last4&&!Avatar.seen(user.id,'phone');
+  if(newProfile||needsPhone)this.openProfileEditor();
   return read;
  }
 };
@@ -102,13 +106,14 @@ p.openProfileEditor=function(){
  const user=this.data.account;
  if(!user)return;
  Avatar.markSeen(user.id);
+ if(user.phone_enabled&&!user.phone_last4)Avatar.markSeen(user.id,'phone');
  this.setData({
-  profileEditing:true,profileAvatar:'',profileNotice:'',
+  profileEditing:true,profileAvatar:'',profileNotice:'',phoneNotice:'',
   profileNickname:user.nickname==='微信用户'?'':user.nickname||''
  });
 };
 p.closeProfileEditor=function(){
- if(!this.data.profileBusy)this.setData({profileEditing:false,profileAvatar:'',profileNotice:''});
+ if(!this.data.profileBusy&&!this.data.phoneBusy)this.setData({profileEditing:false,profileAvatar:'',profileNotice:'',phoneNotice:''});
 };
 p.chooseAvatar=function(e){
  const path=e.detail?.avatarUrl;
@@ -117,9 +122,36 @@ p.chooseAvatar=function(e){
  }
 };
 p.useDefaultAvatar=function(){this.setData({avatar:''})};
+p.verifyPhone=async function(e){
+ const user=this.data.account;
+ if(!user?.phone_enabled||user.phone_last4||!this.data.profileEditing||this.data.phoneBusy||this.data.profileBusy)return;
+ const code=e.detail?.code;
+ if(typeof code!=='string'||!code){
+  const cancelled=/cancel|deny|denied/i.test(e.detail?.errMsg||'');
+  this.setData({phoneNotice:cancelled?'已取消手机号授权，可以重新验证。':'微信暂时无法提供手机号，请重试。'});
+  return;
+ }
+ this.setData({phoneBusy:true,phoneNotice:''});
+ try{
+  const result=await A.api('verify-phone',{code},true);
+  if(this.data.account?.id!==user.id)return;
+  if(typeof result.phone_last4!=='string'||!/^\d{4}$/.test(result.phone_last4))throw Error('未收到手机号验证结果，请重试。');
+  this.setData({account:{...this.data.account,phone_last4:result.phone_last4}});
+ }catch(error){
+  if(this.data.account?.id!==user.id)return;
+  if(!A.signed()){
+   this.clearAccount();
+   this.setData({accountNotice:'微信登录已失效，请重新登录。'});
+  }else{
+   this.setData({phoneNotice:error.message||'手机号暂未验证，请重试。'});
+  }
+ }finally{
+  this.setData({phoneBusy:false});
+ }
+};
 p.saveProfile=async function(e){
  const user=this.data.account;
- if(!user||!this.data.profileEditing||this.data.profileBusy)return;
+ if(!user||!this.data.profileEditing||this.data.profileBusy||this.data.phoneBusy)return;
  const nickname=String(e.detail?.value?.nickname||'').trim();
  const tempAvatar=this.data.profileAvatar;
  if(!nickname&&!tempAvatar){this.closeProfileEditor();return}
@@ -128,7 +160,7 @@ p.saveProfile=async function(e){
   if(nickname&&nickname!==user.nickname){
    const result=await A.api('update-profile',{nickname},true);
    if(this.data.account?.id!==user.id)return;
-   this.setData({account:result.user,profileNickname:result.user.nickname});
+   this.setData({account:{...this.data.account,...result.user},profileNickname:result.user.nickname});
   }
   if(tempAvatar){
    const avatar=await Avatar.save(user.id,tempAvatar);
@@ -149,7 +181,7 @@ p.saveProfile=async function(e){
 };
 
 p.clearAccount=function(){
- this.setData({account:null,accountExpanded:false,avatar:'',profileEditing:false,profileAvatar:'',profileNotice:'',savedView:'local',cloudSaved:[],cloudUnavailable:[],consent:false});
+ this.setData({account:null,accountExpanded:false,avatar:'',profileEditing:false,profileAvatar:'',profileNotice:'',phoneBusy:false,phoneNotice:'',savedView:'local',cloudSaved:[],cloudUnavailable:[],consent:false});
 };
 
 p.signOut=async function(){

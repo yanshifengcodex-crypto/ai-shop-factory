@@ -80,17 +80,28 @@
       <view class="settings-title">完善个人资料</view>
       <button type="default" class="profile-avatar-button" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{profileBusy}}">
         <image class="profile-avatar-preview" src="{{profileAvatar || avatar || '/assets/brand/mark.png'}}" mode="aspectFill" aria-hidden="true"/>
-        <text>选择头像</text>
+        <text>从微信选择头像</text>
       </button>
       <view class="muted">头像仅保存在此设备，可跳过。</view>
       <label class="profile-field">
         <text>昵称</text>
-        <input name="nickname" type="nickname" value="{{profileNickname}}" placeholder="填写昵称" maxlength="32" disabled="{{profileBusy}}"/>
+        <input name="nickname" type="nickname" value="{{profileNickname}}" placeholder="使用微信昵称或自行填写" maxlength="32" disabled="{{profileBusy}}"/>
       </label>
+      <view wx:if="{{account.phone_enabled || account.phone_last4}}" class="profile-phone">
+        <view>
+          <text>手机号</text>
+          <view wx:if="{{account.phone_last4}}" class="muted" aria-role="status">已验证 · 尾号 {{account.phone_last4}}</view>
+          <view wx:else class="muted">用于核验外快账号资料，仅保留手机号尾号。</view>
+        </view>
+        <button wx:if="{{account.phone_enabled && !account.phone_last4}}" class="outline-button"
+          open-type="getPhoneNumber" bindgetphonenumber="verifyPhone"
+          loading="{{phoneBusy}}" disabled="{{phoneBusy || profileBusy}}">授权微信手机号</button>
+      </view>
+      <view wx:if="{{phoneNotice}}" class="notice" aria-role="status">{{phoneNotice}}</view>
       <view wx:if="{{profileNotice}}" class="notice" aria-role="status">{{profileNotice}}</view>
       <view class="profile-sheet-actions">
-        <button class="outline-button" bindtap="closeProfileEditor" disabled="{{profileBusy}}">稍后</button>
-        <button class="primary" form-type="submit" loading="{{profileBusy}}" disabled="{{profileBusy}}">保存资料</button>
+        <button class="outline-button" bindtap="closeProfileEditor" disabled="{{profileBusy || phoneBusy}}">稍后</button>
+        <button class="primary" form-type="submit" loading="{{profileBusy}}" disabled="{{profileBusy || phoneBusy}}">保存资料</button>
       </view>
     </form>
   </view>

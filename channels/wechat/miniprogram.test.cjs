@@ -616,3 +616,55 @@ test('从朋友圈打开资料直达公开正文，不读账号、不写收藏�
   assert.equal(recipient.onShareAppMessage(),undefined);
   assert.equal(recipient.onShareTimeline(),undefined);
 });
+
+test('资料面板仅在服务端启用后兑换微信手机号授权码，取消后可重试', async () => {
+  const A=require('./miniprogram/lib/account');
+  const user={id:'phone-fixture',nickname:'微信用户',auth_method:'wechat',phone_enabled:true,phone_last4:null};
+  const submitted=[];
+  let release;
+  runtime((path,data,header)=>{
+    if(path==='/api/wechat/login')return {state:'signed-in',token:'a'.repeat(64),expires:Math.floor(Date.now()/1000)+300,user};
+    if(path==='/api/wechat/benefit-personal')return {saved:[],active:[]};
+    assert.equal(header.Authorization,'Bearer '+'a'.repeat(64));
+    if(path==='/api/wechat/update-profile')return {user:{id:user.id,nickname:data.nickname,auth_method:'wechat'}};
+    assert.equal(path,'/api/wechat/verify-phone');
+    submitted.push(data);
+    if(submitted.length===1)throw {status:503,data:{error:'手机号暂不可验证，请重试。'}};
+    return new Promise(resolve=>{release=resolve});
+  });
+  wx.login=({success})=>success({code:'profile-phone-session-code'});
+  const profile=page('profile');
+  try{
+    profile.consentChange({detail:{value:['agree']}});
+    await profile.signIn();
+    assert.equal(profile.data.profileEditing,true);
+    profile.setData({account:{...user,phone_enabled:false}});
+    await profile.verifyPhone({detail:{code:'disabled-fixture-code'}});
+    assert.deepEqual(submitted,[]);
+    profile.setData({account:user});
+    await profile.verifyPhone({detail:{errMsg:'getPhoneNumber:fail user deny'}});
+    assert.match(profile.data.phoneNotice,/已取消/);
+    assert.deepEqual(submitted,[]);
+    await profile.verifyPhone({detail:{code:'phone-code-1'}});
+    assert.match(profile.data.phoneNotice,/重试/);
+    assert.equal(profile.data.phoneBusy,false);
+    const verification=profile.verifyPhone({detail:{code:'phone-code-2'}});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(profile.data.phoneBusy,true);
+    await profile.verifyPhone({detail:{code:'duplicate-fixture-code'}});
+    profile.closeProfileEditor();
+    assert.equal(profile.data.profileEditing,true);
+    release({phone_last4:'0092'});
+    await verification;
+    assert.equal(profile.data.phoneBusy,false);
+    assert.equal(profile.data.account.phone_last4,'0092');
+    assert.equal(profile.data.phoneNotice,'');
+    await profile.verifyPhone({detail:{code:'already-verified-fixture-code'}});
+    assert.deepEqual(submitted,[{code:'phone-code-1'},{code:'phone-code-2'}]);
+    await profile.saveProfile({detail:{value:{nickname:'外快读者'}}});
+    assert.equal(profile.data.profileEditing,false);
+    assert.equal(profile.data.account.nickname,'外快读者');
+    assert.equal(profile.data.account.phone_enabled,true);
+    assert.equal(profile.data.account.phone_last4,'0092');
+  }finally{A.clear()}
+});

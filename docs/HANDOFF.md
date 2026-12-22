@@ -658,3 +658,7 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 首次微信登录后自动展开可跳过的资料面板。头像由用户点击微信原生 `chooseAvatar` 选择，仅保存到当前设备并按外快 UID 隔离。昵称经已登录的小程序账户接口写入现有外快账户，网站继续共用该昵称。手机号快速验证尚未开通。该能力需要用户主动点选，涉及微信认证、使用额度与计费规则。[头像昵称](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/userProfile.html) · [手机号快速验证](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html)
 - 原创文章与资料可通过微信转发给好友、群聊或朋友圈。卡片带原标题、原文参数与审核封面。缺图或封面加载失败使用随包品牌图。朋友圈单页打开公开正文，隐藏个人收藏和资料复制操作。[朋友圈单页规则](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/share-timeline.html)
 - 本地 Node 193 项通过、1 项现网用例默认跳过。单独启用现网用例后，小程序回归 19/19。正式 AppID `wx221c1e8b447c8d30` 编译生成 167,420 字节私有预览。两个真人账号间的真实转发、朋友圈落地与原生头像选择仍待真机验收，未提交微信审核。
+- `3addf0c` 已上线至正式站和备用站，微信认证状态为 revision 9。两站未登录昵称写入均为 HTTP 401。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51096160965)和[国内运行 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51096160940)通过。
+- 正式站公开研究 `opp-open-studio-public-map-pin-pack` 的目录封面与正文封面一致，实际图片返回 HTTP 200 `image/png`。
+- [Cloudflare 预览与浏览器回归](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51096161028)通过。
+- [本轮公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51096160976)的域名、TLS、共享公开内容及独立访客与账户检查通过。发布历史门禁沿用既有规则。

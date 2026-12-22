@@ -36,6 +36,7 @@ export async function pruneWechatPairs(db,env,t=now()){
  await db.batch([q(db,'DELETE FROM sf_wechat_pairs WHERE expires<=?',t),q(db,'DELETE FROM sf_wechat_web_challenges WHERE expires<=?',t)]);
 }
 // Return only an identity digest or a fixed failure category. Never return the raw provider response.
+const fetchWechat=(url,options)=>globalThis.fetch(url,options);
 const exchangeFailures={
  'credential-rejected':{status:401,error:'微信登录凭证已失效，请重试。'},
  'provider-rate-limited':{status:429,error:'微信登录请求过多，请稍后重试。'},
@@ -44,7 +45,7 @@ const exchangeFailures={
  'provider-connection-failed':{status:503,error:'暂时无法连接微信登录服务，请稍后重试。'},
  'provider-response-error':{status:503,error:'微信登录服务响应异常，请稍后重试。'}
 };
-export async function exchangeWechatCode(env,code,fetcher=fetch){
+export async function exchangeWechatCode(env,code,fetcher=fetchWechat){
  if(!wechatReady(env))return {failure:'provider-configuration'};
  if(typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return {failure:'credential-rejected'};
  const u=new URL('https://api.weixin.qq.com/sns/jscode2session');
@@ -143,13 +144,13 @@ async function browserLogin(db,req,env,op,t){
  return response;
 }
 
-export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
+export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
  if(!path.startsWith('/api/wechat/'))return null;
  const op=path.slice('/api/wechat/'.length),method=req.method;
  const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST','web-start':'POST','web-complete':'POST','web-approve':'POST'};
  if(!Object.hasOwn(operations,op))return json({error:'操作不存在'},404);
  if(method!==operations[op])return json({error:'操作不支持'},405);
- if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:4});}
+ if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:5});}
  if(!wechatReady(env)||!env.DB)return json({error:'微信账户服务暂未开放'},503);
  const db=env.DB;
  try{

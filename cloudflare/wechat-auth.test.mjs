@@ -129,3 +129,18 @@ test('a linked mini program user can approve one browser session without sharing
   assert.equal((await wechatRoute(req('binding','GET',null,signedWeb),env,'/api/wechat/binding',mock,t)).status,401);
  }finally{DB.close()}
 });
+
+
+test('default provider transport keeps the Workers global fetch receiver',async t=>{
+ const DB=openDB(':memory:');
+ const env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
+ try{
+  t.mock.method(globalThis,'fetch',function(url,options){
+   assert.equal(this,globalThis);
+   return mock(url,options);
+  });
+  const response=await wechatRoute(req('login','POST',{code:'valid-code',consent:true}),env,'/api/wechat/login');
+  assert.equal(response.status,409);
+  assert.deepEqual(await response.json(),{state:'binding-required'});
+ }finally{DB.close()}
+});

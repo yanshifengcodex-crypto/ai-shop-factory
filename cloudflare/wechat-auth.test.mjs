@@ -6,7 +6,7 @@ import {openDB} from './domestic/sqlite.mjs';
 import {initWechat,wechatRoute,exchangeWechatCode} from './wechat-auth.mjs';
 const origin='https://aiwaik.cn',appid='wx1234567890abcdef',secret='a'.repeat(32),t=Math.floor(Date.now()/1000);
 const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
-const mock=async(url,opts)=>{const u=new URL(url);assert.equal(u.hostname,'api.weixin.qq.com');assert.equal(u.pathname,'/sns/jscode2session');assert.equal(u.searchParams.get('appid'),appid);assert.equal(opts.redirect,'error');return Response.json({openid:u.searchParams.get('js_code')==='code-other'?'other-openid-123':'valid-openid-123',session_key:'never-store-this'})};
+const mock=async(url,opts)=>{const u=new URL(url);assert.equal(u.hostname,'api.weixin.qq.com');assert.equal(u.pathname,'/sns/jscode2session');assert.equal(u.searchParams.get('appid'),appid);assert.equal(opts.redirect,'manual');return Response.json({openid:u.searchParams.get('js_code')==='code-other'?'other-openid-123':'valid-openid-123',session_key:'never-store-this'})};
 function req(op,method='GET',d=null,headers={}){return new Request(origin+'/api/wechat/'+op,{method,headers:{...headers,...(d?{'Content-Type':'application/json'}:{})},body:d?JSON.stringify(d):undefined})}
 test('disabled feature fails closed and makes no provider request',async()=>{let called=false;const p=await wechatRoute(req('login','POST',{code:'valid-code',consent:true}),{},'/api/wechat/login',async()=>{called=true});assert.equal(p.status,503);assert.equal(called,false);assert.equal((await (await wechatRoute(req('status'),{},'/api/wechat/status')).json()).enabled,false)});
 test('existing email identity binding, scoped sessions, conflict, logout and cascade',async()=>{
@@ -85,6 +85,8 @@ test('provider rejection is classified without exposing upstream details',async(
   assert.deepEqual(transport,{failure:'provider-connection-failed'});
   const malformed=await exchangeWechatCode(env,input.code,async()=>new Response('unexpected response'));
   assert.deepEqual(malformed,{failure:'provider-response-error'});
+  const redirect=await exchangeWechatCode(env,input.code,async()=>Response.redirect('https://example.test/other',307));
+  assert.deepEqual(redirect,{failure:'provider-redirect'});
  }finally{DB.close()}
 });
 

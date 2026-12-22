@@ -43,7 +43,8 @@ const exchangeFailures={
  'provider-configuration':{status:503,error:'微信登录服务配置异常，请稍后再试。'},
  'provider-unavailable':{status:503,error:'微信登录服务暂时不可用，请稍后重试。'},
  'provider-connection-failed':{status:503,error:'暂时无法连接微信登录服务，请稍后重试。'},
- 'provider-response-error':{status:503,error:'微信登录服务响应异常，请稍后重试。'}
+ 'provider-response-error':{status:503,error:'微信登录服务响应异常，请稍后重试。'},
+ 'provider-redirect':{status:503,error:'微信登录服务响应异常，请稍后重试。'}
 };
 export async function exchangeWechatCode(env,code,fetcher=fetchWechat){
  if(!wechatReady(env))return {failure:'provider-configuration'};
@@ -54,12 +55,15 @@ export async function exchangeWechatCode(env,code,fetcher=fetchWechat){
 
  let response;
  try{
-  response=await fetcher(u.href,{method:'GET',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
+  response=await fetcher(u.href,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
  }catch(error){
   // Exceptions may contain the complete upstream URL, including credentials.
+  // Match a known condition without writing the exception or its URL to logs.
+  if(/illegal invocation/i.test(String(error?.message||'')))return {failure:'provider-configuration'};
   if(error?.name==='TimeoutError'||error?.name==='AbortError')return {failure:'provider-unavailable'};
   return {failure:'provider-connection-failed'};
  }
+ if(response.status>=300&&response.status<400)return {failure:'provider-redirect'};
  if(response.status===429)return {failure:'provider-rate-limited'};
  if(!response.ok){
   console.warn('wechat upstream HTTP failure',response.status);
@@ -150,7 +154,7 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
  const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST','web-start':'POST','web-complete':'POST','web-approve':'POST'};
  if(!Object.hasOwn(operations,op))return json({error:'操作不存在'},404);
  if(method!==operations[op])return json({error:'操作不支持'},405);
- if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:5});}
+ if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:6});}
  if(!wechatReady(env)||!env.DB)return json({error:'微信账户服务暂未开放'},503);
  const db=env.DB;
  try{

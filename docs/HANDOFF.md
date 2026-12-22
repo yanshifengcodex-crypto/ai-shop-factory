@@ -663,9 +663,11 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - [Cloudflare 预览与浏览器回归](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51096161028)通过。
 - [本轮公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51096160976)的域名、TLS、共享公开内容及独立访客与账户检查通过。发布历史门禁沿用既有规则。
 
-## 2026-12-23｜小程序三项资料与微信手机号验证
+## 2026-12-22｜小程序三项资料与微信手机号验证
 
 - 「完善个人资料」已有微信手机号、头像、昵称三项控件。启用手机号后，缺少验证的账号登录时会看到一次资料提示，之后可从「编辑资料」进入。用户需分别点击微信授权手机号、选择头像和昵称输入框。公开内容继续可匿名浏览。
 - 手机号使用 `getPhoneNumber` 的一次性凭证，由 Worker 通过微信稳定令牌和官方手机号接口兑换。手机号凭证不参与登录或账户合并。一次性凭证去重，失败不自动重试。只保留验证时间和尾号，账号注销级联清理。AppSecret、完整号码和微信访问令牌不下发客户端。
 - 开关为 `SHOP_WECHAT_PHONE_ENABLED=1`，正式环境默认关闭。开启前在正式小程序后台核对认证主体、手机号权限、隐私保护指引及免费额度或计费批准。复用原小程序 AppID 和 AppSecret，无需额外数据库。 [手机号快速验证](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html) · [服务端兑换](https://developers.weixin.qq.com/miniprogram/dev/server/API/user-info/phone-number/api_getphonenumber.html)
 - 正式 AppID `wx221c1e8b447c8d30` 生成 170,478 字节私有预览。小程序现网回归 20/20，Worker 微信认证回归 11/11。真实手机号授权和头像选择待真机，未提交微信审核。
+- `37c6f09` 已上线至正式站和备用站。两站读回 revision 10、`phone_enabled=false`，游客请求手机号验证均返回 401。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139447)和[Cloudflare CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139520)通过。独立访客与账户公网检查通过，12 月 9 日历史回执与福利读回仍缺导致旧门禁失败。[公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139478)
+- 国内容器首次 CI 因显式打包清单遗漏 `wechat-phone.mjs` 失败。已补到 Dockerfile，并按容器清单复制根模块验证 Worker 可导入。

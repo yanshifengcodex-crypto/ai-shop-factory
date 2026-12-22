@@ -2,6 +2,7 @@ const {createListPage}=require('../../lib/list-page'),A=require('../../lib/accou
 p.data.webLogin=false;
 p.data.accountExpanded=false;
 p.data.accountChecking=true;
+p.data.accountReadNotice='';
 p.data.bindingRequired=false;
 p.data.savedView='local';
 p.toggleAccount=function(){this.setData({accountExpanded:!this.data.accountExpanded})};
@@ -14,7 +15,7 @@ p.onUnload=function(){onUnload.call(this);this._accountRead=undefined};
 p.refreshAccount=async function(){
  const request={};
  this._accountRead=request;
- this.setData({accountReadError:false,accountChecking:true});
+ this.setData({accountReadError:false,accountReadNotice:'',accountChecking:true});
  try{
   const status=await A.api('status');
   if(this._accountRead!==request)return;
@@ -28,10 +29,10 @@ p.refreshAccount=async function(){
   if(this._accountRead!==request)return;
   const saved=new Set(benefits.saved||[]);
   this.setData({account:me.user,cloudSaved:C.normalize('benefits',(benefits.active||[]).filter(x=>saved.has(x.id))).map(({raw,...x})=>x),cloudUnavailable:(benefits.unavailable||[]).filter(x=>saved.has(x.id))})
- }catch{
+ }catch(error){
   if(this._accountRead!==request)return;
   if(!A.signed())this.setData({account:null,savedView:'local',cloudSaved:[],cloudUnavailable:[]});
-  this.setData({accountReadError:true})
+  this.setData({accountReadError:true,accountReadNotice:error.message})
  }finally{
   if(this._accountRead===request)this.setData({accountChecking:false})
  }

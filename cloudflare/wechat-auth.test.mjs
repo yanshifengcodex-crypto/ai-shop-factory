@@ -61,7 +61,30 @@ test('existing email identity binding, scoped sessions, conflict, logout and cas
   assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_wechat_identities').first()).n,0);
  }finally{DB.close()}
 });
-test('invalid provider credentials and errors are not leaked',async()=>{const env={SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};assert.equal(await exchangeWechatCode(env,'bad',mock),null);assert.equal(await exchangeWechatCode(env,'valid-code',async()=>Response.json({errcode:40029,errmsg:'invalid code'})),null);const h=await exchangeWechatCode(env,'valid-code',mock);assert.match(h,/^[a-f0-9]{64}$/)});
+test('provider rejection is classified without exposing upstream details',async()=>{
+ const DB=openDB(':memory:');
+ const env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
+ try{
+  assert.deepEqual(await exchangeWechatCode(env,'bad',mock),{failure:'credential-rejected'});
+  const input={code:'valid-code',consent:true};
+  for(const [errcode,status,state] of [
+   [40029,401,'credential-rejected'],
+   [40125,503,'provider-configuration'],
+   [45011,429,'provider-rate-limited'],
+   [-1,503,'provider-unavailable']
+  ]){
+   const response=await wechatRoute(req('login','POST',input),env,'/api/wechat/login',
+    async()=>Response.json({errcode,errmsg:'private diagnostic',session_key:'private session value'}),t);
+   assert.equal(response.status,status);
+   const data=await response.json();
+   assert.equal(data.state,state);
+   assert.deepEqual(Object.keys(data).sort(),['error','state']);
+   assert.doesNotMatch(JSON.stringify(data),/private|errcode/);
+  }
+  const transport=await exchangeWechatCode(env,input.code,async()=>{throw Error('private transport detail')});
+  assert.deepEqual(transport,{failure:'provider-unavailable'});
+ }finally{DB.close()}
+});
 
 test('a linked mini program user can approve one browser session without sharing the native bearer',async()=>{
  const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};

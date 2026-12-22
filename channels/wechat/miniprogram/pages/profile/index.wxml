@@ -7,7 +7,7 @@
     <view class="settings-title">微信登录</view>
     <view wx:if="{{accountChecking}}" class="muted" aria-role="status">正在检查微信登录状态…</view>
     <view wx:elif="{{accountReadError}}" class="notice">
-      <text>暂时无法读取微信账户状态，本机收藏仍可使用。</text>
+      <text>{{accountReadNotice || '暂时无法读取微信账户状态。'}} 本机收藏仍可使用。</text>
       <button class="subtle-button" bindtap="refreshAccount" disabled="{{accountBusy}}">重试账户读取</button>
     </view>
     <view wx:elif="{{!enabled}}" class="muted">微信账户服务尚未开放。你可以继续阅读和使用本机收藏。</view>

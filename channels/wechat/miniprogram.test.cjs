@@ -367,3 +367,43 @@ test('资料正文复制对应的正式站地址并反馈剪贴板结果', async
   article.copyMaterialPage();
   assert.match(article.data.materialNotice, /已复制/);
 });
+
+test('微信状态接口不回调时结束等待并允许重新读取', async t => {
+  runtime(() => ({enabled: true}));
+  const request = wx.request;
+  let aborted = 0;
+  wx.request = () => ({abort() {aborted++}});
+  t.mock.timers.enable({apis: ['setTimeout']});
+  const profile = page('profile');
+  const initial = profile.refreshAccount();
+  assert.equal(profile.data.accountChecking, true);
+  t.mock.timers.tick(12000);
+  await initial;
+  assert.equal(aborted, 1);
+  assert.equal(profile.data.accountChecking, false);
+  assert.equal(profile.data.accountReadError, true);
+  assert.match(profile.data.accountReadNotice, /超时/);
+  wx.request = request;
+  await profile.refreshAccount();
+  assert.equal(profile.data.accountReadError, false);
+  assert.equal(profile.data.enabled, true);
+});
+
+test('仅在微信明确拒绝凭证时换一个新码并重试一次', async () => {
+  runtime(() => {throw Error('unexpected request')});
+  const {authenticate} = require('./miniprogram/lib/account');
+  let logins = 0;
+  const sent = [];
+  wx.login = ({success}) => success({code: 'fresh-code-' + ++logins});
+  wx.request = ({data,success}) => {
+    sent.push(data.code);
+    success(sent.length === 1
+      ? {statusCode:401,data:{state:'credential-rejected'}}
+      : {statusCode:409,data:{state:'binding-required'}});
+  };
+  await assert.rejects(authenticate(true), error => error.state === 'binding-required');
+  assert.deepEqual(sent,['fresh-code-1','fresh-code-2']);
+  wx.request = ({success}) => success({statusCode:503,data:{state:'provider-configuration'}});
+  await assert.rejects(authenticate(true), error => error.state === 'provider-configuration');
+  assert.equal(logins,3);
+});

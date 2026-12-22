@@ -35,18 +35,32 @@ export async function pruneWechatPairs(db,env,t=now()){
  await initWechat(db);
  await db.batch([q(db,'DELETE FROM sf_wechat_pairs WHERE expires<=?',t),q(db,'DELETE FROM sf_wechat_web_challenges WHERE expires<=?',t)]);
 }
-// Provider response is never returned to the client or logged; session_key is discarded.
+// Return only an identity digest or a fixed failure category. Never return the raw provider response.
+const exchangeFailures={
+ 'credential-rejected':{status:401,error:'微信登录凭证已失效，请重试。'},
+ 'provider-rate-limited':{status:429,error:'微信登录请求过多，请稍后重试。'},
+ 'provider-configuration':{status:503,error:'微信登录服务配置异常，请稍后再试。'},
+ 'provider-unavailable':{status:503,error:'暂时无法连接微信登录服务，请稍后重试。'}
+};
 export async function exchangeWechatCode(env,code,fetcher=fetch){
- if(!wechatReady(env)||typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return null;
+ if(!wechatReady(env))return {failure:'provider-configuration'};
+ if(typeof code!=='string'||!/^[A-Za-z0-9_-]{8,256}$/.test(code))return {failure:'credential-rejected'};
  const u=new URL('https://api.weixin.qq.com/sns/jscode2session');
  u.searchParams.set('appid',env.SHOP_WECHAT_APPID);u.searchParams.set('secret',env.SHOP_WECHAT_SECRET);
  u.searchParams.set('js_code',code);u.searchParams.set('grant_type','authorization_code');
  try{
   const response=await fetcher(u.href,{method:'GET',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
-  if(!response.ok)return null;const raw=await response.text();if(raw.length>8192)return null;const d=JSON.parse(raw);
-  if(d.errcode||typeof d.openid!=='string'||!/^[A-Za-z0-9_-]{8,128}$/.test(d.openid))return null;
-  return hash('waikuai-wechat-v1:'+env.SHOP_WECHAT_APPID+':'+d.openid);
- }catch{return null}
+  if(response.status===429)return {failure:'provider-rate-limited'};
+  if(!response.ok)return {failure:'provider-unavailable'};
+  const raw=await response.text();
+  if(raw.length>8192)return {failure:'provider-unavailable'};
+  const d=JSON.parse(raw);
+  if(d?.errcode===40029||d?.errcode===40163)return {failure:'credential-rejected'};
+  if(d?.errcode===45011)return {failure:'provider-rate-limited'};
+  if([40013,40125,40164,41002,41004].includes(d?.errcode))return {failure:'provider-configuration'};
+  if(!d||d.errcode||typeof d.openid!=='string'||!/^[A-Za-z0-9_-]{8,128}$/.test(d.openid))return {failure:'provider-unavailable'};
+  return {subject:await hash('waikuai-wechat-v1:'+env.SHOP_WECHAT_APPID+':'+d.openid)};
+ }catch{return {failure:'provider-unavailable'}}
 }
 async function readBody(req){
  if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||'')||Number(req.headers.get('Content-Length')||0)>2048)throw Error('invalid-body');
@@ -117,7 +131,7 @@ export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
  const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST','web-start':'POST','web-complete':'POST','web-approve':'POST'};
  if(!Object.hasOwn(operations,op))return json({error:'操作不存在'},404);
  if(method!==operations[op])return json({error:'操作不支持'},405);
- if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:2});}
+ if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:3});}
  if(!wechatReady(env)||!env.DB)return json({error:'微信账户服务暂未开放'},503);
  const db=env.DB;
  try{
@@ -152,7 +166,11 @@ export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
    const ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'wechat-auth:'+ip,20,900,t)||!await limit(db,'wechat-auth:global',500,900,t))return json({error:'尝试过多'},429);
    const d=await readBody(req);if(!permitted(d,['code','consent'])||d.consent!==true)return json({error:'请先确认微信身份处理说明'},400);
-   const subject=await exchangeWechatCode(env,d.code,fetcher);if(!subject)return json({error:'微信登录凭证无效或服务暂不可用'},401);
+   const {subject,failure}=await exchangeWechatCode(env,d.code,fetcher);
+   if(!subject){
+    const {error,status}=exchangeFailures[failure];
+    return json({error,state:failure},status);
+   }
    await q(db,'DELETE FROM sf_wechat_pairs WHERE expires<=?',t).run();
    const u=await identity(db,subject);
    if(op==='login'){

@@ -59,8 +59,21 @@ export async function exchangeWechatCode(env,code,fetcher=fetchWechat){
  }catch(error){
   // Exceptions may contain the complete upstream URL, including credentials.
   // Match a known condition without writing the exception or its URL to logs.
-  if(/illegal invocation/i.test(String(error?.message||'')))return {failure:'provider-configuration'};
-  if(error?.name==='TimeoutError'||error?.name==='AbortError')return {failure:'provider-unavailable'};
+  const message=String(error?.message||'');
+  if(/illegal invocation/i.test(message)){
+   console.warn('wechat upstream connection: invalid runtime invocation');
+   return {failure:'provider-configuration'};
+  }
+  if(error?.name==='TimeoutError'||error?.name==='AbortError'){
+   console.warn('wechat upstream connection: timeout');
+   return {failure:'provider-unavailable'};
+  }
+  const cause=/\b(dns|enotfound|eai_again|resolve hostname)\b/i.test(message)?'dns'
+   :/\b(tls|ssl|certificate|handshake)\b/i.test(message)?'tls'
+   :/\b(econnreset|connection reset|network connection lost|socket hang up)\b/i.test(message)?'reset'
+   :/\b(econnrefused|connection refused)\b/i.test(message)?'refused'
+   :'other';
+  console.warn('wechat upstream connection:',cause);
   return {failure:'provider-connection-failed'};
  }
  if(response.status>=300&&response.status<400)return {failure:'provider-redirect'};

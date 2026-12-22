@@ -620,3 +620,9 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 从最新主线 `2312e5f` 验证。正式 AppID `wx221c1e8b447c8d30`、请求域名检查保持开启。正式应用游客模拟器能从 `wx.login` 取得凭证，但其 `wx.request` 状态读取没有回调，页面停留在检查状态。为分开定位，将同一 AppID 每次新取得的有效格式一次性凭证分别向 `https://aiwaik.cn/api/wechat/login` 立即交换，两次均返回 HTTP 401「微信登录凭证无效或服务暂不可用」，没有进入待绑定状态。凭证仅在内存临时使用且不输出。未建立或修改微信关联。后端公开错误将凭证、配置、网络或微信上游错误合并，现有证据不能断定密钥或哪一项出错。
 - 390 像素新游客浏览器打开资料深链接，定位正确的资料卡，公开指南 HTTP 200。实点「免费领取」后进入邮箱登录表单，资料 ID 在刷新后仍保留，没有客端领取写入。登录后领取和附件下载缺专用验收邮箱会话，仍待真实联调。
 - 本地账号及小程序回归 15 通过，1 项公开目录探测默认跳过。没有改变正式配置或应用代码。
+
+## 2026-12-22｜微信登录超时修复与生产出站诊断
+
+- 小程序提交 `e6502e5` 增加独立请求超时和重试，状态读失败显示网络或合法域名提示。只在上游明确拒绝一次性凭证时重新获取一次。正式 AppID 私有包 162,321 字节已生成，真实模拟器界面回读的自动化端口仍超时，使用本地挂起回归验证可退出等待与重试。
+- Worker 由 revision 3–6 逐步延伸诊断。修正默认 fetch 的调用上下文并拒绝转发携带凭证的重定向。正式站回读 revision 6。新鲜正式 AppID 微信凭证兑换仍返回 503 `provider-connection-failed`，错误发生于 Worker 发起上游请求时；本机对微信同一接口的全合成请求可获得微信 JSON 40125。该 40125 只对应合成请求，不能作为生产密钥错误证据。
+- Worker 日志只记录安全的出站错误类别，不记录原始错误、请求地址、AppSecret、微信登录码或身份响应。Cloudflare 控制台当前会话无法进入日志页，Wrangler 尚无可用授权，需账户本人确认仅账户及实时日志读取的权限。首次实际绑定和领取下载仍未验收。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50939357057)、[Cloudflare 预览](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50939357140)与[国内运行](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50939357102)通过。

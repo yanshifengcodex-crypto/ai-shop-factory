@@ -1,6 +1,6 @@
 // Only the short-lived external application session is stored in WeChat's app-local storage.
 const {ORIGIN}=require('./content');
-const operations=['status','login','me','logout','delete','benefit-personal','benefit-save'];
+const operations=['login','me','logout','delete','benefit-personal','benefit-save'];
 const timeout=12000;
 const storageKey='waikuai:account-session';
 const tokenShape=/^[a-f0-9]{64}$/;
@@ -65,7 +65,7 @@ function api(op,data=null,auth=false){
    const error=Error(r.data?.error||'请求未完成');
    error.state=r.data?.state;
    error.status=r.statusCode;
-   if(reject(error)&&auth&&op!=='delete'&&r.statusCode===401&&token===requestToken)clear();
+   if(reject(error)&&auth&&!(op==='delete'&&error.state==='credential-rejected')&&r.statusCode===401&&token===requestToken)clear();
   },
   fail:e=>{
    const message=/url not in domain list|合法域名/i.test(String(e?.errMsg||''))
@@ -95,7 +95,7 @@ async function authenticate(consent){
   if(error.state!=='credential-rejected')throw error;
   result=await exchange();
  }
- if(result.state!=='signed-in'||!tokenShape.test(result.token||'')||!Number.isSafeInteger(result.expires)||result.expires*1000<=Date.now())throw Error('登录响应异常');
+ if(result.state!=='signed-in'||typeof result.user?.id!=='string'||!result.user.id||!tokenShape.test(result.token||'')||!Number.isSafeInteger(result.expires)||result.expires*1000<=Date.now())throw Error('登录响应异常');
  token=result.token;
  expiry=result.expires;
  restored=true;

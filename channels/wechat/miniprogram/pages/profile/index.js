@@ -6,14 +6,13 @@ const p=createListPage(['saved'],'saved');
 const {onShow,onUnload}=p;
 p.data={
  ...p.data,
- enabled:false,
  account:null,
  consent:false,
  accountBusy:false,
  accountNotice:'',
  accountReadError:false,
  accountReadNotice:'',
- accountChecking:true,
+ accountChecking:false,
  accountExpanded:false,
  savedView:'local',
  cloudSaved:[],
@@ -39,45 +38,53 @@ p.consentChange=function(e){
  this.setData({consent:e.detail.value.includes('agree')});
 };
 
-p.refreshAccount=async function(){
+p.refreshAccount=function(){
+ return this.readAccount();
+};
+p.readAccount=async function(signedInUser){
  const request={};
  this._accountRead=request;
- this.setData({accountReadError:false,accountReadNotice:'',accountChecking:true});
+ const hasSession=A.signed();
+ this.setData({accountReadError:false,accountReadNotice:'',accountChecking:hasSession});
+ if(!hasSession){
+  if(this.data.account)this.clearAccount();
+  return;
+ }
  try{
-  const status=await A.api('status');
+  const user=signedInUser||(await A.api('me',null,true)).user;
   if(this._accountRead!==request)return;
-  this.setData({enabled:status.enabled===true});
-  if(!status.enabled||!A.signed()){
-   if(!status.enabled)A.clear();
-   this.setData({account:null,savedView:'local',cloudSaved:[],cloudUnavailable:[]});
-   return
-  }
-  const [me,benefits]=await Promise.all([A.api('me',null,true),A.api('benefit-personal',null,true)]);
+  this.setData({account:user});
+  const benefits=await A.api('benefit-personal',null,true);
   if(this._accountRead!==request)return;
   const saved=new Set(benefits.saved||[]);
-  this.setData({account:me.user,cloudSaved:C.normalize('benefits',(benefits.active||[]).filter(x=>saved.has(x.id))).map(({raw,...x})=>x),cloudUnavailable:(benefits.unavailable||[]).filter(x=>saved.has(x.id))})
+  this.setData({cloudSaved:C.normalize('benefits',(benefits.active||[]).filter(x=>saved.has(x.id))).map(({raw,...x})=>x),cloudUnavailable:(benefits.unavailable||[]).filter(x=>saved.has(x.id))});
  }catch(error){
   if(this._accountRead!==request)return;
-  if(!A.signed())this.setData({account:null,savedView:'local',cloudSaved:[],cloudUnavailable:[]});
-  this.setData({accountReadError:true,accountReadNotice:error.message})
+  if(!A.signed()){
+   this.clearAccount();
+   this.setData({accountNotice:'微信登录已失效，请重新登录。'});
+  }else{
+   this.setData({accountReadError:true,accountReadNotice:error.message});
+  }
  }finally{
-  if(this._accountRead===request)this.setData({accountChecking:false})
+  if(this._accountRead===request)this.setData({accountChecking:false});
  }
 };
 
 p.signIn=async function(){
- if(this.data.accountBusy||this.data.account||!this.data.enabled||!this.data.consent)return;
+ if(this.data.accountBusy||this.data.accountChecking||this.data.account||!this.data.consent)return;
  this._accountRead=undefined;
- this.setData({accountBusy:true,accountChecking:false,accountNotice:''});
+ this.setData({accountBusy:true,accountNotice:'',accountReadError:false,accountReadNotice:''});
+ let user;
  try{
-  const {user}=await A.authenticate(this.data.consent);
-  this.setData({account:user,accountExpanded:false,accountNotice:'已使用微信登录。'});
-  await this.refreshAccount();
+  ({user}=await A.authenticate(this.data.consent));
+  this.setData({accountExpanded:false,accountNotice:'已使用微信登录。'});
  }catch(error){
   this.setData({accountNotice:error.message});
  }finally{
   this.setData({accountBusy:false});
  }
+ if(user)return this.readAccount(user);
 };
 
 p.clearAccount=function(){
@@ -118,6 +125,7 @@ p.deleteAccount=async function(){
   this.clearAccount();
   this.setData({accountNotice:'外快账号已注销，本机收藏仍可使用。'});
  }catch(error){
+  if(!A.signed())this.clearAccount();
   this.setData({accountNotice:error.message||'暂时无法注销账号，请重试。'});
  }finally{
   this.setData({accountBusy:false});

@@ -45,7 +45,6 @@ test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () 
   const {navigation} = runtime(path => {
     if (path.startsWith('/api/opportunities?')) return {items: [research], next_offset: null};
     if (path === '/api/experience/public?id=' + articleId) return {experience: research};
-    if (path === '/api/wechat/status') return {enabled: false};
     throw Error(path);
   });
   const discover = page('discover');
@@ -146,22 +145,33 @@ test('教程来源故障时可重试，双源确认缺失时显示不可读', as
   assert.equal(detail.data.retryable, false);
 });
 
-test('微信账户状态弱网可重试，本机收藏可继续使用', async () => {
+test('跨端收藏在弱网下保留账号和本机收藏，连接恢复后可重试', async () => {
+  const A = require('./miniprogram/lib/account');
+  const user = {id: 'offline-fixture'};
   let offline = true;
   runtime(path => {
-    assert.equal(path, '/api/wechat/status');
+    if (path === '/api/wechat/login') return {state:'signed-in', token:'d'.repeat(64), expires:Math.floor(Date.now()/1000)+300, user};
+    if (path === '/api/wechat/me') return {user};
+    assert.equal(path, '/api/wechat/benefit-personal');
     if (offline) throw Error('network timeout');
-    return {enabled: false};
+    return {saved:[], active:[]};
   });
-  const profile = page('profile');
-  profile.onLoad();
-  await profile.refreshAccount();
-  assert.equal(profile.data.accountReadError, true);
-  assert.deepEqual(profile.data.visible, []);
-  offline = false;
-  await profile.refreshAccount();
-  assert.equal(profile.data.accountReadError, false);
-  assert.equal(profile.data.enabled, false);
+  wx.login = ({success}) => success({code:'mock-offline-code'});
+  try {
+    await A.authenticate(true);
+    const profile = page('profile');
+    require('./miniprogram/lib/favorites').toggle({...research, key:'research:'+articleId, kind:'research'});
+    profile.onLoad();
+    await profile.onShow();
+    assert.equal(profile.data.account.id, user.id);
+    assert.equal(profile.data.accountReadError, true);
+    assert.equal(profile.data.visible[0].id, articleId);
+    offline = false;
+    await profile.refreshAccount();
+    assert.equal(profile.data.accountReadError, false);
+  } finally {
+    A.clear();
+  }
 });
 
 test('现网五类公开目录可打开真实首条正文', {skip: process.env.WAIKUAI_WECHAT_LIVE !== '1'}, async () => {
@@ -185,7 +195,6 @@ test('本机收藏读写异常时，内容可读、原收藏保留且可重试',
   const other = {...research, id: 'opp-other-test', title: '已有的其他收藏'};
   runtime(path => {
     if (path.startsWith('/api/experience/public?id=')) return {experience: research};
-    if (path === '/api/wechat/status') return {enabled: false};
     throw Error(path);
   });
   const favorites = require('./miniprogram/lib/favorites');
@@ -282,7 +291,6 @@ test('新用户直接使用微信登录，退出后仍可查看本机收藏', as
   const user = {id: 'wechat-test-user', nickname: '测试用户', auth_method: 'wechat'};
   let logins = 0;
   runtime((path, data, header) => {
-    if (path === '/api/wechat/status') return {enabled: true};
     if (path === '/api/wechat/me') return {user};
     if (path === '/api/wechat/benefit-personal') return {saved: [], active: []};
     if (path === '/api/wechat/logout') {
@@ -328,7 +336,6 @@ test('微信账号注销要求本人确认和新凭证，失败时保留会话�
   const user = {id: 'wechat-test-user', nickname: '测试用户', auth_method: 'wechat'};
   let requestedCodes = 0, deleted = false, deleteAttempts = 0, confirm = false;
   runtime((path, data, header) => {
-    if (path === '/api/wechat/status') return {enabled: true};
     if (path === '/api/wechat/me') return {user};
     if (path === '/api/wechat/benefit-personal') return {saved: [], active: []};
     if (path === '/api/wechat/login') return {state: 'signed-in', token: 'b'.repeat(64), expires: Math.floor(Date.now()/1000)+300, user};
@@ -422,25 +429,50 @@ test('资料正文复制对应的正式站地址并反馈剪贴板结果', async
   assert.match(article.data.materialNotice, /已复制/);
 });
 
-test('微信状态接口不回调时结束等待并允许重新读取', async t => {
-  runtime(() => ({enabled: true}));
+test('游客不等待状态请求，微信登录超时后可直接重试', async t => {
+  const A = require('./miniprogram/lib/account');
+  const user = {id:'retry-fixture'};
+  let logins = 0;
+  const calls = [];
+  runtime((path,data) => {
+    calls.push(path);
+    if (path === '/api/wechat/login') {
+      assert.equal(data.code, 'retry-code-2');
+      return {state:'signed-in',token:'e'.repeat(64),expires:Math.floor(Date.now()/1000)+300,user};
+    }
+    assert.equal(path, '/api/wechat/benefit-personal');
+    return {saved:[], active:[]};
+  });
+  wx.login = ({success}) => success({code:'retry-code-'+ ++logins});
   const request = wx.request;
   let aborted = 0;
-  wx.request = () => ({abort() {aborted++}});
+  wx.request = ({url}) => {
+    assert.equal(url, C.ORIGIN+'/api/wechat/login');
+    return {abort() {aborted++}};
+  };
   t.mock.timers.enable({apis: ['setTimeout']});
   const profile = page('profile');
-  const initial = profile.refreshAccount();
-  assert.equal(profile.data.accountChecking, true);
-  t.mock.timers.tick(12000);
-  await initial;
-  assert.equal(aborted, 1);
-  assert.equal(profile.data.accountChecking, false);
-  assert.equal(profile.data.accountReadError, true);
-  assert.match(profile.data.accountReadNotice, /超时/);
-  wx.request = request;
-  await profile.refreshAccount();
-  assert.equal(profile.data.accountReadError, false);
-  assert.equal(profile.data.enabled, true);
+  try {
+    await profile.onShow();
+    assert.equal(profile.data.accountChecking, false);
+    assert.equal(logins, 0);
+    profile.consentChange({detail:{value:['agree']}});
+    const initial = profile.signIn();
+    await turn();
+    assert.equal(profile.data.accountBusy, true);
+    t.mock.timers.tick(12000);
+    await initial;
+    assert.equal(aborted, 1);
+    assert.equal(profile.data.accountBusy, false);
+    assert.match(profile.data.accountNotice, /超时/);
+    wx.request = request;
+    await profile.signIn();
+    assert.equal(profile.data.account.id, user.id);
+    assert.equal(logins, 2);
+    assert.deepEqual(calls, ['/api/wechat/login','/api/wechat/benefit-personal']);
+  } finally {
+    A.clear();
+  }
 });
 
 test('仅在微信明确拒绝凭证时换一个新码并重试一次', async () => {

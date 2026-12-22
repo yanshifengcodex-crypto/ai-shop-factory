@@ -93,9 +93,13 @@ async function main() {
     fits(reader['.reader-actions'][0], [save, share]);
     assert.ok(save.right <= share.left, 'Reader actions overlap');
     await app.switchTab('/pages/profile/index');
-    await ready(app, 'pages/profile/index', data => !data.accountChecking && data.enabled);
-    const personal = await bounds(app, ['.guest-panel', '.login-primary', '.login-secondary']);
-    fits(personal['.guest-panel'][0], [...personal['.login-primary'], ...personal['.login-secondary']]);
+    await ready(app, 'pages/profile/index', data => !data.accountChecking && !data.account);
+    const personal = await bounds(app, ['.guest-panel', '.guest-panel .consent', '.login-primary']);
+    const consent = personal['.guest-panel .consent'][0];
+    const login = personal['.login-primary'][0];
+    assert.ok(consent && login, 'Expected native consent and WeChat sign-in controls');
+    fits(personal['.guest-panel'][0], [consent, login]);
+    assert.ok(consent.bottom <= login.top, 'Consent and sign-in controls overlap');
     console.log('Native layout passed: discovery, resources, article actions and profile');
   } finally {
     await app.disconnect();

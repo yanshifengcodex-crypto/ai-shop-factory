@@ -646,3 +646,8 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 生产正式站与备用站实测旧绑定 API 返回 404，旧页面转到个人空间。合成无效登录码返回 401。正式站 390 像素 Chrome 读回新版脚本和邮箱入口。小程序最终现网回归 16/16。正式 AppID 模拟器可打开，原生页面自动化超时，未据此确认真机首次登录。
 - 最终回归提交 `f46a140` 的 [MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490159)、[Cloudflare 预览及浏览器回归](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490135)及[国内运行 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490193)通过。
 - [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490134)中独立访客与账户检查通过。12 月 9 日的生产回执和两条福利公开证据仍缺，发布旅程未生成严格门禁所需的报告，历史门禁仍失败。
+
+## 2026-12-22｜小程序登录入口弱网收敛
+
+- 游客打开「我的」直接显示微信登录入口，去掉小程序端启动时的 `/api/wechat/status` 请求。已保存会话通过账户接口恢复。首次登录直接使用交换响应的账号信息，跨端收藏独立加载或重试。主动登录超时后可重新尝试，本机收藏仍可使用。
+- 本地微信渠道 44 项通过、1 项公网用例默认跳过。已单独验证小程序现网回归 16/16 和 Worker 微信认证 8/8。正式 AppID `wx221c1e8b447c8d30` 生成 159,606 字节私有预览。本阶段仅更新小程序源码和回归脚本，实体手机首次登录仍待验。

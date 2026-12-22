@@ -59,11 +59,9 @@ async function main() {
   try {
     await app.switchTab('/pages/discover/index');
     const discover = await ready(app, 'pages/discover/index', data => !data.busy && data.visible.length > 1);
-    const home = await bounds(app, ['.home-intro', '.home-heading', '.home-art', '.home-search', '.quick-grid', '.quick', '.feature', '.feature-media', '.feature-image', '.feature-title', '.material-grid', '.material-card', '.entry']);
-    fits(home['.home-intro'][0], [...home['.home-heading'], ...home['.home-art']]);
-    assert.ok(home['.home-heading'][0].right <= home['.home-art'][0].left, 'Brand image overlaps the heading');
+    const home = await bounds(app, ['.discover-shell', '.home-search', '.quick-grid', '.quick', '.feature', '.feature-media', '.feature-image', '.feature-title', '.material-list', '.material-card', '.entry']);
     assert.ok(home['.home-search'][0].bottom <= home['.feature'][0].top, 'Search must appear before the featured case');
-    assert.equal(home['.quick'].length, 4);
+    assert.equal(home['.quick'].length, 3);
     fits(home['.quick-grid'][0], home['.quick']);
     for (const [index, button] of home['.quick'].entries()) {
       assert.ok(button.height >= 44 && button.width >= 44, 'Category hit area is too small');
@@ -75,8 +73,11 @@ async function main() {
     fullWidth(home['.quick-grid'][0], [...home['.feature'], ...home['.entry']]);
     fits(home['.feature'][0], [...home['.feature-media'], ...home['.feature-title']]);
     fullWidth(home['.feature-media'][0], home['.feature-image']);
-    assert.ok(home['.feature-title'][0].right <= home['.feature-media'][0].left, 'Cover overlaps the research title');
-    if (home['.material-grid'].length) fits(home['.material-grid'][0], home['.material-card']);
+    assert.ok(home['.feature-media'][0].bottom <= home['.feature-title'][0].top, 'Cover overlaps the research title');
+    if (home['.material-list'].length) {
+      fits(home['.material-list'][0], home['.material-card']);
+      assert.ok(home['.material-list'][0].top < home['.quick-grid'][0].top, 'Public templates should appear before library links');
+    }
 
     await app.switchTab('/pages/library/index');
     await ready(app, 'pages/library/index', data => !data.busy && data.visible.length > 0);

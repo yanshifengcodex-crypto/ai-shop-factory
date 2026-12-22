@@ -672,3 +672,9 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - `37c6f09` 已上线至正式站和备用站。两站读回 revision 10、`phone_enabled=false`，游客请求手机号验证均返回 401。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139447)和[Cloudflare CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139520)通过。独立访客与账户公网检查通过，12 月 9 日历史回执与福利读回仍缺导致旧门禁失败。[公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139478)
 - 国内容器首次 CI 因显式打包清单遗漏 `wechat-phone.mjs` 失败。已补到 Dockerfile，并按容器清单复制根模块验证 Worker 可导入。
 - 修复提交 `b77aa78` 的[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100933881)通过。用同一 Dockerfile 本机构建并启动隔离容器，成功读回 revision 10、已有微信登录启用和手机号默认关闭。最终本地 Node 回归 196 项通过，1 项公网用例默认跳过。
+
+## 2026-12-23｜发现页优先展示案例和模板
+
+- 发现页取消占据首屏的品牌介绍图，将真实公开案例的审核封面、原标题、摘要和正文入口放到首页主卡。把前两份已发布资料提前到栏目导航上方，直接进入资料详情。搜索仍按已加载的公开案例筛选，资料独立重试。
+- 用生产案例与资料在 Chrome 复渲染最终页面模板。320、390、430 像素均无横向溢出，原文主卡和首条资料完整显示在模拟底栏上方。320 像素版将封面和摘要减高，使用同一批真实内容复验。
+- 微信渠道本地 48 项通过、1 项现网用例默认跳过。单独启用小程序现网测试后 20/20。正式 AppID 编译并生成 169,447 字节私有预览。此轮只更新小程序前端，未提交微信审核。

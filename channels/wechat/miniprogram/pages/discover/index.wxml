@@ -1,67 +1,61 @@
 <view class="shell discover-shell">
-  <view class="home-intro">
-    <view class="home-heading">
-      <view class="headline"><text>找一个</text><text>能开始的副业</text></view>
-      <view class="page-description">看真实案例，找到第一步。</view>
-    </view>
-    <image class="home-art" src="/assets/brand/workbench.jpg" mode="aspectFill" aria-hidden="true"/>
-  </view>
-
   <view class="home-search">
     <include src="../../templates/catalog-search.wxml"/>
   </view>
 
   <block wx:if="{{!query}}">
     <view class="section-heading research-heading">
-      <text class="section-title">先看一个实战</text>
+      <text class="section-title">看一单怎么做</text>
       <button wx:if="{{visible.length > 1}}" class="section-jump" bindtap="showResearch">更多案例 <text aria-hidden="true">›</text></button>
     </view>
     <button wx:if="{{visible.length}}" class="feature" data-kind="research" data-id="{{visible[0].id}}" hover-class="feature-pressed" bindtap="open">
+      <view class="feature-media">
+        <image wx:if="{{visible[0].cover && !failedCovers[visible[0].id]}}" class="feature-image" src="{{visible[0].cover}}" mode="aspectFit" data-id="{{visible[0].id}}" binderror="hideFailedCover" aria-hidden="true"/>
+        <image wx:else class="feature-image" src="/assets/brand/workbench.jpg" mode="aspectFill" aria-hidden="true"/>
+      </view>
       <view class="feature-copy">
         <text class="feature-title">{{visible[0].title}}</text>
-        <text class="feature-link">阅读案例 <text aria-hidden="true">›</text></text>
-      </view>
-      <view class="feature-media">
-        <image wx:if="{{visible[0].cover && !failedCovers[visible[0].id]}}" class="feature-image" src="{{visible[0].cover}}" mode="aspectFit" data-id="{{visible[0].id}}" binderror="hideFailedCover" aria-label="研究封面"/>
-        <image wx:else class="feature-image" src="/assets/brand/idea.jpg" mode="aspectFill" aria-hidden="true"/>
+        <text wx:if="{{visible[0].summary}}" class="feature-summary">{{visible[0].summary}}</text>
+        <text class="feature-link">打开实战案例 <text aria-hidden="true">›</text></text>
       </view>
     </button>
-    <view wx:elif="{{busy}}" class="feature-status" aria-role="status">正在读取原创研究…</view>
+    <view wx:elif="{{busy}}" class="feature-status" aria-role="status">正在读取实战案例…</view>
     <view wx:elif="{{error}}" class="feature-status">
       <text>{{error}}</text>
       <button class="section-jump" bindtap="reload">重试</button>
     </view>
 
-    <view class="quick-grid" aria-label="给自己选个方向">
-      <button wx:for="{{shortcuts}}" wx:key="kind" class="quick quick-{{item.kind}}" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
-        <view class="quick-mark"><image class="quick-icon" src="/assets/brand/{{item.kind}}.png" mode="aspectFit" aria-hidden="true"/></view>
-        <view class="quick-copy">
-          <text class="quick-title">{{item.action}}</text>
-          <text class="quick-channel">{{item.title}}</text>
-        </view>
-        <text class="quick-arrow" aria-hidden="true">›</text>
-      </button>
-    </view>
-
-    <view wx:if="{{materials.length || materialsBusy || materialsError}}" class="materials-shelf">
+    <view class="materials-shelf">
       <view class="section-heading">
-        <text class="section-title">实操资料</text>
-        <button class="section-jump" data-kind="materials" bindtap="openLibrary">资料库 <text aria-hidden="true">›</text></button>
+        <text class="section-title">拿份模板开工</text>
+        <button class="section-jump" data-kind="materials" bindtap="openLibrary">全部资料 <text aria-hidden="true">›</text></button>
       </view>
-      <view class="material-grid">
+      <view wx:if="{{materials.length}}" class="material-list">
         <button wx:for="{{materials}}" wx:key="id" class="material-card" data-kind="materials" data-id="{{item.id}}" hover-class="entry-pressed" bindtap="open">
-          <image src="/assets/brand/materials.png" class="material-icon" mode="aspectFit" aria-hidden="true"/>
-          <text class="material-title">{{item.title}}</text>
+          <view class="material-mark"><image src="/assets/brand/materials.png" class="material-icon" mode="aspectFit" aria-hidden="true"/></view>
+          <view class="material-copy">
+            <text class="material-title">{{item.title}}</text>
+            <text wx:if="{{item.summary}}" class="material-summary">{{item.summary}}</text>
+          </view>
+          <text class="entry-arrow" aria-hidden="true">›</text>
         </button>
       </view>
-      <view wx:if="{{materialsBusy && !materials.length}}" class="muted" aria-role="status">正在读取资料…</view>
+      <view wx:if="{{materialsBusy && !materials.length}}" class="feature-status" aria-role="status">正在读取模板…</view>
       <button wx:if="{{materialsError}}" class="section-jump" bindtap="loadMaterials">重新读取资料</button>
+      <view wx:elif="{{!materialsBusy && !materials.length}}" class="feature-status">暂无公开模板。</view>
+    </view>
+
+    <view class="quick-grid" aria-label="更多资源">
+      <button wx:for="{{shortcuts}}" wx:key="kind" class="quick" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
+        <image class="quick-icon" src="/assets/brand/{{item.kind}}.png" mode="aspectFit" aria-hidden="true"/>
+        <text>{{item.action}}</text>
+      </button>
     </view>
   </block>
 
-  <view id="research" class="research-list">
+  <view wx:if="{{query || visible.length > 1 || (visible.length && next !== null)}}" id="research" class="research-list">
     <view class="section-heading">
-      <text class="section-title">{{query ? '研究搜索结果' : '原创研究'}}</text>
+      <text class="section-title">{{query ? '研究搜索结果' : '更多原创案例'}}</text>
     </view>
     <include src="../../templates/catalog.wxml"/>
   </view>

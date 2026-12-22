@@ -5,10 +5,9 @@ const page=createListPage(['research'],'research');
 
 Object.assign(page.data,{
  shortcuts:[
-  {kind:'handbook',action:'找副业案例',title:'副业库'},
-  {kind:'benefits',action:'找免费资源',title:'免费领'},
-  {kind:'learn',action:'学实操方法',title:'学点啥'},
-  {kind:'materials',action:'找工具模板',title:'资料库'}
+  {kind:'handbook',action:'逛副业库'},
+  {kind:'learn',action:'看教程'},
+  {kind:'benefits',action:'找免费资源'}
  ],
  failedCovers:{},
  materials:[],
@@ -32,7 +31,7 @@ page.loadMaterials=async function(){
  try{
   const {items}=await list(wxGet,'materials');
   if(this._materialsRequest!==request)return;
-  const materials=items.slice(0,2).map(({id,title})=>({id,title}));
+  const materials=items.slice(0,2).map(({id,title,summary})=>({id,title,summary}));
   this.setData({materials});
  }catch{
   if(this._materialsRequest===request)this.setData({materialsError:true});

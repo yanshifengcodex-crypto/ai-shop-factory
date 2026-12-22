@@ -400,7 +400,7 @@ test('首页资料区独立重试并能打开真实资料详情', async () => {
   assert.equal(discover.data.visible[0].id, articleId);
   materialsOffline = false;
   await discover.loadMaterials();
-  assert.deepEqual(discover.data.materials, [{id: materialId, title: material.title}]);
+  assert.deepEqual(discover.data.materials, [{id: materialId, title: material.title, summary: ''}]);
   materialsOffline = true;
   await discover.loadMaterials();
   assert.equal(discover.data.materialsError, true);

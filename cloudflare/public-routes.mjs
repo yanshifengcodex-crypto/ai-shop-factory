@@ -24,7 +24,8 @@ import {security,json,sameOrigin,asset,body} from './http.mjs';
 
 // Only explicitly enumerated public routes are handled here. Unmatched requests continue to their original authorization boundary.
 export async function publicRoute(req,env,u,path){
-  if(req.method==='GET'&&['/wechat-connect','/wechat-connect.js'].includes(path))return asset(req,env,path==='/wechat-connect'?'/wechat-connect.html':path);
+  if((req.method==='GET'||req.method==='HEAD')&&path==='/wechat-connect')return new Response(null,{status:302,headers:{...security,Location:'/account'}});
+  if((req.method==='GET'||req.method==='HEAD')&&path==='/wechat-connect.js')return new Response(null,{status:404,headers:security});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);
   if(req.method==='GET'&&['/benefits','/benefits.css','/benefits.js'].includes(path))return asset(req,env,path==='/benefits'?'/benefits.html':path);
   if(req.method==='GET'&&path.startsWith('/benefits/go/')){

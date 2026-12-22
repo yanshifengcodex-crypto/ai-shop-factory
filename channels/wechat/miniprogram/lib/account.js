@@ -1,11 +1,28 @@
-// Session token is memory-only, deliberately distinct from local bookmarks.
+// Only the short-lived external application session is stored in WeChat's app-local storage.
 const {ORIGIN}=require('./content');
-const operations=['status','pair','login','me','logout','benefit-personal','benefit-save','web-approve'];
+const operations=['status','login','me','logout','delete','benefit-personal','benefit-save'];
 const timeout=12000;
-let token=null,expiry=0;
-const clear=()=>{token=null;expiry=0};
+const storageKey='waikuai:account-session';
+const tokenShape=/^[a-f0-9]{64}$/;
+let token=null,expiry=0,restored=false;
+function clear(){
+ token=null;
+ expiry=0;
+ restored=true;
+ try{wx.removeStorageSync(storageKey)}catch{/* The in-memory session is already cleared. */}
+}
 function signed(){
- if(expiry*1000<=Date.now())clear();
+ if(!restored){
+  restored=true;
+  try{
+   const value=wx.getStorageSync(storageKey);
+   if(tokenShape.test(value?.token||'')&&Number.isSafeInteger(value.expires)){
+    token=value.token;
+    expiry=value.expires;
+   }
+  }catch{/* A restricted storage API still permits in-memory sign-in. */}
+ }
+ if(token&&expiry*1000<=Date.now())clear();
  return !!token;
 }
 
@@ -48,7 +65,7 @@ function api(op,data=null,auth=false){
    const error=Error(r.data?.error||'请求未完成');
    error.state=r.data?.state;
    error.status=r.statusCode;
-   if(reject(error)&&auth&&r.statusCode===401&&token===requestToken)clear();
+   if(reject(error)&&auth&&op!=='delete'&&r.statusCode===401&&token===requestToken)clear();
   },
   fail:e=>{
    const message=/url not in domain list|合法域名/i.test(String(e?.errMsg||''))
@@ -65,28 +82,35 @@ function code(){
   fail:()=>reject(Error('微信登录暂不可用'))
  }), '获取微信凭证超时，请重试。');
 }
-async function exchange(op){
- return api(op,{code:await code(),consent:true});
+async function exchange(){
+ return api('login',{code:await code(),consent:true});
 }
-async function authenticate(consent,pair=false){
+async function authenticate(consent){
  if(consent!==true)throw Error('请先阅读并确认身份处理说明');
- const op=pair?'pair':'login';
  let result;
  try{
-  result=await exchange(op);
+  result=await exchange();
  }catch(error){
-  // Retry only a definitive rejection. A timeout may have consumed the code or created a binding.
+  // Retry only a definitive rejection. A timeout may have consumed the code.
   if(error.state!=='credential-rejected')throw error;
-  result=await exchange(op);
+  result=await exchange();
  }
- if(pair)return result;
- if(result.state!=='signed-in'||!/^[a-f0-9]{64}$/.test(result.token)||!Number.isSafeInteger(result.expires)||result.expires*1000<=Date.now())throw Error('登录响应异常');
+ if(result.state!=='signed-in'||!tokenShape.test(result.token||'')||!Number.isSafeInteger(result.expires)||result.expires*1000<=Date.now())throw Error('登录响应异常');
  token=result.token;
  expiry=result.expires;
+ restored=true;
+ try{wx.setStorageSync(storageKey,{token,expires:expiry})}catch{/* Keep the current in-memory session. */}
  return {user:result.user};
 }
 async function logout(){
  if(!signed())return;
  try{await api('logout',{},true)}finally{clear()}
 }
-module.exports={api,signed,clear,authenticate,logout};
+async function deleteAccount(confirm){
+ if(confirm!==true)throw Error('请先确认注销账号');
+ if(!signed())throw Error('请先登录微信账户');
+ const response=await api('delete',{code:await code(),confirm:true},true);
+ if(response.ok!==true)throw Error('未能确认账号已注销');
+ clear();
+}
+module.exports={api,signed,clear,authenticate,logout,deleteAccount};

@@ -13,9 +13,9 @@ function runtime(read) {
   const app = {globalData: {requestedLibrary: null}};
   global.getApp = () => app;
   global.wx = {
-    request({url, success, fail}) {
+    request({url, success, fail, data, header}) {
       const path = url.slice(C.ORIGIN.length);
-      Promise.resolve().then(() => read(path)).then(data => {
+      Promise.resolve().then(() => read(path, data, header)).then(data => {
         success({statusCode: 200, data});
       }, error => error.status ? success({statusCode: error.status, data: error.data}) : fail(error));
     },
@@ -24,6 +24,7 @@ function runtime(read) {
     setNavigationBarTitle() {},
     getStorageSync: key => storage.get(key),
     setStorageSync: (key, value) => storage.set(key, value),
+    removeStorageSync: key => storage.delete(key),
   };
   return {navigation};
 }
@@ -276,18 +277,20 @@ test('正文目录只能跳到实际标题，我的页可以折叠账号但不�
   assert.equal(profile.data.savedView,'cloud');
 });
 
-test('微信登录保留首次关联步骤，关联确认后登录并保留本机收藏入口', async () => {
+test('新用户直接使用微信登录，退出后仍可查看本机收藏', async () => {
   const accountApi = require('./miniprogram/lib/account');
-  const user = {nickname: '测试用户'};
-  let linked = false, logins = 0;
-  runtime(path => {
-    if (path === '/api/wechat/status') return {enabled: true, binding_required: true, web_login: true};
-    if (path === '/api/wechat/pair') return {code: '0123456789ab', expires: Math.floor(Date.now()/1000)+300};
+  const user = {id: 'wechat-test-user', nickname: '测试用户', auth_method: 'wechat'};
+  let logins = 0;
+  runtime((path, data, header) => {
+    if (path === '/api/wechat/status') return {enabled: true};
     if (path === '/api/wechat/me') return {user};
     if (path === '/api/wechat/benefit-personal') return {saved: [], active: []};
-    if (path === '/api/wechat/logout') return {};
+    if (path === '/api/wechat/logout') {
+      assert.equal(header.Authorization, 'Bearer ' + 'a'.repeat(64));
+      return {};
+    }
     if (path === '/api/wechat/login') {
-      if (!linked) throw {status: 409, data: {state: 'binding-required'}};
+      assert.deepEqual(data, {code: 'mock-code', consent: true});
       return {state: 'signed-in', token: 'a'.repeat(64), expires: Math.floor(Date.now()/1000)+300, user};
     }
     throw Error(path);
@@ -298,26 +301,77 @@ test('微信登录保留首次关联步骤，关联确认后登录并保留本�
   };
   accountApi.clear();
   const profile = page('profile');
+  const favorites = require('./miniprogram/lib/favorites');
+  favorites.toggle({...research, key: 'research:' + articleId, kind: 'research'});
   try {
-    await profile.refreshAccount();
+    await profile.onShow();
     assert.equal(profile.data.accountChecking, false);
-    await profile.connect(event({mode: 'login'}));
+    await profile.signIn();
     assert.equal(logins, 0);
     profile.consentChange({detail: {value: ['agree']}});
-    await profile.connect(event({mode: 'login'}));
-    assert.equal(profile.data.bindingRequired, true);
-    await profile.connect(event({mode: 'pair'}));
-    assert.equal(profile.data.pairCode, '0123456789ab');
-    await profile.connect(event({mode: 'login'}));
-    assert.equal(profile.data.pairCode, '0123456789ab');
-    linked = true;
-    await profile.connect(event({mode: 'login'}));
+    await profile.signIn();
+    assert.equal(logins, 1);
     assert.deepEqual(profile.data.account, user);
-    assert.equal(profile.data.pairCode, '');
     assert.equal(profile.data.savedView, 'local');
+    assert.equal(profile.data.visible[0].id, articleId);
     await profile.signOut();
     assert.equal(accountApi.signed(), false);
     assert.equal(profile.data.account, null);
+    assert.equal(profile.data.visible[0].id, articleId);
+  } finally {
+    accountApi.clear();
+  }
+});
+
+test('微信账号注销要求本人确认和新凭证，失败时保留会话，成功后保留本机收藏', async () => {
+  const accountApi = require('./miniprogram/lib/account');
+  const user = {id: 'wechat-test-user', nickname: '测试用户', auth_method: 'wechat'};
+  let requestedCodes = 0, deleted = false, deleteAttempts = 0, confirm = false;
+  runtime((path, data, header) => {
+    if (path === '/api/wechat/status') return {enabled: true};
+    if (path === '/api/wechat/me') return {user};
+    if (path === '/api/wechat/benefit-personal') return {saved: [], active: []};
+    if (path === '/api/wechat/login') return {state: 'signed-in', token: 'b'.repeat(64), expires: Math.floor(Date.now()/1000)+300, user};
+    if (path === '/api/wechat/delete') {
+      assert.equal(header.Authorization, 'Bearer ' + 'b'.repeat(64));
+      deleteAttempts++;
+      assert.deepEqual(data, {code: 'mock-code-' + (deleteAttempts+1), confirm: true});
+      if (!deleted) throw {status: 401, data: {error: '微信凭证已失效，请重试。', state: 'credential-rejected'}};
+      return {ok: true};
+    }
+    throw Error(path);
+  });
+  wx.login = ({success}) => success({code: 'mock-code-' + ++requestedCodes});
+  wx.showModal = ({title,success}) => {
+    assert.equal(title, '注销外快账号');
+    success({confirm});
+  };
+  const profile = page('profile');
+  const favorites = require('./miniprogram/lib/favorites');
+  favorites.toggle({...research, key: 'research:' + articleId, kind: 'research'});
+  try {
+    await profile.onShow();
+    profile.consentChange({detail: {value: ['agree']}});
+    await profile.signIn();
+    profile.toggleAccount();
+    profile.chooseSavedView(event({view:'cloud'}));
+    await profile.deleteAccount();
+    assert.equal(requestedCodes, 1);
+    assert.equal(deleteAttempts, 0);
+    confirm = true;
+    await profile.deleteAccount();
+    assert.equal(deleteAttempts, 1);
+    assert.equal(accountApi.signed(), true);
+    assert.equal(profile.data.account.id, user.id);
+    assert.match(profile.data.accountNotice, /微信凭证已失效/);
+    deleted = true;
+    await profile.deleteAccount();
+    assert.equal(deleteAttempts, 2);
+    assert.equal(accountApi.signed(), false);
+    assert.equal(profile.data.account, null);
+    assert.equal(profile.data.accountExpanded, false);
+    assert.equal(profile.data.savedView, 'local');
+    assert.equal(profile.data.visible[0].id, articleId);
   } finally {
     accountApi.clear();
   }
@@ -397,13 +451,38 @@ test('仅在微信明确拒绝凭证时换一个新码并重试一次', async ()
   wx.login = ({success}) => success({code: 'fresh-code-' + ++logins});
   wx.request = ({data,success}) => {
     sent.push(data.code);
-    success(sent.length === 1
-      ? {statusCode:401,data:{state:'credential-rejected'}}
-      : {statusCode:409,data:{state:'binding-required'}});
+    success({statusCode:401,data:{state:'credential-rejected'}});
   };
-  await assert.rejects(authenticate(true), error => error.state === 'binding-required');
+  await assert.rejects(authenticate(true), error => error.state === 'credential-rejected');
   assert.deepEqual(sent,['fresh-code-1','fresh-code-2']);
   wx.request = ({success}) => success({statusCode:503,data:{state:'provider-configuration'}});
   await assert.rejects(authenticate(true), error => error.state === 'provider-configuration');
   assert.equal(logins,3);
+});
+
+
+test('微信会话可冷启动恢复，服务端退出后重开仍为游客', async () => {
+  const file=require.resolve('./miniprogram/lib/account');
+  const sessionToken='c'.repeat(64);
+  const calls=[];
+  runtime((path,data,header) => {
+    calls.push(path);
+    if(path==='/api/wechat/login')return {state:'signed-in',token:sessionToken,expires:Math.floor(Date.now()/1000)+300,user:{id:'reopen-user'}};
+    assert.equal(header.Authorization,'Bearer '+sessionToken);
+    if(path==='/api/wechat/me')return {user:{id:'reopen-user'}};
+    if(path==='/api/wechat/logout')return {ok:true};
+    throw Error(path);
+  });
+  wx.login=({success})=>success({code:'mock-reopen-code'});
+  const reopen=()=>{
+    delete require.cache[file];
+    return require(file);
+  };
+  await reopen().authenticate(true);
+  const restored=reopen();
+  assert.equal(restored.signed(),true);
+  assert.equal((await restored.api('me',null,true)).user.id,'reopen-user');
+  await restored.logout();
+  assert.equal(reopen().signed(),false);
+  assert.deepEqual(calls,['/api/wechat/login','/api/wechat/me','/api/wechat/logout']);
 });

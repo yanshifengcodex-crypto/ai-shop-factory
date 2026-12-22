@@ -12,28 +12,14 @@
     </view>
     <view wx:elif="{{!enabled}}" class="muted">微信账户服务尚未开放。你可以继续阅读和使用本机收藏。</view>
     <block wx:else>
-      <view class="muted">首次使用需关联已有的外快邮箱账号。登录后可查看跨端「免费领」收藏。</view>
+      <view class="muted">登录后可查看跨端「免费领」收藏。</view>
       <checkbox-group bindchange="consentChange">
         <label class="consent">
           <checkbox value="agree" checked="{{consent}}" color="#59467C"/>
-          <text>我同意使用微信身份关联我的外快账号。</text>
+          <text>我同意外快使用微信账号标识创建或登录账号。</text>
         </label>
       </checkbox-group>
-      <button class="primary login-primary" data-mode="{{bindingRequired && !pairCode ? 'pair' : 'login'}}" bindtap="connect" disabled="{{accountBusy || !consent}}">
-        {{accountBusy ? '正在处理…' : pairCode ? '已在网站确认，返回登录' : bindingRequired ? '生成绑定码' : '微信登录'}}
-      </button>
-      <button wx:if="{{!bindingRequired || pairCode}}" class="subtle-button login-secondary" data-mode="pair" bindtap="connect" disabled="{{accountBusy || !consent}}">
-        {{pairCode ? '重新生成绑定码' : '首次使用，绑定网站账号'}}
-      </button>
-      <view wx:if="{{pairCode}}" class="notice code-notice">
-        <text class="settings-title">绑定码</text>
-        <text class="pair-code" selectable>{{pairCode}}</text>
-        <text class="muted">5 分钟有效。登录外快网站并确认绑定码，然后回到这里登录。</text>
-        <view class="button-group">
-          <button class="subtle-button" bindtap="copyPair">复制绑定码</button>
-          <button class="subtle-button" bindtap="copyConnect">复制网站绑定页</button>
-        </view>
-      </view>
+      <button class="primary login-primary" bindtap="signIn" loading="{{accountBusy}}" disabled="{{accountBusy || !consent}}">微信登录</button>
     </block>
   </view>
   <block wx:else>
@@ -46,18 +32,11 @@
       <text class="account-arrow" aria-hidden="true">{{accountExpanded ? '⌄' : '›'}}</text>
     </button>
     <view wx:if="{{accountExpanded}}" class="settings-panel">
-      <view wx:if="{{webLogin}}" class="web-login">
-        <view class="settings-title">确认网页登录</view>
-        <view class="muted">仅确认你本人打开的外快网页。</view>
-        <view class="search-box standalone-input">
-          <input class="search-input" placeholder="输入网页上的 12 位登录码" placeholder-class="search-placeholder" maxlength="12" value="{{webLoginCode}}" bindinput="webCodeInput"/>
-        </view>
-        <button class="primary" bindtap="approveWebLogin" disabled="{{accountBusy || webLoginCode.length !== 12}}">确认自己的网页登录</button>
+      <view class="account-actions">
+        <button class="outline-button" bindtap="signOut" disabled="{{accountBusy}}">退出登录</button>
+        <button wx:if="{{account.auth_method !== 'email'}}" class="subtle-button" bindtap="deleteAccount" disabled="{{accountBusy}}">注销账号</button>
       </view>
-      <view class="button-group">
-        <button class="outline-button" bindtap="signOut" disabled="{{accountBusy}}">退出微信会话</button>
-        <button class="subtle-button" bindtap="copyConnect">复制解绑页地址</button>
-      </view>
+      <view wx:if="{{account.auth_method === 'email'}}" class="muted account-notice">已有邮箱账号可在外快网站的账户设置中注销。</view>
     </view>
   </block>
   <view wx:if="{{accountNotice}}" class="notice account-notice" aria-role="status">{{accountNotice}}</view>

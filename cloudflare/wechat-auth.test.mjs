@@ -1,148 +1,341 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initBenefits,personalBenefits} from './benefits.mjs';
-import {json} from './http.mjs';
+import {customer} from './customer.mjs';
+import {initBenefits} from './benefits.mjs';
+import {body, json} from './http.mjs';
 import {openDB} from './domestic/sqlite.mjs';
-import {initWechat,wechatRoute,exchangeWechatCode} from './wechat-auth.mjs';
-const origin='https://aiwaik.cn',appid='wx1234567890abcdef',secret='a'.repeat(32),t=Math.floor(Date.now()/1000);
-const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('');
-const mock=async(url,opts)=>{const u=new URL(url);assert.equal(u.hostname,'api.weixin.qq.com');assert.equal(u.pathname,'/sns/jscode2session');assert.equal(u.searchParams.get('appid'),appid);assert.equal(opts.redirect,'manual');return Response.json({openid:u.searchParams.get('js_code')==='code-other'?'other-openid-123':'valid-openid-123',session_key:'never-store-this'})};
-function req(op,method='GET',d=null,headers={}){return new Request(origin+'/api/wechat/'+op,{method,headers:{...headers,...(d?{'Content-Type':'application/json'}:{})},body:d?JSON.stringify(d):undefined})}
-test('disabled feature fails closed and makes no provider request',async()=>{let called=false;const p=await wechatRoute(req('login','POST',{code:'valid-code',consent:true}),{},'/api/wechat/login',async()=>{called=true});assert.equal(p.status,503);assert.equal(called,false);assert.equal((await (await wechatRoute(req('status'),{},'/api/wechat/status')).json()).enabled,false)});
-test('existing email identity binding, scoped sessions, conflict, logout and cascade',async()=>{
- const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
- const call=(op,method='GET',d=null,headers={})=>wechatRoute(req(op,method,d,headers),env,'/api/wechat/'+op,mock,t);
- const uid='11111111-1111-4111-8111-111111111111',uid2='22222222-2222-4222-8222-222222222222',cookie='b'.repeat(64),cookie2='c'.repeat(64);
- try{
-  await initWechat(DB);
-  for(const [id,key,c] of [[uid,'one',cookie],[uid2,'two',cookie2]]){
-   await DB.prepare('INSERT INTO sf_users VALUES(?,?,?,?)').bind(id,'CI fixture',key,t).run();
-   await DB.prepare('INSERT INTO sf_email_identities VALUES(?,?)').bind('provider-'+key,id).run();
-   await DB.prepare('INSERT INTO sf_sessions VALUES(?,?,?)').bind(await sha(c),id,t+3600).run();
+import {initWechat, wechatRoute, exchangeWechatCode} from './wechat-auth.mjs';
+
+const origin = 'https://aiwaik.cn';
+const appid = 'wx1234567890abcdef';
+const webAppid = 'wxfedcba0987654321';
+const secret = 'a'.repeat(32);
+const webSecret = 'b'.repeat(32);
+const loginCode = {code: 'native-alice', consent: true};
+const t = Math.floor(Date.now() / 1000);
+
+function fixture(fetcher = provider) {
+ const DB = openDB(':memory:');
+ const env = {
+  DB, SHOP_PASSWORD: 'ci-password-long-enough', SHOP_PUBLIC_REFRESH: '1',
+  SHOP_WECHAT_ENABLED: '1', SHOP_WECHAT_APPID: appid, SHOP_WECHAT_SECRET: secret
+ };
+ const call = (path, options, host = origin, time = t) => {
+  const req = new Request(host + '/api/wechat/' + path, options);
+  return wechatRoute(req, env, new URL(req.url).pathname, fetcher, time);
+ };
+ const customerCall = (path, options) =>
+  customer(new Request(origin + '/api/customer/' + path, options), env, {json, body});
+ return {DB, env, call, customerCall};
+}
+
+function configureWeb(env) {
+ Object.assign(env, {
+  SHOP_WECHAT_WEB_APPID: webAppid,
+  SHOP_WECHAT_WEB_SECRET: webSecret,
+  SHOP_WECHAT_WEB_ORIGIN: origin
+ });
+}
+
+function post(data, headers = {}) {
+ return {method: 'POST', headers: {...headers, 'Content-Type': 'application/json'}, body: JSON.stringify(data)};
+}
+
+function bearer(token) { return {Authorization: 'Bearer ' + token}; }
+function cookiePair(cookie) { return cookie.split(';', 1)[0]; }
+function webSession(response) { return response.headers.getSetCookie().find(cookie => /^sf_user=[a-f0-9]{64};/.test(cookie)); }
+
+async function provider(rawUrl, options) {
+ const url = new URL(rawUrl);
+ assert.equal(url.origin, 'https://api.weixin.qq.com');
+ assert.equal(options.redirect, 'manual');
+ assert.equal(url.searchParams.get('grant_type'), 'authorization_code');
+ if (url.pathname === '/sns/jscode2session') {
+  assert.equal(url.searchParams.get('appid'), appid);
+  assert.equal(url.searchParams.get('secret'), secret);
+  const code = url.searchParams.get('js_code');
+  if (code === 'native-local') return Response.json({openid: 'native-local-id'});
+  if (code === 'native-bob') return Response.json({openid: 'native-bob-id', unionid: 'union-bob-account'});
+  if (code === 'native-alice-no-union') return Response.json({openid: 'native-alice-id'});
+  if (code === 'native-conflict') return Response.json({openid: 'native-alice-id', unionid: 'union-bob-account'});
+  assert.ok(['native-alice', 'native-alice-retry'].includes(code));
+  return Response.json({openid: 'native-alice-id', unionid: 'union-alice-account', session_key: 'never-store-this'});
+ }
+ assert.equal(url.pathname, '/sns/oauth2/access_token');
+ assert.equal(url.searchParams.get('appid'), webAppid);
+ assert.equal(url.searchParams.get('secret'), webSecret);
+ const code = url.searchParams.get('code');
+ if (code === 'web-no-union') return Response.json({openid: 'web-no-union-id', access_token: 'never-store-this'});
+ if (code === 'web-alice-no-union') return Response.json({openid: 'web-alice-id', access_token: 'never-store-this'});
+ if (code === 'web-bob-code') {
+  // This app's OpenID happens to equal Alice's native OpenID. Its UnionID is Bob's.
+  return Response.json({openid: 'native-alice-id', unionid: 'union-bob-account', access_token: 'never-store-this'});
+ }
+ assert.equal(code, 'web-alice');
+ return Response.json({openid: 'web-alice-id', unionid: 'union-alice-account', access_token: 'never-store-this'});
+}
+
+async function startWeb(call, next = '/resources?kit=kit-one#my') {
+ const response = await call('web-start?' + new URLSearchParams({next}), {headers:{'Sec-Fetch-Site':'same-origin'}});
+ assert.ok([302, 303].includes(response.status), 'web login must redirect to WeChat');
+ const location = new URL(response.headers.get('Location'));
+ assert.equal(location.origin + location.pathname, 'https://open.weixin.qq.com/connect/qrconnect');
+ assert.equal(location.searchParams.get('response_type'), 'code');
+ assert.equal(location.searchParams.get('scope'), 'snsapi_login');
+ assert.equal(location.searchParams.get('appid'), webAppid);
+ assert.equal(location.searchParams.get('redirect_uri'), origin + '/api/wechat/web-callback');
+ assert.equal(location.searchParams.has('secret'), false);
+ const state = location.searchParams.get('state');
+ assert.match(state, /^[A-Za-z0-9_-]{24,256}$/);
+ const cookie = response.headers.getSetCookie()[0];
+ assert.match(cookie, /HttpOnly/i);
+ assert.match(cookie, /SameSite=Lax/i);
+ assert.match(cookie, /Secure/i);
+ return {state, cookie: cookiePair(cookie)};
+}
+
+function finishWeb(call, challenge, code = 'web-alice') {
+ return call('web-callback?' + new URLSearchParams({code, state: challenge.state}), {
+  headers: challenge.cookie ? {Cookie: challenge.cookie} : {}
+ });
+}
+
+test('WeChat access is gated independently and obsolete pairing is unavailable', async () => {
+ let calls = 0;
+ const {DB, env, call} = fixture(async () => { calls++; });
+ try {
+  assert.equal((await (await call('status')).json()).enabled, true);
+  assert.equal((await (await call('status')).json()).web_login, false);
+  assert.ok([404, 503].includes((await call('web-start')).status));
+  assert.equal((await call('login', post({code: 'native-alice'}))).status, 400);
+  assert.equal((await call('login', post({...loginCode, openid: 'injected-openid'}))).status, 400);
+  for (const removed of ['pair', 'approve', 'binding', 'unlink', 'web-approve', 'web-complete']) {
+   assert.ok([404, 410].includes((await call(removed, post({}))).status), removed);
   }
-  const code={code:'valid-code',consent:true},web={Origin:origin,Cookie:'sf_user='+cookie},other={Origin:origin,Cookie:'sf_user='+cookie2};
-  assert.equal((await call('login','POST',code)).status,409);
-  const p=await (await call('pair','POST',code)).json();assert.match(p.code,/^[a-f0-9]{32}$/);
-  assert.equal((await call('approve','POST',{code:p.code,confirm:true})).status,403);
-  assert.equal((await call('approve','POST',{code:p.code,confirm:true},{...web,Origin:'https://evil.test'})).status,403);
-  assert.equal((await call('approve','POST',{code:p.code,confirm:true},web)).status,200);
-  assert.equal((await call('approve','POST',{code:p.code,confirm:true},other)).status,409);
-  const l=await (await call('login','POST',code)).json();assert.equal(l.user.id,uid);assert.match(l.token,/^[a-f0-9]{64}$/);assert.equal(JSON.stringify(l).includes('session_key'),false);
-  const bearer={Authorization:'Bearer '+l.token};
-  assert.equal((await (await call('me','GET',null,bearer)).json()).user.id,uid);
-  assert.equal((await call('binding','GET',null,{Cookie:'sf_user='+l.token})).status,401);
-  assert.equal((await call('benefit-personal','GET',null,bearer)).status,200);
-  assert.equal((await call('benefit-save','POST',{id:'missing',enabled:true},bearer)).status,400);
-  const bid='12345678-1234-4234-8234-123456789abc';
-  assert.equal((await call('benefit-save','POST',{id:bid,enabled:true},bearer)).status,404);
+  configureWeb(env);
+  assert.equal((await (await call('status')).json()).web_login, true);
+  const workersOrigin = 'https://alternate.workers.dev';
+  assert.ok([400, 403, 404, 503].includes((await call('web-start', {}, workersOrigin)).status));
+  env.SHOP_WECHAT_ENABLED = '0';
+  assert.equal((await (await call('status')).json()).enabled, false);
+  assert.equal((await call('login', post(loginCode))).status, 503);
+  assert.equal(calls, 0);
+ } finally { DB.close(); }
+});
+
+test('native first sign-in creates one UID under concurrent requests without requiring email or UnionID', async () => {
+ const {DB, call, customerCall} = fixture();
+ try {
+  const results = await Promise.all([
+   call('login', post(loginCode)),
+   call('login', post({code: 'native-alice-retry', consent: true}))
+  ]);
+  assert.deepEqual(results.map(response => response.status), [200, 200]);
+  const [first, second] = await Promise.all(results.map(response => response.json()));
+  assert.equal(first.state, 'signed-in');
+  assert.equal(first.user.id, second.user.id);
+  assert.match(first.token, /^[a-f0-9]{64}$/);
+  assert.notEqual(first.token, second.token);
+  assert.doesNotMatch(JSON.stringify(first), /never-store-this|union-alice-account|native-alice-id/);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n, 1);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_email_identities').first()).n, 0);
+  const noUnion = await (await call('login', post({code: 'native-alice-no-union', consent: true}))).json();
+  assert.equal(noUnion.user.id, first.user.id);
+  const localOnly = await call('login', post({code: 'native-local', consent: true}));
+  assert.equal(localOnly.status, 200);
+  assert.notEqual((await localOnly.json()).user.id, first.user.id);
+
+  const signed = {headers: bearer(first.token)};
+  assert.equal((await (await call('me', signed)).json()).user.id, first.user.id);
+  assert.equal((await customerCall('me', {headers: {Cookie: 'sf_user=' + first.token}})).status, 401);
+  assert.equal((await call('logout', post({}, signed.headers))).status, 200);
+  assert.equal((await call('me', signed)).status, 401);
+  const secondSession = {headers: bearer(second.token)};
+  assert.equal((await call('me', secondSession)).status, 200);
+  await DB.prepare('DELETE FROM sf_users WHERE id=?').bind(first.user.id).run();
+  assert.equal((await call('me', secondSession)).status, 401);
+ } finally { DB.close(); }
+});
+
+test('official web login and native login resolve the same UID in both signup orders', async () => {
+ const {DB, env, call, customerCall} = fixture();
+ try {
+  configureWeb(env);
+  const native = await (await call('login', post(loginCode))).json();
+  const browser = await startWeb(call);
+  const landed = await finishWeb(call, browser);
+  assert.ok([302, 303].includes(landed.status));
+  const target = new URL(landed.headers.get('Location'), origin);
+  assert.equal(target.href, origin + '/resources?kit=kit-one#my');
+  const webCookie = webSession(landed);
+  assert.ok(webCookie);
+  assert.match(webCookie, /HttpOnly/i);
+  assert.match(webCookie, /Secure/i);
+  assert.notEqual(cookiePair(webCookie), 'sf_user=' + native.token);
+  const webHeaders = {Cookie: cookiePair(webCookie)};
+  const webUser = await (await customerCall('me', {headers: webHeaders})).json();
+  assert.equal(webUser.user.id, native.user.id);
+  assert.equal(webUser.user.auth_method, 'wechat');
+  assert.equal((await call('me', {headers: bearer(cookiePair(webCookie).split('=')[1])})).status, 401);
+
+  const bid = '12345678-1234-4234-8234-123456789abc';
   await initBenefits(DB);
-  await DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)').bind(bid,'CI resource','CI provider','Synthetic summary','Synthetic conditions','ai','https://example.com','https://example.com/claim',0,t+3600,t).run();
-  assert.equal((await call('benefit-save','POST',{id:bid,enabled:true},bearer)).status,200);
-  const webRead=await (await personalBenefits(DB,uid,'benefit-personal','GET',{include:'1'},json,t)).json();
-  assert.deepEqual(webRead.saved,[bid]);
-  assert.deepEqual((await (await personalBenefits(DB,uid2,'benefit-personal','GET',{include:'1'},json,t)).json()).saved,[]);
-  await personalBenefits(DB,uid,'benefit-save','POST',{id:bid,enabled:false},json,t);
-  assert.deepEqual((await (await call('benefit-personal','GET',null,bearer)).json()).saved,[]);
-  const expired=await (await call('pair','POST',{code:'code-other',consent:true})).json();
-  await DB.prepare('UPDATE sf_wechat_pairs SET expires=? WHERE code_hash=?').bind(t-1,await sha(expired.code)).run();
-  assert.equal((await call('approve','POST',{code:expired.code,confirm:true},other)).status,409);
-  const next=await (await call('pair','POST',{code:'code-other',consent:true})).json();
-  assert.equal((await call('approve','POST',{code:next.code,confirm:true},web)).status,409);
-  assert.equal((await call('logout','POST',{},bearer)).status,200);assert.equal((await call('me','GET',null,bearer)).status,401);
-  const l2=await (await call('login','POST',code)).json();await DB.prepare('DELETE FROM sf_sessions WHERE uid=? AND token_hash<>?').bind(uid,await sha(cookie)).run();
-  assert.equal((await call('me','GET',null,{Authorization:'Bearer '+l2.token})).status,401);
-  const l3=await (await call('login','POST',code)).json();
-  assert.equal((await call('unlink','POST',{confirm:true},web)).status,200);
-  assert.equal((await call('me','GET',null,{Authorization:'Bearer '+l3.token})).status,401);
-  assert.equal((await call('login','POST',code)).status,409);
-  const p2=await (await call('pair','POST',code)).json();assert.equal((await call('approve','POST',{code:p2.code,confirm:true},web)).status,200);
-  await DB.prepare('DELETE FROM sf_users WHERE id=?').bind(uid).run();
-  assert.equal((await call('login','POST',code)).status,409);
-  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_wechat_identities').first()).n,0);
- }finally{DB.close()}
+  await DB.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)')
+   .bind(bid, 'CI resource', 'CI provider', 'Synthetic summary', 'Synthetic conditions', 'ai', 'https://example.com', 'https://example.com/claim', 0, t + 3600, t).run();
+  assert.equal((await call('benefit-save', post({id: bid, enabled: true}, bearer(native.token)))).status, 200);
+  const saves = await (await customerCall('benefit-personal?include=1', {headers: webHeaders})).json();
+  assert.deepEqual(saves.saved, [bid]);
+
+  const existingWeb = await finishWeb(call, await startWeb(call), 'web-alice-no-union');
+  const existingCookie = webSession(existingWeb);
+  assert.ok(existingCookie);
+  const existingUser = await (await customerCall('me', {headers: {Cookie: cookiePair(existingCookie)}})).json();
+  assert.equal(existingUser.user.id, native.user.id);
+
+  const bobWeb = await finishWeb(call, await startWeb(call), 'web-bob-code');
+  const bobCookie = webSession(bobWeb);
+  assert.ok(bobCookie);
+  const bobWebUser = await (await customerCall('me', {headers: {Cookie: cookiePair(bobCookie)}})).json();
+  const bobNative = await (await call('login', post({code: 'native-bob', consent: true}))).json();
+  assert.notEqual(bobWebUser.user.id, native.user.id);
+  assert.equal(bobWebUser.user.id, bobNative.user.id);
+  const conflict = await call('login', post({code: 'native-conflict', consent: true}));
+  assert.equal(conflict.status, 409);
+  assert.equal((await (await call('me', {headers: bearer(native.token)})).json()).user.id, native.user.id);
+  assert.equal((await (await call('me', {headers: bearer(bobNative.token)})).json()).user.id, bobNative.user.id);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n, 2);
+ } finally { DB.close(); }
 });
-test('provider rejection is classified without exposing upstream details',async()=>{
- const DB=openDB(':memory:');
- const env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
- try{
-  assert.deepEqual(await exchangeWechatCode(env,'bad',mock),{failure:'credential-rejected'});
-  const input={code:'valid-code',consent:true};
-  for(const [errcode,status,state] of [
-   [40029,401,'credential-rejected'],
-   [40125,503,'provider-configuration'],
-   [45011,429,'provider-rate-limited'],
-   [-1,503,'provider-unavailable']
-  ]){
-   const response=await wechatRoute(req('login','POST',input),env,'/api/wechat/login',
-    async()=>Response.json({errcode,errmsg:'private diagnostic',session_key:'private session value'}),t);
-   assert.equal(response.status,status);
-   const data=await response.json();
-   assert.equal(data.state,state);
-   assert.deepEqual(Object.keys(data).sort(),['error','state']);
-   assert.doesNotMatch(JSON.stringify(data),/private|errcode/);
+
+test('website callbacks bind to the initiating browser, use state once and never redirect off-site', async () => {
+ let upstreamCalls = 0;
+ const {DB, env, call} = fixture((...args) => { upstreamCalls++; return provider(...args); });
+ try {
+  configureWeb(env);
+  const host = 'https://untrusted.test';
+  const unsafe = await call('web-start?' + new URLSearchParams({next: host}));
+  if ([302, 303].includes(unsafe.status)) {
+   const location = new URL(unsafe.headers.get('Location'), origin);
+   assert.equal(location.hostname, 'open.weixin.qq.com');
+   const state = location.searchParams.get('state');
+   const callbackCookie = cookiePair(unsafe.headers.getSetCookie()[0]);
+   const result = await finishWeb(call, {state, cookie: callbackCookie});
+   assert.equal(new URL(result.headers.get('Location'), origin).origin, origin);
+  } else {
+   assert.ok(unsafe.status >= 400 && unsafe.status < 500);
   }
-  const transport=await exchangeWechatCode(env,input.code,async()=>{throw Error('private transport detail')});
-  assert.deepEqual(transport,{failure:'provider-connection-failed',connection:'other'});
-  const malformed=await exchangeWechatCode(env,input.code,async()=>new Response('unexpected response'));
-  assert.deepEqual(malformed,{failure:'provider-response-error'});
-  const redirect=await exchangeWechatCode(env,input.code,async()=>Response.redirect('https://example.test/other',307));
-  assert.deepEqual(redirect,{failure:'provider-redirect'});
- }finally{DB.close()}
+  const baseline = upstreamCalls;
+  const alice = await startWeb(call);
+  const differentBrowser = await startWeb(call);
+  for (const challenge of [
+   {state: alice.state},
+   {...alice, cookie: differentBrowser.cookie},
+   {...alice, state: 'invalid-state-12345678901234567890'}
+  ]) {
+   assert.equal(webSession(await finishWeb(call, challenge)), undefined);
+  }
+  assert.equal(upstreamCalls, baseline);
+  const concurrent = await Promise.all([finishWeb(call, alice), finishWeb(call, alice)]);
+  assert.equal(concurrent.filter(webSession).length, 1);
+  assert.equal(upstreamCalls, baseline + 1);
+  assert.equal(webSession(await finishWeb(call, alice)), undefined);
+  assert.equal(upstreamCalls, baseline + 1);
+  const expired = await startWeb(call);
+  const late = await call('web-callback?' + new URLSearchParams({code: 'web-alice', state: expired.state}), {
+   headers: {Cookie: expired.cookie}
+  }, origin, t + 901);
+  assert.equal(webSession(late), undefined);
+  assert.equal(upstreamCalls, baseline + 1);
+
+  const before = (await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n;
+  const noUnion = await finishWeb(call, await startWeb(call), 'web-no-union');
+  assert.equal(webSession(noUnion), undefined);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n, before);
+ } finally { DB.close(); }
 });
 
-test('a linked mini program user can approve one browser session without sharing the native bearer',async()=>{
- const DB=openDB(':memory:'),env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
- const uid='11111111-1111-4111-8111-111111111111',initialCookie='b'.repeat(64);
- const web={Origin:origin};
- const call=(op,data,headers={})=>wechatRoute(req(op,'POST',data,headers),env,'/api/wechat/'+op,mock,t);
- try{
+test('an existing WeChat mapping retains its UID and enriches it for website OAuth', async () => {
+ const {DB, env, call, customerCall} = fixture();
+ try {
+  configureWeb(env);
   await initWechat(DB);
-  await DB.prepare('INSERT INTO sf_users VALUES(?,?,?,?)').bind(uid,'Fixture','key',t).run();
-  await DB.prepare('INSERT INTO sf_email_identities VALUES(?,?)').bind('email-fixture',uid).run();
-  await DB.prepare('INSERT INTO sf_sessions VALUES(?,?,?)').bind(await sha(initialCookie),uid,t+3600).run();
-  const email={...web,Cookie:'sf_user='+initialCookie};
-  const nativeLogin={code:'valid-code',consent:true};
-  const link=await (await call('pair',nativeLogin)).json();
-  assert.equal((await call('approve',{code:link.code,confirm:true},email)).status,200);
-  const native=await (await call('login',nativeLogin)).json();
-  const bearer={Authorization:'Bearer '+native.token};
-  assert.equal((await call('web-start',{}, {Origin:'https://elsewhere.test'})).status,403);
-  const opened=await call('web-start',{},web);
-  const {code}=await opened.json();
-  assert.match(code,/^[a-f0-9]{12}$/);
-  assert.match(opened.headers.get('set-cookie'),/HttpOnly; SameSite=Strict/);
-  const browser={...web,Cookie:opened.headers.get('set-cookie').split(';')[0]};
-  assert.equal((await call('web-complete',{},browser)).status,409);
-  assert.equal((await call('web-approve',{code,confirm:true})).status,401);
-  assert.equal((await call('web-approve',{code,confirm:false},bearer)).status,400);
-  assert.equal((await call('web-approve',{code,confirm:true},bearer)).status,200);
-  assert.equal((await call('web-complete',{},web)).status,401);
-  const finished=await call('web-complete',{},browser);
-  assert.equal(finished.status,200);
-  const [session,clear]=finished.headers.getSetCookie();
-  assert.match(session,/^sf_user=[a-f0-9]{64}; Path=\/; HttpOnly; SameSite=Strict/);
-  assert.match(clear,/^sf_wx_browser=;.*Max-Age=0/);
-  assert.notEqual(session.split(';')[0],'sf_user='+native.token);
-  assert.equal((await call('web-complete',{},browser)).status,409);
-  const signedWeb={...web,Cookie:session.split(';')[0]};
-  assert.equal((await wechatRoute(req('binding','GET',null,signedWeb),env,'/api/wechat/binding',mock,t)).status,200);
-  assert.equal((await call('unlink',{confirm:true},signedWeb)).status,403);
-  assert.equal((await call('unlink',{confirm:true},email)).status,200);
-  assert.equal((await wechatRoute(req('binding','GET',null,signedWeb),env,'/api/wechat/binding',mock,t)).status,401);
- }finally{DB.close()}
+  const uid = '11111111-1111-4111-8111-111111111111';
+  const bytes = new TextEncoder().encode('waikuai-wechat-v1:' + appid + ':native-alice-id');
+  const digest = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
+  await DB.prepare('INSERT INTO sf_users VALUES(?,?,?,?)').bind(uid, 'Old customer', 'fixture-key', t).run();
+  await DB.prepare('INSERT INTO sf_email_identities VALUES(?,?)').bind('provider-subject', uid).run();
+  await DB.prepare('INSERT INTO sf_wechat_identities VALUES(?,?,?)').bind(digest, uid, t).run();
+
+  const signed = await (await call('login', post(loginCode))).json();
+  assert.equal(signed.user.id, uid);
+  const website = await finishWeb(call, await startWeb(call));
+  const existing = await (await customerCall('me', {headers: {Cookie: cookiePair(webSession(website))}})).json();
+  assert.equal(existing.user.id, uid);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users').first()).n, 1);
+ } finally { DB.close(); }
 });
 
+test('native account deletion rechecks the current WeChat identity and revokes its sessions', async () => {
+ const {DB, env, call, customerCall} = fixture();
+ try {
+  configureWeb(env);
+  const native = await (await call('login', post(loginCode))).json();
+  const web = await finishWeb(call, await startWeb(call));
+  const cookie = cookiePair(webSession(web));
+  const signed = bearer(native.token);
+  assert.equal((await call('delete', post({code: 'native-alice', confirm: true}))).status, 401);
+  assert.equal((await call('delete', post({code: 'native-alice', confirm: false}, signed))).status, 400);
+  const mismatch = await call('delete', post({code: 'native-bob', confirm: true}, signed));
+  assert.ok([401, 403, 409].includes(mismatch.status));
+  assert.equal((await call('me', {headers: signed})).status, 200);
+  assert.equal((await customerCall('me', {headers: {Cookie: cookie}})).status, 200);
 
-test('default provider transport keeps the Workers global fetch receiver',async t=>{
- const DB=openDB(':memory:');
- const env={DB,SHOP_PASSWORD:'ci-password-long-enough',SHOP_WECHAT_ENABLED:'1',SHOP_WECHAT_APPID:appid,SHOP_WECHAT_SECRET:secret};
- try{
-  t.mock.method(globalThis,'fetch',function(url,options){
-   assert.equal(this,globalThis);
-   return mock(url,options);
+  const deleted = await call('delete', post({code: 'native-alice', confirm: true}, signed));
+  assert.equal(deleted.status, 200);
+  assert.equal((await call('me', {headers: signed})).status, 401);
+  assert.equal((await customerCall('me', {headers: {Cookie: cookie}})).status, 401);
+  assert.equal((await DB.prepare('SELECT COUNT(*) n FROM sf_users WHERE id=?').bind(native.user.id).first()).n, 0);
+ } finally { DB.close(); }
+});
+
+test('provider rejection is classified without exposing upstream details', async () => {
+ const {DB, env} = fixture();
+ const req = () => new Request(origin + '/api/wechat/login', post(loginCode));
+ try {
+  assert.deepEqual(await exchangeWechatCode(env, 'bad', provider), {failure: 'credential-rejected'});
+  for (const [errcode, status, state] of [
+   [40029, 401, 'credential-rejected'],
+   [40125, 503, 'provider-configuration'],
+   [45011, 429, 'provider-rate-limited'],
+   [-1, 503, 'provider-unavailable']
+  ]) {
+   const response = await wechatRoute(req(), env, '/api/wechat/login',
+    async () => Response.json({errcode, errmsg: 'private diagnostic', session_key: 'private session value'}), t);
+   assert.equal(response.status, status);
+   const data = await response.json();
+   assert.equal(data.state, state);
+   assert.deepEqual(Object.keys(data).sort(), ['error', 'state']);
+   assert.doesNotMatch(JSON.stringify(data), /private|errcode/);
+  }
+  const transport = await exchangeWechatCode(env, loginCode.code, async () => { throw Error('private transport detail'); });
+  assert.deepEqual(transport, {failure: 'provider-connection-failed', connection: 'other'});
+  const malformed = await exchangeWechatCode(env, loginCode.code, async () => new Response('unexpected response'));
+  assert.deepEqual(malformed, {failure: 'provider-response-error'});
+  const redirect = await exchangeWechatCode(env, loginCode.code, async () => Response.redirect('https://example.test/other', 307));
+  assert.deepEqual(redirect, {failure: 'provider-redirect'});
+ } finally { DB.close(); }
+});
+
+test('default provider transport keeps the Workers global fetch receiver', async t => {
+ const {DB, env} = fixture();
+ try {
+  t.mock.method(globalThis, 'fetch', function (url, options) {
+   assert.equal(this, globalThis);
+   return provider(url, options);
   });
-  const response=await wechatRoute(req('login','POST',{code:'valid-code',consent:true}),env,'/api/wechat/login');
-  assert.equal(response.status,409);
-  assert.deepEqual(await response.json(),{state:'binding-required'});
- }finally{DB.close()}
+  const req = new Request(origin + '/api/wechat/login', post(loginCode));
+  const response = await wechatRoute(req, env, '/api/wechat/login');
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).state, 'signed-in');
+ } finally { DB.close(); }
 });

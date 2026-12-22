@@ -32,6 +32,7 @@ export async function initCustomers(db){
  const definitions=[
  'CREATE TABLE IF NOT EXISTS sf_users(id TEXT PRIMARY KEY, nickname TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, created INTEGER NOT NULL)',
  'CREATE TABLE IF NOT EXISTS sf_email_identities(subject TEXT PRIMARY KEY, uid TEXT NOT NULL UNIQUE REFERENCES sf_users(id) ON DELETE CASCADE)',
+ 'CREATE TABLE IF NOT EXISTS sf_wechat_accounts(uid TEXT PRIMARY KEY REFERENCES sf_users(id) ON DELETE CASCADE, union_subject TEXT UNIQUE)',
  'CREATE TABLE IF NOT EXISTS sf_sessions(token_hash TEXT PRIMARY KEY, uid TEXT NOT NULL REFERENCES sf_users(id) ON DELETE CASCADE, expires INTEGER NOT NULL)',
  'CREATE INDEX IF NOT EXISTS sf_sessions_uid ON sf_sessions(uid)',
  'CREATE TABLE IF NOT EXISTS sf_email_epochs(k TEXT PRIMARY KEY, generation TEXT NOT NULL, blocked_until INTEGER NOT NULL)',
@@ -67,12 +68,21 @@ async function session(db,req,uid,keyHash,epoch=null){
  const result=await db.batch([stmt(db,'DELETE FROM sf_sessions WHERE uid=? AND expires<=?',uid,now),stmt(db,'INSERT INTO sf_sessions SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM sf_users WHERE id=? AND key_hash=?) AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE uid=?)'+(epoch?epochGuard:''),...args,uid,...(epoch?[epoch.k,epoch.generation,now]:[]))]);
  return result[1].meta.changes===1?cookie(req,value,SESSION_TTL):null;
 }
-async function current(db,req){
- const t=token(req);if(!t)return null;
- return stmt(db,"SELECT u.id,u.nickname,u.created,CASE WHEN e.uid IS NULL THEN 'legacy' ELSE 'email' END auth_method FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id WHERE s.token_hash=? AND s.expires>? AND NOT EXISTS(SELECT 1 FROM sf_email_deletions d WHERE d.uid=u.id)",await digest(t),Math.floor(Date.now()/1000)).first();
+async function current(db,req,now=Math.floor(Date.now()/1000),sessionHash=null){
+ const value=token(req);if(!value)return null;
+ return stmt(db,`SELECT u.id,u.nickname,u.created,
+  CASE WHEN e.uid IS NOT NULL THEN 'email' WHEN w.uid IS NOT NULL THEN 'wechat' ELSE 'legacy' END auth_method
+  FROM sf_sessions s JOIN sf_users u ON u.id=s.uid LEFT JOIN sf_email_identities e ON e.uid=u.id
+  LEFT JOIN sf_wechat_accounts w ON w.uid=u.id
+  WHERE s.token_hash=? AND s.expires>? AND NOT EXISTS(SELECT 1 FROM sf_email_deletions d WHERE d.uid=u.id)`,
+  sessionHash||await digest(value),now).first();
 }
-// Only a verified existing email account may approve a native channel binding.
-export async function currentEmailCustomer(db,req){const user=await current(db,req);return user?.auth_method==='email'?{id:user.id,nickname:user.nickname,sessionHash:await digest(token(req))}:null}
+export async function currentCustomerSession(db,req,now){
+ const value=token(req);if(!value)return null;
+ const sessionHash=await digest(value);
+ const user=await current(db,req,now,sessionHash);
+ return user?{...user,sessionHash}:null;
+}
 function product(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)throw Error('商品不存在');return p}
 async function available(db,id){
  const p=product(id);if(!p.draft)return p;
@@ -361,7 +371,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
    }
    const key=field(d,'access_key',67,67);
    if(!/^sf_[a-f0-9]{64}$/.test(key))return json({error:'登录密钥无效'},401);
-   const keyHash=await digest(key),u=await stmt(db,'SELECT id,nickname FROM sf_users WHERE key_hash=? AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE uid=sf_users.id)',keyHash).first();
+   const keyHash=await digest(key),u=await stmt(db,'SELECT id,nickname FROM sf_users WHERE key_hash=? AND NOT EXISTS(SELECT 1 FROM sf_email_identities WHERE uid=sf_users.id) AND NOT EXISTS(SELECT 1 FROM sf_wechat_accounts WHERE uid=sf_users.id)',keyHash).first();
    if(!u)return json({error:'登录密钥无效'},401);
    const signed=await session(db,req,u.id,keyHash);if(!signed)return json({error:'密钥已变更，请重新登录'},409);
    return response(json,{user:u},200,signed);
@@ -418,7 +428,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
    return json({ok:true,revoked:Number(results[0].meta.changes),current:true});
   }
   if(path==='rotate-key'){
-   if(user.auth_method==='email')return json({error:'邮箱账号请通过密码找回流程修改密码'},403);
+   if(user.auth_method!=='legacy')return json({error:'此账号无需使用访问密钥'},403);
    if(d.confirm!=='ROTATE')return json({error:'请确认更新密钥'},400);
    if(!await limit(db,'rotate-key:'+uid,5,3600))return json({error:'更新尝试过多，请稍后重试'},429);
    const oldKey=field(d,'access_key',67,67);
@@ -434,6 +444,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
   }
   if(path==='delete-account'){
    if(emailAcceptance&&user.auth_method!=='email')return json({error:'请先登录邮箱测试账号'},403);
+   if(user.auth_method==='wechat')return json({error:'请重新验证微信后注销账号'},403);
    if(user.auth_method==='email'){
     if(!emailAuthConfig(env))return json({error:'邮箱注销服务暂未配置，请联系平台处理'},503);
     return await deleteEmailAccount(req,env,db,user,d,json);

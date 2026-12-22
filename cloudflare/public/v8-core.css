@@ -129,6 +129,9 @@
 .sf-public .wk-guest-intro .sf-account-explainer{font-size:14px;color:var(--wk-muted);margin:20px 0 0}
 .sf-public .sf-account-resume{background:var(--wk-soft);border-radius:16px;padding:16px}
 .sf-public .v2-auth-heading h3{font-size:28px;letter-spacing:-.035em;margin:0 0 8px}
+.sf-public .v2-wechat-login{padding-bottom:12px;border-bottom:1px solid var(--wk-line);margin-bottom:18px}
+.sf-public .v2-wechat-login .secondary{display:flex;justify-content:center;min-height:48px;text-align:center}
+.sf-public .v2-wechat-login p{font-size:13px;margin:10px 0 0}
 .sf-public .v2-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--wk-canvas);border-radius:14px;margin:18px 0 22px}
 .sf-public .v2-auth-tabs button{border:0;border-radius:11px;background:transparent;color:var(--wk-muted);min-height:44px}
 .sf-public .v2-auth-tabs button[aria-pressed=true]{background:#fff;color:var(--wk-ink);box-shadow:0 1px 3px #1d1d1f18}

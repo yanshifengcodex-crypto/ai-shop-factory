@@ -11,15 +11,53 @@ try{
  // A campaign can still be attributed on the landing page when storage is disabled.
 }
 
+let emailView='login',wechatWebsiteReady=false,webWechatStatusRequest;
 let publicRefresh=false,user=null,products=[],topics=[],votes=[],active=null,entries=[],busy=false,key='',ready=false,resumeView=null,historyEpoch=0,emailAuthReady=false,emailDeleteReady=false,emailAuthMode='legacy',registrationOpen=false,securitySnapshot=null;
 async function api(path,data){const r=await fetch('/api/customer/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j;try{j=await r.json()}catch{throw Error('服务返回异常，请稍后重试')}if(!r.ok){const e=Error(j.error||'操作失败');e.status=r.status;throw e}return j}
 function el(tag,s,cls){const e=document.createElement(tag);e.textContent=s;if(cls)e.className=cls;return e}
 function button(s,fn,cls='secondary'){const b=el('button',s,cls);b.type='button';b.onclick=fn;return b}
 function say(s){$('notice').textContent=s}
-function accountButtons(){$('emailDelete').querySelector('button').disabled=busy||!ready||!emailDeleteReady||user?.auth_method!=='email';const migrationEnabled=!!user&&user.auth_method!=='email'&&ready&&emailAuthReady&&registrationOpen&&!key&&!busy;for(const form of [$('emailLinkStart'),$('emailLinkFinish')])form.querySelector('button[type=submit]').disabled=!migrationEnabled;$('profileForm').querySelector('button').disabled=busy||!ready||!user;$('readSessions').disabled=busy||!ready||!user;$('revokeSessions').disabled=busy||!ready||!user||!(securitySnapshot?.other_sessions>0);for(const b of document.querySelectorAll('#emailAuth form button[type=submit]'))b.disabled=busy||!ready||!emailAuthReady||(!registrationOpen&&['emailRegister','emailVerify'].includes(b.form.id));$('emailResend').disabled=busy||!ready||!emailAuthReady||!registrationOpen;$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}
+function renderWechatAccount(){
+ const wechatUser=user?.auth_method==='wechat';
+ $('wechatMemberSettings').hidden=!wechatUser;
+ $('wechatDelete').hidden=!wechatWebsiteReady;
+ $('wechatDeleteUnavailable').hidden=wechatWebsiteReady;
+ $('wechatLogin').hidden=!wechatWebsiteReady||!!user||emailView!=='login';
+ if(!$('wechatLogin').hidden){
+  const next=location.pathname+location.search+'#my';
+  $('wechatLoginLink').href='/api/wechat/web-start?'+new URLSearchParams({next});
+ }
+}
+function refreshWechatStatus(){
+ if(webWechatStatusRequest)return;
+ webWechatStatusRequest=fetch('/api/wechat/status',{cache:'no-store'})
+  .then(response=>{if(!response.ok)throw Error();return response.json()})
+  .then(status=>{wechatWebsiteReady=status.web_login===true;renderWechatAccount()})
+  .catch(()=>{webWechatStatusRequest=undefined});
+}
+function showWechatNotice(){
+ const where=new URL(location.href);
+ const error=where.searchParams.get('wechat_error');
+ const messages={
+  cancelled:'微信授权已取消，你可以重新扫码。',
+  unavailable:'暂时无法完成微信授权，请稍后重试。',
+  identity:'无法确认外快账号，请重新扫码，或使用已验证的邮箱登录。',
+  session:'微信授权或登录会话已失效，请重新操作。'
+ };
+ if(!Object.hasOwn(messages,error))return;
+ $('wechatNotice').textContent=messages[error];
+ $('wechatNotice').hidden=false;
+ where.searchParams.delete('wechat_error');
+ history.replaceState(history.state,'',where);
+}
+$('wechatDelete').onsubmit=e=>{
+ if(!ready||busy||!wechatWebsiteReady||user?.auth_method!=='wechat')e.preventDefault();
+};
+showWechatNotice();
+function accountButtons(){$('emailDelete').querySelector('button').disabled=busy||!ready||!emailDeleteReady||user?.auth_method!=='email';$('wechatDelete').querySelector('button').disabled=busy||!ready;const migrationEnabled=!!user&&!['email','wechat'].includes(user.auth_method)&&ready&&emailAuthReady&&registrationOpen&&!key&&!busy;for(const form of [$('emailLinkStart'),$('emailLinkFinish')])form.querySelector('button[type=submit]').disabled=!migrationEnabled;$('profileForm').querySelector('button').disabled=busy||!ready||!user;$('readSessions').disabled=busy||!ready||!user;$('revokeSessions').disabled=busy||!ready||!user||!(securitySnapshot?.other_sessions>0);for(const b of document.querySelectorAll('#emailAuth form button[type=submit]'))b.disabled=busy||!ready||!emailAuthReady||(!registrationOpen&&['emailRegister','emailVerify'].includes(b.form.id));$('emailResend').disabled=busy||!ready||!emailAuthReady||!registrationOpen;$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}
 const routes={'/account':'my','/resources':'goods','/tools':'catalog','/orders':'premium','/request':'demand'};
 const sections=new Set(['my','goods','catalog','premium','demand','help','privacy']);
-function routeView(){const hash=location.hash.slice(1);if(hash==='sf-main'&&document.body.dataset.storeView)return;const requested=sections.has(hash)?hash:routes[location.pathname]||'home';const view=publicRefresh&&requested==='premium'?'my':requested;const main=document.querySelector('main');document.body.dataset.storeView=view;document.title=({home:'外快 · AI 副业平台',my:'个人空间',goods:'免费资料 · 外快资料库',catalog:'工具',premium:'订单与交付',demand:'需求征集',help:'使用帮助',privacy:'数据与使用说明'})[view]+(view==='home'?'':' · 外快');for(const child of main.children)if(!['notice','catalogConnection'].includes(child.id))child.hidden=sections.has(child.id)?child.id!==view:view!=='home';if(view==='home'){const demand=main.querySelector('.sf-demand-strip');if(demand)demand.after($('notice'))}else main.prepend($('notice'));for(const a of document.querySelectorAll('.nav nav a')){const target=a.getAttribute('href');if(target==='#'+view||target===Object.keys(routes).find(k=>routes[k]===view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}const brand=document.querySelector('.nav .brand');if(view==='home')brand?.setAttribute('aria-current','page');else brand?.removeAttribute('aria-current');if(view!=='home'&&hash!=='sf-main')window.scrollTo({top:0,behavior:'instant'});document.dispatchEvent(new CustomEvent('sf-store-view',{detail:{view}}));}
+function routeView(){const hash=location.hash.slice(1);if(hash==='sf-main'&&document.body.dataset.storeView)return;const requested=sections.has(hash)?hash:routes[location.pathname]||'home';const view=publicRefresh&&requested==='premium'?'my':requested;const main=document.querySelector('main');document.body.dataset.storeView=view;document.title=({home:'外快 · AI 副业平台',my:'个人空间',goods:'免费资料 · 外快资料库',catalog:'工具',premium:'订单与交付',demand:'需求征集',help:'使用帮助',privacy:'数据与使用说明'})[view]+(view==='home'?'':' · 外快');for(const child of main.children)if(!['notice','catalogConnection'].includes(child.id))child.hidden=sections.has(child.id)?child.id!==view:view!=='home';if(view==='home'){const demand=main.querySelector('.sf-demand-strip');if(demand)demand.after($('notice'))}else main.prepend($('notice'));for(const a of document.querySelectorAll('.nav nav a')){const target=a.getAttribute('href');if(target==='#'+view||target===Object.keys(routes).find(k=>routes[k]===view))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}const brand=document.querySelector('.nav .brand');if(view==='home')brand?.setAttribute('aria-current','page');else brand?.removeAttribute('aria-current');if(view!=='home'&&hash!=='sf-main')window.scrollTo({top:0,behavior:'instant'});document.dispatchEvent(new CustomEvent('sf-store-view',{detail:{view}}));if(view==='my'){renderWechatAccount();refreshWechatStatus()}}
 window.addEventListener('hashchange',routeView);routeView();
 for(const b of document.querySelectorAll('[data-account-jump]'))b.addEventListener('click',()=>{const target=document.getElementById(b.dataset.accountJump);if(!target||document.body.dataset.storeView!=='my')return;target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'})});
 const resumeLabels={catalog:'继续领取工具',goods:'继续领取资料',premium:'继续查看订单',demand:'继续提交需求'};
@@ -33,7 +71,7 @@ let homeFilter='all';function renderHomeFilter(){const grid=document.querySelect
 for(const b of document.querySelectorAll('[data-home-filter]'))b.onclick=()=>{homeFilter=b.dataset.homeFilter;renderHomeFilter()};document.addEventListener('sf-editorial-loaded',renderHomeFilter);
 async function run(fn){if(busy){say('正在处理，请勿重复提交。');return}busy=true;accountButtons();try{say('');await fn()}catch(e){if(e.status===401&&user){user=null;votes=[];ready=false;products=[];key='';$('newKey').textContent='';account();cards();counts({});document.dispatchEvent(new CustomEvent('sf-account-change',{detail:{goods:[],offers:[],registered:false}}));offline();location.hash='my';routeView();say('登录已失效，请重试连接后重新登录。')}else say(e.message)}finally{busy=false;accountButtons()}}
 const data=id=>Object.fromEntries(new FormData($(id)));
-function account(){const on=!!user;$('profileNickname').value=on?user.nickname:'';securitySnapshot=null;$('sessionStatus').textContent='尚未读取登录会话。';const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';const emailMember=on&&user.auth_method==='email';$('emailMigration').hidden=!on||!!emailMember;$('emailMigrationReady').textContent=emailAuthReady&&registrationOpen?'可使用已验证的新邮箱升级旧账号。':'邮箱迁移服务暂未开放。';$('emailLinkStart').reset();$('emailLinkFinish').reset();syncMigrationMethod();$('emailMigrationMessage').textContent='';$('emailMemberSettings').hidden=!emailMember;$('emailDeleteReady').textContent=emailDeleteReady?'需要重新验证邮箱和密码。':'注销服务暂不可用。请勿在需求反馈中提交邮箱、密码或其他敏感信息。';$('emailDelete').reset();$('rotateKey').closest('details').hidden=!!emailMember;$('deleteAccount').closest('details').hidden=!!emailMember;$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);const kit=new URLSearchParams(location.search).get('kit')||'';const resumeGoods=resumeView==='goods'&&location.pathname==='/resources'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(kit);$('guestResume').hidden=on||!resumeGoods;$('guestResumeLink').href=resumeGoods?'/resources?kit='+encodeURIComponent(kit):'/resources';$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
+function account(){const on=!!user;$('profileNickname').value=on?user.nickname:'';securitySnapshot=null;$('sessionStatus').textContent='尚未读取登录会话。';const nav=$('accountNav');if(nav)nav.textContent=on?'个人空间':'登录 / 注册';$('guest').hidden=on;$('member').hidden=!on;$('accountBadge').textContent=on?'已登录':'游客';const emailMember=on&&user.auth_method==='email';const legacyMember=on&&!['email','wechat'].includes(user.auth_method);$('emailMigration').hidden=!legacyMember;$('emailMigrationReady').textContent=emailAuthReady&&registrationOpen?'可使用已验证的新邮箱升级旧账号。':'邮箱迁移服务暂未开放。';$('emailLinkStart').reset();$('emailLinkFinish').reset();syncMigrationMethod();$('emailMigrationMessage').textContent='';$('emailMemberSettings').hidden=!emailMember;$('emailDeleteReady').textContent=emailDeleteReady?'需要重新验证邮箱和密码。':'注销服务暂不可用。请勿在需求反馈中提交邮箱、密码或其他敏感信息。';$('emailDelete').reset();$('rotateKey').closest('details').hidden=!legacyMember;$('deleteAccount').closest('details').hidden=!legacyMember;$('wechatDelete').reset();renderWechatAccount();$('welcome').textContent=on?'你好，'+user.nickname+'。':'';$('accountResume').hidden=!(on&&resumeView);const kit=new URLSearchParams(location.search).get('kit')||'';const resumeGoods=resumeView==='goods'&&location.pathname==='/resources'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(kit);$('guestResume').hidden=on||!resumeGoods;$('guestResumeLink').href=resumeGoods?'/resources?kit='+encodeURIComponent(kit):'/resources';$('accountResumeText').textContent=resumeView?resumeLabels[resumeView]:'';accountButtons();if(!on){clearHistory();$('rotateKey').reset();$('deleteAccount').reset();active=null;entries=[];$('tool').hidden=true;$('entries').replaceChildren();$('keyBox').hidden=true}}
 let toolFilter=new URLSearchParams(location.search).get('view')==='claimed'?'claimed':'all';
 const toolSearch=$('toolSearch');toolSearch.value=(new URLSearchParams(location.search).get('q')||'').slice(0,100);const toolFilters=[...document.querySelectorAll('[data-tool-filter]')];
 toolSearch.addEventListener('input',cards);for(const b of toolFilters)b.onclick=()=>{toolFilter=b.dataset.toolFilter;cards()};
@@ -96,13 +134,12 @@ async function refreshOrRetry(){try{await refresh()}catch(e){offline();throw e}}
 async function afterAuth(message){try{await refresh();say(message)}catch{offline();say(message+'；个人空间暂未同步，请重试连接。')}}
 $('accountRetry').onclick=()=>run(refreshOrRetry);$('catalogRetry').onclick=()=>run(refreshOrRetry);
 
-let emailView='login';
 $('legacyAuthToggle').onclick=()=>{const show=$('legacyAuth').hidden;$('legacyAuth').hidden=!show;$('legacyAuthToggle').setAttribute('aria-expanded',String(show));$('legacyAuthToggle').textContent=show?'收起旧版登录':'旧版账号登录'};
 function emailMessage(s){$('emailAuthMessage').textContent=s}
 function showEmailView(view,carry=''){
  const titles={login:'登录外快',register:'创建账号',verify:'验证邮箱',recover:'找回密码',reset:'设置新密码'};
  if(!Object.hasOwn(titles,view))return;
- emailView=view;$('emailFormTitle').textContent=titles[view];
+ emailView=view;$('emailFormTitle').textContent=titles[view];renderWechatAccount();
  for(const form of document.querySelectorAll('[data-email-form]')){
   const show=form.dataset.emailForm===view;form.hidden=!show;
   for(const i of form.querySelectorAll('input[autocomplete=new-password],input[autocomplete=current-password]')){i.type='password';i.value=''}

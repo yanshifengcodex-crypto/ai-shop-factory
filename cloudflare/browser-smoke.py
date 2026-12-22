@@ -1063,7 +1063,7 @@ def main():
         assert a.locator('.sf-member-links').evaluate("el=>getComputedStyle(el).gridTemplateColumns.split(' ').length===2")
         capture(a,'home-account-member-mobile.png')
         # Delete only the temporary test account created in this browser run.
-        a.locator('.danger summary').click()
+        a.locator('details:has(#deleteAccount) > summary').click()
         a.locator('#deleteAccount [name=access_key]').fill(key)
         a.locator('#deleteAccount [name=confirm]').check()
         a.once('dialog',lambda dialog:dialog.accept())

@@ -1,0 +1,96 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-event-sign-protected-phrase-layout",
+  "version": 1,
+  "request_sha256": "471f3ab8240b3d25dc3290d62dac9a3be73350b789d7b5903c6b5df6331285bd",
+  "digest": "471f3ab8240b3d25dc3290d62dac9a3be73350b789d7b5903c6b5df6331285bd",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "可交付的是手写前用的分行纸样",
+      "finding": "解决普通柜台牌错读桌号的具体问题，明确排除应急与合规标识。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "固定变更把非强制断点行纳入代价计算",
+      "finding": "固定差异、发布文档和独立断行标准用来区分机械排版与操作语义。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "该脚本不识别笔迹，也没实地测视距",
+      "finding": "真实试写和陌生人读回仍留给用户，合成断言不冒充现实测量。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "脚本先校验输入的原文",
+      "finding": "原创规则先核原字再核语义单元，给了可复制纸样和失败分支。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "到 A12 桌／领取贴纸",
+      "finding": "两图分别说明批准和试读步骤，以及完全不同的一处断行结果。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "三块普通柜台牌、一次修改",
+      "finding": "两条 opt-in 找客方法、三牌试单与工时假设和停止条件完整。"
+    }
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/typst/typst/commit/711a2d88079f0b3929bbb6be97bda52139e22aa1",
+      "checked_day": "2026-12-22",
+      "finding": "固定变更把非强制断点行纳入代价计算，但排版算法不理解桌号的业务含义。"
+    },
+    {
+      "url": "https://unicode.org/reports/tr14/",
+      "checked_day": "2026-12-22",
+      "finding": "规范定义换行机会和禁止断行的机制，几何排得下不等于读者理解编号。"
+    },
+    {
+      "url": "https://typst.app/docs/reference/model/par/",
+      "checked_day": "2026-12-22",
+      "finding": "段落说明区分简单和优化换行，纸样仍需要实际画幅内做人工试写。"
+    }
+  ],
+  "note": "面向独立市集、书店或小展台的普通柜台牌制作者交付可编辑样例、两张原创图和合成离线验证；没有验证真实购买行为。",
+  "improvement": "得到明确同意后，用同一份脱敏资料补测人工与辅助流程的总工时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实绘流程展示人工把关和退回，同时用另一张原创合成样卡说明最终交付内容。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立市集、书店或小展台的普通柜台牌制作者",
+    "problem": "柜台牌桌号被拆行，读者走错领取桌",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只做一块牌，主办方用笔圈字通常更快",
+    "signals": [
+      {
+        "url": "https://github.com/typst/typst/commit/711a2d88079f0b3929bbb6be97bda52139e22aa1",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

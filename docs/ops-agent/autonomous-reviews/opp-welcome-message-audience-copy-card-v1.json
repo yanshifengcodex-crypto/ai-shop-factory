@@ -1,0 +1,96 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-welcome-message-audience-copy-card",
+  "version": 1,
+  "request_sha256": "af5210a97020bf1f1a75dd2489cf464ac9e8b6b970b526cc6b04002e7e39fc5c",
+  "digest": "af5210a97020bf1f1a75dd2489cf464ac9e8b6b970b526cc6b04002e7e39fc5c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给作者交两段可复制的欢迎文案",
+      "finding": "针对刚拆免费与收费入口的作者，成品限定为文案与入口卡。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "历史修复把入口上下文向下传递",
+      "finding": "固定修复说明入口是独立字段，另用不同平台确认状态作为对照。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合成检查没测模型节时或邮件是否发送",
+      "finding": "区分合成文案、实际权益审核和发送权限，没有测试真实投递。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "同两封先手写并计时",
+      "finding": "对照测试把版本、入口、确认和层级依次分开，能直接展示错误。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成免费稿：「欢迎订阅",
+      "finding": "原图分别呈现人工校阅、两种获准文案，以及哪些入口暂停。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "四种合成入口，一次修改",
+      "finding": "有具体渠道、可发送给主动求助者的开场、一次修改和停止界线。"
+    }
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/TryGhost/Ghost/commit/f3986aa7d7e126d4297102115165127990526dfb",
+      "checked_day": "2026-12-22",
+      "finding": "历史修复把入口上下文向下传递，处理后台创建会员误触发欢迎邮件的问题。"
+    },
+    {
+      "url": "https://ghost.org/help/welcome-emails/",
+      "checked_day": "2026-12-22",
+      "finding": "该帮助区分免费注册、直接付费和现有免费会员升级，不代表其他发送平台。"
+    },
+    {
+      "url": "https://mailchimp.com/help/about-double-opt-in/",
+      "checked_day": "2026-12-22",
+      "finding": "双重确认帮助将填写表单与完成确认分成两步，本稿不据此作发送或合规判断。"
+    }
+  ],
+  "note": "面向刚拆出付费层的独立通讯作者交付可编辑样例、两张原创图和合成离线验证；没有验证真实购买行为。",
+  "improvement": "得到明确同意后，用同一份脱敏资料补测人工与辅助流程的总工时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实绘流程展示人工把关和退回，同时用另一张原创合成样卡说明最终交付内容。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "刚拆出付费层的独立通讯作者",
+    "problem": "把同一份欢迎文案套在不同入口，误把会员权益写给免费读者",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只开一个入口，作者直接手写更快",
+    "signals": [
+      {
+        "url": "https://github.com/TryGhost/Ghost/commit/f3986aa7d7e126d4297102115165127990526dfb",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

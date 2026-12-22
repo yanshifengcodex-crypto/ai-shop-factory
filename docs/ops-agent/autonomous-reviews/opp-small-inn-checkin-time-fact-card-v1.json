@@ -1,0 +1,96 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-small-inn-checkin-time-fact-card",
+  "version": 1,
+  "request_sha256": "346269b916671bc087ee6983094974f7dea0f2f4fd10ddf375bacb37af8785f1",
+  "digest": "346269b916671bc087ee6983094974f7dea0f2f4fd10ddf375bacb37af8785f1",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一张公共说明卡和两条内部模拟话术",
+      "finding": "读者可以交一张公共说明和两条模拟答复，避免替旅店做真实承诺。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "后台状态修复拒绝早于预订入住日期",
+      "finding": "固定日期状态与官方询问文档交叉，明确不能按例子推出店规。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合成检查没有测咨询下降或节时",
+      "finding": "不声称订单和节时已测，并指出几何时刻不代表实际入住许可。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "纸卡和线上一句话来自同一门店同一版",
+      "finding": "当前门店、版次和例外三支独立检查，有可复制的离线对照过程。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "没有负责人确认，不能承诺",
+      "finding": "双时刻样图和退回流程直观显示询问不等于批准且不是实际店规。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一版公卡、两条模拟问答",
+      "finding": "能直接找有需求的店主，限定单店一轮，便于按复述结果验收。"
+    }
+  },
+  "evidence": [
+    {
+      "url": "https://github.com/Qloapps/QloApps/commit/cabe231e19d2126de7912b1791623a4a66d6d44a",
+      "checked_day": "2026-12-22",
+      "finding": "后台状态修复拒绝早于预订入住日期的切换，不定义店内几点可入住。"
+    },
+    {
+      "url": "https://www.airbnb.com/help/article/3431",
+      "checked_day": "2026-12-22",
+      "finding": "官方帮助建议提前入住先询问并告知预计到达时间，由房东决定是否能安排。"
+    },
+    {
+      "url": "https://www.hilton.com/en-gb/help-center/check-in-and-check-out/early-check-in-and-late-check-out/",
+      "checked_day": "2026-12-22",
+      "finding": "官方帮助把提前入住请求和保证区分开，单店仍以自己的批准规则为准。"
+    }
+  ],
+  "note": "面向要统一前台纸卡和线上短稿的独立民宿或旅店交付可编辑样例、两张原创图和合成离线验证；没有验证真实购买行为。",
+  "improvement": "得到明确同意后，用同一份脱敏资料补测人工与辅助流程的总工时。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实绘流程展示人工把关和退回，同时用另一张原创合成样卡说明最终交付内容。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "要统一前台纸卡和线上短稿的独立民宿或旅店",
+    "problem": "提前到达被误读成已获提前入住，或不同门店时刻串版",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一处说明、规则长期不变，前台自己写更快",
+    "signals": [
+      {
+        "url": "https://github.com/Qloapps/QloApps/commit/cabe231e19d2126de7912b1791623a4a66d6d44a",
+        "type": "tool-capability"
+      }
+    ]
+  }
+}

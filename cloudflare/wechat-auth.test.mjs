@@ -339,3 +339,19 @@ test('default provider transport keeps the Workers global fetch receiver', async
   assert.equal((await response.json()).state, 'signed-in');
  } finally { DB.close(); }
 });
+
+test('native profile edits validate the nickname without accepting any other identity fields', async () => {
+ const {DB,call}=fixture();
+ try{
+  assert.equal((await call('update-profile',post({nickname:'外快读者'}))).status,401);
+  const login=await (await call('login',post(loginCode))).json();
+  const headers=bearer(login.token);
+  for(const input of [{nickname:'bad\u0000name'},{nickname:'abc',phone:'123'},{nickname:' '.repeat(50)}]){
+   assert.equal((await call('update-profile',post(input,headers))).status,400);
+  }
+  const update=await call('update-profile',post({nickname:' 外快读者 '},headers));
+  assert.equal(update.status,200);
+  assert.deepEqual((await update.json()).user,{id:login.user.id,nickname:'外快读者',auth_method:'wechat'});
+  assert.equal((await (await call('me',{headers})).json()).user.nickname,'外快读者');
+ }finally{DB.close()}
+});

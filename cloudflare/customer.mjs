@@ -19,6 +19,11 @@ export {cookie as customerSessionCookie};
 function cookie(req,token,age){return COOKIE+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(new URL(req.url).protocol==='https:'?'; Secure':'')}
 function token(req){const a=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).filter(x=>x.startsWith(COOKIE+'='));return a.length===1&&/^[a-f0-9]{64}$/.test(a[0].slice(COOKIE.length+1))?a[0].slice(COOKIE.length+1):null}
 function field(d,k,n,min=1){const v=d[k];if(typeof v!=='string'||v.trim().length<min||v.length>n)throw Error('字段无效：'+k);return v.trim()}
+export function profileNickname(data){
+ const nickname=field(data,'nickname',32).normalize('NFC');
+ if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(nickname))throw Error('昵称不能包含控制字符');
+ return nickname;
+}
 const stmt=(db,s,...a)=>db.prepare(s).bind(...a);
 export const PRODUCTS=[
  {id:'sidebudget',name:'副业成本预算表',category:'sidebudget',tag:'副业成本',description:'记录模型、服务器、软件等预算与实际支出，核对投入差额；不预测收益。',fields:['成本项目','费用说明'],kind:'money',free:true},
@@ -413,8 +418,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
    if(!await limit(db,'account-settings:'+uid,20,3600))return json({error:'操作过多，请稍后再试'},429);
    const now=Math.floor(Date.now()/1000),sessionHash=await digest(token(req));
    if(path==='update-profile'){
-    const nickname=field(d,'nickname',32).normalize('NFC');
-    if(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u.test(nickname))return json({error:'昵称不能包含控制字符'},400);
+    const nickname=profileNickname(d);
     const changed=await stmt(db,'UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?)',nickname,uid,sessionHash,uid,now).run();
     if(changed.meta.changes!==1)return json({error:'登录已失效'},401);
     return json({user:{id:uid,nickname,created:user.created,auth_method:user.auth_method}});
@@ -501,7 +505,7 @@ export async function customer(req,env,{json,body,emailAcceptanceOperation}){
   return json({error:'Not found'},404);
  }catch(e){
   const m=String(e.message||'');
-  if(/^(字段无效|商品不存在|商品尚未开放|需求分类|反馈值|金额无效|状态无效|来源验证|JSON|请求过大)/.test(m))return json({error:m},400);
+  if(/^(字段无效|昵称不能包含控制字符|商品不存在|商品尚未开放|需求分类|反馈值|金额无效|状态无效|来源验证|JSON|请求过大)/.test(m))return json({error:m},400);
   if(emailAcceptance)return json({error:'邮箱验收请求暂时无法完成',provider_code:acceptanceStage},acceptanceStage==='request_body'?400:503);
   return json({error:'用户服务暂时不可用，请稍后重试'},400);
  }

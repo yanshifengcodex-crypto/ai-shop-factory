@@ -652,3 +652,9 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 游客打开「我的」直接显示微信登录入口，去掉小程序端启动时的 `/api/wechat/status` 请求。已保存会话通过账户接口恢复。首次登录直接使用交换响应的账号信息，跨端收藏独立加载或重试。主动登录超时后可重新尝试，本机收藏仍可使用。
 - 本地微信渠道 44 项通过、1 项公网用例默认跳过。已单独验证小程序现网回归 16/16 和 Worker 微信认证 8/8。正式 AppID `wx221c1e8b447c8d30` 生成 159,606 字节私有预览。本阶段仅更新小程序源码和回归脚本，实体手机首次登录仍待验。
 - 代码提交 `57cd06a` 已推送，[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51032043206)通过。正式模拟器自动化端口能连接，但应用读取超时，桌面工具也未取得窗口。因此游客入口证据来自页面回归和正式预览编译，尚无真机点按证据。
+
+## 2026-12-22｜小程序首次资料面板与文章分享
+
+- 首次微信登录后自动展开可跳过的资料面板。头像由用户点击微信原生 `chooseAvatar` 选择，仅保存到当前设备并按外快 UID 隔离。昵称经已登录的小程序账户接口写入现有外快账户，网站继续共用该昵称。手机号快速验证尚未开通。该能力需要用户主动点选，涉及微信认证、使用额度与计费规则。[头像昵称](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/userProfile.html) · [手机号快速验证](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/getPhoneNumber.html)
+- 原创文章与资料可通过微信转发给好友、群聊或朋友圈。卡片带原标题、原文参数与审核封面。缺图或封面加载失败使用随包品牌图。朋友圈单页打开公开正文，隐藏个人收藏和资料复制操作。[朋友圈单页规则](https://developers.weixin.qq.com/miniprogram/dev/framework/open-ability/share-timeline.html)
+- 本地 Node 193 项通过、1 项现网用例默认跳过。单独启用现网用例后，小程序回归 19/19。正式 AppID `wx221c1e8b447c8d30` 编译生成 167,420 字节私有预览。两个真人账号间的真实转发、朋友圈落地与原生头像选择仍待真机验收，未提交微信审核。

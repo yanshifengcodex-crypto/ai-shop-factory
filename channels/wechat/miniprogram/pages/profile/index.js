@@ -1,5 +1,6 @@
 const {createListPage}=require('../../lib/list-page');
 const A=require('../../lib/account');
+const Avatar=require('../../lib/profile-avatar');
 const C=require('../../lib/content');
 
 const p=createListPage(['saved'],'saved');
@@ -14,6 +15,12 @@ p.data={
  accountReadNotice:'',
  accountChecking:false,
  accountExpanded:false,
+ avatar:'',
+ profileEditing:false,
+ profileBusy:false,
+ profileAvatar:'',
+ profileNickname:'',
+ profileNotice:'',
  savedView:'local',
  cloudSaved:[],
  cloudUnavailable:[]
@@ -28,7 +35,7 @@ p.chooseSavedView=function(e){
 };
 p.onShow=function(){
  onShow.call(this);
- return this.refreshAccount();
+ if(!this.data.profileEditing)return this.refreshAccount();
 };
 p.onUnload=function(){
  onUnload.call(this);
@@ -53,7 +60,7 @@ p.readAccount=async function(signedInUser){
  try{
   const user=signedInUser||(await A.api('me',null,true)).user;
   if(this._accountRead!==request)return;
-  this.setData({account:user});
+  this.setData({account:user,avatar:this.data.account?.id===user.id?this.data.avatar:Avatar.read(user.id)});
   const benefits=await A.api('benefit-personal',null,true);
   if(this._accountRead!==request)return;
   const saved=new Set(benefits.saved||[]);
@@ -84,11 +91,65 @@ p.signIn=async function(){
  }finally{
   this.setData({accountBusy:false});
  }
- if(user)return this.readAccount(user);
+ if(user){
+  const read=this.readAccount(user);
+  if(user.nickname==='微信用户'&&!Avatar.seen(user.id))this.openProfileEditor();
+  return read;
+ }
+};
+
+p.openProfileEditor=function(){
+ const user=this.data.account;
+ if(!user)return;
+ Avatar.markSeen(user.id);
+ this.setData({
+  profileEditing:true,profileAvatar:'',profileNotice:'',
+  profileNickname:user.nickname==='微信用户'?'':user.nickname||''
+ });
+};
+p.closeProfileEditor=function(){
+ if(!this.data.profileBusy)this.setData({profileEditing:false,profileAvatar:'',profileNotice:''});
+};
+p.chooseAvatar=function(e){
+ const path=e.detail?.avatarUrl;
+ if(this.data.profileEditing&&!this.data.profileBusy&&typeof path==='string'&&path){
+  this.setData({profileAvatar:path,profileNotice:''});
+ }
+};
+p.useDefaultAvatar=function(){this.setData({avatar:''})};
+p.saveProfile=async function(e){
+ const user=this.data.account;
+ if(!user||!this.data.profileEditing||this.data.profileBusy)return;
+ const nickname=String(e.detail?.value?.nickname||'').trim();
+ const tempAvatar=this.data.profileAvatar;
+ if(!nickname&&!tempAvatar){this.closeProfileEditor();return}
+ this.setData({profileBusy:true,profileNotice:''});
+ try{
+  if(nickname&&nickname!==user.nickname){
+   const result=await A.api('update-profile',{nickname},true);
+   if(this.data.account?.id!==user.id)return;
+   this.setData({account:result.user,profileNickname:result.user.nickname});
+  }
+  if(tempAvatar){
+   const avatar=await Avatar.save(user.id,tempAvatar);
+   if(this.data.account?.id!==user.id)return;
+   this.setData({avatar});
+  }
+  this.setData({profileEditing:false,profileAvatar:'',accountNotice:'个人资料已更新。'});
+ }catch(error){
+  if(!A.signed()){
+   this.clearAccount();
+   this.setData({accountNotice:'微信登录已失效，请重新登录。'});
+  }else{
+   this.setData({profileNotice:error.message||'个人资料暂未保存，请重试。'});
+  }
+ }finally{
+  this.setData({profileBusy:false});
+ }
 };
 
 p.clearAccount=function(){
- this.setData({account:null,accountExpanded:false,savedView:'local',cloudSaved:[],cloudUnavailable:[],consent:false});
+ this.setData({account:null,accountExpanded:false,avatar:'',profileEditing:false,profileAvatar:'',profileNotice:'',savedView:'local',cloudSaved:[],cloudUnavailable:[],consent:false});
 };
 
 p.signOut=async function(){
@@ -121,7 +182,9 @@ p.deleteAccount=async function(){
   if(!confirm)return;
   this._accountRead=undefined;
   this.setData({accountChecking:false});
+  const uid=this.data.account.id;
   await A.deleteAccount(confirm);
+  Avatar.remove(uid);
   this.clearAccount();
   this.setData({accountNotice:'外快账号已注销，本机收藏仍可使用。'});
  }catch(error){

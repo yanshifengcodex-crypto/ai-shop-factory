@@ -1,4 +1,4 @@
-<view class="shell reader-shell {{article ? 'reader-with-actions' : ''}}">
+<view class="shell reader-shell {{article && !singlePage ? 'reader-with-actions' : ''}}">
   <view wx:if="{{busy}}" class="state" aria-role="status">正在读取正文…</view>
   <view wx:if="{{error}}" class="notice" aria-role="status">{{error}}</view>
   <button wx:if="{{retryable && !busy}}" class="outline-button more" bindtap="load">重新读取</button>
@@ -10,12 +10,12 @@
       <view wx:if="{{article.summary}}" class="reader-summary">{{article.summary}}</view>
       <view wx:if="{{article.version}}" class="reader-version">已发布版本 v{{article.version}}</view>
     </view>
-    <view wx:if="{{article.kind === 'materials'}}" class="material-delivery">
+    <view wx:if="{{article.kind === 'materials' && !singlePage}}" class="material-delivery">
       <text>正文和行动表可以直接阅读。附件请到外快网站查看领取方式。</text>
       <button class="subtle-button" bindtap="copyMaterialPage">复制这份资料的网页链接</button>
       <text wx:if="{{materialNotice}}" class="muted" aria-role="status">{{materialNotice}}</text>
     </view>
-    <image wx:if="{{article.cover}}" src="{{article.cover}}" mode="widthFix" class="reader-image reader-cover" lazy-load/>
+    <image wx:if="{{article.cover && !coverFailed}}" src="{{article.cover}}" mode="widthFix" class="reader-image reader-cover" binderror="coverError" lazy-load/>
 
     <view wx:if="{{headings.length >= 3}}" class="reader-toc">
       <button class="toc-heading" bindtap="toggleContents" aria-expanded="{{contentsOpen}}">
@@ -64,15 +64,15 @@
     </view>
 
     <view wx:if="{{article.kind === 'benefits'}}" class="notice">福利以原平台规则及实际可用性为准。小程序暂不提供外部领取或推广跳转。</view>
-    <button wx:if="{{article.kind === 'benefits' && cloudAvailable}}" class="outline-button more" bindtap="saveCloud" disabled="{{cloudBusy}}">{{cloudSaved ? '取消跨端收藏' : '同步收藏到网站账户'}}</button>
-    <view wx:if="{{cloudNotice}}" class="notice">{{cloudNotice}}</view>
+    <button wx:if="{{article.kind === 'benefits' && !singlePage && cloudAvailable}}" class="outline-button more" bindtap="saveCloud" disabled="{{cloudBusy}}">{{cloudSaved ? '取消跨端收藏' : '同步收藏到网站账户'}}</button>
+    <view wx:if="{{!singlePage && cloudNotice}}" class="notice">{{cloudNotice}}</view>
 
-    <view class="reader-toolbar">
+    <view wx:if="{{!singlePage}}" class="reader-toolbar">
       <view wx:if="{{favoriteError}}" class="toolbar-notice" aria-role="status">{{favoriteError}}</view>
       <view class="reader-actions">
         <button wx:if="{{favoriteError}}" class="outline-button" bindtap="readSaved">重试读取收藏</button>
         <button wx:else class="primary {{saved ? 'is-saved' : ''}}" bindtap="save" aria-pressed="{{saved}}">{{saved ? '取消本机收藏' : '本机收藏'}}</button>
-        <button open-type="share" class="outline-button">分享</button>
+        <button open-type="share" class="outline-button">分享给好友</button>
       </view>
     </view>
   </block>

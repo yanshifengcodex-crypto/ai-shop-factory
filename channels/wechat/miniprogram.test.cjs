@@ -518,3 +518,101 @@ test('微信会话可冷启动恢复，服务端退出后重开仍为游客', as
   assert.equal(reopen().signed(),false);
   assert.deepEqual(calls,['/api/wechat/login','/api/wechat/me','/api/wechat/logout']);
 });
+
+test('首次微信登录打开可跳过的资料面板，头像只落本机且昵称可保存', async () => {
+  const A = require('./miniprogram/lib/account');
+  const user = {id:'profile-fixture', nickname:'微信用户', auth_method:'wechat'};
+  const requests = [];
+  runtime((path,data,header) => {
+    requests.push(path);
+    if (path==='/api/wechat/login') return {state:'signed-in',token:'f'.repeat(64),expires:Math.floor(Date.now()/1000)+300,user};
+    if (path==='/api/wechat/benefit-personal') return {saved:[],active:[]};
+    if (path==='/api/wechat/logout') return {ok:true};
+    assert.equal(path,'/api/wechat/update-profile');
+    assert.equal(header.Authorization,'Bearer '+'f'.repeat(64));
+    assert.deepEqual(data,{nickname:'外快读者'});
+    return {user:{...user,nickname:data.nickname}};
+  });
+  wx.login=({success})=>success({code:'profile-fixture-code'});
+  wx.getFileSystemManager=()=>({
+    saveFile({tempFilePath,success}) {
+      assert.equal(tempFilePath,'wxfile://tmp_avatar');
+      success({savedFilePath:'wxfile://local_avatar'});
+    }
+  });
+  const profile=page('profile');
+  const enter=async()=>{
+    profile.consentChange({detail:{value:['agree']}});
+    await profile.signIn();
+  };
+  try {
+    await enter();
+    assert.equal(profile.data.profileEditing,true);
+    profile.closeProfileEditor();
+    assert.equal(profile.data.profileEditing,false);
+    assert.equal(profile.data.account.id,user.id);
+    await profile.signOut();
+    await enter();
+    assert.equal(profile.data.profileEditing,false);
+    profile.openProfileEditor();
+    profile.chooseAvatar({detail:{avatarUrl:'wxfile://tmp_avatar'}});
+    await profile.saveProfile({detail:{value:{nickname:' 外快读者 '}}});
+    assert.equal(profile.data.account.nickname,'外快读者');
+    assert.equal(profile.data.avatar,'wxfile://local_avatar');
+    assert.equal(profile.data.profileEditing,false);
+    assert.equal(require('./miniprogram/lib/profile-avatar').read(user.id),'wxfile://local_avatar');
+    assert.deepEqual(requests,['/api/wechat/login','/api/wechat/benefit-personal','/api/wechat/logout','/api/wechat/login','/api/wechat/benefit-personal','/api/wechat/update-profile']);
+  } finally {
+    A.clear();
+  }
+});
+
+test('文章分享卡使用原标题、审核封面和可重新打开的原文路径', async () => {
+  const cover='/api/experience/image/'+articleId+'/2/'+'a'.repeat(64);
+  const reads=[], menus=[];
+  runtime(path=>{
+    reads.push(path);
+    assert.equal(path,'/api/experience/public?id='+articleId);
+    return {experience:{...research,cover:{url:cover}}};
+  });
+  wx.showShareMenu=({menus:shown})=>menus.push(shown);
+  const sender=page('article');
+  await sender.onLoad({kind:'research',id:articleId});
+  assert.deepEqual(menus,[['shareAppMessage','shareTimeline']]);
+  const share=sender.onShareAppMessage();
+  assert.deepEqual(share,{title:research.title,path:'/pages/article/index?kind=research&id='+articleId,imageUrl:C.ORIGIN+cover});
+  assert.deepEqual(sender.onShareTimeline(),{title:research.title,query:'kind=research&id='+articleId,imageUrl:C.ORIGIN+cover});
+  const recipient=page('article');
+  await recipient.onLoad(Object.fromEntries(new URL(share.path,C.ORIGIN).searchParams));
+  assert.equal(recipient.data.article.id,articleId);
+  assert.equal(reads.length,2);
+  sender.coverError();
+  assert.equal(sender.onShareAppMessage().imageUrl,'/assets/brand/workbench.jpg');
+  sender.setData({coverFailed:false,article:{...sender.data.article,cover:'https://unrelated.example/p.png'}});
+  assert.equal(sender.onShareTimeline().imageUrl,'/assets/brand/workbench.jpg');
+});
+
+test('从朋友圈打开资料直达公开正文，不读账号、不写收藏也不复制附件链接', async () => {
+  runtime(path=>{
+    assert.equal(path,'/api/materials/detail/'+materialId);
+    return {id:materialId,version:1,kit:{title:material.title,sections:[{heading:'用法',body:'公开正文'}]}};
+  });
+  const sender=page('article');
+  await sender.onLoad({kind:'materials',id:materialId});
+  const {query,imageUrl}=sender.onShareTimeline();
+  assert.equal(imageUrl,'/assets/brand/workbench.jpg');
+  wx.getEnterOptionsSync=()=>({scene:1154});
+  wx.showShareMenu=()=>assert.fail('朋友圈单页不显示分享入口');
+  wx.setClipboardData=()=>assert.fail('朋友圈单页不复制资料链接');
+  wx.getStorageSync=()=>assert.fail('朋友圈单页不读收藏或会话');
+  wx.setStorageSync=()=>assert.fail('朋友圈单页不写收藏');
+  const recipient=page('article');
+  await recipient.onLoad(Object.fromEntries(new URLSearchParams(query)));
+  assert.equal(recipient.data.article.id,materialId);
+  assert.ok(recipient.data.article.blocks.some(block=>block.text==='公开正文'));
+  assert.equal(recipient.data.singlePage,true);
+  recipient.save();
+  recipient.copyMaterialPage();
+  assert.equal(recipient.onShareAppMessage(),undefined);
+  assert.equal(recipient.onShareTimeline(),undefined);
+});

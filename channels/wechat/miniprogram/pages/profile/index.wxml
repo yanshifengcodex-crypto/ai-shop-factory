@@ -23,7 +23,7 @@
   </view>
   <block wx:else>
     <button class="account-banner" hover-class="feature-pressed" bindtap="toggleAccount" aria-expanded="{{accountExpanded}}">
-      <image class="account-emblem" src="/assets/brand/mark.png" mode="aspectFit" aria-hidden="true"/>
+      <image class="account-emblem" src="{{avatar || '/assets/brand/mark.png'}}" mode="{{avatar ? 'aspectFill' : 'aspectFit'}}" binderror="useDefaultAvatar" aria-hidden="true"/>
       <view class="account-caption">
         <text class="account-name">{{account.nickname || '外快账号'}}</text>
         <text class="account-state">已使用微信登录 · 账户设置</text>
@@ -32,6 +32,7 @@
     </button>
     <view wx:if="{{accountExpanded}}" class="settings-panel">
       <view class="account-actions">
+        <button class="outline-button" bindtap="openProfileEditor">编辑资料</button>
         <button class="outline-button" bindtap="signOut" disabled="{{accountBusy}}">退出登录</button>
         <button wx:if="{{account.auth_method !== 'email'}}" class="subtle-button" bindtap="deleteAccount" disabled="{{accountBusy}}">注销账号</button>
       </view>
@@ -71,4 +72,26 @@
     <include src="../../templates/catalog-search.wxml"/>
     <include src="../../templates/catalog.wxml"/>
   </block>
+</view>
+
+<view wx:if="{{profileEditing && account}}" class="profile-overlay">
+  <view class="profile-sheet" aria-role="dialog" aria-label="完善个人资料">
+    <form bindsubmit="saveProfile">
+      <view class="settings-title">完善个人资料</view>
+      <button type="default" class="profile-avatar-button" open-type="chooseAvatar" bindchooseavatar="chooseAvatar" disabled="{{profileBusy}}">
+        <image class="profile-avatar-preview" src="{{profileAvatar || avatar || '/assets/brand/mark.png'}}" mode="aspectFill" aria-hidden="true"/>
+        <text>选择头像</text>
+      </button>
+      <view class="muted">头像仅保存在此设备，可跳过。</view>
+      <label class="profile-field">
+        <text>昵称</text>
+        <input name="nickname" type="nickname" value="{{profileNickname}}" placeholder="填写昵称" maxlength="32" disabled="{{profileBusy}}"/>
+      </label>
+      <view wx:if="{{profileNotice}}" class="notice" aria-role="status">{{profileNotice}}</view>
+      <view class="profile-sheet-actions">
+        <button class="outline-button" bindtap="closeProfileEditor" disabled="{{profileBusy}}">稍后</button>
+        <button class="primary" form-type="submit" loading="{{profileBusy}}" disabled="{{profileBusy}}">保存资料</button>
+      </view>
+    </form>
+  </view>
 </view>

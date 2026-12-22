@@ -1,4 +1,4 @@
-import {initCustomers,currentCustomerSession,customerSessionCookie,limit,opaqueIP} from './customer.mjs';
+import {initCustomers,currentCustomerSession,customerSessionCookie,limit,opaqueIP,profileNickname} from './customer.mjs';
 import {personalBenefits} from './benefits.mjs';
 import {json,sameOrigin,security} from './http.mjs';
 
@@ -15,7 +15,7 @@ const WEB_SESSION_SECONDS=7*86400;
 const OAUTH_SECONDS=300;
 const OAUTH_COOKIE='__Host-sf_wx_oauth';
 const WEB_CALLBACK='/api/wechat/web-callback';
-export const WECHAT_AUTH_REVISION=8;
+export const WECHAT_AUTH_REVISION=9;
 
 const configured=env=>typeof env.SHOP_PASSWORD==='string'&&env.SHOP_PASSWORD.length>=16;
 export const wechatReady=env=>configured(env)&&env.SHOP_WECHAT_ENABLED==='1'&&
@@ -284,7 +284,7 @@ async function completeOAuth(db,req,url,config,fetcher,t){
  return result;
 }
 
-const operations={status:'GET',login:'POST',me:'GET',logout:'POST',delete:'POST',
+const operations={status:'GET',login:'POST',me:'GET',logout:'POST',delete:'POST','update-profile':'POST',
  'benefit-personal':'GET','benefit-save':'POST','web-start':'GET','web-callback':'GET'};
 export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
  if(!path.startsWith('/api/wechat/'))return null;
@@ -318,6 +318,18 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
   const user=await nativeUser(db,req,t);
   if(!user)return json({error:'微信会话无效'},401);
   if(op==='me')return json({user:{id:user.id,nickname:user.nickname,auth_method:user.auth_method}});
+  if(op==='update-profile'){
+   const d=await readBody(req);
+   if(!permitted(d,['nickname']))return json({error:'请填写昵称'},400);
+   let nickname;
+   try{nickname=profileNickname(d)}catch(error){return json({error:error.message},400)}
+   if(!await limit(db,'account-settings:'+user.id,20,3600,t))return json({error:'操作过多，请稍后再试'},429);
+   const changed=await q(db,`UPDATE sf_users SET nickname=? WHERE id=? AND EXISTS(
+    SELECT 1 FROM sf_sessions WHERE token_hash=? AND uid=? AND expires>?
+   ) AND NOT EXISTS(SELECT 1 FROM sf_email_deletions WHERE uid=sf_users.id)`,nickname,user.id,user.anchor,user.id,t).run();
+   if(changed.meta.changes!==1)return json({error:'微信会话无效'},401);
+   return json({user:{id:user.id,nickname,auth_method:user.auth_method}});
+  }
   if(op==='logout'){
    await q(db,'DELETE FROM sf_sessions WHERE token_hash=?',user.anchor).run();
    return json({ok:true});

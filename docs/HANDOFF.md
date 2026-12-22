@@ -643,3 +643,6 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 本地 Node 189 项通过、1 项现网用例默认跳过。Python 82/82。启用的小程序公开目录现网回归已验证五类可打开实际正文。实体手机登录与正式网站应用授权回调仍待验收。
 - `e82613a` 后正式站与备用站均读回 revision 8、小程序注册启用和网站扫码未配置。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001027806)和[国内运行 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001027917)通过。
 - 390 像素 Chrome 使用本地合成授权服务走完跨站回调、站内资料回跳、Cookie 登录和再次验证后注销。注销入口通过顶层导航进入 OAuth，站内同源表单策略继续生效。该测试未访问真实微信网站应用。
+- 生产正式站与备用站实测旧绑定 API 返回 404，旧页面转到个人空间。合成无效登录码返回 401。正式站 390 像素 Chrome 读回新版脚本和邮箱入口。小程序最终现网回归 16/16。正式 AppID 模拟器可打开，原生页面自动化超时，未据此确认真机首次登录。
+- 最终回归提交 `f46a140` 的 [MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490159)、[Cloudflare 预览及浏览器回归](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490135)及[国内运行 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490193)通过。
+- [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51001490134)中独立访客与账户检查通过。12 月 9 日的生产回执和两条福利公开证据仍缺，发布旅程未生成严格门禁所需的报告，历史门禁仍失败。

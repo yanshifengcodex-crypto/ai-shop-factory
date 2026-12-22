@@ -72,9 +72,10 @@ export async function exchangeWechatCode(env,code,fetcher=fetchWechat){
    :/\b(tls|ssl|certificate|handshake)\b/i.test(message)?'tls'
    :/\b(econnreset|connection reset|network connection lost|socket hang up)\b/i.test(message)?'reset'
    :/\b(econnrefused|connection refused)\b/i.test(message)?'refused'
+   :/AbortSignal[.]timeout is not a function/i.test(message)?'runtime-timeout-api'
    :'other';
   console.warn('wechat upstream connection:',cause);
-  return {failure:'provider-connection-failed'};
+  return {failure:'provider-connection-failed',connection:cause};
  }
  if(response.status>=300&&response.status<400)return {failure:'provider-redirect'};
  if(response.status===429)return {failure:'provider-rate-limited'};
@@ -167,7 +168,7 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
  const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST','web-start':'POST','web-complete':'POST','web-approve':'POST'};
  if(!Object.hasOwn(operations,op))return json({error:'操作不存在'},404);
  if(method!==operations[op])return json({error:'操作不支持'},405);
- if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:6});}
+ if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:7});}
  if(!wechatReady(env)||!env.DB)return json({error:'微信账户服务暂未开放'},503);
  const db=env.DB;
  try{
@@ -202,10 +203,10 @@ export async function wechatRoute(req,env,path,fetcher=fetchWechat,t=now()){
    const ip=await opaqueIP(req,env.SHOP_PASSWORD);
    if(!await limit(db,'wechat-auth:'+ip,20,900,t)||!await limit(db,'wechat-auth:global',500,900,t))return json({error:'尝试过多'},429);
    const d=await readBody(req);if(!permitted(d,['code','consent'])||d.consent!==true)return json({error:'请先确认微信身份处理说明'},400);
-   const {subject,failure}=await exchangeWechatCode(env,d.code,fetcher);
+   const {subject,failure,connection}=await exchangeWechatCode(env,d.code,fetcher);
    if(!subject){
     const {error,status}=exchangeFailures[failure];
-    return json({error,state:failure},status);
+    return json({error,state:failure,...(connection?{connection}:{})},status);
    }
    await q(db,'DELETE FROM sf_wechat_pairs WHERE expires<=?',t).run();
    const u=await identity(db,subject);

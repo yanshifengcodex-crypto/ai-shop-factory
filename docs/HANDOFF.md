@@ -671,3 +671,4 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 正式 AppID `wx221c1e8b447c8d30` 生成 170,478 字节私有预览。小程序现网回归 20/20，Worker 微信认证回归 11/11。真实手机号授权和头像选择待真机，未提交微信审核。
 - `37c6f09` 已上线至正式站和备用站。两站读回 revision 10、`phone_enabled=false`，游客请求手机号验证均返回 401。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139447)和[Cloudflare CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139520)通过。独立访客与账户公网检查通过，12 月 9 日历史回执与福利读回仍缺导致旧门禁失败。[公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100139478)
 - 国内容器首次 CI 因显式打包清单遗漏 `wechat-phone.mjs` 失败。已补到 Dockerfile，并按容器清单复制根模块验证 Worker 可导入。
+- 修复提交 `b77aa78` 的[国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51100933881)通过。用同一 Dockerfile 本机构建并启动隔离容器，成功读回 revision 10、已有微信登录启用和手机号默认关闭。最终本地 Node 回归 196 项通过，1 项公网用例默认跳过。

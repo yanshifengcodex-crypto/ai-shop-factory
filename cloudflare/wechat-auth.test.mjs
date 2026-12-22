@@ -82,7 +82,9 @@ test('provider rejection is classified without exposing upstream details',async(
    assert.doesNotMatch(JSON.stringify(data),/private|errcode/);
   }
   const transport=await exchangeWechatCode(env,input.code,async()=>{throw Error('private transport detail')});
-  assert.deepEqual(transport,{failure:'provider-unavailable'});
+  assert.deepEqual(transport,{failure:'provider-connection-failed'});
+  const malformed=await exchangeWechatCode(env,input.code,async()=>new Response('unexpected response'));
+  assert.deepEqual(malformed,{failure:'provider-response-error'});
  }finally{DB.close()}
 });
 

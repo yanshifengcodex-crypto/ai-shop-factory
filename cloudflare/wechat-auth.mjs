@@ -40,7 +40,9 @@ const exchangeFailures={
  'credential-rejected':{status:401,error:'微信登录凭证已失效，请重试。'},
  'provider-rate-limited':{status:429,error:'微信登录请求过多，请稍后重试。'},
  'provider-configuration':{status:503,error:'微信登录服务配置异常，请稍后再试。'},
- 'provider-unavailable':{status:503,error:'暂时无法连接微信登录服务，请稍后重试。'}
+ 'provider-unavailable':{status:503,error:'微信登录服务暂时不可用，请稍后重试。'},
+ 'provider-connection-failed':{status:503,error:'暂时无法连接微信登录服务，请稍后重试。'},
+ 'provider-response-error':{status:503,error:'微信登录服务响应异常，请稍后重试。'}
 };
 export async function exchangeWechatCode(env,code,fetcher=fetch){
  if(!wechatReady(env))return {failure:'provider-configuration'};
@@ -48,19 +50,35 @@ export async function exchangeWechatCode(env,code,fetcher=fetch){
  const u=new URL('https://api.weixin.qq.com/sns/jscode2session');
  u.searchParams.set('appid',env.SHOP_WECHAT_APPID);u.searchParams.set('secret',env.SHOP_WECHAT_SECRET);
  u.searchParams.set('js_code',code);u.searchParams.set('grant_type','authorization_code');
+
+ let response;
  try{
-  const response=await fetcher(u.href,{method:'GET',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
-  if(response.status===429)return {failure:'provider-rate-limited'};
-  if(!response.ok)return {failure:'provider-unavailable'};
+  response=await fetcher(u.href,{method:'GET',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});
+ }catch(error){
+  // Exceptions may contain the complete upstream URL, including credentials.
+  if(error?.name==='TimeoutError'||error?.name==='AbortError')return {failure:'provider-unavailable'};
+  return {failure:'provider-connection-failed'};
+ }
+ if(response.status===429)return {failure:'provider-rate-limited'};
+ if(!response.ok){
+  console.warn('wechat upstream HTTP failure',response.status);
+  return {failure:'provider-response-error'};
+ }
+ let d;
+ try{
   const raw=await response.text();
-  if(raw.length>8192)return {failure:'provider-unavailable'};
-  const d=JSON.parse(raw);
-  if(d?.errcode===40029||d?.errcode===40163)return {failure:'credential-rejected'};
-  if(d?.errcode===45011)return {failure:'provider-rate-limited'};
-  if([40013,40125,40164,41002,41004].includes(d?.errcode))return {failure:'provider-configuration'};
-  if(!d||d.errcode||typeof d.openid!=='string'||!/^[A-Za-z0-9_-]{8,128}$/.test(d.openid))return {failure:'provider-unavailable'};
-  return {subject:await hash('waikuai-wechat-v1:'+env.SHOP_WECHAT_APPID+':'+d.openid)};
- }catch{return {failure:'provider-unavailable'}}
+  if(raw.length>8192)return {failure:'provider-response-error'};
+  d=JSON.parse(raw);
+ }catch{return {failure:'provider-response-error'}}
+ if(d?.errcode===40029||d?.errcode===40163)return {failure:'credential-rejected'};
+ if(d?.errcode===45011)return {failure:'provider-rate-limited'};
+ if([40013,40125,40164,41002,41004].includes(d?.errcode))return {failure:'provider-configuration'};
+ if(d?.errcode===-1)return {failure:'provider-unavailable'};
+ if(d?.errcode||typeof d?.openid!=='string'||!/^[A-Za-z0-9_-]{8,128}$/.test(d.openid)){
+  if(Number.isSafeInteger(d?.errcode))console.warn('wechat upstream rejection code',d.errcode);
+  return {failure:'provider-response-error'};
+ }
+ return {subject:await hash('waikuai-wechat-v1:'+env.SHOP_WECHAT_APPID+':'+d.openid)};
 }
 async function readBody(req){
  if(!/^application\/json(?:;|$)/i.test(req.headers.get('Content-Type')||'')||Number(req.headers.get('Content-Length')||0)>2048)throw Error('invalid-body');
@@ -131,7 +149,7 @@ export async function wechatRoute(req,env,path,fetcher=fetch,t=now()){
  const operations={status:'GET',pair:'POST',login:'POST',binding:'GET',approve:'POST',unlink:'POST',me:'GET',logout:'POST','benefit-personal':'GET','benefit-save':'POST','web-start':'POST','web-complete':'POST','web-approve':'POST'};
  if(!Object.hasOwn(operations,op))return json({error:'操作不存在'},404);
  if(method!==operations[op])return json({error:'操作不支持'},405);
- if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:3});}
+ if(op==='status'){const enabled=wechatReady(env)&&!!env.DB;return json({enabled,binding_required:true,registration:false,web_login:enabled,revision:4});}
  if(!wechatReady(env)||!env.DB)return json({error:'微信账户服务暂未开放'},503);
  const db=env.DB;
  try{

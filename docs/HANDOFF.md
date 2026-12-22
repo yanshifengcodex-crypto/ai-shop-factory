@@ -626,3 +626,10 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 小程序提交 `e6502e5` 增加独立请求超时和重试，状态读失败显示网络或合法域名提示。只在上游明确拒绝一次性凭证时重新获取一次。正式 AppID 私有包 162,321 字节已生成，真实模拟器界面回读的自动化端口仍超时，使用本地挂起回归验证可退出等待与重试。
 - Worker 由 revision 3–6 逐步延伸诊断。修正默认 fetch 的调用上下文并拒绝转发携带凭证的重定向。正式站回读 revision 6。新鲜正式 AppID 微信凭证兑换仍返回 503 `provider-connection-failed`，错误发生于 Worker 发起上游请求时；本机对微信同一接口的全合成请求可获得微信 JSON 40125。该 40125 只对应合成请求，不能作为生产密钥错误证据。
 - Worker 日志只记录安全的出站错误类别，不记录原始错误、请求地址、AppSecret、微信登录码或身份响应。Cloudflare 控制台当前会话无法进入日志页，Wrangler 尚无可用授权，需账户本人确认仅账户及实时日志读取的权限。首次实际绑定和领取下载仍未验收。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50939357057)、[Cloudflare 预览](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50939357140)与[国内运行](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50939357102)通过。
+
+## 2026-12-22｜正式站与备用站微信凭证兑换复验
+
+- 提交 `2145a5e` 为已有的限流微信兑换接口增加固定出站诊断类别。输出仅为白名单枚举，未读取或重配 AppSecret。正式站现网状态返回 revision 7。
+- 从微信开发者工具的正式 AppID `wx221c1e8b447c8d30` 分别取得两枚新的一次性凭证，从测试机立即交给正式站和备用站的 `/api/wechat/login`。两个域名均返回 HTTP 409 `binding-required`，证明生产后端已成功从微信获取身份，且该微信身份尚未绑定邮箱账号。两站的合成无效凭证均被拒绝，返回 HTTP 401 `credential-rejected`。测试不输出凭证，未创建绑定。
+- 本地渠道及微信账号回归 34 项通过、1 项现网用例默认跳过。单独启用小程序现网回归后 14/14，五类公开目录可打开实际正文。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602546)、[Cloudflare 预览](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602625)和[国内运行](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602569)通过。
+- 临时 Cloudflare 只读授权回调超时，未取得实时日志。当前兑换成功，旧连接失败的具体原因未确定。正式小程序界面自动化超时，实体手机首次绑定、绑定后会话、网页微信登录及登录后领取下载仍待真人账号验收。当前私有预览修复未提交微信审核。

@@ -633,3 +633,4 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 从微信开发者工具的正式 AppID `wx221c1e8b447c8d30` 分别取得两枚新的一次性凭证，从测试机立即交给正式站和备用站的 `/api/wechat/login`。两个域名均返回 HTTP 409 `binding-required`，证明生产后端已成功从微信获取身份，且该微信身份尚未绑定邮箱账号。两站的合成无效凭证均被拒绝，返回 HTTP 401 `credential-rejected`。测试不输出凭证，未创建绑定。
 - 本地渠道及微信账号回归 34 项通过、1 项现网用例默认跳过。单独启用小程序现网回归后 14/14，五类公开目录可打开实际正文。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602546)、[Cloudflare 预览](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602625)和[国内运行](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602569)通过。
 - 临时 Cloudflare 只读授权回调超时，未取得实时日志。当前兑换成功，旧连接失败的具体原因未确定。正式小程序界面自动化超时，实体手机首次绑定、绑定后会话、网页微信登录及登录后领取下载仍待真人账号验收。当前私有预览修复未提交微信审核。
+- [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/50942602586)中自定义域名 DNS、TLS、共享公开内容和独立访客与账户检查通过。发布旅程在 2026-12-09 经营验收阶段中止，缺当日生产回执和两条预期福利公开读回。该阶段提前退出，未生成供严格经营与发布门禁读取的 `report.json`，该门禁随后因缺文件失败。

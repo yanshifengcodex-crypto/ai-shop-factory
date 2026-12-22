@@ -51,7 +51,11 @@ function showWechatNotice(){
  history.replaceState(history.state,'',where);
 }
 $('wechatDelete').onsubmit=e=>{
- if(!ready||busy||!wechatWebsiteReady||user?.auth_method!=='wechat')e.preventDefault();
+ e.preventDefault();
+ if(!ready||busy||!wechatWebsiteReady||user?.auth_method!=='wechat')return;
+ // Use top-level navigation for OAuth. The site's form-action policy stays same-origin.
+ const form=e.currentTarget;
+ location.assign(form.action+'?'+new URLSearchParams(new FormData(form)));
 };
 showWechatNotice();
 function accountButtons(){$('emailDelete').querySelector('button').disabled=busy||!ready||!emailDeleteReady||user?.auth_method!=='email';$('wechatDelete').querySelector('button').disabled=busy||!ready;const migrationEnabled=!!user&&!['email','wechat'].includes(user.auth_method)&&ready&&emailAuthReady&&registrationOpen&&!key&&!busy;for(const form of [$('emailLinkStart'),$('emailLinkFinish')])form.querySelector('button[type=submit]').disabled=!migrationEnabled;$('profileForm').querySelector('button').disabled=busy||!ready||!user;$('readSessions').disabled=busy||!ready||!user;$('revokeSessions').disabled=busy||!ready||!user||!(securitySnapshot?.other_sessions>0);for(const b of document.querySelectorAll('#emailAuth form button[type=submit]'))b.disabled=busy||!ready||!emailAuthReady||(!registrationOpen&&['emailRegister','emailVerify'].includes(b.form.id));$('emailResend').disabled=busy||!ready||!emailAuthReady||!registrationOpen;$('catalogRetry').disabled=busy;$('rotateKey').querySelector('button').disabled=busy||!ready||!!key;$('loadHistory').disabled=busy||!ready||!user;for(const id of ['register','login'])$(id).querySelector('button.primary').disabled=busy||!ready;$('accountRetry').disabled=busy;$('accountResumeButton').disabled=busy||!!key||!ready}

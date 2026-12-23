@@ -685,3 +685,6 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - [本轮市场调研](WAIKUAI_MARKET_RESEARCH_20261223.md)记录了公开市场三种方向、买方与用户证据、反例和实地试用判据。正式站首批 20 篇案例近 30 天共 0 份自愿反馈，真实使用和留存仍待观察。首轮优先验证反复核对商品资料的操作者，找单组作为对照，未认定市场或付费已验证。
 - 新增 `/pilot` 访客入口并连接现有需求页。无需账号即可自愿提交真实经历，邮箱单独选择。运营工作台 `/admin/pilot` 查看资料和标记跟进。用户用仅在提交时发出的撤回码删除记录，记录保留 30 天并由原有维护路径清理。未新增采集任务、数据库服务或自动发信。
 - 本地真实 Chromium 与隔离 SQLite 跑通站内跳转、主动留邮箱、后台权限、跟进阶段持久化、撤回与后台读回。320 和 390 像素布局检查通过。该流程使用合成样本。真人报名、实际访谈和主动复用待观察。
+- 代码提交 `556cff1` 已进入 main。最终 Worker 回归 127/127，本地国内容器启动后试用页 HTTP 200、未登录运营 API HTTP 401。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392203) · [Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392172) · [国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392322)均通过。
+- 正式站和备用站均读回试用表单与站内「需求征集」跳转。两站未登录读取运营 API 均为 HTTP 401，访客 API 不提供记录列表。正式站对一条标明测试用途、不含邮箱的合成记录执行写入 201、撤回 200、再次撤回 404。运营处理流程已在本地用隔离数据完整验证。[正式站试用入口](https://aiwaik.cn/pilot) · [备用试用入口](https://ai-shop-factory.yanshifengcodex.workers.dev/pilot)
+- [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392107)中独立访客与账号回归通过（30 项页面观测、33 项检查），首篇公开文章验收通过。主发布检查的 2026-12-09 Skill 内容公开核对通过，数据库回执未读回 `stored-draft` 及条数，因而未生成主报告，后续经营验收缺少输入。历史回执仍缺，门禁维持原状。

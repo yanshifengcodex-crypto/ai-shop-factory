@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>用户研究跟进 · 外快</title>
+  <link rel="icon" href="/waikuai-icon.svg?v=7">
+  <link rel="stylesheet" href="/pilot.css">
+  <script defer src="/admin/pilot.js"></script>
+</head>
+<body>
+  <a class="pilot-skip" href="#main">跳到主要内容</a>
+  <header class="pilot-nav">
+    <a class="pilot-brand" href="/admin/evolution" aria-label="返回经营工作台">
+      <img src="/waikuai-ribbon.svg?v=7" width="38" height="34" alt="">
+      <img src="/sidedo-wordmark.svg?v=7" width="89" height="31" alt="外快">
+    </a>
+    <a href="/pilot">查看调研入口</a>
+  </header>
+  <main class="pilot-main pilot-admin-main" id="main">
+    <header class="pilot-intro">
+      <h1>用户研究跟进</h1>
+      <p>只在用户留了邮箱并同意回访时联系。完成访谈、实际试用或观察到再次使用后，再更新对应记录。这里不会自动发信。</p>
+    </header>
+    <button id="pilotAdminRefresh" class="pilot-secondary" type="button">重新读取</button>
+    <p id="pilotAdminStatus" class="pilot-feedback pilot-admin-detail" role="status" aria-live="polite">正在读取研究记录…</p>
+    <div id="pilotAdminList" class="pilot-admin-list"></div>
+  </main>
+</body>
+</html>

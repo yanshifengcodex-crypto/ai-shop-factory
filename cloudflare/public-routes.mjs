@@ -1,3 +1,4 @@
+import {pilotPublic} from './pilot.mjs';
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
@@ -24,6 +25,9 @@ import {security,json,sameOrigin,asset,body} from './http.mjs';
 
 // Only explicitly enumerated public routes are handled here. Unmatched requests continue to their original authorization boundary.
 export async function publicRoute(req,env,u,path){
+  if(path==='/api/pilot'||path==='/api/pilot/withdraw')return pilotPublic(req,env,path.endsWith('/withdraw'));
+  if((req.method==='GET'||req.method==='HEAD')&&['/pilot','/pilot.js','/pilot.css'].includes(path))
+   return asset(req,env,path==='/pilot'?'/pilot.html':path);
   if((req.method==='GET'||req.method==='HEAD')&&path==='/wechat-connect')return new Response(null,{status:302,headers:{...security,Location:'/account'}});
   if((req.method==='GET'||req.method==='HEAD')&&path==='/wechat-connect.js')return new Response(null,{status:404,headers:security});
   if(req.method==='GET'&&['/search','/favorites','/explore.css','/explore.js'].includes(path))return asset(req,env,['/search','/favorites'].includes(path)?'/explore.html':path);

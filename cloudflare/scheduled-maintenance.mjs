@@ -3,6 +3,7 @@ import {RADAR_HOURLY_CRON} from './freebie-radar.mjs';
 import {pullCollectionRequest} from './chatgpt-collection.mjs';
 import {requestCatalogs} from './chatgpt-catalogs.mjs';
 import {initCustomers,retryEmailDeletions} from './customer.mjs';
+import {prunePilot} from './pilot.mjs';
 import {pruneWechatState} from './wechat-auth.mjs';
 import {DAILY_INTEL_CRON} from './daily-intel.mjs';
 import {SKILL_INBOX_CRON,pullSkillInbox} from './skill-inbox.mjs';
@@ -32,6 +33,7 @@ async function maintainAccounts(db,env,scheduledTime){
  await initCustomers(db);
  const now=Math.floor(scheduledTime/1000);
  await pruneWechatState(db,env,now);
+ await prunePilot(db,now);
  await db.batch([
   db.prepare('DELETE FROM sf_sessions WHERE expires<=?').bind(now),
   db.prepare('DELETE FROM sf_limits WHERE expires<?').bind(now-172800)

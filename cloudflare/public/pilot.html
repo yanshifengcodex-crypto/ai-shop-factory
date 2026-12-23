@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>讲讲你上一次怎么做 · 外快</title>
+  <meta name="description" content="外快正在研究找活和实际交付里反复遇到的麻烦。分享一次你亲历的任务，帮助我们判断什么值得做。">
+  <link rel="icon" href="/waikuai-icon.svg?v=7">
+  <link rel="stylesheet" href="/pilot.css">
+  <script defer src="/pilot.js"></script>
+</head>
+<body>
+  <a class="pilot-skip" href="#main">跳到主要内容</a>
+  <header class="pilot-nav">
+    <a class="pilot-brand" href="/" aria-label="外快首页">
+      <img src="/waikuai-ribbon.svg?v=7" width="38" height="34" alt="">
+      <img src="/sidedo-wordmark.svg?v=7" width="89" height="31" alt="外快">
+    </a>
+    <a href="/research">原创研究</a>
+  </header>
+  <main class="pilot-main" id="main">
+    <header class="pilot-intro">
+      <h1>讲讲你上一次怎么做</h1>
+      <p>你最近为了找活或把一件工作做完，实际在哪一步花了时间？描述一次亲历的情况，帮外快判断哪一步值得改进。</p>
+    </header>
+    <form id="pilotForm" class="pilot-form" action="/api/pilot" method="post">
+      <div class="pilot-fields">
+        <label>上一次处理的是哪类事
+          <select name="kind" required>
+            <option value="">请选择</option>
+            <option value="catalog">商品资料、表格或上架</option>
+            <option value="finding-work">找一份对口的活</option>
+            <option value="other">其他实际工作</option>
+          </select>
+        </label>
+        <label>过去一个月做过几次
+          <select name="frequency" required>
+            <option value="">请选择</option>
+            <option value="weekly">几乎每周都做</option>
+            <option value="monthly">做过几次</option>
+            <option value="once">做过一次</option>
+            <option value="none">过去一个月没做过</option>
+          </select>
+        </label>
+      </div>
+      <label>上一次是什么情况
+        <textarea name="description" minlength="20" maxlength="500" rows="5" required aria-describedby="descriptionHint" placeholder="例如：我上周收到两份供应商表，先用 Excel 找重复货号，再逐行核对商品规格。核对花了一个下午。"></textarea>
+      </label>
+      <p id="descriptionHint" class="pilot-help">20–500 字。写下你用了什么办法、哪一步最麻烦。请勿填写店铺账号、密码、客户姓名或订单信息。</p>
+      <label class="pilot-check">
+        <input type="checkbox" name="consent" required>
+        <span>我同意外快为产品研究保存这份描述 30 天。我可以凭撤回码提前删除。</span>
+      </label>
+      <label class="pilot-check">
+        <input type="checkbox" name="allowContact">
+        <span>愿意接收本次研究的后续访谈或试用邀请（可选）</span>
+      </label>
+      <div id="pilotEmailField" hidden>
+        <label>接收邀请的邮箱
+          <input name="email" type="email" maxlength="120" autocomplete="email" disabled aria-describedby="pilotEmailHint">
+        </label>
+        <p class="pilot-help" id="pilotEmailHint">邮箱仅用于这次研究的回访，与提交内容一同保留 30 天。提交后不会自动发信。</p>
+      </div>
+      <p class="pilot-help pilot-boundary">这项调研暂不提供派单、报酬或付费服务，也无需上传任何文件。</p>
+      <button type="submit" class="pilot-primary">提交真实经历</button>
+      <p class="pilot-feedback" id="pilotStatus" role="status" aria-live="polite"></p>
+    </form>
+    <section id="pilotReceipt" class="pilot-receipt" aria-labelledby="pilotReceiptTitle" hidden>
+      <h2 id="pilotReceiptTitle" tabindex="-1">请保存撤回码</h2>
+      <p>你的经历已提交。要提前删除本次记录，请在下面输入这个码。请自行保存，勿转发给他人。</p>
+      <div class="pilot-receipt-row">
+        <code id="pilotCode"></code>
+        <button class="pilot-secondary" id="pilotCopy" type="button" hidden>复制撤回码</button>
+      </div>
+      <p class="pilot-feedback" id="pilotCopyStatus" role="status"></p>
+    </section>
+    <details class="pilot-withdraw" id="pilotWithdraw">
+      <summary>撤回我提交的经历</summary>
+      <form action="/api/pilot/withdraw" method="post" id="pilotWithdrawForm">
+        <label>撤回码
+          <input name="code" required pattern="[a-fA-F0-9]{32}" minlength="32" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="withdrawHint">
+        </label>
+        <p class="pilot-help" id="withdrawHint">输入提交后保存的 32 位撤回码。撤回后会删除描述和邮箱。</p>
+        <button class="pilot-secondary" type="submit">确认撤回</button>
+        <p class="pilot-feedback" id="pilotWithdrawStatus" role="status" aria-live="polite"></p>
+      </form>
+    </details>
+  </main>
+</body>
+</html>

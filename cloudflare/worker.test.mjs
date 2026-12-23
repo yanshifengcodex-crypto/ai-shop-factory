@@ -2374,3 +2374,44 @@ test('Opportunity feedback is voluntary, anonymous, version-bound, idempotent an
   assert.equal((await send(path,v)).status,404);assert.equal((await send(path+'?id='+id)).status,404);
  }finally{DB.close()}
 });
+
+test('research pilot records consent, protects the operator inbox and permits withdrawal',async t=>{
+ const DB=openDB(':memory:');
+ t.after(()=>DB.close());
+ const env={DB,SHOP_PASSWORD:secret,ASSETS:{fetch:req=>new Response(new URL(req.url).pathname)}};
+ const read=(path,admin=false)=>worker.fetch(new Request(url+path,{headers:admin?headers:{}}),env);
+ const post=(path,payload,admin=false,origin=url)=>worker.fetch(new Request(url+path,{
+  method:'POST',headers:{...(admin?headers:{}),Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(payload)
+ }),env);
+ const fixture={kind:'catalog',frequency:'weekly',description:'这是一条合成研究记录。每周核对两份商品表，再手动核对规格和数量。',consent:true,allowContact:true,email:'fixture@example.test'};
+ assert.equal(await (await read('/pilot')).text(),'/pilot.html');
+ assert.equal(await (await read('/admin/pilot',true)).text(),'/pilot-admin.html');
+ assert.equal((await read('/api/admin/pilot')).status,401);
+ assert.equal((await read('/api/pilot')).status,405);
+ assert.equal((await post('/api/pilot',fixture,false,'https://other.example')).status,403);
+ assert.equal((await post('/api/pilot',{...fixture,allowContact:false})).status,400);
+ assert.equal((await post('/api/pilot',{...fixture,consent:false})).status,400);
+ assert.equal((await post('/api/pilot',{...fixture,description:fixture.description+'fixture@example.test'})).status,400);
+ const created=await post('/api/pilot',fixture);
+ assert.equal(created.status,201);
+ const {id,withdrawCode}=await created.json();
+ assert.match(withdrawCode,/^[a-f0-9]{32}$/);
+ const {items}=await (await read('/api/admin/pilot',true)).json();
+ assert.equal(items.length,1);
+ assert.equal(items[0].id,id);
+ assert.equal(items[0].email,fixture.email);
+ assert.equal(items[0].stage,'new');
+ assert.equal(Object.hasOwn(items[0],'withdraw_hash'),false);
+ assert.equal((await post('/api/admin/pilot',{id,stage:'tested'},true,'https://other.example')).status,403);
+ assert.equal((await post('/api/admin/pilot',{id,stage:'tested'},true)).status,200);
+ assert.equal((await (await read('/api/admin/pilot',true)).json()).items[0].stage,'tested');
+ assert.equal((await post('/api/pilot/withdraw',{code:'a'.repeat(32)})).status,404);
+ assert.equal((await post('/api/pilot/withdraw',{code:withdrawCode})).status,200);
+ assert.deepEqual((await (await read('/api/admin/pilot',true)).json()).items,[]);
+ const anonymous=await post('/api/pilot',{...fixture,allowContact:false,email:''});
+ assert.equal(anonymous.status,201);
+ assert.equal((await (await read('/api/admin/pilot',true)).json()).items[0].email,null);
+ await DB.prepare('UPDATE sf_pilot_intake SET expires=0').run();
+ assert.deepEqual((await (await read('/api/admin/pilot',true)).json()).items,[]);
+ assert.equal((await DB.prepare('SELECT COUNT(*) AS n FROM sf_pilot_intake').first()).n,0);
+});

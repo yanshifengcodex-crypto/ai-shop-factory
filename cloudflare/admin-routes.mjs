@@ -1,3 +1,4 @@
+import {pilotAdmin} from './pilot.mjs';
 import {experienceReviewQueue,decideExperience,experienceAdminInventory,experienceAdminDetail} from './experience-enrichment.mjs';
 import {experienceImageResponse} from './experience-presentation.mjs';
 import {adminBenefits} from './benefits.mjs';
@@ -21,6 +22,9 @@ import {initProjects as init} from './project-routes.mjs';
 
 // Must be called only after operatorGate has accepted this request.
 export async function adminRoute(req,env,u,path){
+  if(path==='/api/admin/pilot')return pilotAdmin(req,env);
+  if(req.method==='GET'&&path==='/admin/pilot')return asset(req,env,'/pilot-admin.html');
+  if(req.method==='GET'&&path==='/admin/pilot.js')return asset(req,env,'/pilot-admin.js');
   if(req.method==='GET'&&path==='/admin/agent-credentials')return asset(req,env,'/agent-credentials.html');
   if(req.method==='GET'&&path==='/admin/agent-credentials.js')return asset(req,env,'/agent-credentials.js');
   if(path==='/api/admin/agent-credentials'||path==='/api/admin/agent-credentials/revoke'||path==='/api/admin/agent-credentials/pair')return agentAdmin(req,env,path);

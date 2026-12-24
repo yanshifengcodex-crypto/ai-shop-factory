@@ -1,6 +1,7 @@
 """Release exact archived AI-policy reviews through dedicated reviewer token or publication OIDC.
 Research credentials are never substituted; public readback is mandatory."""
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -75,6 +76,44 @@ def http(path, token=None, body=None):
             return raw if path.startswith("/api/experience/image/") else json.loads(raw)
         finally:
             ctx.dispose()
+
+def publication_oidc_request(initial_token, request=http, mint=None, clock=time.time, safety_seconds=60):
+    """Refresh only the already-authorized publication identity before a protected POST.
+    Locally decoded expiry is a scheduling hint, not authentication; the server still validates it.
+    Never forward credentials to anonymous reads or retry non-transient policy denials.
+    """
+    token=initial_token
+    if mint is None:
+        mint=lambda:oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
+
+    def remaining(candidate):
+        try:
+            if not isinstance(candidate,str) or not 32<=len(candidate)<=8185 or not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",candidate):
+                raise ValueError("shape")
+            payload=candidate.split(".")[1]
+            claims=json.loads(base64.urlsafe_b64decode(payload+"="*((-len(payload))%4)))
+            exp=claims["exp"]
+            if type(exp) is not int:raise ValueError("expiry")
+            return exp-clock()
+        except (ValueError,TypeError,KeyError,AttributeError) as exc:
+            raise ValueError("invalid publication expiry metadata") from None
+
+    def scoped(path, supplied=None, raw=None):
+        nonlocal token
+        if path!="/api/review/experience/auto":
+            if supplied is not None or raw is not None:raise ValueError("credential scope")
+            return request(path)
+        if supplied!=initial_token or raw is None:raise ValueError("publication request scope")
+        renewed=False
+        if remaining(token)<=safety_seconds:
+            token=mint()
+            renewed=True
+        seconds=remaining(token)
+        if seconds<=safety_seconds:
+            raise ValueError("insufficient publication identity lifetime")
+        print(json.dumps({"identity":"publication-oidc","remaining_seconds":max(0,int(seconds)),"renewed":renewed}),flush=True)
+        return request(path,token,raw)
+    return scoped
 
 def verify_public(draft, request):
     id=draft["source_id"]
@@ -217,7 +256,7 @@ def main():
                 result={"state":"blocked-deployment-version","required":REQUIRED_TRANSPORT_REVISION,"observed":health.get("publication_transport_revision"),"records":[]}
             else:
                 token=oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
-                result=run(a.root,token)
+                result=run(a.root,token,publication_oidc_request(token))
         else:
             result=run(a.root,token)
     except Exception as exc: result={"state":"unverified","records":[],"error":type(exc).__name__}

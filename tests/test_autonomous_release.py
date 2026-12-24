@@ -1,9 +1,12 @@
+import base64
+import contextlib
 import hashlib
+import io
 import json
 import tempfile
 import unittest
 from pathlib import Path
-from ops_agent.autonomous_release import run, verify_public, ReleaseHTTPError, post_with_retry
+from ops_agent.autonomous_release import run, verify_public, ReleaseHTTPError, post_with_retry, publication_oidc_request
 
 class AutonomousReleaseTests(unittest.TestCase):
     def setUp(self):
@@ -204,3 +207,67 @@ class AutonomousReleaseTests(unittest.TestCase):
             self.assertEqual(posts,[(old_id,10)]+[(id,1) for id in new_ids[::-1][:3]])
             self.assertEqual(result["records"][1],{"id":old_id,"version":9,"state":"superseded-public-verified","published":False,"superseded_by":10})
             self.assertEqual(result["records"][-1]["state"],"deferred-budget")
+
+def jwt(exp):
+    payload=base64.urlsafe_b64encode(json.dumps({'exp':exp}).encode()).decode().rstrip('=')
+    return 'a'*32+'.'+payload+'.'+'b'*32
+def expiry(token):
+    p=token.split('.')[1]
+    return json.loads(base64.urlsafe_b64decode(p+'='*((-len(p))%4)))['exp']
+class PublicationOIDCRefreshTests(unittest.TestCase):
+    def test_actual_release_run(self):
+        with tempfile.TemporaryDirectory() as t:
+            root=Path(t); d=root/'autonomous-reviews';d.mkdir()
+            public={}
+            for id in [f'opp-z-old-{i:02d}' for i in range(43)]+[f'opp-a-new-{i}' for i in range(4)]:
+                public[id]=id.startswith('opp-z')
+                (d/(id+'-v1.json')).write_text(json.dumps(dict(id=id,version=1,kind='opportunity',mode='ai-policy-review',decision='publish',transport='d1-direct',digest='a'*64,request_sha256='b'*64)))
+            elapsed=0; issued=0; posts=0
+            def mint():
+                nonlocal issued
+                issued+=1
+                return jwt(elapsed+300)
+            def article(id):return {'title':id,'editorial_version':1,'markdown':'SYNTHETIC ONLY','images':[]}
+            def request(path,token=None,raw=None):
+                nonlocal elapsed,posts
+                if path=='/health':
+                    self.assertIsNone(token); return {'autonomous_publication_enabled':True,'autonomous_publication_oidc_enabled':True,'publication_transport_revision':3,'direct_publication_revision':1}
+                if path=='/api/review/experience/auto':
+                    posts+=1;elapsed+=10
+                    self.assertGreater(expiry(token),elapsed)
+                    p=json.loads(raw);id=p['id'];existing=public[id];public[id]=True
+                    a=article(id);proj=json.dumps([id,1,a['markdown'],[]],separators=(',',':')).encode()
+                    return {'state':'already-approved' if existing else 'approved','mode':'ai-policy-review','id':id,'version':1,'digest':p['digest'],'public_image_sha256':[],'public_readback_sha256':hashlib.sha256(proj).hexdigest()}
+                self.assertIsNone(token);id=path.split('=',1)[1]
+                return {'experience':article(id) if public[id] else None}
+            token=jwt(300)
+            with contextlib.redirect_stdout(io.StringIO()) as logs:
+                result=run(root,token,publication_oidc_request(token,request,mint,lambda:elapsed))
+            states=[r['state'] for r in result['records']]
+            self.assertEqual(states.count('existing-public-verified'),43)
+            self.assertEqual(states.count('public-readback-verified'),3)
+            self.assertEqual(states.count('deferred-budget'),1)
+            self.assertEqual(states.count('held-or-unverified'),0)
+            self.assertEqual(posts,46);self.assertEqual(issued,1)
+            self.assertNotIn(token,logs.getvalue())
+    def test_reject_short_fresh_token_before_post(self):
+        now=250; minted=[]; calls=[]
+        def mint():
+            minted.append(True);return jwt(now+20)
+        req=publication_oidc_request(jwt(300),lambda *a:calls.append(a),mint,lambda:now)
+        with self.assertRaises(ValueError):req('/api/review/experience/auto',jwt(300),b'exact')
+        self.assertEqual(len(minted),1);self.assertEqual(calls,[])
+    def test_non_expiry_401_not_retried(self):
+        calls=[]
+        token=jwt(300)
+        def request(*a):calls.append(a);raise ReleaseHTTPError(401)
+        req=publication_oidc_request(token,request,lambda:self.fail('unexpected mint'),lambda:0)
+        with contextlib.redirect_stdout(io.StringIO()),self.assertRaises(ReleaseHTTPError):
+            post_with_retry(req,token,b'exact',lambda _:self.fail('retried 401'))
+        self.assertEqual(len(calls),1)
+    def test_anonymous_read_no_credential(self):
+        token=jwt(300); calls=[]
+        req=publication_oidc_request(token,lambda *a:calls.append(a),lambda:self.fail('unexpected mint'),lambda:0)
+        req('/api/experience/public?id=opp-x')
+        with self.assertRaises(ValueError):req('/api/experience/public?id=opp-x',token)
+        self.assertEqual(calls,[('/api/experience/public?id=opp-x',)])

@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-desk-organization-practice-epub",
+  "version": 1,
+  "digest": "9f3cd17e565343aed82c2c8876461fd09dca9a4bea32cdfe878c1d9adbafaab5",
+  "request_sha256": "9f3cd17e565343aed82c2c8876461fd09dca9a4bea32cdfe878c1d9adbafaab5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/jgm/pandoc/commit/8720227ca1719a433107beae52a9b975c5581a13",
+      "checked_day": "2026-12-27",
+      "finding": "固定 Pandoc 变更调整导航文件路径以及数学图像等 manifest 属性。"
+    },
+    {
+      "url": "https://www.w3.org/TR/epub-33/",
+      "checked_day": "2026-12-27",
+      "finding": "EPUB 三点三规范要求导航文件中的目录，并区分阅读系统呈现。"
+    },
+    {
+      "url": "https://kdp.amazon.com/en_US/help/topic/G201605700",
+      "checked_day": "2026-12-27",
+      "finding": "KDP 帮助区分正文目录与阅读器菜单交互目录，实际目标设备仍需试读。"
+    },
+    {
+      "url": "https://www.upwork.com/freelance-jobs/apply/Book-Formatting-Self-Publishing-Specialist-Needed-for-Amazon-KDP-and-Apple-Books_~022135717256106347804/",
+      "checked_day": "2026-12-27",
+      "finding": "公开英文综合电子书排版需求涉及编辑源和目录，不能证明中国需求或成交。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "每章都有行动提示、验收和退回",
+      "finding": "明确交付可编辑内容、实际 EPUB、小练习样品及验收方法，面向普通作者。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "重要目录文字必须独立存在",
+      "finding": "真实代码修改和两份独立来源支持导航构建与阅读器区别，保留手工替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "20个结构断言及根侧 4 个实际章节内容断言通过",
+      "finding": "实际构建真实 EPUB 并检查坏链接，未验证阅读器与正式平台。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "留下有用的布局，修正反复出现的障碍。",
+      "finding": "原创三章完整行动练习而非目录检测报告，给出可复用原稿和实际构建命令。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创电子短册制作流程及待做阅读器验收",
+      "finding": "流程与从真实电子书提取内容的样图对应，明确不是阅读器截图。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "7天最多5个主动寻求合作的候选",
+      "finding": "包含两个客户渠道、授权话术、三章限量试单以及无法验收时停止。"
+    }
+  },
+  "note": "已重新加载实际写作技能、核验固定提交和两独立来源，本地复验原创成果与两张图片，需求仍属探索，未承诺成交。",
+  "improvement": "下一步在自愿授权的真实小样上核验人工与AI耗时，并确认首个潜在买家的需求，不把合成测试当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创合成图分别显示人工把关的流程与实际生成的交付样品，已独立看图核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "整理收纳及生活知识创作者",
+    "problem": "整理类独立作者想将已有教程做成可重复执行的短册，不只拼接文章",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "大型跨平台、侵权转载和无法提供授权一律排除",
+    "signals": [
+      {
+        "url": "https://github.com/jgm/pandoc/commit/8720227ca1719a433107beae52a9b975c5581a13",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://kdp.amazon.com/en_US/help/topic/G201605700",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

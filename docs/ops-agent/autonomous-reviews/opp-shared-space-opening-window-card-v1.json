@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shared-space-opening-window-card",
+  "version": 1,
+  "digest": "1b91f5251a785bcd055796c171a863026e4caabfe592a0adcca081ddc2548935",
+  "request_sha256": "1b91f5251a785bcd055796c171a863026e4caabfe592a0adcca081ddc2548935",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/2974990a3543deb150a0932015aa5f7b412b049b",
+      "checked_day": "2026-12-27",
+      "finding": "固定 Odoo 修改将组合的重叠记录逐个按原始日期修正，不作为已上线承诺。"
+    },
+    {
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query",
+      "checked_day": "2026-12-27",
+      "finding": "Google Calendar 忙时查询明确起点包含而终点排除的区间含义。"
+    },
+    {
+      "url": "https://datatracker.ietf.org/doc/html/rfc5545/",
+      "checked_day": "2026-12-27",
+      "finding": "IETF iCalendar 规范定义事件开始包含、结束不包含的端点约定。"
+    },
+    {
+      "url": "https://lib.tjut.edu.cn/info/1070/2167.htm",
+      "checked_day": "2026-12-27",
+      "finding": "天津高校公开规则说明开放时间和预约批准不同，不代表采购需求。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张明天能发给顾客的时间卡，附一张内部可追溯的原始表",
+      "finding": "给小型共享空间一页可用公告卡和源记录，保留管理者签核环节。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "时间的边界采用“开始包含，结束不包含”",
+      "finding": "固定提交与两独立区间规范支持合并思路，区分开放与预约反例。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "22项断言（18项原始、4项根侧新增）通过",
+      "finding": "真实独立测试覆盖重叠取消逆序待定，根侧另复核分钟集合。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "封闭240分钟，候选开放300分钟",
+      "finding": "完整原始合成记录以及候选开放窗口、暂停与公告模板，结果可重算。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "开放时段整理、待定暂停与管理方签核流程",
+      "finding": "两张原创图从源记录到批准，样品时间轴与计算结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "7天内最多筛5个允许合作的对象",
+      "finding": "双获客入口和有限试单验收、待定及无真实样本停止条件齐全。"
+    }
+  },
+  "note": "已重新加载实际写作技能、核验固定提交和两独立来源，本地复验原创成果与两张图片，需求仍属探索，未承诺成交。",
+  "improvement": "下一步在自愿授权的真实小样上核验人工与AI耗时，并确认首个潜在买家的需求，不把合成测试当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创合成图分别显示人工把关的流程与实际生成的交付样品，已独立看图核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "民营自习室和小型共享活动空间运营者",
+    "problem": "临时封闭区域重复扣时导致错误公告，且待定时段不可推测",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有实时预约系统、只有一条每日固定公告、不能提供批准记录的客户都不是目标",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/2974990a3543deb150a0932015aa5f7b412b049b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://datatracker.ietf.org/doc/html/rfc5545/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

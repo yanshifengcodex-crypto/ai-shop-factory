@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-custom-print-quote-two-price-revisions",
+  "version": 1,
+  "digest": "6a7845ce8d9b3fab282c54b1fecd8e996dbccba1fcde7fe206dcd1a63fd7e9f5",
+  "request_sha256": "6a7845ce8d9b3fab282c54b1fecd8e996dbccba1fcde7fe206dcd1a63fd7e9f5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/897a3d25496a56610668b59838f3470dd1628091",
+      "checked_day": "2026-12-27",
+      "finding": "固定代码将无商品手工费用排除在价表重算外，并新增独立回归样例。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/create-orders/create-draft",
+      "checked_day": "2026-12-27",
+      "finding": "草稿单支持一次性自定义服务及费用，存在库存和自动化履约边界。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/quotation",
+      "checked_day": "2026-12-27",
+      "finding": "报价文档将商品金额、币种、价表和运费等拆开供报价者确认。"
+    },
+    {
+      "url": "https://junyuanbags.cn/services/pricing",
+      "checked_day": "2026-12-27",
+      "finding": "公开供应商说明分别列打样开模费及抵扣条件，不代表本服务有采购。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "将店主两版明确批准的数据整理为一页对照和可编辑明细",
+      "finding": "明确提供商家可以使用的可编辑两版明细和对客说明并保护固定费用。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "已有成熟软件可以自行处理的店不要再卖重复表格",
+      "finding": "固定提交加两种独立产品文档，说明已有软件替代和国内收费模式。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "检查了25项断言",
+      "finding": "真实运行独立 Decimal 检查验证金额和坏输入，未声称运行店铺软件。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "旧小计合计645元、新小计555元、变化−90元",
+      "finding": "完整可复制三行样例和计算结果，以及可直接改写的对客草稿。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "商家批准两版价格到人工复核的流程",
+      "finding": "两张原创图分别说明人工核对和两版对照，实际视觉检查数值一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "7天最多6个明确允许的候选",
+      "finding": "明确两个真实渠道筛选、开口、有限试单、验收以及停止条件。"
+    }
+  },
+  "note": "已重新加载实际写作技能、核验固定提交和两独立来源，本地复验原创成果与两张图片，需求仍属探索，未承诺成交。",
+  "improvement": "下一步在自愿授权的真实小样上核验人工与AI耗时，并确认首个潜在买家的需求，不把合成测试当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创合成图分别显示人工把关的流程与实际生成的交付样品，已独立看图核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "定制印刷或文创小店报价负责人",
+    "problem": "小店变价时固定服务费可能被错误重算，需批准数据与两版对照",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有成熟软件可以自行处理的店不要再卖重复表格",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/897a3d25496a56610668b59838f3470dd1628091",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.frappe.io/erpnext/quotation",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

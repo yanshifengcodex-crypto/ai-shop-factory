@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-illustrator-print-delivery-workback-board",
+  "version": 1,
+  "digest": "a8bbb7a3e65e24ce983aecf033ad5d3440fc6b6d548ec0a9e5d0e02f11db3d13",
+  "request_sha256": "a8bbb7a3e65e24ce983aecf033ad5d3440fc6b6d548ec0a9e5d0e02f11db3d13",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/mermaid-js/mermaid/commit/cf9e9692a2f720524a489e892880270fb8d00833",
+      "checked_day": "2026-12-27",
+      "finding": "固定 Mermaid 修改调整反向图轴边界，多个条形任务均需在绘图范围内。"
+    },
+    {
+      "url": "https://asana.com/templates/workback-schedule",
+      "checked_day": "2026-12-27",
+      "finding": "Asana 工作倒排模板说明从截止日安排任务的依赖和里程碑，已有现成工具可替代。"
+    },
+    {
+      "url": "https://www.adobe.com/express/learn/blog/how-to-prepare-print-ready-files",
+      "checked_day": "2026-12-27",
+      "finding": "Adobe 印前文件指南说明规格和导出核查事项，不证明特定生产工期。"
+    },
+    {
+      "url": "https://www.upwork.com/freelance-jobs/apply/Exhibition-poster-design_~022128724305500832960/",
+      "checked_day": "2026-12-27",
+      "finding": "公开展览印制文件设计需求有期限和尺寸约束，不表示购买倒排表或已成交。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "可编辑的印制交件倒排板，交一页图、逐行排程表和延期情景",
+      "finding": "输出一页实用倒排板和六项可复制计划，延期情景帮助读者判断是否可接单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不要让AI从一句“下周展览”猜出印制时间",
+      "finding": "原始图轴修复和两家独立官方流程说明支持实际计划，不将软件更新当业务证据。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际26项检查（23项倒排规则、3项CSV读回）",
+      "finding": "26项真实检查包含依赖、循环、重算日期及实际CSV读回，未承诺真实印厂交付。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "最迟启动1月3日，早于假设可开工的1月5日",
+      "finding": "原创六行样例、交期敏感性和图表形成完整可重算最小成果。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "印制倒排从确定截止到客户批准的流程",
+      "finding": "原创流程图有失败退回，正向轴样图展示明确边界和交期缓冲。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "7天最多筛5位允许接触的候选",
+      "finding": "包含两个定向获客渠道、试单话术、成本假设和无需求或校正超时的停止条件。"
+    }
+  },
+  "note": "本轮复验固定提交、两份独立原始资料、可复制成果及两张原创图，真实付费需求仍未验证，不代发布或承诺收益。",
+  "improvement": "下一步用用户自愿授权且脱敏的真实小样在约定环境复核全部成果，分别记录人工与AI的完整工时和真实支付意愿。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创合成流程图明确人工签核及失败分支，第二张样品图展示实际制作成果，均实际目视及复算核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需实物海报印制的独立插画师及小工作室",
+    "problem": "印厂规格、审批和生产周期容易漏排导致无法达到预设交件日期",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有Asana等能自动跟进任务依赖与负责人产能，则无必要另买静态倒排板",
+    "signals": [
+      {
+        "url": "https://github.com/mermaid-js/mermaid/commit/cf9e9692a2f720524a489e892880270fb8d00833",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://asana.com/templates/workback-schedule",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

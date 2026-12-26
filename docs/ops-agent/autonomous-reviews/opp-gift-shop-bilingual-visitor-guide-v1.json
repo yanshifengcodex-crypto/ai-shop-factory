@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-gift-shop-bilingual-visitor-guide",
+  "version": 1,
+  "digest": "47e25d8180f2f9df71db4a03039111a0d1ceafb9cc90bc5dc46fdbb4802abcbe",
+  "request_sha256": "47e25d8180f2f9df71db4a03039111a0d1ceafb9cc90bc5dc46fdbb4802abcbe",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/8f8f5b0a506b4a2b67587c04471c75cc64a9cf3d",
+      "checked_day": "2026-12-27",
+      "finding": "固定代码排除带角色或类型的链接的行内翻译并增加测试，避免标签定位出错。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG21/Techniques/html/H58.html",
+      "checked_day": "2026-12-27",
+      "finding": "W3C 官方说明用语言属性标记文内语种变化，不等同无障碍达标。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/id",
+      "checked_day": "2026-12-27",
+      "finding": "MDN 文档说明 ID 必须唯一，支持文档片段定位，避免译文改键。"
+    },
+    {
+      "url": "https://english.beijing.gov.cn/consuminginbeijing/news/202607/t20260717_4768139.html",
+      "checked_day": "2026-12-27",
+      "finding": "北京市商务部门发布购物双语指南覆盖文创礼品，不能证明商家采购此服务。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "可编辑的双语服务导览，不卖自动翻译的承诺",
+      "finding": "给小店可直接复制的三项双语文本和离线完整页，明确不涉及收款与登录。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "定位键与自然语言文本最好独立",
+      "finding": "原始代码与独立语言和定位规范支持结构设计，已有手机翻译及双语页面是替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "27 项 Python 断言通过",
+      "finding": "真实生成完整 HTML 并检查链接和异常输入，不将结构校验冒充真机验收。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "拿走完整离线页面",
+      "finding": "提供自行设计的一页三项双语导览、成品代码及可核准的词句。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "双语导览从商家确认到人工试读的原创流程",
+      "finding": "两张原创图片展示从确认事实到复核页面的流程和三项内容样品。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "7天至多5个主动允许接触的候选",
+      "finding": "两个客户筛选入口、话术及范围清晰，报价为试算，明确终止验证窗口。"
+    }
+  },
+  "note": "本轮复验固定提交、两份独立原始资料、可复制成果及两张原创图，真实付费需求仍未验证，不代发布或承诺收益。",
+  "improvement": "下一步用用户自愿授权且脱敏的真实小样在约定环境复核全部成果，分别记录人工与AI的完整工时和真实支付意愿。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创合成流程图明确人工签核及失败分支，第二张样品图展示实际制作成果，均实际目视及复算核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "旅游街区文创礼物小店店主",
+    "problem": "反复出现外国游客询问相同服务但缺少容易定位的双语说明",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有完善双语页面或柜台人员能立即处理全部问询的店不必买",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/8f8f5b0a506b4a2b67587c04471c75cc64a9cf3d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG21/Techniques/html/H58.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

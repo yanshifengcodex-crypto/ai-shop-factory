@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-market-stall-one-off-faq-source-card",
+  "version": 1,
+  "digest": "d111ce22ec2c6e4ecee8fc40a2c95ec734518d25e2556b5d804c86e77245c48a",
+  "request_sha256": "d111ce22ec2c6e4ecee8fc40a2c95ec734518d25e2556b5d804c86e77245c48a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/chatwoot/chatwoot/commit/342f0a399c11d0a71c1ae2fcbea78391dca66cab",
+      "checked_day": "2026-12-26",
+      "finding": "固定代码按已知文档ID映射记录中的顾客可见URL，而非任用模型输出；本稿借鉴出处约束。"
+    },
+    {
+      "url": "https://support.google.com/business/answer/7342169",
+      "checked_day": "2026-12-26",
+      "finding": "官方原文区分活动和优惠日期、时间字段，不代表本题合成活动真实存在。"
+    },
+    {
+      "url": "https://www.cumberland.gov.uk/design-and-content-guidelines/content-design-style-and-patterns/frequently-asked-questions-faqs",
+      "checked_day": "2026-12-26",
+      "finding": "官方内容设计指南论述重复FAQ和内容一致性问题，单问题优先在原活动页更新。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "整理一页当期集章说明，给每句保留店主可核的出处",
+      "finding": "明确摊主重复答疑与跨场次规则混淆的痛点，交付可编辑文案和出处台账。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "按已知文档 ID 核对记录，取得顾客可见网址",
+      "finding": "独立查固定代码、Google活动详情与政府内容设计指南，区分来源、适用边界和免费替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "6/6 通过，不等于有真实用户验收",
+      "finding": "实际重跑六项合成测试，明确当前未实测模型准确率、真实咨询变化或商业效果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "本期 M02，集齐三枚本期章可换一张贴纸（依据 S1）",
+      "finding": "自造三条记录与可复制当期答句，明确旧期通融和未知不得作为公开承诺。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创合成样图：本期三枚章与旧期两枚通融",
+      "finding": "两张原创图配合流程及独立合成样品，实际生成目检并先前上传真实资产，当前稿绑定精确摘要。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单一场、四条答句、一次修改",
+      "finding": "两具体渠道、允许拒绝的开口、试单范围及成本和止损，明确没有真实交易。"
+    }
+  },
+  "note": "原始证据实际重核、六项本地断言及两图已核；既有图片资产已经实际入库，文章私有回执独立匹配，不冒充真实交易。",
+  "improvement": "后续仅在摊主自愿确认小样后实际测试试读和人工复核耗时，明确成本及付费意愿。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图呈现来源校验与店主签认；样品图区分本期规则及旧期通融，均为原创合成示意。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "连续办多期活动且重复处理顾客疑问的独立摊主",
+    "problem": "旧场一次性通融被抄成本期公开承诺",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一个问题，在原活动页补一句更省事",
+    "signals": [
+      {
+        "url": "https://github.com/chatwoot/chatwoot/commit/342f0a399c11d0a71c1ae2fcbea78391dca66cab",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.cumberland.gov.uk/design-and-content-guidelines/content-design-style-and-patterns/frequently-asked-questions-faqs",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

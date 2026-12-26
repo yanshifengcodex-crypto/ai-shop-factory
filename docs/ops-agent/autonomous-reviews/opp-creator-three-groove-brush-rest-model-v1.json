@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-three-groove-brush-rest-model",
+  "version": 1,
+  "digest": "b08b8d59eb7886f51a411952c2f41415730e86f4b4988c65f1fa4159a5b8a374",
+  "request_sha256": "b08b8d59eb7886f51a411952c2f41415730e86f4b4988c65f1fa4159a5b8a374",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/openscad/openscad/commit/07958fa58fd0171d94e618acc80c345c430c8bf1",
+      "checked_day": "2026-12-26",
+      "finding": "固定calc.cc读取实际最短可往返数的小数显示计算，不代表实物打印精度或新发布版本。"
+    },
+    {
+      "url": "https://images.tinkercad.com/jl5ii4oqrdmc/9PJD2xyRS9dQ1vVwsF66E/2e0ad26d796fd860ad85be706bef4479/SBS_20Guide_20Level_20Up_20to_20Fusion_20360-1.pdf",
+      "checked_day": "2026-12-26",
+      "finding": "实际查看官方 CAD 教材第四页，组、对齐与孔形的建模关系支持手工规格。"
+    },
+    {
+      "url": "https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135",
+      "checked_day": "2026-12-26",
+      "finding": "实际读打印建模注意事项，材料设备影响公差、网格及壁厚，不能保证实际适配。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "60毫米宽、三条不同宽度凹槽的桌面画笔托",
+      "finding": "明确画室小任务，交付可编辑及实际生成模型、完整尺寸规格和失败边界。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "测量值、建模参数、显示精度、实物精度是四回事",
+      "finding": "固定代码与两个独立官方来源均核实，区别数字设计和实际上机、现成笔托替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际18个断言通过",
+      "finding": "实际运行 OpenSCAD 并独立复跑18项，明确没有切片、设备、真实画笔与付费验证。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "底块宽60、前后长18、高10",
+      "finding": "原创自造三槽样件与完整可复制 SCAD，实测三角面、边界和槽位置。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "从实际导出 STL 三角面绘制前截面",
+      "finding": "真实原创流程与独立实际网格投影，已核验原图上传摘要与可读性。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一款三槽、一个底块、一次尺寸修订",
+      "finding": "两条具体获客、可复制试单话术、时间成本、权限和停止条件，实际性能另试。"
+    }
+  },
+  "note": "实载写作技能、固定差异、两独立来源与原创成品已实际复核，真实D1回执匹配，不虚构交易、市场需求或运行环境。",
+  "improvement": "后续在自愿授权小样中实际核对操作、成本和付款意愿，不由合成试验推断现实效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程与独立合成或实际数字样品两张原创图片真实生成、实际查看并上传，回执摘要取实际返回。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有画笔收纳难题的成人画室或自有设备的原创模型商家",
+    "problem": "不同直径画笔易滚动，需要先确认尺寸而非承诺已经试打成功",
+    "excerpt": "本细分实际付费意愿未知",
+    "counterevidence": "有现成能用的廉价笔托时不要劝买",
+    "signals": [
+      {
+        "url": "https://github.com/openscad/openscad/commit/07958fa58fd0171d94e618acc80c345c430c8bf1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

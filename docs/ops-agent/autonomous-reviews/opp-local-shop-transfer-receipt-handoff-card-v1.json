@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-shop-transfer-receipt-handoff-card",
+  "version": 1,
+  "digest": "7504d729981fc92783b0304b86804e9334e1f36cdadfee3120a615848ed66d00",
+  "request_sha256": "7504d729981fc92783b0304b86804e9334e1f36cdadfee3120a615848ed66d00",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/erpnext/commit/a2fb9970ebf1d19e057b711a990486b1c1d540fb",
+      "checked_day": "2026-12-26",
+      "finding": "固定库存维度函数把发送端目标映成接收来源，本文不是部署 ERPNext。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/how-to-manage-material-transfers-and-goods-in-transit",
+      "checked_day": "2026-12-26",
+      "finding": "官方在途货物说明用发出和收货两笔记录区分实体转移，不能假定全部已收。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/inventory-and-locations/inventory-transfers/receiving-and-managing-transfers",
+      "checked_day": "2026-12-26",
+      "finding": "官方说明可逐项确认、拒收、取消和部分收货，支持异常单独记录的交班设计。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "逐单区分已接收、隔离待处理和未确认",
+      "finding": "明确多地点小商户任务，可以复制使用的四单输入输出，不负责真实库存。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "确认实体位置，再匹配来源记录",
+      "finding": "固定代码与 ERPNext/Shopify 独立文档核实，区分系统内置替代和离线记录。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "19 项断言通过",
+      "finding": "实际合成规则和图像检查复跑，错店超量暂扣，未声称真实门店或者设备验证。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "17=13+2+2",
+      "finding": "原创四单台账与三类输出，明确例外整单不计入小计，数字可复算。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创合成交付样品：四条调拨确认卡",
+      "finding": "两张独立原创图经实际压缩和目检，显示来源地点与确认分支，资产摘要一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "四条单 SKU、单目的地、单确认记录的调拨",
+      "finding": "明确获客、报价假设、交付、人工签认和止损，拒绝超范围要求。"
+    }
+  },
+  "note": "实载写作技能、固定差异、两独立来源与原创成品已实际复核，真实D1回执匹配，不虚构交易、市场需求或运行环境。",
+  "improvement": "后续在自愿授权小样中实际核对操作、成本和付款意愿，不由合成试验推断现实效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程与独立合成或实际数字样品两张原创图片真实生成、实际查看并上传，回执摘要取实际返回。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要两三家地点内部调拨的普通文创手作店主",
+    "problem": "分店发出与接收数量、目的地可能不一致，交接不应自动写入库存",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果已有正规调拨功能，优先使用原功能而不是购买我们的表",
+    "signals": [
+      {
+        "url": "https://github.com/frappe/erpnext/commit/a2fb9970ebf1d19e057b711a990486b1c1d540fb",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/inventory-and-locations/inventory-transfers/receiving-and-managing-transfers",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

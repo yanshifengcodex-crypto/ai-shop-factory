@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-project-assistant-first-week-task-card-kit",
+  "version": 1,
+  "digest": "a1cf0cedd3a841a229e5961ce34aebb20925fd1b0f8a02b7666d1db932f76c03",
+  "request_sha256": "a1cf0cedd3a841a229e5961ce34aebb20925fd1b0f8a02b7666d1db932f76c03",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/laurent22/joplin/commit/c21d076f3040232ba9ac2aacb8636731af5cc919",
+      "checked_day": "2026-12-26",
+      "finding": "固定 Joplin 变更处理列表续行缩进和嵌套渲染，非新增业务进度统计。"
+    },
+    {
+      "url": "https://commonmark.org/help/tutorial/10-nestedLists.html",
+      "checked_day": "2026-12-26",
+      "finding": "CommonMark 教程说明使用缩进表达列表层级，支持本练习卡分组。"
+    },
+    {
+      "url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
+      "checked_day": "2026-12-26",
+      "finding": "GitHub 官方任务清单语法提供待办和完成标记，本文的证据、前置顺序是自己的规则。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三阶段、六项可验收动作的练习卡",
+      "finding": "为小工作室具体重复流程提供可复制文本样卡、离线演示及真实负责人控制。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "分组、列表项和换行文字的视觉层级值得单独处理",
+      "finding": "固定代码和两独立官方说明支持分组、勾选，未把合入变化当进度功能。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合计 15 项通过",
+      "finding": "实际独立 Node 规则10项和结构图片5项，明确未真实浏览器、员工或付费验证。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "C1 只是收到，C2 是负责人明确确认",
+      "finding": "原创六项前置用例及三行素材样例，阶段不计数、冲突待核。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创合成练习卡：4项有证据但非验收完成",
+      "finding": "两张独立原创图经过真实压缩目检和上传，清楚标明非真实员工数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个角色、一个练习流程、三阶段最多六项",
+      "finding": "明确两获客渠道、开口、成本假设、验收与停止，非实际员工绩效工具。"
+    }
+  },
+  "note": "实载写作技能、固定差异、两独立来源与原创成品已实际复核，真实D1回执匹配，不虚构交易、市场需求或运行环境。",
+  "improvement": "后续在自愿授权小样中实际核对操作、成本和付款意愿，不由合成试验推断现实效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程与独立合成或实际数字样品两张原创图片真实生成、实际查看并上传，回执摘要取实际返回。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复让兼职协作者熟悉相同文件的小型内容工作室",
+    "problem": "收到练习表与负责人验收不是一回事，阶段和前置会让进度误计",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果小团队本身已有清楚的阶段、证明和负责人，沿用现成笔记或纸质清单即可。",
+    "signals": [
+      {
+        "url": "https://github.com/laurent22/joplin/commit/c21d076f3040232ba9ac2aacb8636731af5cc919",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

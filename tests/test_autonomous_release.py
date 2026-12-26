@@ -6,7 +6,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from ops_agent.autonomous_release import run, verify_public, ReleaseHTTPError, post_with_retry, publication_oidc_request
+from ops_agent.autonomous_release import run, verify_public, ReleaseHTTPError, post_with_retry, publication_oidc_request, prioritize_pending_opportunities, release_order
 
 class AutonomousReleaseTests(unittest.TestCase):
     def setUp(self):
@@ -207,6 +207,54 @@ class AutonomousReleaseTests(unittest.TestCase):
             self.assertEqual(posts,[(old_id,10)]+[(id,1) for id in new_ids[::-1][:3]])
             self.assertEqual(result["records"][1],{"id":old_id,"version":9,"state":"superseded-public-verified","published":False,"superseded_by":10})
             self.assertEqual(result["records"][-1]["state"],"deferred-budget")
+
+    def test_catalog_prioritizes_missing_and_keeps_exact_publication_gate(self):
+        (self.root/"autonomous-reviews/learn-example-v1.json").unlink()
+        old=[f"opp-z-{i:03d}" for i in range(100)]
+        new=[f"opp-a-{i:03d}" for i in range(4)]
+        public={id:{**self.d,"title":id} for id in old}
+        posts=[]
+        pages=[]
+        for id in old+new:
+            packet={**self.p,"id":id,"transport":"d1-direct","kind":"opportunity"}
+            (self.root/"autonomous-reviews"/f"{id}-v1.json").write_text(json.dumps(packet))
+        def request(path,token=None,body=None):
+            if path=="/health":
+                return {"autonomous_publication_enabled":True,"direct_publication_revision":1}
+            if path.startswith("/api/opportunities?"):
+                self.assertIsNone(token); self.assertIsNone(body)
+                offset=int(path.split("=")[-1]); pages.append(offset)
+                return {"items":[{"id":i,"editorial_version":1} for i in old[offset:offset+40]],"next_offset":offset+40 if offset+40<len(old) else None}
+            if path.startswith("/api/experience/public?id="):
+                self.assertIsNone(token)
+                return {"experience":public.get(path.split("=")[-1])}
+            self.assertEqual(path,"/api/review/experience/auto")
+            self.assertEqual(token,"x"*40)
+            packet=json.loads(body); id=packet["id"]; posts.append(id)
+            public[id]={**self.d,"title":id}
+            projection=json.dumps([id,1,self.d["markdown"],[]],separators=(",",":")).encode()
+            return {"state":"approved","mode":"ai-policy-review","id":id,"version":1,"digest":packet["digest"],
+                    "public_image_sha256":[],"public_readback_sha256":hashlib.sha256(projection).hexdigest()}
+        result=run(self.root,"x"*40,request)
+        self.assertEqual(pages,[0,40,80])
+        self.assertEqual(posts,new[::-1][:3])
+        self.assertEqual(sum(r["state"]=="public-readback-verified" for r in result["records"]),3)
+        self.assertEqual(sum(r["state"]=="deferred-budget" for r in result["records"]),101)
+        self.assertTrue(all(not r["published"] for r in result["records"] if r["state"]=="deferred-budget"))
+
+    def test_catalog_hint_preserves_versions_and_falls_back_on_malformed_page(self):
+        folder=self.root/"autonomous-reviews"
+        (folder/"learn-example-v1.json").unlink()
+        for id,version in [("opp-z-old",1),("opp-a-newer",9),("opp-a-newer",10)]:
+            packet={**self.p,"id":id,"version":version,"transport":"d1-direct","kind":"opportunity"}
+            (folder/f"{id}-v{version}.json").write_text(json.dumps(packet))
+        paths=sorted(folder.glob("*-v*.json"),key=release_order,reverse=True)
+        data={"items":[{"id":"opp-z-old","editorial_version":1},{"id":"opp-a-newer","editorial_version":9}],"next_offset":None}
+        result=prioritize_pending_opportunities(paths,lambda _:data)
+        self.assertEqual([p.name for p in result],["opp-a-newer-v10.json","opp-a-newer-v9.json","opp-z-old-v1.json"])
+        for bad in [{**data,"next_offset":40},{**data,"items":data["items"]*2},{**data,"items":[{"id":"opp-z-old","editorial_version":True}]}]:
+            self.assertEqual(prioritize_pending_opportunities(paths,lambda _:bad),paths)
+
 
 def jwt(exp):
     payload=base64.urlsafe_b64encode(json.dumps({'exp':exp}).encode()).decode().rstrip('=')

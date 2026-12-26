@@ -51,10 +51,11 @@ def http(path, token=None, body=None):
     from playwright.sync_api import sync_playwright
     if token and path != "/api/review/experience/auto":
         raise ValueError("credential scope")
-    if path not in ("/health", "/api/review/experience/auto") and not re.fullmatch(r"/api/(?:handbook|benefits|experience/public)\?id=[a-z0-9.%-]+|/api/experience/image/[a-z0-9.-]+/[1-9][0-9]{0,3}/[a-f0-9]{64}",path):
+    catalog=bool(re.fullmatch(r"/api/opportunities\?limit=40&offset=(?:0|[1-9][0-9]{0,3})",path))
+    if not catalog and path not in ("/health", "/api/review/experience/auto") and not re.fullmatch(r"/api/(?:handbook|benefits|experience/public)\?id=[a-z0-9.%-]+|/api/experience/image/[a-z0-9.-]+/[1-9][0-9]{0,3}/[a-f0-9]{64}",path):
         raise ValueError("route")
     with sync_playwright() as p:
-        ctx = p.request.new_context(base_url=ORIGIN, timeout=40000)
+        ctx = p.request.new_context(base_url=ORIGIN, timeout=12000 if catalog else 40000)
         try:
             headers = {"Accept":"application/json"}
             if token:
@@ -141,6 +142,49 @@ def release_order(path):
     stem, _, version = path.stem.rpartition("-v")
     return direct_packet(path), stem, int(version) if version.isascii() and version.isdigit() and len(version)<=4 else 0
 
+def prioritize_pending_opportunities(paths, request):
+    """Public catalog is only an ordering hint: never evidence of exact release.
+
+    Preserve descending version order for each opportunity. Fall back to the
+    original order if pagination is incomplete, malformed, unavailable or slow.
+    """
+    latest={}
+    for path in paths:
+        try:
+            packet=read_json(path,32768)[1]
+            id,version=packet["id"],packet["version"]
+            if packet.get("transport")=="d1-direct" and packet.get("kind")=="opportunity" and artifact_name(id,version)==path.name and id.startswith("opp-"):
+                latest[id]=max(latest.get(id,0),version)
+        except Exception:
+            continue
+    if not latest:
+        return paths
+    versions={}
+    offset=0
+    try:
+        # Bounded to eight pages / 320 public entries. No credentials.
+        for _ in range(8):
+            data=request("/api/opportunities?limit=40&offset="+str(offset))
+            items=data["items"]
+            if not isinstance(items,list) or len(items)>40:
+                return paths
+            for item in items:
+                id,version=item["id"],item["editorial_version"]
+                if not isinstance(id,str) or not id.startswith("opp-") or not ID.fullmatch(id) or type(version) is not int or not 1<=version<=1000 or id in versions:
+                    return paths
+                versions[id]=version
+            nxt=data["next_offset"]
+            if nxt is None:
+                pending={id for id,version in latest.items() if versions.get(id,0)<version}
+                # Keep all versions of each id together/in descending order.
+                return sorted(paths,key=lambda path:path.stem.rpartition("-v")[0] not in pending)
+            if type(nxt) is not int or nxt!=offset+40 or len(items)!=40:
+                return paths
+            offset=nxt
+    except Exception:
+        return paths
+    return paths
+
 def verify_direct_public(packet,receipt,request):
     # Exact D1 row was authenticated and matched by the existing publisher.
     # Independently compare anonymous title, version, Markdown, image inventory and image bytes.
@@ -183,6 +227,7 @@ def run(root,token,request=http):
     # Archived drafts can be checked before sending. D1-direct packets have no
     # body in GitHub, so reserve a slot until the publisher and anonymous
     # readback both confirm the exact release already exists.
+    paths=prioritize_pending_opportunities(paths,request)
     attempts=0
     verified_direct_versions={}
     for path in paths:

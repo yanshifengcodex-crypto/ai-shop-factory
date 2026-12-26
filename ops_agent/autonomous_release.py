@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 from pathlib import Path
 from urllib.parse import quote
 import time
@@ -142,23 +143,35 @@ def release_order(path):
     stem, _, version = path.stem.rpartition("-v")
     return direct_packet(path), stem, int(version) if version.isascii() and version.isdigit() and len(version)<=4 else 0
 
-def prioritize_pending_opportunities(paths, request):
+def prioritize_pending_opportunities(paths, request, preferred=()):
     """Public catalog is only an ordering hint: never evidence of exact release.
 
     Preserve descending version order for each opportunity. Fall back to the
     original order if pagination is incomplete, malformed, unavailable or slow.
     """
     latest={}
+    reviewed={}
     for path in paths:
         try:
             packet=read_json(path,32768)[1]
             id,version=packet["id"],packet["version"]
             if packet.get("transport")=="d1-direct" and packet.get("kind")=="opportunity" and artifact_name(id,version)==path.name and id.startswith("opp-"):
-                latest[id]=max(latest.get(id,0),version)
+                if version>latest.get(id,0):
+                    latest[id]=version
+                    days=[e.get("checked_day","") for e in packet.get("evidence",[]) if isinstance(e,dict)]
+                    # Review recency is only an ordering hint, never evidence of quality.
+                    reviewed[id]=max((day for day in days if isinstance(day,str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",day)),default="")
         except Exception:
             continue
     if not latest:
         return paths
+    # Exact names from the triggering push: move the whole ID/version group
+    # ahead of old pending files, even when catalog discovery cannot complete.
+    preferred_ids={path.stem.rpartition("-v")[0] for path in paths if path.name in preferred}
+    def rank(path):
+        id=path.stem.rpartition("-v")[0]
+        return (id in preferred_ids, reviewed.get(id,""))
+    fallback=sorted(paths,key=lambda path:path.stem.rpartition("-v")[0] not in preferred_ids)
     versions={}
     offset=0
     try:
@@ -167,23 +180,25 @@ def prioritize_pending_opportunities(paths, request):
             data=request("/api/opportunities?limit=40&offset="+str(offset))
             items=data["items"]
             if not isinstance(items,list) or len(items)>40:
-                return paths
+                return fallback
             for item in items:
                 id,version=item["id"],item["editorial_version"]
                 if not isinstance(id,str) or not id.startswith("opp-") or not ID.fullmatch(id) or type(version) is not int or not 1<=version<=1000 or id in versions:
-                    return paths
+                    return fallback
                 versions[id]=version
             nxt=data["next_offset"]
             if nxt is None:
                 pending={id for id,version in latest.items() if versions.get(id,0)<version}
                 # Keep all versions of each id together/in descending order.
-                return sorted(paths,key=lambda path:path.stem.rpartition("-v")[0] not in pending)
+                # Recently archived/checked pending articles first, but prioritize
+                # those from this push over historical ones, including same-day ones.
+                return sorted(paths,key=lambda path:(path.stem.rpartition("-v")[0] in pending,*rank(path)),reverse=True)
             if type(nxt) is not int or nxt!=offset+40 or len(items)!=40:
-                return paths
+                return fallback
             offset=nxt
     except Exception:
-        return paths
-    return paths
+        return fallback
+    return fallback
 
 def verify_direct_public(packet,receipt,request):
     # Exact D1 row was authenticated and matched by the existing publisher.
@@ -209,7 +224,7 @@ def verify_direct_public(packet,receipt,request):
         return False
     return all(hashlib.sha256(request("/api/experience/image/"+id+"/"+str(packet["version"])+"/"+sha)).hexdigest()==sha for sha in images)
 
-def run(root,token,request=http):
+def run(root,token,request=http,preferred=()):
     folder=root/"autonomous-reviews"
     rows=[]
     # At most three explicit latest review artifacts per release, not blanket approval.
@@ -227,7 +242,7 @@ def run(root,token,request=http):
     # Archived drafts can be checked before sending. D1-direct packets have no
     # body in GitHub, so reserve a slot until the publisher and anonymous
     # readback both confirm the exact release already exists.
-    paths=prioritize_pending_opportunities(paths,request)
+    paths=prioritize_pending_opportunities(paths,request,preferred)
     attempts=0
     verified_direct_versions={}
     for path in paths:
@@ -279,6 +294,21 @@ def run(root,token,request=http):
     states={x["state"] for x in rows}
     return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","superseded-public-verified","deferred-budget"} else "verified","records":rows}
 
+def pushed_review_files(root):
+    """Ordering hint for the exact reviewed files changed in this push's tip.
+    No external URL or shell input; failure leaves the ordinary catalog order.
+    """
+    if os.environ.get("GITHUB_EVENT_NAME")!="push":
+        return ()
+    try:
+        folder=str(root/"autonomous-reviews")
+        result=subprocess.run(["git","diff","--name-only","--diff-filter=AM","HEAD^","HEAD","--",folder],
+                              capture_output=True,text=True,check=True,timeout=5)
+        return tuple(Path(line).name for line in result.stdout.splitlines()
+                     if Path(line).parent==Path(folder) and re.fullmatch(r"[a-z0-9.-]+-v[1-9][0-9]{0,3}\.json",Path(line).name))
+    except (OSError,subprocess.SubprocessError):
+        return ()
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root",type=Path,default=Path("docs/ops-agent"))
@@ -301,9 +331,9 @@ def main():
                 result={"state":"blocked-deployment-version","required":REQUIRED_TRANSPORT_REVISION,"observed":health.get("publication_transport_revision"),"records":[]}
             else:
                 token=oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
-                result=run(a.root,token,publication_oidc_request(token))
+                result=run(a.root,token,publication_oidc_request(token),pushed_review_files(a.root))
         else:
-            result=run(a.root,token)
+            result=run(a.root,token,preferred=pushed_review_files(a.root))
     except Exception as exc: result={"state":"unverified","records":[],"error":type(exc).__name__}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

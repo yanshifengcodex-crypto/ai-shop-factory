@@ -256,6 +256,27 @@ class AutonomousReleaseTests(unittest.TestCase):
             self.assertEqual(prioritize_pending_opportunities(paths,lambda _:bad),paths)
 
 
+    def test_recent_push_and_review_date_precede_old_pending_without_releasing_from_hint(self):
+        folder=self.root/"autonomous-reviews"
+        (folder/"learn-example-v1.json").unlink()
+        candidates=[
+            ("opp-z-old",1,"2026-12-20"),
+            ("opp-y-same-day-other",1,"2026-12-26"),
+            ("opp-a-new",1,"2026-12-26"),
+            ("opp-a-new",2,"2026-12-26")]
+        for id,version,day in candidates:
+            packet={**self.p,"id":id,"version":version,"transport":"d1-direct","kind":"opportunity",
+                    "evidence":[{"checked_day":day}]}
+            (folder/f"{id}-v{version}.json").write_text(json.dumps(packet))
+        paths=sorted(folder.glob("*-v*.json"),key=release_order,reverse=True)
+        preferred=["opp-a-new-v2.json"]
+        self.assertEqual([p.name for p in prioritize_pending_opportunities(paths,lambda _: {"items":[],"next_offset":None},preferred)],
+                         ["opp-a-new-v2.json","opp-a-new-v1.json","opp-y-same-day-other-v1.json","opp-z-old-v1.json"])
+        self.assertEqual([p.name for p in prioritize_pending_opportunities(paths,lambda _:{"bad":True},preferred)][:2],
+                         ["opp-a-new-v2.json","opp-a-new-v1.json"])
+        self.assertEqual(prioritize_pending_opportunities(paths,lambda _:{"bad":True}),paths)
+
+
 def jwt(exp):
     payload=base64.urlsafe_b64encode(json.dumps({'exp':exp}).encode()).decode().rstrip('=')
     return 'a'*32+'.'+payload+'.'+'b'*32

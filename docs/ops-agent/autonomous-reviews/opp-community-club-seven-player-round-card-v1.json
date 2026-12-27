@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-community-club-seven-player-round-card",
+  "version": 1,
+  "digest": "dbba6c7bd9c34a2eb02042ce19dd5e7a0b780ed8beada1169c436ffbea1ba1ef",
+  "request_sha256": "dbba6c7bd9c34a2eb02042ce19dd5e7a0b780ed8beada1169c436ffbea1ba1ef",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/Drarig29/brackets-manager.js/commit/0e63c97b33a25542f9b0e16338b33884632d3c8a",
+      "checked_day": "2026-12-27",
+      "finding": "历史固定brackets-manager提交按整数商及余数拆分均衡人数并补充测试。"
+    },
+    {
+      "url": "https://db.ittf.com/sites/default/files/public/2021-08/2021ITTFHandbook_v2_2.pdf",
+      "checked_day": "2026-12-27",
+      "finding": "ITTF二零二一年历史手册第3.7.5.1节描述组内循环彼此对阵，不用其积分。"
+    },
+    {
+      "url": "https://handbook.fide.com/files/handbook/C02Standards.pdf",
+      "checked_day": "2026-12-27",
+      "finding": "FIDE历史手册Berger配对附录将奇数人数的虚拟编号作为轮空。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张组别清单、一张桌面排程表和九行空白记录栏",
+      "finding": "首表可直接复制，给七位休闲参与者可读台号与轮空以及空白记录。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "先取整数商、再把余数依次分给前几组",
+      "finding": "固定分组代码与ITTF和FIDE历史独立原文支持数学思路，非正式规则。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "24项核心断言，其中三轮每轮正好3局、合计9局",
+      "finding": "本轮实跑二十四个核心及二十三组参数组合，未实际体验活动现场。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "A组6场，每人3位不同对手；B组3场",
+      "finding": "自造具体七个编号及九局、三轮、三台，保留十五分钟非实际赛果。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "三轮九局合成排程图",
+      "finding": "实际生成与查看两张原创图，明确三轮和预留，不用图片冒充客户证明。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多找5位明确有需求且愿意交流的主理人",
+      "finding": "两个合规入口、试单报价、实际验收及七天退出完整，无付费信号。"
+    }
+  },
+  "note": "本轮实际重查固定代码差异和原文与独立官网，重新生成并运行交付物，检查原创图，真实付费和实际节时仍然未知。",
+  "improvement": "下一步使用自愿授权的小样评估现实交付质量、工时和是否愿付费，不扩大尚未验证的商业结论。",
+  "visual_mode": "original-assets",
+  "visual_reason": "重新实际生成和查看两张原创流程及成品图，人工确认与失败分支完整，内容均为标注的合成示例。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "重复组织小型成人友谊局的球馆负责人",
+    "problem": "七人三台的组内对阵需避免同轮重复并清晰提示轮空",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有活动表单、场馆系统或者免费对阵工具时优先使用它",
+    "signals": [
+      {
+        "url": "https://github.com/Drarig29/brackets-manager.js/commit/0e63c97b33a25542f9b0e16338b33884632d3c8a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://db.ittf.com/sites/default/files/public/2021-08/2021ITTFHandbook_v2_2.pdf",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

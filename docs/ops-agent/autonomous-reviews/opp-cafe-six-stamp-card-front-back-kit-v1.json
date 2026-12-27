@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-cafe-six-stamp-card-front-back-kit",
+  "version": 1,
+  "digest": "21eb8944a01fb361de7bc7e83f624c500c99a682a8ada768d0b94f534a34c00c",
+  "request_sha256": "21eb8944a01fb361de7bc7e83f624c500c99a682a8ada768d0b94f534a34c00c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/penpot/penpot/commit/811170d8425191cb1593b30058adcf0c30b87c34",
+      "checked_day": "2026-12-27",
+      "finding": "Penpot实际固定提交合并既有文本独立样式组和推断覆盖组，保留原覆盖值。"
+    },
+    {
+      "url": "https://www.adobe.com/uk/express/discover/how-to/loyalty-campaign",
+      "checked_day": "2026-12-27",
+      "finding": "Adobe Express官方指南分开设计正面目的及反面章格、兑现与期限。"
+    },
+    {
+      "url": "https://squareup.com/help/us/en/article/3952-create-a-loyalty-program-with-square",
+      "checked_day": "2026-12-27",
+      "finding": "Square官方配置说明将赚取积分、奖励、期限和门店分别处理。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张纸卡的正反面、一个可修改的源文件和一份读图验收清单",
+      "finding": "明确双面纸卡设计且提供完整可编辑样稿，避免积分服务及实际奖励承诺。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "保留已设的独立样式组，即使其当前值与主组件相同",
+      "finding": "真实固定变更支持独立字号提示，双官方资料支持字段和先小样。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "5条边界及4项 XML/实际PNG核验，合计25项",
+      "finding": "本轮实际21个逻辑用例与四个实际XML渲染检查，未实际印刷。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "两排各三个编号圆格摆放 1–6",
+      "finding": "原创两排六个圆位与正反共同数据，示例品牌自行绘制不仿第三方图稿。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "虚构咖啡店六章正反卡实际渲染",
+      "finding": "五步原创建议图与真实SVG上下预览实际检查，示例不可兑换清晰。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多接触五位主动有物料需求或自愿接受引荐的主理人",
+      "finding": "两个具体渠道、开场、成本与价格试算及七天退出条件。"
+    }
+  },
+  "note": "本轮实际重查固定代码差异和原文与独立官网，重新生成并运行交付物，检查原创图，真实付费和实际节时仍然未知。",
+  "improvement": "下一步使用自愿授权的小样评估现实交付质量、工时和是否愿付费，不扩大尚未验证的商业结论。",
+  "visual_mode": "original-assets",
+  "visual_reason": "重新实际生成和查看两张原创流程及成品图，人工确认与失败分支完整，内容均为标注的合成示例。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有纸质活动规则的咖啡小店主理人",
+    "problem": "同一张集章卡的正面和背面应使用同一已确认规则",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "老板已有可靠纸卡或数字积分系统，便没必要为本服务付钱",
+    "signals": [
+      {
+        "url": "https://github.com/penpot/penpot/commit/811170d8425191cb1593b30058adcf0c30b87c34",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.adobe.com/uk/express/discover/how-to/loyalty-campaign",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

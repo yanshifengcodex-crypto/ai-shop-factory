@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-initial-ring-stencil-bridge-kit",
+  "version": 1,
+  "digest": "59f89b4cc82902ffa5e06738106a6ab8d502b4bb37c249a719fa896557b4dde5",
+  "request_sha256": "59f89b4cc82902ffa5e06738106a6ab8d502b4bb37c249a719fa896557b4dde5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/openscad/openscad/commit/d757afa924d37a3ae456c0899a3a5a373fd7a2da",
+      "checked_day": "2026-12-27",
+      "finding": "OpenSCAD固定代码将非栅格化字形载入改为无hinting模式，处理轮廓几何。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/paths.html",
+      "checked_day": "2026-12-27",
+      "finding": "W3C规范通过弧线、直线及闭合路径表达形状轮廓和复合孔洞。"
+    },
+    {
+      "url": "https://helpx.adobe.com/illustrator/desktop/design-with-text/edit-format-text/convert-type-to-outlines-and-set-anti-aliasing.html",
+      "checked_day": "2026-12-27",
+      "finding": "Adobe官方清楚区分文字转可编辑轮廓与栅格显示，提醒文字不可再编辑。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "同一个自造 O 环形标记的两种桥宽方案",
+      "finding": "提供固定两档真实SVG与可手绘的全部几何尺寸，无需购设备先试。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "把形状本身与屏幕上的显示效果分开",
+      "finding": "固定轮廓代码变更与独立标准及Adobe官方资料支持几何与显示区分。"
+    },
+    "evidence": {
+      "score": 19,
+      "excerpt": "共29项：两套尺寸固定",
+      "finding": "二十一JS加八像素测试实际通过，仅数字几何，不推断材料强度。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "中间留下左右两侧连接带，内芯才有连续的材料连接到外侧",
+      "finding": "独立圆弧原创两桥结构，不用第三方字形，差异可核对且参数齐备。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "4mm与6mm双桥原始SVG渲染对照",
+      "finding": "实际两档图片拼版加流程图，图文一致并注明非加工线，已真实查看。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多向5位明确允许询问的人试探",
+      "finding": "两条具体获客路径、开场、价格假设、人工对照及停止条件完整。"
+    }
+  },
+  "note": "本轮实际重查固定代码差异和原文与独立官网，重新生成并运行交付物，检查原创图，真实付费和实际节时仍然未知。",
+  "improvement": "下一步使用自愿授权的小样评估现实交付质量、工时和是否愿付费，不扩大尚未验证的商业结论。",
+  "visual_mode": "original-assets",
+  "visual_reason": "重新实际生成和查看两张原创流程及成品图，人工确认与失败分支完整，内容均为标注的合成示例。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有原创纸艺主题及纸样验证条件的手帐创作者",
+    "problem": "自制装饰图案需要留住内芯并明确尺寸",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果原本可以圆规手绘，就不必收费",
+    "signals": [
+      {
+        "url": "https://github.com/openscad/openscad/commit/d757afa924d37a3ae456c0899a3a5a373fd7a2da",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/paths.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

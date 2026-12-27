@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-lecturer-pdf-visible-text-two-pass-proof",
+  "version": 1,
+  "digest": "bbe92808e97e033a2c6d3baa9ab231aa8e2f41b43aa63d68c0e52b87dfdef6ff",
+  "request_sha256": "bbe92808e97e033a2c6d3baa9ab231aa8e2f41b43aa63d68c0e52b87dfdef6ff",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/LibreOffice/core/commit/65046a9e87ae00dcb603f5cec3d496456166e172",
+      "checked_day": "2026-12-27",
+      "finding": "LibreOffice固定提交在PDF或打印输出时选择白色后备颜色，并保留真实填充颜色处理。"
+    },
+    {
+      "url": "https://help.libreoffice.org/latest/en-US/text/shared/01/ref_pdf_export_general.html?DbPAR=WRITER",
+      "checked_day": "2026-12-27",
+      "finding": "LibreOffice官方明确PDF导出范围与文档结构等选项，需核对最终交件。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/preflight-pdfs-for-print-production/advanced-preflight-inspections-acrobat-pro.html",
+      "checked_day": "2026-12-27",
+      "finding": "Adobe官方预检指南区分内部页面对象、文本字体结构与实际外观。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/preflight-pdfs-for-print-production/correcting-problem-areas-preflight-tool.html",
+      "checked_day": "2026-12-27",
+      "finding": "Adobe官方指出预检修复会永久修改文件，故先在经授权的源稿副本处理。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "交付一份可阅读的修订 PDF、问题前后截图和逐项核对表",
+      "finding": "把常见的通知空白问题缩成一页可修订交件，不把校样扩大成印前认证。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若客户已经有成熟的双人校对流程，一次自行复检即可",
+      "finding": "固定实际代码和两个独立软件官方资料支持原稿保留、导出与结构检查的边界。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "共22个断言通过",
+      "finding": "本轮实测两份独立PDF、实际渲染与文本提取，共二十二断言并查看两页。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "C 是深底白字，正确，不改",
+      "finding": "原创A到D完整文字和前后实测状态表，正确白字保留、错误白字修复。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "合成 PDF 实际渲染前后对照",
+      "finding": "原创流程图加实际合成PDF渲染对照可见B和D区别，且标注非软件缺陷复现。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天仅筛8个有匹配公开需求及允许咨询的客户",
+      "finding": "客户筛选、两渠道、开场、九十九元价格假设及真实设备验收和暂停规则齐备。"
+    }
+  },
+  "note": "实际固定差异和原文与上轮材料完全相同，本轮重新核对独立官方证据、实测成果和原图，明确未验证客户及AI提效。",
+  "improvement": "进一步用自愿授权小样复核真实设备与实际交付时间、买家验收和付费意愿，再评估是否扩品。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程和成果图重新实际查看，包括人工审核与失败分支，清楚标注明确是合成小样。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续制作电子课件及自有通知文档的独立讲师或排版工作室",
+    "problem": "搜索命中但画面不可见、原稿内容遗漏，需要交付前逐项核验",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一次自行复检即可，无需买服务",
+    "signals": [
+      {
+        "url": "https://github.com/LibreOffice/core/commit/65046a9e87ae00dcb603f5cec3d496456166e172",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/preflight-pdfs-for-print-production/advanced-preflight-inspections-acrobat-pro.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-cross-border-contact-country-selector-kit",
+  "version": 1,
+  "digest": "ce57c110fb2cec5bc2c259874a16f92e16ec96e5567b03cf90e3dcb5eeb82966",
+  "request_sha256": "ce57c110fb2cec5bc2c259874a16f92e16ec96e5567b03cf90e3dcb5eeb82966",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/0c8c5fa6b5551bd884ddee9b9c77dc35e46d18ea",
+      "checked_day": "2026-12-27",
+      "finding": "Odoo 固定提交新增美国与加拿大共享区号的选择状态回归，实际查找仍依据地区ID。"
+    },
+    {
+      "url": "https://www.itu.int/oth/t0202",
+      "checked_day": "2026-12-27",
+      "finding": "ITU原文分别列出美国加拿大加一、中国加八六及英国加四四，区号不能代替地区ID。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+      "checked_day": "2026-12-27",
+      "finding": "W3C原始指南要求表单用途标签与控件关联，不以颜色或旗帜代替。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "四个地区选项的设计样稿、字段交接表",
+      "finding": "明确四地区和一处表单的局部交付，普通读者可以先做无代码稿。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "有现成的可靠组件时先选免费替代",
+      "finding": "固定回归和ITU编号表及W3C标签规范分别支持两类设计事实，现成可靠组件为反证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "21项实际断言覆盖共享区号分离",
+      "finding": "二十一项真实离线断言复跑通过，包括标签关联和无数据上送，不冒充实际商城测试。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "把下表作为交付验收的完整样例",
+      "finding": "原创完整四地区输入与六状态输出，独立离线演示不包含号码字段。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "国际联系电话入口的原创设计流程",
+      "finding": "流程图与四张状态样品逐一复核，两个加一选项及待确认状态明晰可辨。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内筛选8个匹配的明确需求",
+      "finding": "两条获客搜索与筛选、开场、九十九元报价试算以及停止规则完整。"
+    }
+  },
+  "note": "实际固定差异和原文与上轮材料完全相同，本轮重新核对独立官方证据、实测成果和原图，明确未验证客户及AI提效。",
+  "improvement": "进一步用自愿授权小样复核真实设备与实际交付时间、买家验收和付费意愿，再评估是否扩品。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程和成果图重新实际查看，包括人工审核与失败分支，清楚标注明确是合成小样。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有独立站且正在开拓国际客户的小型跨境店",
+    "problem": "共享区号的地区选项被错误合并，未知号码所属地区被自动猜测",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "先用现成组件比较，若无需改造，建议客户不购买",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/0c8c5fa6b5551bd884ddee9b9c77dc35e46d18ea",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-original-story-character-relation-map",
+  "version": 1,
+  "digest": "26e3f6b02648625b8818f664b852225cd414ec8ac0b4335bf91de65dde1f1750",
+  "request_sha256": "26e3f6b02648625b8818f664b852225cd414ec8ac0b4335bf91de65dde1f1750",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/jgraph/drawio/commit/cdf72adce764bcc945fab900b1213df3013418ec",
+      "checked_day": "2026-12-27",
+      "finding": "draw.io 固定代码预览未就绪时返回，范围无效先刷新，这是生命周期保护，并非新作者专属功能。"
+    },
+    {
+      "url": "https://www.drawio.com/docs/manual/editor/save-file-formats/",
+      "checked_day": "2026-12-27",
+      "finding": "draw.io官方列出可保存可编辑原生文件格式，不能把普通图像冒充存有源结构的文件。"
+    },
+    {
+      "url": "https://graphviz.org/doc/info/lang.html",
+      "checked_day": "2026-12-27",
+      "finding": "Graphviz官方语法明确有向边符号与节点属性，支持实际制作文本可编辑的关系图。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张四人关系图、一份可编辑源和一页关系台账",
+      "finding": "四人三事件加一条待定构成读者可直接复刻的有边界交付，不代替作者写故事。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "已有好用的角色数据库、只出现两位角色",
+      "finding": "固定工具保护差异与两套独立绘图输出说明支持源文件和正式图的区别，现成角色数据库为替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "14 项断言通过",
+      "finding": "十四项真实规则和文件生成检查复跑通过，拒绝错误端点和重复，仍需作者确认剧情。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不要再画 C→D；把未知关系放在下方浅橙色注明",
+      "finding": "用独立原创旧伞邮局故事及完整DOT、台账，严禁把不确定关系画进确定图。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "旧伞邮局原创故事关系图与待定说明",
+      "finding": "两张原创图重新检视，压缩后仍有明确箭头、章节、待定卡及人工审核分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天只筛选 8 个清楚匹配且允许联系的需求",
+      "finding": "两条允许交流的渠道、开场、一次返工以及授权限制和七天止损均有交代。"
+    }
+  },
+  "note": "实际固定差异和原文与上轮材料完全相同，本轮重新核对独立官方证据、实测成果和原图，明确未验证客户及AI提效。",
+  "improvement": "进一步用自愿授权小样复核真实设备与实际交付时间、买家验收和付费意愿，再评估是否扩品。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程和成果图重新实际查看，包括人工审核与失败分支，清楚标注明确是合成小样。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创新作连载的作者和小型编辑工作室",
+    "problem": "人物事件关系缺少确认、原稿可追溯性或可编辑图源",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "或者要求保密且不能让你接触梗概的项目，不必购买本服务",
+    "signals": [
+      {
+        "url": "https://github.com/jgraph/drawio/commit/cdf72adce764bcc945fab900b1213df3013418ec",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://graphviz.org/doc/info/lang.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

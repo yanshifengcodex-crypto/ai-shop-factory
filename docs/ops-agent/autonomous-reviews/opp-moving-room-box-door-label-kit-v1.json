@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-moving-room-box-door-label-kit",
+  "version": 1,
+  "digest": "042d59c11989eed791235b1c06d357cc2bb4305716d2b6a73a4f6aeed05b5795",
+  "request_sha256": "042d59c11989eed791235b1c06d357cc2bb4305716d2b6a73a4f6aeed05b5795",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/d2lang/d2/commit/0e1fb72cc23e5a8bf6a7be155654c83f9cba7f0a",
+      "checked_day": "2026-12-28",
+      "finding": "D2 固定提交添加形状数组声明构造独立副本，回归测试与手动展开图比较；启发统一样式。"
+    },
+    {
+      "url": "https://www.uhaul.com/Tips/how-to-move-by-yourself-28639/",
+      "checked_day": "2026-12-28",
+      "finding": "U-Haul 官方搬家指导建议在纸箱至少两侧标注目的房间，也说明手写标签可用。"
+    },
+    {
+      "url": "https://www.mayflower.com/moving-tips/moving-checklists/packing-101",
+      "checked_day": "2026-12-28",
+      "finding": "Mayflower 官方打包指南第11至13项建议编号总清单、指定新家房间及门牌。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "6 个箱号生成 12 条独立标签",
+      "finding": "读者可以直接照正文中的具体数字和模板制作双面厨房箱贴及三个房间门牌的实际归组数据，交付范围有明确边界。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "如果客户只搬六箱，直接手写往往更快",
+      "finding": "逐条查阅本次固定提交及两家独立一手来源，识别手工或现成替代，未把功能当买家证据。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "合计23项：6 个箱号生成 12 条独立标签",
+      "finding": "实际复跑本轮脚本及额外异常用例并核对生成资产，明确未验证真实付费需求及现场操作。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "每箱两张、房间码和名称一致",
+      "finding": "本轮内容提供原创示例和可复制的确定性程序，而非复制开源文档或产品广告。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "三房各 2 箱、1 先开",
+      "finding": "两张真实生成PNG按正文数值、编号及失败分支目检，分别用于流程和样品。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "7 天内最多向 5 位明确相关且愿意对话的整理师提出电子样品",
+      "finding": "正文包括两个具体获客入口、可复制的许可征询、限定样品、试单报价假设和可判断退出条件。"
+    }
+  },
+  "note": "本轮重新执行固定提交核查、样品逻辑和图像渲染；原始证据与实际内容一致，付费需求仅属探索。低风险稿件符合发布要求。",
+  "improvement": "继续通过自愿脱敏小样验证店主真实需求和实际使用条件，不能用数字样品替代实体或实际商业效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与交付样品图均实际绘制、目检，清楚区分合成与真实且使用程序输出核对数字。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常协助跨房间搬家打包的一人或小团队整理师",
+    "problem": "箱号和目的房间需要一致的双面箱贴、门牌及先后顺序，不含家庭隐私。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户只搬六箱，直接手写往往更快",
+    "signals": [
+      {
+        "url": "https://github.com/d2lang/d2/commit/0e1fb72cc23e5a8bf6a7be155654c83f9cba7f0a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.uhaul.com/Tips/how-to-move-by-yourself-28639/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

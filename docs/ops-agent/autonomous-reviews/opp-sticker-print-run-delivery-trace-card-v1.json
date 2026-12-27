@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-sticker-print-run-delivery-trace-card",
+  "version": 1,
+  "digest": "64780cff175bdfc229eea250dd49971e979dd20efa1d2c642be179d3a6bc87e5",
+  "request_sha256": "64780cff175bdfc229eea250dd49971e979dd20efa1d2c642be179d3a6bc87e5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/dbaa4adb2b7ec7044e5db52349b487a1b057b2cc",
+      "checked_day": "2026-12-27",
+      "finding": "固定 Odoo 修改仅控制缺少模型上下文时打印按钮显示，新增测试，不代表实际发布。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/managing-batch-wise-inventory",
+      "checked_day": "2026-12-27",
+      "finding": "ERPNext 官方文档说明物品批次与收发记录挂钩，可由已有系统处理。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/inventory-and-locations/purchase-orders",
+      "checked_day": "2026-12-27",
+      "finding": "Shopify 采购单记录商业约定及进货，不能把计划量当作实际交付。"
+    },
+    {
+      "url": "https://www.upwork.com/services/product/admin-customer-support-a-custom-excel-or-google-sheets-inventory-tracker-for-your-business-1980994324336460346",
+      "checked_day": "2026-12-27",
+      "finding": "公开库存表格服务为竞争供给，不提供实际细分购买需求或成交证据。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "某个款号、某个印次对应哪些已确认交付记录，还有哪些未知",
+      "finding": "用一张具体印次去向卡帮助店主核对记录，明确不等同库存或完整去向。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不能因为一次采购或印刷就推断已发给某位买家",
+      "finding": "真实固定差异与两种独立系统说明支持区分真实记录和缺失上下文。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "19 项断言通过",
+      "finding": "本地十九项独立规则测试覆盖重复、缺失、跨款、正整数及异常输入。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "确认去向：D01 12张；D04 4张",
+      "finding": "原创八行合成样本加完整去向输出，可手工核对不依赖程序。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "贴纸印次记录筛选、人工复核与待核分支的流程",
+      "finding": "流程图和实际数值卡两张原创示意图，待核与其他款清楚分开。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一周内记录有效询问、同意提供小样的人数",
+      "finding": "两条获客入口、第一句及小样范围、成本假设与停止条件俱全。"
+    }
+  },
+  "note": "真实固定提交与独立证据重读，原创成果实际复验及图文核对，需求仍未验证，实验仅为合成小样。",
+  "improvement": "在明确授权的脱敏小样中核验真实业务和人工基线，记录验收及真实付费意愿后再决定是否扩大。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创建议图和实际样品图均通过目视，准确表达人工复核及失败分支，并清楚标注合成数据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "分多次印制普通装饰贴纸的手作店主",
+    "problem": "同款不同印次被混在一起，已确认交付量和待核记录需要区分",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店铺已有稳定的 ERP 批次查询，直接用现成系统更省事",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/dbaa4adb2b7ec7044e5db52349b487a1b057b2cc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.frappe.io/erpnext/managing-batch-wise-inventory",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

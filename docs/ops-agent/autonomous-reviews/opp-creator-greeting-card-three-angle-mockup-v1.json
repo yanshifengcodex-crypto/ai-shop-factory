@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-greeting-card-three-angle-mockup",
+  "version": 1,
+  "digest": "37ab1b96bdbb17e8c19ed6b5b03dc90847966a7dc3305b81e7596287dab63044",
+  "request_sha256": "37ab1b96bdbb17e8c19ed6b5b03dc90847966a7dc3305b81e7596287dab63044",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/konvajs/konva/commit/78d8f74bf7ca58224a658e2bac39562826ef0856",
+      "checked_day": "2026-12-27",
+      "finding": "固定 Konva 修改阴影边界计算在形状变换之后，并处置缓存坐标系。"
+    },
+    {
+      "url": "https://html.spec.whatwg.org/multipage/canvas.html",
+      "checked_day": "2026-12-27",
+      "finding": "WHATWG Canvas 标准的阴影章节明确偏移不由当前变换矩阵变换。"
+    },
+    {
+      "url": "https://www.w3.org/TR/filter-effects/",
+      "checked_day": "2026-12-27",
+      "finding": "W3C 滤镜工作草案明确范围之外的滤镜效果可裁剪，机制不同但需验证边界。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "左倾、正面、右倾三款，每款有透明背景和浅色展示底，共六个文件",
+      "finding": "有明确的六文件交付目标及原创尺寸颜色和分层操作清单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "最终交付的透明图片必须重新打开检查边缘",
+      "finding": "两独立标准与真实 Konva 变更解释分层及边界，并有免费手工替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "总计22项断言通过",
+      "finding": "实际生成并检查六张PNG和故意裁切失败样本，未承诺电商平台压缩行为。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "卡片与阴影分层，光线固定在左上，阴影向画布右下",
+      "finding": "原创卡面及三角度双底色对照是可复用作品，而非翻译素材。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创卡面权利确认、固定画布、独立阴影及复查流程",
+      "finding": "流程和实际预览均原创，压缩后目视文字、角度与影线可辨。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天只观察10个匹配且允许联系的需求",
+      "finding": "明确两个获取授权素材的客户入口、话术、一次修改试单及停止条件。"
+    }
+  },
+  "note": "真实固定提交与独立证据重读，原创成果实际复验及图文核对，需求仍未验证，实验仅为合成小样。",
+  "improvement": "在明确授权的脱敏小样中核验真实业务和人工基线，记录验收及真实付费意愿后再决定是否扩大。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创建议图和实际样品图均通过目视，准确表达人工复核及失败分支，并清楚标注合成数据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创卡面插画师、纸品工作室和数字贺卡卖家",
+    "problem": "重复商品图想得到一致的三角度效果，导出后阴影可能裁切",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有成熟 PSD 样机、批处理模板的商家不需要另买",
+    "signals": [
+      {
+        "url": "https://github.com/konvajs/konva/commit/78d8f74bf7ca58224a658e2bac39562826ef0856",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://html.spec.whatwg.org/multipage/canvas.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

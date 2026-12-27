@@ -1,0 +1,110 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-office-legacy-note-anchor-handoff",
+  "version": 1,
+  "digest": "4249cc601666a6e86c41e13fb6b9c00ca1d733d104ab3f65caa4a745e8457675",
+  "request_sha256": "4249cc601666a6e86c41e13fb6b9c00ca1d733d104ab3f65caa4a745e8457675",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/LibreOffice/core/commit/3522c0c1d1b0d1ef3ab59d1e3b5622731611688c",
+      "checked_day": "2026-12-27",
+      "finding": "固定 LibreOffice 变更仅修改脚注引用字符断言，未证明真实文档关联错误。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/word/add-footnotes-and-endnotes",
+      "checked_day": "2026-12-27",
+      "finding": "Microsoft Word 网页帮助说明脚注与尾注的正文引用关系和不同位置。"
+    },
+    {
+      "url": "https://help.libreoffice.org/latest/en-GB/text/swriter/01/04030000.html?DbPAR=SHARED&System=UNIX",
+      "checked_day": "2026-12-27",
+      "finding": "LibreOffice 帮助区分自动编号与自定义符号，脚注与尾注有不同落点。"
+    },
+    {
+      "url": "https://www.upwork.com/freelance-jobs/apply/Report-Formatting-and-Editing-Assistant_~022133284045271522363/",
+      "checked_day": "2026-12-27",
+      "finding": "公开报告格式整理岗位标题与内容属邻接需求，不直接支持脚注专项采购。"
+    },
+    {
+      "url": "https://www.upwork.com/services/product/admin-customer-support-microsoft-word-document-formatted-correctly-as-per-your-requirement-1806944106238579524",
+      "checked_day": "2026-12-27",
+      "finding": "公开文档排版服务属于供应方展示，不能证明该项目有真实成交。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "转换后注释关系验收",
+      "finding": "明确两版注释关系核对服务和客户可带走的合成输入输出，不代改正文。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "自动号变动不一定是错误",
+      "finding": "固定代码及两套编辑器文档支持区别引用和编号，并考察替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "样品由 Python 字段比对程序做了20项断言",
+      "finding": "真实二十项字段规则测试包含重复、缺失及异常，未实际转换Word。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "候选通过·编号变化",
+      "finding": "六个合成样例有明确差异和待查处理，手工也可复现。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "人工定位注释关系、AI比对及实际跳转确认流程",
+      "finding": "原创流程图和不同状态样品核对表，压缩图实际查看，候选通过非最终验收。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内只尝试筛选10个真实匹配需求",
+      "finding": "双获客渠道、低成本小试单、成本工时验收及停止条件明确。"
+    }
+  },
+  "note": "真实固定提交与独立证据重读，原创成果实际复验及图文核对，需求仍未验证，实验仅为合成小样。",
+  "improvement": "在明确授权的脱敏小样中核验真实业务和人工基线，记录验收及真实付费意愿后再决定是否扩大。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创建议图和实际样品图均通过目视，准确表达人工复核及失败分支，并清楚标注合成数据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "更新说明手册、培训资料的编辑及行政负责人",
+    "problem": "转换之后注释数量相同但实际正文锚点与注释内容可能不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若客户不需要格式转换，直接保留旧文件或逐项用原编辑器检查成本可能更低",
+    "signals": [
+      {
+        "url": "https://github.com/LibreOffice/core/commit/3522c0c1d1b0d1ef3ab59d1e3b5622731611688c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-gb/word/add-footnotes-and-endnotes",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

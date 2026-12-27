@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-worktable-illustration-hotspot-notes",
+  "version": 1,
+  "digest": "ef94bc21469e4531730bb87de1fa30d6a8d308e9c591c1bd8d5827f7b999314e",
+  "request_sha256": "ef94bc21469e4531730bb87de1fa30d6a8d308e9c591c1bd8d5827f7b999314e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/google/model-viewer/commit/c8b1170b0d42dd88d4166794dd6ed28b6b1b164b",
+      "checked_day": "2026-12-27",
+      "finding": "model-viewer固定提交给热点包装层明确物理上左起点，增加左右书写回归。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/coords.html",
+      "checked_day": "2026-12-27",
+      "finding": "W3C坐标规范说明SVG用户单位与视口的映射关系，适用于统一坐标。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button",
+      "checked_day": "2026-12-27",
+      "finding": "Mozilla官方HTML文档说明原生按钮可由多个输入方式激活。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/button/",
+      "checked_day": "2026-12-27",
+      "finding": "W3C按钮模式描述原生按钮的键盘互动和稳定按压状态语义。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三件物件各有独立点位，点一下就读相应创作短记",
+      "finding": "具体可复制本地HTML、静态编号插画以及全部文字，不依赖第三方平台。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "让标记和画面共享起点，缩放时一起变化",
+      "finding": "实际热点源差异与W3C、Mozilla官方说明支持坐标和按钮设计。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "合计30项：三个button及三个静态说明",
+      "finding": "二十五项Node含模拟DOM和五项真实结构检查，Chromium无法启动未冒称实测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "三条既是点读内容，也是一份不依赖互动的完整文字",
+      "finding": "三个原创几何物件和自写短记，独立点位而非剧情或投票。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "晨光工作台三件物件原创渲染图",
+      "finding": "重新生成原始带点位SVG并实看，流程图包含不支持载体的静态回退。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多接触五位明确有需要且接受交流的创作者",
+      "finding": "完整两条合规渠道、开场、试单范围和价格工时假设，实际设备待验证。"
+    }
+  },
+  "note": "本轮实际复查三份固定变更及原文件和独立官方证据，重新制作实际成果并复测图片及逻辑，不虚构真实成交或节时。",
+  "improvement": "后续用真实授权客户小样比较人工和AI交付用时、实际设备或打印验收及客户是否愿意付费，保持边界。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际生成原创流程图与交付样图已经目视查看，标识合成资料，包含人工确认和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有授权原画及文字的独立创作者",
+    "problem": "图中三个物件需要分别对应作者的独立说明",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户原来的一张图加文字已经很好读",
+    "signals": [
+      {
+        "url": "https://github.com/google/model-viewer/commit/c8b1170b0d42dd88d4166794dd6ed28b6b1b164b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/coords.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-used-bookshop-intake-fate-weekly-card",
+  "version": 1,
+  "digest": "9585c988725e586c51e6e6dcac3c8c6fda950a4c339cc3942479ed3578b5e5bc",
+  "request_sha256": "9585c988725e586c51e6e6dcac3c8c6fda950a4c339cc3942479ed3578b5e5bc",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/chartjs/Chart.js/commit/479a1e6a12cfd1d1fa9286a8f30831d68446197b",
+      "checked_day": "2026-12-27",
+      "finding": "Chart.js固定设计规范新增隐藏条项退出堆叠总数且保留类别轴。"
+    },
+    {
+      "url": "https://service-manual.ons.gov.uk/data-visualisation/chart-types/stacked-bar-charts",
+      "checked_day": "2026-12-27",
+      "finding": "ONS官方堆叠图指南说明使用不同色段显示多组整体分类组成。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/available-chart-types-in-office",
+      "checked_day": "2026-12-27",
+      "finding": "Microsoft图表指南说明堆叠条形图用以表达部分与整体关系。"
+    },
+    {
+      "url": "https://www.fjfxxh.com/article?articleId=35acf122177fecd782b31fbcc3880c15",
+      "checked_day": "2026-12-27",
+      "finding": "福建行业协会过去公开报道北京旧书置换活动及新疆门店计划，不证明采购。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张完整公开图、一张内部筛选图和可调整源稿",
+      "finding": "同一批次快照可用真实授权数据替换，完整图与内部图保持明确不同用途。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "也不计入堆叠合计",
+      "finding": "固定开发规范与两个独立图表来源及国内活动报道，未以报道冒充付费。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "共28项：两个原批次10与8册",
+      "finding": "真实二十四个逻辑检查和四个图像XML断言，确认完整18及筛选13。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "总数仍是原收18册，可见13册，隐藏5册",
+      "finding": "原创18册独立快照保持互斥类别，筛选不更改原数或累积状态。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "18册完整构成与13册内部筛选图",
+      "finding": "原创流程图与实际数据SVG渲染重制并查看，标识合成和公开范围。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多向5位主动有物料需求或同意接受引荐的主理人",
+      "finding": "两条合规寻找活动主理人的渠道、99以内试价、验收和七日退出。"
+    }
+  },
+  "note": "本轮实际复查三份固定变更及原文件和独立官方证据，重新制作实际成果并复测图片及逻辑，不虚构真实成交或节时。",
+  "improvement": "后续用真实授权客户小样比较人工和AI交付用时、实际设备或打印验收及客户是否愿意付费，保持边界。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际生成原创流程图与交付样图已经目视查看，标识合成资料，包含人工确认和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "重复开展旧书交换活动的书店或阅读空间主理人",
+    "problem": "原始收书数与内部隐藏类别时的可见数不能混淆",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "能直接用原表解决，便无需付费",
+    "signals": [
+      {
+        "url": "https://github.com/chartjs/Chart.js/commit/479a1e6a12cfd1d1fa9286a8f30831d68446197b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://service-manual.ons.gov.uk/data-visualisation/chart-types/stacked-bar-charts",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-cleaner-routine-plus-focus-zone-map",
+  "version": 1,
+  "digest": "938e934c5e046cf18a901689c54b7a259d1390e266e2e57bd2ceca0bfe27687b",
+  "request_sha256": "938e934c5e046cf18a901689c54b7a259d1390e266e2e57bd2ceca0bfe27687b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/qgis/QGIS/commit/59a9096e11206b46e90477f8236a8f25ed9a74a7",
+      "checked_day": "2026-12-27",
+      "finding": "QGIS固定源码将重点层使用透明背景在底图后独立渲染。"
+    },
+    {
+      "url": "https://www.airbnb.com/resources/hosting-homes/a/prepare-your-home-for-guests-769",
+      "checked_day": "2026-12-27",
+      "finding": "Airbnb官方房东准备资料提出常规清单与不同区域重点，非家政标准。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/render.html",
+      "checked_day": "2026-12-27",
+      "finding": "W3C SVG渲染模型说明普通形状按文档顺序绘制，后面覆盖前面。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可复用的常规任务底图，一张可修改的当次重点图和一份源文件",
+      "finding": "固定六区底图及三处重点独立可改，给主理人与保洁方同一明确口径。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "重点层在底图之后以透明背景再次渲染",
+      "finding": "实际QGIS代码和两个独立官方资料支持分层和常规任务机制而非卫生标准。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合计32项：6常规区、3加做区",
+      "finding": "二十六项Node和六项XML及像素检查，确证六区及三个高亮且常规不消失。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "其余三区是没有额外新增，不是免做",
+      "finding": "自造两层卡片不使用真实房屋图，编号及文字均位于颜色上方。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "六区常规与三处加做原始SVG渲染",
+      "finding": "原创真实渲染六区示例和五步流程，清晰说明未高亮不等于免做。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多向五位明确有该问题且愿意对话的负责人",
+      "finding": "两个许可渠道与试单价格、双方验收以及变更及退出措施齐备。"
+    }
+  },
+  "note": "本轮实际复查三份固定变更及原文件和独立官方证据，重新制作实际成果并复测图片及逻辑，不虚构真实成交或节时。",
+  "improvement": "后续用真实授权客户小样比较人工和AI交付用时、实际设备或打印验收及客户是否愿意付费，保持边界。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际生成原创流程图与交付样图已经目视查看，标识合成资料，包含人工确认和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "重复交接且已有常规清单的家政团队",
+    "problem": "本次新增任务不能覆盖常规底图及其他区域任务",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "一个免费的文字清单往往更划算",
+    "signals": [
+      {
+        "url": "https://github.com/qgis/QGIS/commit/59a9096e11206b46e90477f8236a8f25ed9a74a7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.airbnb.com/resources/hosting-homes/a/prepare-your-home-for-guests-769",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

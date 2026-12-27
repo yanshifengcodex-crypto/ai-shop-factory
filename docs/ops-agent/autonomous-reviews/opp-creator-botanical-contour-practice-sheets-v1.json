@@ -1,0 +1,110 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-botanical-contour-practice-sheets",
+  "version": 1,
+  "digest": "0dc34f7c751b76b3de6c2fd7ce4f5c76b6da07a4e506d1797a878ae2cc8b2598",
+  "request_sha256": "0dc34f7c751b76b3de6c2fd7ce4f5c76b6da07a4e506d1797a878ae2cc8b2598",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/svgdotjs/svg.js/commit/83c6e7104060b0d510d94231b72eb5e2865c7991",
+      "checked_day": "2026-12-27",
+      "finding": "固定SVG.js变更新路径段前跳过空格分隔符，新增多种格式的回归用例。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/paths.html",
+      "checked_day": "2026-12-27",
+      "finding": "W3C路径规范将轮廓描述为移动、直线及曲线等指令组合。"
+    },
+    {
+      "url": "https://inkscape-manuals.readthedocs.io/en/latest/pen-tool.html",
+      "checked_day": "2026-12-27",
+      "finding": "Inkscape官方入门文档示范手工节点与曲线把手构建路径。"
+    },
+    {
+      "url": "https://www.kew.org/kew-gardens/whats-on/botanical-pen-and-ink-for-beginners",
+      "checked_day": "2026-12-27",
+      "finding": "邱园公告未来成人植物钢笔线稿课涵盖叶片和花形观察。"
+    },
+    {
+      "url": "https://arb.umn.edu/learn/botanical-drawing-1",
+      "checked_day": "2026-12-27",
+      "finding": "明尼苏达植物园公开成人绘画课程，包含观察与比例练习。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "左边看示范，中间沿虚线描画，右边独立临摹",
+      "finding": "以一张可复用A4三列练习页交付给成人老师，复制完整SVG即可重建。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在开启新路径段前跳过分隔符",
+      "finding": "固定代码原文、标准、独立编辑器及两家真实课程说明场景，需求未知。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "共30条断言通过，检查A4尺寸",
+      "finding": "实际重新生成SVG及A4 PDF和像素样图，三十项检查通过，尚未打印。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "左、中栏复用完全相同的 d 字符串",
+      "finding": "原创三条自绘想象植物轮廓共享同一几何，保证实虚线与留白一致。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "A4植物线稿三列实际渲染样品（原创）",
+      "finding": "重新制作流程图与实际SVG渲染，查看PDF页面及预览图无明显溢出。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一个礼拜只做五份免费样页询问",
+      "finding": "给出两条合规找教师渠道、开口话术、定制价格假设及停止条件。"
+    }
+  },
+  "note": "本轮重新核对固定提交、独立官网、原文和全部实际交付物测试，明确未验证真实付费需求及实际AI节省工时。",
+  "improvement": "下一步用自愿授权的真实买家小样核验人工与AI耗时、真实验收和付费意愿，不把合成样品当订单。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际原创流程和交付样图经重新绘制与目视检查，明确标注合成案例，含人工确认和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "开成人绘画体验课的画室老师",
+    "problem": "缺少同一原创轮廓的观察描画临摹练习页",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已经有完整且合法使用的练习册",
+    "signals": [
+      {
+        "url": "https://github.com/svgdotjs/svg.js/commit/83c6e7104060b0d510d94231b72eb5e2865c7991",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/paths.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

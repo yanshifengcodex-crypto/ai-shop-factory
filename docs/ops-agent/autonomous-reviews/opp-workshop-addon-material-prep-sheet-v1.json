@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-workshop-addon-material-prep-sheet",
+  "version": 1,
+  "digest": "d499980e01ae9b780c17b716f02c5c9708b1aa6f2385d162c089de81e596915e",
+  "request_sha256": "d499980e01ae9b780c17b716f02c5c9708b1aa6f2385d162c089de81e596915e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/pretix/pretix/commit/a7dd4854b9c6e4daf2b9f5402be455a01ba651fc",
+      "checked_day": "2026-12-27",
+      "finding": "pretix固定提交三处拒绝负数附加项，防止错误数量冲减。"
+    },
+    {
+      "url": "https://docs.pretix.eu/dev/api/resources/item_add-ons.html",
+      "checked_day": "2026-12-27",
+      "finding": "pretix开发版官方附加商品接口说明数量上下限及多选字段。"
+    },
+    {
+      "url": "https://www.eventbrite.com/blog/bundle-tickets/",
+      "checked_day": "2026-12-27",
+      "finding": "Eventbrite官方文章列举附加项与基础票的不同管理场景。"
+    },
+    {
+      "url": "https://www.auroramuseum.cn/zh/events/1138",
+      "checked_day": "2026-12-27",
+      "finding": "震旦博物馆过去活动公告限制十五名额且每名额仅有一份材料。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给小型手作工作坊做一份按报名版本冻结的备料单",
+      "finding": "一场不超过二十笔报名的可编辑备料表，把三类材料分清及待核项分开。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "新增拒绝负数，随后仍有分类最大数量检查",
+      "finding": "真实代码拒绝负数，独立票务文档和过去活动支持场景，不推断真实采购。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "18条断言通过（含2条混合有效性断言）",
+      "finding": "十八个合成断言检查五类异常、重复组及独立有效行，未测实际库存。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "基础包 2+1+3=6 份、卡片包 1+0+2=3 份",
+      "finding": "原创七行样例及逐行处理规则，按六名参与者分别数三种材料包。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "七笔模拟报名备料单，原创合成示例",
+      "finding": "真实程序绘制两张原创图，含五步人工把关和完整七行样例输出。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内只在允许的入口筛选五到十个合适对象",
+      "finding": "双获客渠道、免费小样、五十九元试价、验收和七天停止条件明确。"
+    }
+  },
+  "note": "本轮重新核对固定提交、独立官网、原文和全部实际交付物测试，明确未验证真实付费需求及实际AI节省工时。",
+  "improvement": "下一步用自愿授权的真实买家小样核验人工与AI耗时、真实验收和付费意愿，不把合成样品当订单。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际原创流程和交付样图经重新绘制与目视检查，明确标注合成案例，含人工确认和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "每周有多种报名选项的纸艺工作坊主理人",
+    "problem": "不同报名选项和异常记录需分开汇总备料数量",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若表格现成且能自动跟随变更，就不需要你再卖一份重复表格",
+    "signals": [
+      {
+        "url": "https://github.com/pretix/pretix/commit/a7dd4854b9c6e4daf2b9f5402be455a01ba651fc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.pretix.eu/dev/api/resources/item_add-ons.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

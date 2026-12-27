@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-variant-carousel-choice-card",
+  "version": 1,
+  "digest": "53f3c6163ee4d111a433bdd81fea736b385a618c91899d7af152d81437277cd8",
+  "request_sha256": "53f3c6163ee4d111a433bdd81fea736b385a618c91899d7af152d81437277cd8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/c70d4835f0672b97cb903715a68aa2ec37660dfd",
+      "checked_day": "2026-12-27",
+      "finding": "实际Odoo固定代码重算轮播选项预览，在slide事件触发并检查宽度。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/variants/add-variants",
+      "checked_day": "2026-12-27",
+      "finding": "Shopify官方文档确认每组颜色尺码可构成单独变体，具有独立参数。"
+    },
+    {
+      "url": "https://getbootstrap.com/docs/5.2/components/carousel/",
+      "checked_day": "2026-12-27",
+      "finding": "Bootstrap官方文档介绍轮播转换的开始与完成事件，支持切换时检查。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "替家居小店、文创摊主或手作网店把已经确认的选项变成三张上新卡",
+      "finding": "明确三张商品图及七个透明规格，卖的是准确交付而非未经证实的商品照片。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "后续隐藏幻灯片在初始布局时宽度不可用",
+      "finding": "轮播修复定位和独立变体文档说明组合需保真，现有原生功能可替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "31项实际断言通过，两个820×940图像可读",
+      "finding": "复跑三十一项检查含空值、重复、不可发明组合和绘图宽度，未测真实设备。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "米白 · 小号\n墨绿 · 大号",
+      "finding": "原创三种虚构商品卡和完整七组合文本，未使用未经授权的产品照片。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三张748×230的独立预览",
+      "finding": "完整双图实测可读，三张独立裁图已生成，手机实机尚待买家验收。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "14天内只找10个明确征询的合规候选",
+      "finding": "双入口具体筛选、可复制首句、99元试价、两周停止规则都已给出。"
+    }
+  },
+  "note": "本轮重新核对固定提交、独立官网、原文和全部实际交付物测试，明确未验证真实付费需求及实际AI节省工时。",
+  "improvement": "下一步用自愿授权的真实买家小样核验人工与AI耗时、真实验收和付费意愿，不把合成样品当订单。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际原创流程和交付样图经重新绘制与目视检查，明确标注合成案例，含人工确认和失败分支。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "手作家居及文创网店店主",
+    "problem": "多规格组合容易被错配，需独立可读选项卡",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有清楚且稳定原生选择器且无需宣传卡的店",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/c70d4835f0672b97cb903715a68aa2ec37660dfd",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/products/variants/add-variants",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

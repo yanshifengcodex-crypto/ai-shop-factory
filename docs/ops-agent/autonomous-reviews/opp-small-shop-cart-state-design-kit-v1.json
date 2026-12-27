@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-small-shop-cart-state-design-kit",
+  "version": 1,
+  "digest": "5afcd697d082d27a6854af850b2cb82ded533576193dce7780a24666e07f0cd1",
+  "request_sha256": "5afcd697d082d27a6854af850b2cb82ded533576193dce7780a24666e07f0cd1",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/deb975c15a41eb145dc977dc085afb3476d64f15",
+      "checked_day": "2026-12-27",
+      "finding": "WooCommerce 固定变更新增三类购物车入口显示样式，尚非正式发布验收。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum",
+      "checked_day": "2026-12-27",
+      "finding": "W3C说明目标最小尺寸及例外，不据此声称完成无障碍验收。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button",
+      "checked_day": "2026-12-27",
+      "finding": "MDN说明仅有图标的按钮需提供可访问名称与明确功能。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "先交付一组购物车按钮状态样稿",
+      "finding": "定义具体四状态交付而非承诺成交，提高店主对入口设计的验收能力。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "另一种便宜方案是直接在店主已支持的主题里把入口换成文字模式",
+      "finding": "固定变更与触控尺寸和按钮命名的独立证据结合，优先已有主题替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际用 Python 运行确定性状态规则和绘图，15项断言通过",
+      "finding": "本轮再次运行十五项断言，拒绝负数和歧义输入，未声称真实端到端。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "手工画一张按钮后复制三份",
+      "finding": "原创四条填好的输入输出及规格表，可直接按文本给店主和开发者沟通。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "图片是四个局部设计样稿",
+      "finding": "实际两张原创图展示流程和四种不同状态，在手机预览尺度仍能辨认。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多筛选10个允许交流的需求",
+      "finding": "两条获客途径、开场白、报价成本、复核以及七天停止规则完整。"
+    }
+  },
+  "note": "实际固定差异和原文件重新读取并与历史研究校对，本轮复跑真实本地成果测试，确认原创两图及明确局限。",
+  "improvement": "继续在自愿授权的脱敏小样上验证需求、交付与人机工时对比，再决定是否扩大试单。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程图及合成交付样品图已重新实际查看，文本和失败分支一致，未冒充客户照片。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有自有手机商城且需要入口状态设计的文创手作店",
+    "problem": "购物车空、已确认数量、超限和未知状态容易混淆",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若这样就解决问题，不应再卖额外设计",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/deb975c15a41eb145dc977dc085afb3476d64f15",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-cozy-cafe-pixel-prop-kit",
+  "version": 1,
+  "digest": "48c28d37df18b11b0370428eb6b0202f6f2f53015dfd0c517fd2d43c6c10062f",
+  "request_sha256": "48c28d37df18b11b0370428eb6b0202f6f2f53015dfd0c517fd2d43c6c10062f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/aseprite/aseprite/commit/9ab6a62be839b17e9ce9b2714f7d037cba4bdf64",
+      "checked_day": "2026-12-27",
+      "finding": "Aseprite 固定代码将延迟鼠标处理移至读取指针之前，未推断正式版本。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Games/Techniques/Crisp_pixel_art_look",
+      "checked_day": "2026-12-27",
+      "finding": "MDN原文说明非整数像素映射可能模糊，支持整数尺寸复查。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-27",
+      "finding": "Pillow真实文档列近邻插值，实际输出七个合成PNG并复测。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "小型原创「咖啡屋」道具包",
+      "finding": "三件小道具限制范围并提供完整矩阵，使普通读者不用额外购买软件也能练习。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "已有优秀正版或免费授权素材时，直接使用可能更快",
+      "finding": "固定 Aseprite 差异与独立浏览器及图片库文档支持整数缩放，现成授权素材优先。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "24 项断言通过",
+      "finding": "实际七个PNG重跑二十四项断言，故意双线性失败；未声称游戏引擎验证。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "每个名称之后恰好 16 行",
+      "finding": "三个独立原创十六格矩阵和七个实际输出，能逐格重做和检验切片。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三件原创咖啡屋道具及实际图集合成预览",
+      "finding": "流程图和真实合成样片原尺寸可读，实际图片展示三件道具与切片坐标。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内筛10个真正匹配需求",
+      "finding": "两种合规获客入口、授权范围、试单费用以及两小时超时停止条件清晰。"
+    }
+  },
+  "note": "实际固定差异和原文件重新读取并与历史研究校对，本轮复跑真实本地成果测试，确认原创两图及明确局限。",
+  "improvement": "继续在自愿授权的脱敏小样上验证需求、交付与人机工时对比，再决定是否扩大试单。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程图及合成交付样品图已重新实际查看，文本和失败分支一致，未冒充客户照片。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有像素游戏原型且需要少量静态物品栏图标的开发者",
+    "problem": "交付尺寸和格点风格不统一、放大模糊或切片不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接使用可能更快",
+    "signals": [
+      {
+        "url": "https://github.com/aseprite/aseprite/commit/9ab6a62be839b17e9ce9b2714f7d037cba4bdf64",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Games/Techniques/Crisp_pixel_art_look",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

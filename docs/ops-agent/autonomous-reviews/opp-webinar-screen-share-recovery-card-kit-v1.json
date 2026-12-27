@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-webinar-screen-share-recovery-card-kit",
+  "version": 1,
+  "digest": "0c1da3c7c34bbc1dda5872f97aad513d759d1bac7ed908bcaa7406278807107e",
+  "request_sha256": "0c1da3c7c34bbc1dda5872f97aad513d759d1bac7ed908bcaa7406278807107e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/obsproject/obs-studio/commit/aa9231ad9acd4e64e843171b00c91f4e3826a306",
+      "checked_day": "2026-12-27",
+      "finding": "OBS固定变更改为枚举连接桌面的显示设备，不等于直播恢复能力已验证。"
+    },
+    {
+      "url": "https://obsproject.com/kb/obs-studio-overview",
+      "checked_day": "2026-12-27",
+      "finding": "OBS说明工作室模式区分编辑场景与节目输出，支持提前制作备用图。"
+    },
+    {
+      "url": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060596&zcid=15955",
+      "checked_day": "2026-12-27",
+      "finding": "Zoom说明共享特定应用、主持人控制共享权限；现场必须接收端独立核验。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "三张可直接插入演示的应急卡",
+      "finding": "为固定课程讲师制作三张明确用途的备用画面并提供复核步骤，可以离线小试。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果客户早有同样功能的开场或中断场景，只替换文字即可",
+      "finding": "固定OBS代码与两个不同产品说明支持低成本替代，已有功能不重复收费。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "桌面逻辑八个情景全部符合预期（全部 25 项断言）",
+      "finding": "二十五项本地规则与图像测试再次通过，明确不含真实共享或网络断线验证。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "复制下面的全部文字作为三张卡的内容",
+      "finding": "原创三张卡完整内容与六样例状态表可直接复制，三输出实际绘制。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三张 1280×720 RGB 图片",
+      "finding": "重新压缩后两张图仍可清楚辨认恢复三项确认、超时与真实备用画面。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天试找 8 个明确与线上课程相关且允许联系的需求",
+      "finding": "两条允许交流的获客途径、119元试算、验收和七天停止条件均完整。"
+    }
+  },
+  "note": "实际固定差异和原文件重新读取并与历史研究校对，本轮复跑真实本地成果测试，确认原创两图及明确局限。",
+  "improvement": "继续在自愿授权的脱敏小样上验证需求、交付与人机工时对比，再决定是否扩大试单。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程图及合成交付样品图已重新实际查看，文本和失败分支一致，未冒充客户照片。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "定期屏幕演示且没有专职导播的独立讲师",
+    "problem": "故障时无明确备用画面、恢复确认和暂缓流程",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只替换文字即可，不必重复购买",
+    "signals": [
+      {
+        "url": "https://github.com/obsproject/obs-studio/commit/aa9231ad9acd4e64e843171b00c91f4e3826a306",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://obsproject.com/kb/obs-studio-overview",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

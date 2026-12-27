@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-self-service-photo-room-turnover-gap-proof",
+  "version": 1,
+  "digest": "45487c2549fe216e7336c065ac2b4920370094b04033efc85bd158eb13abfcfe",
+  "request_sha256": "45487c2549fe216e7336c065ac2b4920370094b04033efc85bd158eb13abfcfe",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/OpenRefine/OpenRefine/commit/b338b9408136ae2bfb7c0a2f1775d23f10a8beb5",
+      "checked_day": "2026-12-28",
+      "finding": "OpenRefine固定测试提交将当前时间截断到整秒，避免POI格式化的分钟进位而非修改预约服务。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/display-dates-times-currency-fractions-or-percentages",
+      "checked_day": "2026-12-28",
+      "finding": "微软官方Mac Excel文档说明数字格式只影响显示，实际单元格值用于计算；需查原值。"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc5545.html",
+      "checked_day": "2026-12-28",
+      "finding": "RFC5545明确VEVENT起点包含、终点不包含，只借此作为区间约定。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张按房间分组的相邻预约间隔表",
+      "finding": "明确服务客户、具体交付和可复制样品，读者可以先做六组合成预约记录的真实边界输出而不买新工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "直接使用已有功能更划算",
+      "finding": "实际核查固定差异与独立原始资料，明确手工替代和可反驳的业务边界。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际跑了 17 个断言",
+      "finding": "本轮真实 Node 复跑测试并重绘原始数据，记录不适用与实际测试边界，付费未知。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "六组是独立的合成小样",
+      "finding": "原创模板、规则检查和具体小样有实质可复用内容，非照搬开源项目。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "A/E 300 秒通过、B 299 秒不足",
+      "finding": "两张独立原创图均真实绘制及目检，图中异常状态与实际样本结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内找至多 5 名符合条件并愿意对话的经营者",
+      "finding": "两个合规渠道、筛选词、允许拒绝的开口、单次试单范围及停止阈值均给出。"
+    }
+  },
+  "note": "已完成固定提交、独立原始资料、真实计算样品、反方核对及两张图的复验；证据与本文范围一致，未验证实际付费需求，仍属探索。",
+  "improvement": "以自愿取得的授权小样测量实际人工复核耗时和客户认可，不以合成结果推断购买、教学或现场效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创五步流程和独立样品图均实际生成，核对文字可读、人工把关、状态及异常结果清楚。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "采用手工预约导出的自助摄影棚排班负责人",
+    "problem": "同一房间前后预约的清理缓冲可能因精度、跨日或冲突而不明确。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接使用已有功能更划算",
+    "signals": [
+      {
+        "url": "https://github.com/OpenRefine/OpenRefine/commit/b338b9408136ae2bfb7c0a2f1775d23f10a8beb5",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/display-dates-times-currency-fractions-or-percentages",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

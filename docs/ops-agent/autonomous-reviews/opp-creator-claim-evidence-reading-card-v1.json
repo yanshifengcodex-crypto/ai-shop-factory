@@ -1,0 +1,115 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-claim-evidence-reading-card",
+  "version": 1,
+  "digest": "ee482bfcd58eae1d28208d821f30c15c13c20801bac4d80f0de2ea12a6080d59",
+  "request_sha256": "ee482bfcd58eae1d28208d821f30c15c13c20801bac4d80f0de2ea12a6080d59",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/sile-typesetter/sile/commit/cb7d03887ecfa96ff1d8bb52b75bb53b8f7ed027",
+      "checked_day": "2026-12-28",
+      "finding": "SILE固定提交新增nocite处理路径，将录入书目和实际正文引用区分。"
+    },
+    {
+      "url": "https://www.w3.org/TR/png/",
+      "checked_day": "2026-12-28",
+      "finding": "W3C PNG第三版6.2列出透明表示方式，包括无透明通道且全不透明情形。"
+    },
+    {
+      "url": "https://www.adobe.com/creativecloud/file-types/image/comparison/jpeg-vs-png.html",
+      "checked_day": "2026-12-28",
+      "finding": "Adobe官方格式对比说明常见JPEG不支持透明背景，并且大小不能一概而论。"
+    },
+    {
+      "url": "https://pandoc.org/MANUAL.html",
+      "checked_day": "2026-12-28",
+      "finding": "Pandoc手册实际示例显示nocite条目可入书目而不出现在正文引用。"
+    },
+    {
+      "url": "https://www.zotero.org/support/word_processor_plugin_usage",
+      "checked_day": "2026-12-28",
+      "finding": "Zotero官方Word插件说明可把未在正文引用的条目加入书目，人工工具可替代。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types",
+      "checked_day": "2026-12-28",
+      "finding": "MDN图像格式指南供进一步比较，不作为本次两句的直接证据。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可公开的出处卡和一张内部修订表",
+      "finding": "明确服务客户、具体交付和可复制样品，读者可以先做两条已证主张一条延伸阅读一条待删句的真实示例而不买新工具。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "如果客户已经按句维护出处，不必再买这项服务",
+      "finding": "实际核查固定差异与独立原始资料，明确手工替代和可反驳的业务边界。"
+    },
+    "evidence": {
+      "score": 19,
+      "excerpt": "实际执行 18 项断言",
+      "finding": "本轮真实 Node 复跑测试并重绘原始数据，记录不适用与实际测试边界，付费未知。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "删除 C03 后交付标志才为真",
+      "finding": "原创模板、规则检查和具体小样有实质可复用内容，非照搬开源项目。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "两条证据、两条准确来源、一条延伸阅读、一条待处理",
+      "finding": "两张独立原创图均真实绘制及目检，图中异常状态与实际样本结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "用一个 7 天验证窗口",
+      "finding": "两个合规渠道、筛选词、允许拒绝的开口、单次试单范围及停止阈值均给出。"
+    }
+  },
+  "note": "已完成固定提交、独立原始资料、真实计算样品、反方核对及两张图的复验；证据与本文范围一致，未验证实际付费需求，仍属探索。",
+  "improvement": "以自愿取得的授权小样测量实际人工复核耗时和客户认可，不以合成结果推断购买、教学或现场效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创五步流程和独立样品图均实际生成，核对文字可读、人工把关、状态及异常结果清楚。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有原创短稿和来源的知识类博主及公众号编辑",
+    "problem": "说明区有许多链接但某些关键句缺少逐项可定位的直接出处。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户已经按句维护出处，不必再买这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/sile-typesetter/sile/commit/cb7d03887ecfa96ff1d8bb52b75bb53b8f7ed027",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/png/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

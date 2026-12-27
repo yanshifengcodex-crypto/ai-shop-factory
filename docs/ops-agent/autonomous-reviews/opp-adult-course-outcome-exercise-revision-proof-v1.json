@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-adult-course-outcome-exercise-revision-proof",
+  "version": 1,
+  "digest": "bde15d754cc292a828973f7483ff516b9d440ea1ad5782375f85f54a20422dd8",
+  "request_sha256": "bde15d754cc292a828973f7483ff516b9d440ea1ad5782375f85f54a20422dd8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/moodle/moodle/commit/b54fa128da42bdba5a323414ad66d830e570b685",
+      "checked_day": "2026-12-28",
+      "finding": "Moodle固定提交缓存课程学习目标存在性，并对目标增删清理缓存，存在不等于完成实际内容对齐。"
+    },
+    {
+      "url": "https://www.cmu.edu/teaching/assessment/basics/alignment.html",
+      "checked_day": "2026-12-28",
+      "finding": "CMU教学对齐指南指出目标、学习活动和评价应互相支持，以事实回忆代替应用技能会错配。"
+    },
+    {
+      "url": "https://teaching.cornell.edu/setting-learning-outcomes",
+      "checked_day": "2026-12-28",
+      "finding": "Cornell学习目标指南强调可衡量的学习成果，支持具体可观察交件。"
+    },
+    {
+      "url": "https://teaching.cornell.edu/resource/learning-outcomes-review-checklist",
+      "checked_day": "2026-12-28",
+      "finding": "Cornell检查表列出目标具体、可衡量、对齐、现实及时间限制条件。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可审阅的工作表、三条样题及返工清单",
+      "finding": "明确服务客户、具体交付和可复制样品，读者可以先做三个目标改版状态和批准附件选择样品而不买新工具。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "现有空白模板加人工检查本来就可免费完成",
+      "finding": "实际核查固定差异与独立原始资料，明确手工替代和可反驳的业务边界。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际复跑 14 条并增加 3 条边界检查",
+      "finding": "本轮真实 Node 复跑测试并重绘原始数据，记录不适用与实际测试边界，付费未知。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "已批准表V2，它是清单中唯一批准附件",
+      "finding": "原创模板、规则检查和具体小样有实质可复用内容，非照搬开源项目。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "修订后 G01/G02/G03 仍然只是待教师核对",
+      "finding": "两张独立原创图均真实绘制及目检，图中异常状态与实际样本结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "先在一周内接触至多五位真实表达意愿的教研负责人",
+      "finding": "两个合规渠道、筛选词、允许拒绝的开口、单次试单范围及停止阈值均给出。"
+    }
+  },
+  "note": "已完成固定提交、独立原始资料、真实计算样品、反方核对及两张图的复验；证据与本文范围一致，未验证实际付费需求，仍属探索。",
+  "improvement": "以自愿取得的授权小样测量实际人工复核耗时和客户认可，不以合成结果推断购买、教学或现场效果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创五步流程和独立样品图均实际生成，核对文字可读、人工把关、状态及异常结果清楚。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "正在改版成人办公短课的独立讲师或技能培训负责人",
+    "problem": "旧题可能只测识别而新目标已要求具体应用，需要逐项核对版本与可观察交件。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现有空白模板加人工检查本来就可免费完成",
+    "signals": [
+      {
+        "url": "https://github.com/moodle/moodle/commit/b54fa128da42bdba5a323414ad66d830e570b685",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.cmu.edu/teaching/assessment/basics/alignment.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

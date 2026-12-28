@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-abstract-cover-backdrop-kit",
+  "version": 1,
+  "digest": "e7e4c26adb2d142727fda72b3becb5615741560e6da475938ce2cca05bb70ba2",
+  "request_sha256": "e7e4c26adb2d142727fda72b3becb5615741560e6da475938ce2cca05bb70ba2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/GNOME/gimp/commit/a3c492ae7144f0902cc38c08ed25656675ec74b5",
+      "checked_day": "2026-12-29",
+      "finding": "固定补丁修复光晕零角度附近缺线，源代码变更不代表正式发布。"
+    },
+    {
+      "url": "https://docs.gimp.org/3.0/en/plug-in-gflare.html",
+      "checked_day": "2026-12-29",
+      "finding": "GIMP 说明光晕中心、半径、颜色及多个组成部分可编辑。"
+    },
+    {
+      "url": "https://helpx.adobe.com/photoshop/desktop/adjust-color/color-effects-techniques/apply-gradient-fill.html",
+      "checked_day": "2026-12-29",
+      "finding": "Adobe 官方渐变功能提供手工编辑替代，无须为本次样品购买。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交两款 720×960 的原创无字底图",
+      "finding": "固定栏目作者可实际复制设计单并生成两种无字背景，保留标题可编辑。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Adobe Photoshop 官方渐变说明",
+      "finding": "核查固定渐变源码及两份正式产品说明，考虑纯色底和人工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际用 Pillow 13.0.0 生成两张 RGB PNG",
+      "finding": "复跑十四项RGB尺寸及像素检查，明确无真实终端和付费验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "完整可复现生成方法",
+      "finding": "原创配色、实际生成两张底图及程序，不复刻第三方品牌或模板。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "两张实际底图缩图与示例文字",
+      "finding": "已查看流程和实际生成底图对应缩图，区分预览和原件。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "小试单限定两张 720×960 无字 RGB PNG",
+      "finding": "给出两条获客入口、试单工时、终端裁切验收和停止标准。"
+    }
+  },
+  "note": "完成固定差异、独立证据、合成样品、两张原图、反方审稿和可执行获客复核，未验证真实客户或收入。",
+  "improvement": "下一步使用自愿授权的小样实际验证人工和AI时间、真实终端及买方验收，不将合成测例当市场证据。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际PNG分别提供人工确认流程、失败分支和可复核交付样例，已查看并核对摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "固定栏目内容作者",
+    "problem": "每周封面底图反复重做",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若纯色背景已足够，就不必做复杂图案",
+    "signals": [
+      {
+        "url": "https://github.com/GNOME/gimp/commit/a3c492ae7144f0902cc38c08ed25656675ec74b5",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/photoshop/desktop/adjust-color/color-effects-techniques/apply-gradient-fill.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

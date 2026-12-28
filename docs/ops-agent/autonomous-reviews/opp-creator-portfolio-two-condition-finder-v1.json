@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-portfolio-two-condition-finder",
+  "version": 1,
+  "digest": "a0929174c0d1c977c2a75a8aec80939753adbd6a5f95ac20d8ef7dd4c0ed09cb",
+  "request_sha256": "a0929174c0d1c977c2a75a8aec80939753adbd6a5f95ac20d8ef7dd4c0ed09cb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/6c70363b19c21769c646b0aa8ad5fc2b1838c148",
+      "checked_day": "2026-12-29",
+      "finding": "固定实现将多字段子查询以 AND 组合，必须分别保存和核对过滤条件。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/3093197",
+      "checked_day": "2026-12-29",
+      "finding": "FILTER 允许多个条件，无匹配返回错误，不用模型补造结果。"
+    },
+    {
+      "url": "https://support.airtable.com/articles/9290731839-filtering-records-using-conditions",
+      "checked_day": "2026-12-29",
+      "finding": "视图筛选隐藏而非删除记录，不能代替批准后独立导出。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "用风格和用途两个明确条件检索",
+      "finding": "明确小型插画师的重复问题，提供具体样例而不是泛泛教工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Google Sheets FILTER 官方说明",
+      "finding": "固定源码及两家独立表格产品支持条件组合，比较现成目录和人工。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际运行13项检查通过",
+      "finding": "重新核对固定差异、原文件及十三条合成测试，不宣称真实需求。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "这里是可以直接复制的对外候选文字",
+      "finding": "六条虚构资料四种筛选结果，以及人工可复制文本和规则实现。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "作者批准、分类、条件筛选、复核和失败分支",
+      "finding": "已实际检查原创PNG流程图及样品结果，图文匹配且标明合成。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单限20条标题和编号",
+      "finding": "包含两个合规渠道、试单范围、人工复核、报价假设和停止条件。"
+    }
+  },
+  "note": "完成固定差异、独立证据、合成样品、两张原图、反方审稿和可执行获客复核，未验证真实客户或收入。",
+  "improvement": "下一步使用自愿授权的小样实际验证人工和AI时间、真实终端及买方验收，不将合成测例当市场证据。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际PNG分别提供人工确认流程、失败分支和可复核交付样例，已查看并核对摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立插画师",
+    "problem": "多类作品反复查找且权限需确认",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若作者的现成作品集已经很好用",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/6c70363b19c21769c646b0aa8ad5fc2b1838c148",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.airtable.com/articles/9290731839-filtering-records-using-conditions",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

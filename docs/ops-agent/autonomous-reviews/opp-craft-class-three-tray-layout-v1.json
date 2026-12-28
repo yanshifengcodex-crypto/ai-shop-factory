@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-craft-class-three-tray-layout",
+  "version": 1,
+  "digest": "b0bc997d4fb70180621531fe42ee91ccc578ef907d17a1f42f7de369864f8c34",
+  "request_sha256": "b0bc997d4fb70180621531fe42ee91ccc578ef907d17a1f42f7de369864f8c34",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/excalidraw/excalidraw/commit/a0351b808cc3c41286da8f0f0cc5e746dc7cccca",
+      "checked_day": "2026-12-29",
+      "finding": "固定提交通过当前选中多个元素的共同边界计算尺寸，未运行该版本。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/coords.html",
+      "checked_day": "2026-12-29",
+      "finding": "SVG viewBox 映射内部坐标到画布，像素预览不是实物尺。"
+    },
+    {
+      "url": "https://wiki.inkscape.org/wiki/Using_the_Command_Line",
+      "checked_day": "2026-12-29",
+      "finding": "Inkscape 官方说明命令行导出和几何查询，本轮实际导出PNG。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "画一张可编辑的比例摆放图",
+      "finding": "给重复成人课程的老师一份明确坐标的交付，人工方格法也可照做。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "W3C SVG 2 坐标规范",
+      "finding": "读取多元素共同边界实际差异及两份独立官方文档，对比手工试摆。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本地11项检查通过",
+      "finding": "复跑十一条合成检查，实际SVG导出，明确未测现实尺寸和安全。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不用写代码：给方格纸每格代表2厘米",
+      "finding": "自行构建三件托盘布局与边界规则，示例数据和绘图均为原创。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "真实 SVG 渲染的原创合成三托盘布局",
+      "finding": "实际查看原创工作流及真实SVG渲染样图，清楚标注合成。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单只做一个60×40厘米",
+      "finding": "两条合规获客入口、明确价格试算、现场核查及不适用风险界线。"
+    }
+  },
+  "note": "完成固定差异、独立证据、合成样品、两张原图、反方审稿和可执行获客复核，未验证真实客户或收入。",
+  "improvement": "下一步使用自愿授权的小样实际验证人工和AI时间、真实终端及买方验收，不将合成测例当市场证据。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际PNG分别提供人工确认流程、失败分支和可复核交付样例，已查看并核对摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人手作课老师",
+    "problem": "重复开课时助教托盘布置交接",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "手工用方格纸画三块矩形或直接试摆是更便宜的替代",
+    "signals": [
+      {
+        "url": "https://github.com/excalidraw/excalidraw/commit/a0351b808cc3c41286da8f0f0cc5e746dc7cccca",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://wiki.inkscape.org/wiki/Using_the_Command_Line",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

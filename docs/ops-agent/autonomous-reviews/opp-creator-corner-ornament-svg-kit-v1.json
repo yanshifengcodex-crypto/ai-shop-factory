@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-corner-ornament-svg-kit",
+  "version": 1,
+  "digest": "f82cb5153b41ea3f10081365d6883773f454c248217487f17088d175cce33e92",
+  "request_sha256": "f82cb5153b41ea3f10081365d6883773f454c248217487f17088d175cce33e92",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/svg/svgo/commit/7b0c68659bcd687de2387578eebe7ad6b834ab7c",
+      "finding": "SVGO 固定差异使路径串行化保留连续移动命令，将合并置于具体插件，避免相对坐标改变。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/paths.html",
+      "finding": "W3C SVG2 规范定义绝对与相对移动命令、子路径起点，移动本身不是可见形状。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://wiki.inkscape.org/wiki/Using_the_Command_Line",
+      "finding": "Inkscape 官方命令行说明可导出 PNG 和查询几何，本次实际渲染并比对像素。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三款原创页角线饰、四个方向的透明 PNG",
+      "finding": "面向持续制作手帐与纸品的独立设计者，系列版面需要统一可换色、可旋转且原创的页角素材，完整非代码样例和可复制成品可按需求核验。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "现成的合法角饰、用曲线手动画一次再旋转",
+      "finding": "真实固定差异与两个独立可靠官方来源，明确已有免费替代、具体限制和不适用情境。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合计 12 组样件、4 项拒绝与 2 项像素比较均通过",
+      "finding": "根实际运行18项检查或样件对照，区分合成、实际渲染与未经验证的客户场景。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "三款设计不采用任何第三方图案",
+      "finding": "原创可复制的成品与规则，和已公开的相近稿件交付对象与目标不同，不照搬技术原文。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三款实渲染样件，每款四方向",
+      "finding": "两张原创PNG均重新绘制并实际目视核对，流程有人工及返工，样图与真实合成计算一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单限制三款、四方向、一种已批准配色",
+      "finding": "具体的两条合规获客方式、开口示例、工时及报价假设、验收条件和止损方案都可执行。"
+    }
+  },
+  "note": "本轮真实复核固定差异与原始文件、两份独立的官方说明、原创样件和两张图，不把实际未测的买家、客户软件或付费需求写成事实。",
+  "improvement": "后续在授权的合成样例上比较实际手工与AI耗时、客户目标软件和小屏读图，不把试价、点赞、认可当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程及实际生成样件图片重新绘制，目视核对范围、值和失败分支，与正文保持一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续制作手帐与纸品的独立设计者",
+    "problem": "系列版面需要统一可换色、可旋转且原创的页角素材",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现成的合法角饰、用曲线手动画一次再旋转",
+    "signals": [
+      {
+        "url": "https://github.com/svg/svgo/commit/7b0c68659bcd687de2387578eebe7ad6b834ab7c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/paths.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

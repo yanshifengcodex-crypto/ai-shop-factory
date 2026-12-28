@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-art-supply-pack-unit-price-choice-card",
+  "version": 1,
+  "digest": "89f1eeca5d94c490540c8051dcdb12424b7dddca6d2ed70fa62509844241bf1d",
+  "request_sha256": "89f1eeca5d94c490540c8051dcdb12424b7dddca6d2ed70fa62509844241bf1d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/Shopify/dawn/commit/2d5c529f5d6c8be9aa3a921aaf055e0e91b069c2",
+      "finding": "固定 Dawn 差异多处统一为 unit-price 片段，传入价格和计量对象共同决定显示，不能视为正式上线。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/details/product-pricing/unit-pricing",
+      "finding": "Shopify 官方说明按照售价、总计量与基准计量计算单位价，价格变化需重新核对。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/6324490?hl=en",
+      "finding": "Google 官方说明分母和原单位同类，sheet/item 仅特定地区支持，本稿不是平台发布指南。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份图片选购卡和可编辑的计算底表",
+      "finding": "面向有多包装同类纸品的文具小店，同种纸品多包装中，折算价、总价与实际单包需求被混淆，完整非代码样例和可复制成品可按需求核验。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "人工用计算器反而简单",
+      "finding": "真实固定差异与两个独立可靠官方来源，明确已有免费替代、具体限制和不适用情境。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "16项断言通过，包括三个折算价",
+      "finding": "根实际运行16项检查或样件对照，区分合成、实际渲染与未经验证的客户场景。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "38张还可用两包A共19.80元",
+      "finding": "原创可复制的成品与规则，和已公开的相近稿件交付对象与目标不同，不照搬技术原文。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际计算的三款同组纸包选购图",
+      "finding": "两张原创PNG均重新绘制并实际目视核对，流程有人工及返工，样图与真实合成计算一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "第一次只接一个同规格组，最多五条",
+      "finding": "具体的两条合规获客方式、开口示例、工时及报价假设、验收条件和止损方案都可执行。"
+    }
+  },
+  "note": "本轮真实复核固定差异与原始文件、两份独立的官方说明、原创样件和两张图，不把实际未测的买家、客户软件或付费需求写成事实。",
+  "improvement": "后续在授权的合成样例上比较实际手工与AI耗时、客户目标软件和小屏读图，不把试价、点赞、认可当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创流程及实际生成样件图片重新绘制，目视核对范围、值和失败分支，与正文保持一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多包装同类纸品的文具小店",
+    "problem": "同种纸品多包装中，折算价、总价与实际单包需求被混淆",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "人工用计算器反而简单",
+    "signals": [
+      {
+        "url": "https://github.com/Shopify/dawn/commit/2d5c529f5d6c8be9aa3a921aaf055e0e91b069c2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/products/details/product-pricing/unit-pricing",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

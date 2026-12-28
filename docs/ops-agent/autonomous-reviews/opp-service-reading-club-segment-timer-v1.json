@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-service-reading-club-segment-timer",
+  "version": 1,
+  "digest": "738d3d3b85f3faf2772c775308052226d5617c756100a4f5fedfa2a3e0b2e05f",
+  "request_sha256": "738d3d3b85f3faf2772c775308052226d5617c756100a4f5fedfa2a3e0b2e05f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/zulip/zulip/commit/b49387ab1bafde4d5ca41bd69b321032f60767ad",
+      "finding": "Zulip 固定差异由本机时间改用估计服务器时间判断编辑等时限，本文借鉴任务时钟而非实际集成。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://www.w3.org/TR/hr-time-3/",
+      "finding": "W3C 高分辨率时间工作草案区分单调经过时间和可因系统调整变化的时钟，不能保证现场精度。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout",
+      "finding": "MDN 定时器说明回调可能延迟运行，刷新次数不等于经过时间，页面后台和设备限制需要实测。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一个不用登录、只在本地浏览器运行的分段计时页",
+      "finding": "读者为成人读书会或沙龙活动主持人，主持人需要多段不同倒计时、暂停保留剩余和人工决定换段，提供完整的非代码步骤和实测成果，可直接照着制作。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "最便宜的做法就是用现有工具",
+      "finding": "真实固定差异及两家独立官方资料，明确最低成本替代、限制与未验证需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "16项检查通过：初始05:00",
+      "finding": "根实际复验16项合成检查，明确没有顾客或现场验证，不把模拟等同商业证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "到时00:00且不跳段",
+      "finding": "原创样例和程序不是搬运技术材料，核心交付与既有公开相似题不同。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际Node合成状态测试输出重绘",
+      "finding": "重新生成并目视核对两张原创PNG，样品值和人审流程、失败分支与实际离线结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围一个议程、最多三段",
+      "finding": "两条可操作合规获客入口、明确首问、成本报价试算、验收范围与停止窗口。"
+    }
+  },
+  "note": "根实际核对固定提交差异和完整原文件、两个独立官方资料、完整合成产物和两张原创配图；实际客户和付费未知。",
+  "improvement": "后续用自愿授权合成材料做目标场景与人工AI耗时对照，不以逻辑测试、试听规格或自制作品证明真实交易。",
+  "visual_mode": "original-assets",
+  "visual_reason": "重新绘制原创流程及程序真实样品PNG，两张均目视核验符合正文及实际合成数据；现场验收另行实施。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人读书会或沙龙活动主持人",
+    "problem": "主持人需要多段不同倒计时、暂停保留剩余和人工决定换段",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "最便宜的做法就是用现有工具",
+    "signals": [
+      {
+        "url": "https://github.com/zulip/zulip/commit/b49387ab1bafde4d5ca41bd69b321032f60767ad",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/hr-time-3/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

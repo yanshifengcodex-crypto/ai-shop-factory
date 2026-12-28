@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-first-client-self-made-proof-note",
+  "version": 1,
+  "digest": "4f17ca8c40302d67a64d0e7cc939e477344b9623cda378b2faa9d6be2014b452",
+  "request_sha256": "4f17ca8c40302d67a64d0e7cc939e477344b9623cda378b2faa9d6be2014b452",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/AIPMAndy/xiaohongshu-income-handbook/commit/83932479fee835cf60e918059f0674112def3094",
+      "finding": "Andy 手册固定提交新增首篇练习与诊断入口，强调用实际经历和证据替换示例，不是成交数据。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://support.upwork.com/hc/en-us/articles/360016252373-How-to-build-your-freelancer-profile-the-essentials",
+      "finding": "Upwork 官方个人资料明确避免夸大技能、误导和把他人作品当作自己作品。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://help.fiverr.com/hc/en-us/articles/4413134063633-Using-your-Fiverr-Portfolio",
+      "finding": "Fiverr 官方作品集说明可展示自行完成的项目并要求展示资料权利，与完成订单的展示不同。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "做出可展示的输入、输出和限制",
+      "finding": "读者为缺乏真实客户案例的初次AI文字服务接单者，没有客户案例时如何用自己真正做过的合成练习诚实展示可验收成果，提供完整的非代码步骤和实测成果，可直接照着制作。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "手工直接抄四行最便宜，不需要购买工具",
+      "finding": "真实固定差异及两家独立官方资料，明确最低成本替代、限制与未验证需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本地真实执行13项检查通过",
+      "finding": "根实际复验13项合成检查，明确没有顾客或现场验证，不把模拟等同商业证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "这条作品只说明做过什么",
+      "finding": "原创样例和程序不是搬运技术材料，核心交付与既有公开相似题不同。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际离线文字输出的原创合成样卡",
+      "finding": "重新生成并目视核对两张原创PNG，样品值和人审流程、失败分支与实际离线结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单只做一项课程、最多五条经批准材料",
+      "finding": "两条可操作合规获客入口、明确首问、成本报价试算、验收范围与停止窗口。"
+    }
+  },
+  "note": "根实际核对固定提交差异和完整原文件、两个独立官方资料、完整合成产物和两张原创配图；实际客户和付费未知。",
+  "improvement": "后续用自愿授权合成材料做目标场景与人工AI耗时对照，不以逻辑测试、试听规格或自制作品证明真实交易。",
+  "visual_mode": "original-assets",
+  "visual_reason": "重新绘制原创流程及程序真实样品PNG，两张均目视核验符合正文及实际合成数据；现场验收另行实施。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "缺乏真实客户案例的初次AI文字服务接单者",
+    "problem": "没有客户案例时如何用自己真正做过的合成练习诚实展示可验收成果",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "手工直接抄四行最便宜，不需要购买工具",
+    "signals": [
+      {
+        "url": "https://github.com/AIPMAndy/xiaohongshu-income-handbook/commit/83932479fee835cf60e918059f0674112def3094",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.upwork.com/hc/en-us/articles/360016252373-How-to-build-your-freelancer-profile-the-essentials",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-three-tactile-interface-sfx-kit",
+  "version": 1,
+  "digest": "c58706d7afb6def13715c2c4a8a777b9d7ef9f2aed8a195cac68e98fe1156102",
+  "request_sha256": "c58706d7afb6def13715c2c4a8a777b9d7ef9f2aed8a195cac68e98fe1156102",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/audacity/audacity/commit/a54535a067bde977aa8df8ff54cdd3058d3b7582",
+      "finding": "Audacity 固定源码将宏选择起止参数精度设置为六位小数，不能认为此功能已发布或本地已实测。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://manual.audacityteam.org/man/selection_toolbar.html",
+      "finding": "Audacity 官方选择工具栏支持按时间或样本指定区域，显示格式可能影响修改时的对齐。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://helpx.adobe.com/audition/desktop/editing-audio-files/selecting-audio.html",
+      "finding": "Adobe 官方音频选择说明在过零附近裁剪可降低突变杂音概率，不能用峰值或波形保证听感。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三枚原创非音乐声效，每枚独立 WAV",
+      "finding": "读者为需要独立交互音效的原创互动作者，交互作者需要不同短非音乐音效及明确触发规格，不仿真实声音，提供完整的非代码步骤和实测成果，可直接照着制作。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若已有合法可用素材或会自己录制，手工编辑通常更划算",
+      "finding": "真实固定差异及两家独立官方资料，明确最低成本替代、限制与未验证需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "18项离线检查通过",
+      "finding": "根实际复验18项合成检查，明确没有顾客或现场验证，不把模拟等同商业证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "只产生短随机噪声包络，不生成旋律或节奏",
+      "finding": "原创样例和程序不是搬运技术材料，核心交付与既有公开相似题不同。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "真实程序样本的三段幅值波形",
+      "finding": "重新生成并目视核对两张原创PNG，样品值和人审流程、失败分支与实际离线结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限定三个非音乐合成音、一个采样规格",
+      "finding": "两条可操作合规获客入口、明确首问、成本报价试算、验收范围与停止窗口。"
+    }
+  },
+  "note": "根实际核对固定提交差异和完整原文件、两个独立官方资料、完整合成产物和两张原创配图；实际客户和付费未知。",
+  "improvement": "后续用自愿授权合成材料做目标场景与人工AI耗时对照，不以逻辑测试、试听规格或自制作品证明真实交易。",
+  "visual_mode": "original-assets",
+  "visual_reason": "重新绘制原创流程及程序真实样品PNG，两张均目视核验符合正文及实际合成数据；现场验收另行实施。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要独立交互音效的原创互动作者",
+    "problem": "交互作者需要不同短非音乐音效及明确触发规格，不仿真实声音",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若已有合法可用素材或会自己录制，手工编辑通常更划算",
+    "signals": [
+      {
+        "url": "https://github.com/audacity/audacity/commit/a54535a067bde977aa8df8ff54cdd3058d3b7582",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://manual.audacityteam.org/man/selection_toolbar.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

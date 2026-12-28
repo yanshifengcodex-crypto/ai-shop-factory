@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-series-chapter-title-card-kit",
+  "version": 1,
+  "digest": "c7462afc0879a250a051852585192bfc80b7d1dcbb442928b6cacfb0b626819b",
+  "request_sha256": "c7462afc0879a250a051852585192bfc80b7d1dcbb442928b6cacfb0b626819b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/penpot/penpot/commit/811170d8425191cb1593b30058adcf0c30b87c34",
+      "finding": "固定提交修复回滚后组件局部样式覆盖迁移问题；复制内容仍需要保留对应的独立字段。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://help.penpot.app/user-guide/design-systems/components/",
+      "finding": "Penpot 官方组件指南明确主组件与副本的局部覆盖规则，是现有设计组件替代方法。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://wiki.inkscape.org/wiki/Using_the_Command_Line",
+      "finding": "Inkscape 命令行官方说明支持导出 PNG 和对象几何查询；本稿真实运行生成并检查文本宽度。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 24,
+      "excerpt": "三张不同标题的可编辑SVG",
+      "finding": "读者是连续制作系列教程的创作者及剪辑师，具体任务为每期修改共享版式时不小心覆盖不同章节文案，具有完整可复用成品。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "手工做一份母版后复制更方便",
+      "finding": "从固定真实差异提取设计原则，并核对两个独立官方来源和手工替代，不把工具当需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "空副题、未知配色4类均被拒绝。合计16项检查",
+      "finding": "实际复验16项合成输入和异常，明确未测真实用户或平台，不夸大结果。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "固定版式与每期文案分别存一份",
+      "finding": "独立原创方案包含完整可复制规则和填好的样例，与此前主题的实际交件对象不同。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三张实际导出PNG的缩略成品图",
+      "finding": "两张原创图真实生成并目视核对，流程有人审及失败分支，样品与实际计算或渲染一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一套横屏母版，三张章节牌",
+      "finding": "两个获取客户的合法渠道、可复制开口、试单验收、预估工时及明确停止条件均可直接执行。"
+    }
+  },
+  "note": "本轮重新核验固定提交差异、两个独立官方来源、合成样本程序与两张原创图，明确真实付费需求与现场工具未知。",
+  "improvement": "后续使用自愿授权的合成小样验证真实使用路径和人工与AI耗时，不把试算报价或样本认可写成实际成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际生成两张原创PNG，目视核对图中文字与实际程序结果，保留失败分支和人工审核。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "连续制作系列教程的创作者及剪辑师",
+    "problem": "每期修改共享版式时不小心覆盖不同章节文案",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "手工做一份母版后复制更方便",
+    "signals": [
+      {
+        "url": "https://github.com/penpot/penpot/commit/811170d8425191cb1593b30058adcf0c30b87c34",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.penpot.app/user-guide/design-systems/components/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

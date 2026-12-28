@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-small-shop-buyer-photo-question-index",
+  "version": 1,
+  "digest": "f45e5d62bcd7c5e9c0004d042240d4ccf9695e2d9a2678b79a28406c738fa71f",
+  "request_sha256": "f45e5d62bcd7c5e9c0004d042240d4ccf9695e2d9a2678b79a28406c738fa71f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/b1d30e25ac353567b53d44998daa578a17670310",
+      "finding": "WooCommerce 固定样式差异移除横向缩略图滚动条特例，保留共享滚动规则，不是商品图或转化率变化。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/carousels/",
+      "finding": "W3C WAI 轮播说明内容较难发现，另有键盘、变化提示和控制要求，导航卡不能替代无障碍。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/product-media",
+      "finding": "Shopify 官方商品媒体说明图片和其他媒体帮助展示功能与大小；须由真实素材和实际店主确认。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张买家直接能读懂的“问题—图号”导航卡",
+      "finding": "面向已有多图商品但被重复询问的小店，买家不知道已提供的图片中哪张回答问题，缺失图不能猜测，给出完整非代码样例和可以复现的具体成果。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "直接修改文字可能更有效",
+      "finding": "核对固定差异和原文件及两个独立官方来源，明确免费或现有替代，不等同真实需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际运行13项检查通过",
+      "finding": "根实际复验13项合成输入或渲染回读，真实使用与客户需求明确未验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "如商户必须将卡放入图库",
+      "finding": "实际原创成品和规则，与类似公开题目的核心交付及目标不同，未复制素材原文。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际合成输入运行结果，非真实商品图",
+      "finding": "实际生成并目视核对两张独立原创PNG，流程有人工批准和失败分支，图文数值与合成测试一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单上限一个商品、最多五张已展示图",
+      "finding": "两种可执行的合规获客入口、开口、试报价与工时、实际验收及停止规则完整。"
+    }
+  },
+  "note": "根重新核对真实固定提交及原文件、两个独立官方原始资料、实际合成小样以及两张原创图；真实买家、付费需求、目标软件均无验证。",
+  "improvement": "后续取得授权的自造样例后真实测试人工与AI时间、客户软件和交付可理解性，不把模拟结果或假设试价当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "真实生成两张原创PNG，人工查看图中文字及真实样件、暂停条件、流程和合成数值，与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已有多图商品但被重复询问的小店",
+    "problem": "买家不知道已提供的图片中哪张回答问题，缺失图不能猜测",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接修改文字可能更有效",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/b1d30e25ac353567b53d44998daa578a17670310",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/tutorials/carousels/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

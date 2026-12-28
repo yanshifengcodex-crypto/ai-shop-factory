@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-service-tool-parts-reveal-kit",
+  "version": 1,
+  "digest": "84fa0ea5e95195ffbc89dd228f487ab8f76437f28796fe5cc28a0261d5262ac9",
+  "request_sha256": "84fa0ea5e95195ffbc89dd228f487ab8f76437f28796fe5cc28a0261d5262ac9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/ankitects/anki/commit/3776a36ecb2e7e452e6bb86da7098528eab4f405",
+      "finding": "Anki 固定差异保存多选修改后的形状缩放，提示题面位置与答案共享底稿，非实际集成。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://docs.ankiweb.net/manual/editing",
+      "finding": "Anki 官方手册图像遮盖模式可分别隐藏信息，现成功能可替代独立两页讲义。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://h5p.org/image-hotspots",
+      "finding": "H5P 官方图中热点说明点按位置呈现关联内容，是否需要独立静态图片由老师实际用途决定。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张只有标号的学员页和一张标号位置完全相同的教师答案页",
+      "finding": "面向重复开成人入门手作课的老师，老师需先展示材料辨识题，随后按同一位置显示经批准的答案，给出完整非代码样例和可以复现的具体成果。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果老师已经有照片、只需复制一张幻灯片删去名称，手工更便宜",
+      "finding": "核对固定差异和原文件及两个独立官方来源，明确免费或现有替代，不等同真实需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "13项离线检查通过",
+      "finding": "根实际复验13项合成输入或渲染回读，真实使用与客户需求明确未验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "两个 PNG 一起重新导出",
+      "finding": "实际原创成品和规则，与类似公开题目的核心交付及目标不同，未复制素材原文。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "真实原创建图程序输出的两页缩图",
+      "finding": "实际生成并目视核对两张独立原创PNG，流程有人工批准和失败分支，图文数值与合成测试一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "第一次限三件、两页PNG加一份表格文案",
+      "finding": "两种可执行的合规获客入口、开口、试报价与工时、实际验收及停止规则完整。"
+    }
+  },
+  "note": "根重新核对真实固定提交及原文件、两个独立官方原始资料、实际合成小样以及两张原创图；真实买家、付费需求、目标软件均无验证。",
+  "improvement": "后续取得授权的自造样例后真实测试人工与AI时间、客户软件和交付可理解性，不把模拟结果或假设试价当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "真实生成两张原创PNG，人工查看图中文字及真实样件、暂停条件、流程和合成数值，与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "重复开成人入门手作课的老师",
+    "problem": "老师需先展示材料辨识题，随后按同一位置显示经批准的答案",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果老师已经有照片、只需复制一张幻灯片删去名称，手工更便宜",
+    "signals": [
+      {
+        "url": "https://github.com/ankitects/anki/commit/3776a36ecb2e7e452e6bb86da7098528eab4f405",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.ankiweb.net/manual/editing",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

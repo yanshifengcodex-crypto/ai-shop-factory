@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-three-frame-letter-motion-gif-kit",
+  "version": 1,
+  "digest": "a9e4f3133795fd092573d67c60bd75b1680b6ecbfc63606d6e24eaf2208e6303",
+  "request_sha256": "a9e4f3133795fd092573d67c60bd75b1680b6ecbfc63606d6e24eaf2208e6303",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/11a6ac3b7989c706131af045edc2da6db69fec50",
+      "finding": "Pillow 固定提交逐步写出前帧，连续相同帧仍合并停留时间，不能视为新版本实测。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://www.w3.org/Graphics/GIF/spec-gif89a.txt",
+      "finding": "W3C 托管 GIF89a 原始规范定义延时单位为百分之一秒，实际播放依赖查看器。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://helpx.adobe.com/photoshop/desktop/add-video-and-animation/create-animation-frames/specify-a-delay-time-in-frame-animations.html",
+      "finding": "Adobe 官方逐帧动画说明可分别设置帧延迟，另有循环控制，手动编辑器是可行替代。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一枚有三张独立源件的原创微动画",
+      "finding": "面向固定原创图文栏目的插画作者，栏目需要少量可复用的原创动画，不混淆帧数、时长和实际播放，给出完整非代码样例和可以复现的具体成果。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "现成合法模板和手工图层动画是更便宜的替代",
+      "finding": "核对固定差异和原文件及两个独立官方来源，明确免费或现有替代，不等同真实需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合计16项检查通过",
+      "finding": "根实际复验16项合成输入或渲染回读，真实使用与客户需求明确未验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "三种画面是短促的分镜",
+      "finding": "实际原创成品和规则，与类似公开题目的核心交付及目标不同，未复制素材原文。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三张来自实际 GIF 解码的原创分镜样品",
+      "finding": "实际生成并目视核对两张独立原创PNG，流程有人工批准和失败分支，图文数值与合成测试一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "小试单限定一种图形、320×240、三帧",
+      "finding": "两种可执行的合规获客入口、开口、试报价与工时、实际验收及停止规则完整。"
+    }
+  },
+  "note": "根重新核对真实固定提交及原文件、两个独立官方原始资料、实际合成小样以及两张原创图；真实买家、付费需求、目标软件均无验证。",
+  "improvement": "后续取得授权的自造样例后真实测试人工与AI时间、客户软件和交付可理解性，不把模拟结果或假设试价当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "真实生成两张原创PNG，人工查看图中文字及真实样件、暂停条件、流程和合成数值，与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "固定原创图文栏目的插画作者",
+    "problem": "栏目需要少量可复用的原创动画，不混淆帧数、时长和实际播放",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现成合法模板和手工图层动画是更便宜的替代",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/11a6ac3b7989c706131af045edc2da6db69fec50",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/Graphics/GIF/spec-gif89a.txt",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

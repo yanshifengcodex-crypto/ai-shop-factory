@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-document-scan-rotation-crop-proof",
+  "version": 1,
+  "digest": "b9195bcdd1b34b972957c91703fc35a06ca0b8284e7e97660b3e2a2cee101742",
+  "request_sha256": "b9195bcdd1b34b972957c91703fc35a06ca0b8284e7e97660b3e2a2cee101742",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/ocrmypdf/OCRmyPDF/commit/58f58c24aa5b279fc89c2bffc1d185e2ece6fb07",
+      "checked_day": "2026-12-28",
+      "finding": "OCRmyPDF固定提交对页面各box随内容旋转并映射尺寸，新测试覆盖四种直角方向。"
+    },
+    {
+      "url": "https://opensource.adobe.com/dc-acrobat-sdk-docs/library/pdfmark/pdfmark_Basic.html",
+      "checked_day": "2026-12-28",
+      "finding": "Adobe PDF SDK文档明确裁框是显示与打印区域，不改变实际文件数据。"
+    },
+    {
+      "url": "https://pypdf.readthedocs.io/en/stable/user/cropping-and-transforming.html",
+      "checked_day": "2026-12-28",
+      "finding": "pypdf官方文档区分页面旋转与内容坐标变换，并明确裁去的可见内容可能仍在文件中。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "提交一份裁边风险清单和两张对照样图",
+      "finding": "明确具体买家与交付规格，读者能照合成样例执行初步验证，不用先购买新工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "处理几个页面时，直接左右对照通常更简单",
+      "finding": "实际固定差异与独立官方文档相互对照并提供成熟低成本人工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "共26项通过）。未测真实扫描设备",
+      "finding": "真实本地脚本复跑、样品输出及异常用例一致，明确没有真实付费和生产客户实测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "示例采用图像左上为原点",
+      "finding": "正文提供独创可复制样本、约束与完整脚本，处理真实任务而不复述代码提交。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "标题仍在，页尾完全被排出",
+      "finding": "原创流程图和样品图已实际生成并目检，数值、状态或实际渲染均与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多邀请五个已同意交流的潜在对象",
+      "finding": "客户筛选、两条合规入口、首条话术、量化试单及失败停止条件均具备。"
+    }
+  },
+  "note": "已真实复核开源增量、独立官方文档、代码样品与两张真实渲染图；付费需求未知、实店与实际客户兼容性待验，不扩大承诺。",
+  "improvement": "以客户自愿授权的脱敏小样验证是否有付费意愿，进一步核对现场操作的输入正确性、实际时间及结果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程和独立交付样品实际生成及查看，呈现人工关口、失败分支、真实合成结果或文档实际渲染。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复处理自制非敏感讲义和活动手册的社区印务店",
+    "problem": "页面方向修正后裁切仍可能遮掉已有标题或页尾，需要可复算的保护区检查。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "处理几个页面时，直接左右对照通常更简单",
+    "signals": [
+      {
+        "url": "https://github.com/ocrmypdf/OCRmyPDF/commit/58f58c24aa5b279fc89c2bffc1d185e2ece6fb07",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://opensource.adobe.com/dc-acrobat-sdk-docs/library/pdfmark/pdfmark_Basic.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

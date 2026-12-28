@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-word-workbook-answer-jump-proof",
+  "version": 1,
+  "digest": "696449a0e05eeac6f52e92c41415f7a9e4d94a7ed28003b41c351959ef45c065",
+  "request_sha256": "696449a0e05eeac6f52e92c41415f7a9e4d94a7ed28003b41c351959ef45c065",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/jgm/pandoc/commit/493e3287bc7ab3a1dc71057b48bc078c2f8dfa0c",
+      "checked_day": "2026-12-28",
+      "finding": "Pandoc固定提交在计算书签名称前解码URI，使同一标识不同编码形式可对应。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/word/add-or-delete-bookmarks-in-a-word-document-or-outlook-message",
+      "checked_day": "2026-12-28",
+      "finding": "Microsoft Word官方说明书签命名规则和文档内链接操作，三题手工书签本身是免费替代。"
+    },
+    {
+      "url": "https://help.libreoffice.org/latest/en-GB/text/shared/guide/hyperlink_insert.html?DbPAR=WRITER&System=UNIX",
+      "checked_day": "2026-12-28",
+      "finding": "LibreOffice官方帮助说明可用书签和超链接导航到文档内位置，实际具体客户端仍需验收。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "每道题有“查看答案”，答案有“返回题目”",
+      "finding": "明确具体买家与交付规格，读者能照合成样例执行初步验证，不用先购买新工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果只有三道题，直接手工插入就行",
+      "finding": "实际固定差异与独立官方文档相互对照并提供成熟低成本人工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合计16项通过；原始测试覆盖：6链接",
+      "finding": "真实本地脚本复跑、样品输出及异常用例一致，明确没有真实付费和生产客户实测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "生成的 workbook.docx 不自动覆盖同名文件",
+      "finding": "正文提供独创可复制样本、约束与完整脚本，处理真实任务而不复述代码提交。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "解包检查出6条真实内部链接和6个书签",
+      "finding": "原创流程图和样品图已实际生成并目检，数值、状态或实际渲染均与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "给自己7天、最多5次合规征询",
+      "finding": "客户筛选、两条合规入口、首条话术、量化试单及失败停止条件均具备。"
+    }
+  },
+  "note": "已真实复核开源增量、独立官方文档、代码样品与两张真实渲染图；付费需求未知、实店与实际客户兼容性待验，不扩大承诺。",
+  "improvement": "以客户自愿授权的脱敏小样验证是否有付费意愿，进一步核对现场操作的输入正确性、实际时间及结果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程和独立交付样品实际生成及查看，呈现人工关口、失败分支、真实合成结果或文档实际渲染。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续更新电子练习册的成人办公课程或兴趣课程讲师",
+    "problem": "练习和答案之间靠页码导航，重排后目标可能串题，需要稳定编号及可复验内链。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果只有三道题，直接手工插入就行",
+    "signals": [
+      {
+        "url": "https://github.com/jgm/pandoc/commit/493e3287bc7ab3a1dc71057b48bc078c2f8dfa0c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/word/add-or-delete-bookmarks-in-a-word-document-or-outlook-message",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

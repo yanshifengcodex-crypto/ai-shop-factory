@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-microshop-retired-variant-image-link-proof",
+  "version": 1,
+  "digest": "4f0377afa726ff50216485e157608ef5bdf484615bd12b789780dc958549222c",
+  "request_sha256": "4f0377afa726ff50216485e157608ef5bdf484615bd12b789780dc958549222c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/medusajs/medusa/commit/0c7124c3ac0137b92f3383b8711c944126214bcc",
+      "checked_day": "2026-12-28",
+      "finding": "Medusa固定版本指定软删和恢复方法同步处理规格图关联而不删除原图，其他路径不同。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/product-media/add-images-variants",
+      "checked_day": "2026-12-28",
+      "finding": "Shopify官方帮助说明一个规格可绑定一图，产品图库可放相关图，不可推断全部展示规则。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/variants/",
+      "checked_day": "2026-12-28",
+      "finding": "Shopify规格说明明确可按销售渠道撤下规格同时保留历史数据，启发现有免费管理替代。"
+    },
+    {
+      "url": "https://woocommerce.com/document/variable-product/",
+      "checked_day": "2026-12-28",
+      "finding": "WooCommerce官方文档区分规格图片及图库，提示兼容主题和既有图库扩展需实测。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "店主批准的状态和照片映射表",
+      "finding": "明确具体买家与交付规格，读者能照合成样例执行初步验证，不用先购买新工具。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "纯人工核对同一张清单也是合理基线",
+      "finding": "实际固定差异与独立官方文档相互对照并提供成熟低成本人工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "14 组本地检查通过",
+      "finding": "真实本地脚本复跑、样品输出及异常用例一致，明确没有真实付费和生产客户实测。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "保留旧色图不表示继续销售",
+      "finding": "正文提供独创可复制样本、约束与完整脚本，处理真实任务而不复述代码提交。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "蓝-L 缺 A02 多 A03，橙-M 仍可见",
+      "finding": "原创流程图和样品图已实际生成并目检，数值、状态或实际渲染均与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "先试7天，最多五次合规相关交流",
+      "finding": "客户筛选、两条合规入口、首条话术、量化试单及失败停止条件均具备。"
+    }
+  },
+  "note": "已真实复核开源增量、独立官方文档、代码样品与两张真实渲染图；付费需求未知、实店与实际客户兼容性待验，不扩大承诺。",
+  "improvement": "以客户自愿授权的脱敏小样验证是否有付费意愿，进一步核对现场操作的输入正确性、实际时间及结果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程和独立交付样品实际生成及查看，呈现人工关口、失败分支、真实合成结果或文档实际渲染。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多色多码商品、换季和图片更新需求的网店负责人",
+    "problem": "旧色下架时原图可能误删、剩余规格可能误显示旧图，需要单独验收状态和图片。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "纯人工核对同一张清单也是合理基线",
+    "signals": [
+      {
+        "url": "https://github.com/medusajs/medusa/commit/0c7124c3ac0137b92f3383b8711c944126214bcc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/products/product-media/add-images-variants",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

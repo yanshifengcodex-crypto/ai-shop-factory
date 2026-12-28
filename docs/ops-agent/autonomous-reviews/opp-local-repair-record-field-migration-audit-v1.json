@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-repair-record-field-migration-audit",
+  "version": 1,
+  "digest": "c2d4607bcdea3556b6ed0bd9f12e00e53607d256a18c3f5456ed39f8c04a2f95",
+  "request_sha256": "c2d4607bcdea3556b6ed0bd9f12e00e53607d256a18c3f5456ed39f8c04a2f95",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/paperless-ngx/paperless-ngx/commit/9bbfc90acb78e19ce4052b80c32be4767898d59d",
+      "finding": "固定提交及新增用例拒绝已存在字段类型改变和非有限工时数值，原合法值不被覆盖。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://support.microsoft.com/en-gb/excel/keeping-leading-zeros-and-large-numbers",
+      "finding": "微软官方说明 Excel 自动类型推断可能移除前导零，导入过程可设置文本类型。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://docs.python.org/3.12/library/csv.html",
+      "finding": "Python csv 官方说明默认按字符串返回记录，不主动数值转换，适合预检原值。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "只做迁移前的数据预检，让店主知道哪些行可以进入人工核对",
+      "finding": "清楚限定具体目标用户及实际小单交付范围，读者可以照样表逐项复查。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "手工表格或系统供应商已经足够",
+      "finding": "固定差异与两个独立公开文档相互印证，明确已可用的人工低成本替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "12月28日实际复验22项断言通过",
+      "finding": "本轮重新执行原始程序及异常用例，记录合成输入和实际结果而非宣称真实客户。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "不允许重复；工时必须是 0–480 的整数分钟",
+      "finding": "把真实技术线索重新加工为完整独立可复制的工具、合同边界与数据样例。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两行待人工确认，五行暂停",
+      "finding": "原创流程与独立实测样品图实际生成并查看，合成数据数值完整匹配。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "同一20行自造样本先人工逐行标记",
+      "finding": "包含两个合法获客渠道、筛选方式、试单开口、工时成本和停止条件。"
+    }
+  },
+  "note": "本轮实际复查固定源码、两个独立原始来源和原稿、复跑合成样品测试，未把假设试价写成成交或真实需求。",
+  "improvement": "后续需真实自愿授权样本，比较人工和AI审核时间、实际错误率及付费意愿，不把离线结果冒充商用实测。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图和实测合成样品图均为自制原创，实际生成、目视核查与正文样本逐项一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要更换旧台账的维修店或小工作室",
+    "problem": "旧编号与工时字段在转换时可能失真或冲突，需要先生成只读预检和异常清单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "手工表格或系统供应商已经足够",
+    "signals": [
+      {
+        "url": "https://github.com/paperless-ngx/paperless-ngx/commit/9bbfc90acb78e19ce4052b80c32be4767898d59d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-gb/excel/keeping-leading-zeros-and-large-numbers",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-long-infographic-carousel-seam-kit",
+  "version": 1,
+  "digest": "90c541afa3c2202ec29023b27b6b0ac41ed01bfe88d0d762d5bbe1ef699c2a8b",
+  "request_sha256": "90c541afa3c2202ec29023b27b6b0ac41ed01bfe88d0d762d5bbe1ef699c2a8b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/excalidraw/excalidraw/commit/339dc59c5f52051bcd3739b5ddc785fbe0b87077",
+      "finding": "固定代码新增分块渲染方式，超出区域16像素采样后取中心以处理边界；不是社交平台裁切。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "finding": "Pillow 官方定义裁切矩形坐标，标准方法可在本地保存和重读独立切片。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://www.w3.org/TR/png-3/",
+      "finding": "W3C PNG 规范明确格式无损，保存后仍需验证色彩模式、尺寸及实际像素一致。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "重新排成同尺寸三张图，附带人工核对表和原稿对照",
+      "finding": "清楚限定具体目标用户及实际小单交付范围，读者可以照样表逐项复查。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "常用设计软件的画板直接导出是最便宜的人工替代",
+      "finding": "固定差异与两个独立公开文档相互印证，明确已可用的人工低成本替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际本地测试 15 项通过",
+      "finding": "本轮重新执行原始程序及异常用例，记录合成输入和实际结果而非宣称真实客户。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "保护区必须人工填写且包含整个对象",
+      "finding": "把真实技术线索重新加工为完整独立可复制的工具、合同边界与数据样例。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "720×540 像素",
+      "finding": "原创流程与独立实测样品图实际生成并查看，合成数据数值完整匹配。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "正式试单三张，试算 99 元",
+      "finding": "包含两个合法获客渠道、筛选方式、试单开口、工时成本和停止条件。"
+    }
+  },
+  "note": "本轮实际复查固定源码、两个独立原始来源和原稿、复跑合成样品测试，未把假设试价写成成交或真实需求。",
+  "improvement": "后续需真实自愿授权样本，比较人工和AI审核时间、实际错误率及付费意愿，不把离线结果冒充商用实测。",
+  "visual_mode": "original-assets",
+  "visual_reason": "流程图和实测合成样品图均为自制原创，实际生成、目视核查与正文样本逐项一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续制作原创长图的知识图文博主和设计协作团队",
+    "problem": "把一张长图变成三页时容易切断标题、注释或图例，需要人工重排以及可复验的裁切成品。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "常用设计软件的画板直接导出是最便宜的人工替代",
+    "signals": [
+      {
+        "url": "https://github.com/excalidraw/excalidraw/commit/339dc59c5f52051bcd3739b5ddc785fbe0b87077",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

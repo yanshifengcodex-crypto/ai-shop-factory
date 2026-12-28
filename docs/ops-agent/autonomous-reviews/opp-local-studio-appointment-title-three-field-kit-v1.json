@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-studio-appointment-title-three-field-kit",
+  "version": 1,
+  "digest": "e2ba0663052c4c440ae96f704e46d98397a2e087a3c9cec7a312c8eb95f27a2e",
+  "request_sha256": "e2ba0663052c4c440ae96f704e46d98397a2e087a3c9cec7a312c8eb95f27a2e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/calcom/cal.com/commit/ef7954d16ab50882ca2f263c551537115b8a8bb1",
+      "finding": "固定差异改用字面替换回调，避免值中美元符号被解释为替换语法并覆盖重复变量。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://support.google.com/calendar/answer/34580?hl=en-LU",
+      "finding": "Google 日历官方说明可见性取决于共享与具体事件设置，具有编辑权限者仍可能查看细节。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/outlook/calendar/make-an-appointment-or-meeting-private",
+      "finding": "Outlook 原始帮助说明私密标记可能隐藏部分细节，但被授予查看权限的代理人仍可查看。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "用一套经过确认的课程简称、时长和编号生成统一标题",
+      "finding": "直接解决具体小店或创作者实际工作问题，样表完整并可不写代码手工操作。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "免费手工方法比开发工具更合理",
+      "finding": "真实固定增量与不同平台官方说明共同限定可用范围，反证与手工替代均明确。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "18 项真实本地断言",
+      "finding": "已重新运行可复制的合成数据与拒绝异常实例，现场平台与真实商业需求明确未知。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "最后两条都暂停，不能先生成其中一条",
+      "finding": "独立原创的验收规则、样表和完整程序切合实际小型服务，不只是翻译技术文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "3 条待预览和 5 条暂停",
+      "finding": "两张原创图实际重建并目视核对，数据与脚本结果一致，人审流程含拒绝分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一次试单限定三个课程名、最多十条合成记录",
+      "finding": "具体合法获客渠道、筛选条件、可复制首问、试价和工时成本、验收与停止标准均具体。"
+    }
+  },
+  "note": "本轮独立复验真实固定差异、两个以上独立官方原始证据、原创合成样本及两张真实图，明确未测客户、实单及真实付费。",
+  "improvement": "后续使用自愿授权的合成小样与明确目标软件验证实际操作，区分人工和AI耗时、费用与差错，不假设商业需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及程序实际合成样品两张PNG重新生成，目视核对文字、数值、暂停条件和人工确认一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常安排成人体验课或入门课且多人共用日历的小型工作室",
+    "problem": "同一课程标题杂乱混入自由备注，老师无法快速识别课程，需要限定三字段的实际预览清单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "免费手工方法比开发工具更合理",
+    "signals": [
+      {
+        "url": "https://github.com/calcom/cal.com/commit/ef7954d16ab50882ca2f263c551537115b8a8bb1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/calendar/answer/34580?hl=en-LU",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

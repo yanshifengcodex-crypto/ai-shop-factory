@@ -1,0 +1,105 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-digital-palette-handoff-card",
+  "version": 1,
+  "digest": "d6253c988e142b8778101877668cf0589c040a6692e019d48c950ec78aeaccc9",
+  "request_sha256": "d6253c988e142b8778101877668cf0589c040a6692e019d48c950ec78aeaccc9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/aseprite/aseprite/commit/c1da0129e3344b4d04e072c159ae6956c9bc06dc",
+      "finding": "固定提交将 Lua 剪贴板色板解析改用专用取值函数，仍拒绝无效参数；不说明所有绘图软件。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://helpx.adobe.com/illustrator/desktop/manage-colors/select-and-adjust-colors/color-picker-overview.html",
+      "finding": "Adobe Illustrator 官方说明颜色选取器有RGB和六位HEX数值以及新旧色显示。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://helpx.adobe.com/ph_fil/illustrator/how-to/global-color-swatch.html",
+      "finding": "Adobe 说明命名全局色板能让已应用对象关联更新，是现成的手工替代方案。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://docs.gimp.org/3.0/en/gimp-concepts-palettes.html",
+      "finding": "GIMP 官方描述颜色色板的编辑及与索引图像色表的区别，不等于跨软件数值一定一致。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交付五个已经过作者认可的颜色编号",
+      "finding": "直接解决具体小店或创作者实际工作问题，样表完整并可不写代码手工操作。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果客户已有此流程，手动设置就够了",
+      "finding": "真实固定增量与不同平台官方说明共同限定可用范围，反证与手工替代均明确。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "12 个逻辑用例",
+      "finding": "已重新运行可复制的合成数据与拒绝异常实例，现场平台与真实商业需求明确未知。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "已被覆盖的重复键无法追溯",
+      "finding": "独立原创的验收规则、样表和完整程序切合实际小型服务，不只是翻译技术文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三条一致、一条偏差、一条待核、一条额外",
+      "finding": "两张原创图实际重建并目视核对，数据与脚本结果一致，人审流程含拒绝分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一套五色、一种目标编辑器",
+      "finding": "具体合法获客渠道、筛选条件、可复制首问、试价和工时成本、验收与停止标准均具体。"
+    }
+  },
+  "note": "本轮独立复验真实固定差异、两个以上独立官方原始证据、原创合成样本及两张真实图，明确未测客户、实单及真实付费。",
+  "improvement": "后续使用自愿授权的合成小样与明确目标软件验证实际操作，区分人工和AI耗时、费用与差错，不假设商业需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及程序实际合成样品两张PNG重新生成，目视核对文字、数值、暂停条件和人工确认一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有固定栏目视觉且多人协作的内容创作者",
+    "problem": "经多成员多软件交接时仅靠截图猜测新旧色板，导致可核验的数字色号失真或遗漏。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户已有此流程，手动设置就够了",
+    "signals": [
+      {
+        "url": "https://github.com/aseprite/aseprite/commit/c1da0129e3344b4d04e072c159ae6956c9bc06dc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/illustrator/desktop/manage-colors/select-and-adjust-colors/color-picker-overview.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

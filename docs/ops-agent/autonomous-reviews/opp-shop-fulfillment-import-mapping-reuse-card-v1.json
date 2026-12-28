@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-fulfillment-import-mapping-reuse-card",
+  "version": 1,
+  "digest": "3964073bd866074a3a5b0bcdb0ecc4ad1217d22263bcdb15299c826a97641ba7",
+  "request_sha256": "3964073bd866074a3a5b0bcdb0ecc4ad1217d22263bcdb15299c826a97641ba7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/3c8a57c6b4796d2af0a69a0f4718445e20f8f1a4",
+      "finding": "固定差异新增 mapping_worked，至少一行被创建更新或跳过才可能保存非空映射；不代表逐行验收。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/fulfillment/setup/order-status-page/order-tracking",
+      "finding": "Shopify 官方说明追踪号码可能影响通知，同格式可对应不同承运商，需要实际确认。",
+      "checked_day": "2026-12-28"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/14172216?hl=en",
+      "finding": "Google 官方资料区分订单和每批物流的承运商、追踪号，伙伴及地域有资格限制。",
+      "checked_day": "2026-12-28"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "记录这批表头如何对应到店内的目标列",
+      "finding": "直接解决具体小店或创作者实际工作问题，样表完整并可不写代码手工操作。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "小批量人审表格就是免费替代",
+      "finding": "真实固定增量与不同平台官方说明共同限定可用范围，反证与手工替代均明确。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "合计 12 项检查通过",
+      "finding": "已重新运行可复制的合成数据与拒绝异常实例，现场平台与真实商业需求明确未知。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "候选复用，人工签字",
+      "finding": "独立原创的验收规则、样表和完整程序切合实际小型服务，不只是翻译技术文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "2 个候选、4 个暂停",
+      "finding": "两张原创图实际重建并目视核对，数据与脚本结果一致，人审流程含拒绝分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围只接两种表头、每种最多十条合成记录",
+      "finding": "具体合法获客渠道、筛选条件、可复制首问、试价和工时成本、验收与停止标准均具体。"
+    }
+  },
+  "note": "本轮独立复验真实固定差异、两个以上独立官方原始证据、原创合成样本及两张真实图，明确未测客户、实单及真实付费。",
+  "improvement": "后续使用自愿授权的合成小样与明确目标软件验证实际操作，区分人工和AI耗时、费用与差错，不假设商业需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及程序实际合成样品两张PNG重新生成，目视核对文字、数值、暂停条件和人工确认一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常处理不同仓库发货表的小店运营",
+    "problem": "同一模板曾导入结束但行结果、映射、人工核对并不一定一致，需要批准复用的明确边界。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "小批量人审表格就是免费替代",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/3c8a57c6b4796d2af0a69a0f4718445e20f8f1a4",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/fulfillment/setup/order-status-page/order-tracking",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

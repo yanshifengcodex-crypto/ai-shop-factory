@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-monochrome-matching-game-kit",
+  "version": 1,
+  "digest": "146437b5365aa60242f7a7ec344ffb06f849cc6164f309dae5cd666c5bd8f079",
+  "request_sha256": "146437b5365aa60242f7a7ec344ffb06f849cc6164f309dae5cd666c5bd8f079",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/1aa52bfea98f0b1c2b5f758c42269dd6bc8be009",
+      "checked_day": "2026-12-29",
+      "finding": "固定 Fabric.js 补丁使黑白转换阈值0不被错误替换为默认127。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-29",
+      "finding": "Pillow 官方文档说明按像素应用函数，可复现确定的灰度阈值规则。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "checked_day": "2026-12-29",
+      "finding": "W3C 解释颜色以外应有形状或文字区分信息，借鉴原则不声称认证。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "12张卡片、玩法文字和答案",
+      "finding": "可直接使用完整图形坐标、排列和答案制作十二张数字小样，未声称实物验证。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "未运行 Fabric.js 或确认正式发行。",
+      "finding": "固定阈值补丁与图像像素规则、形状区分原则有两种独立正式来源。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "重新跑12项检查通过",
+      "finding": "十二项实际检查与初版三角形重叠返工均可复现，已明确无真人玩家测试。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "编号A在1行1列和4行1列",
+      "finding": "六种独立原创无品牌几何图案、失败阈值实验和玩法规则原创组合。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际生成的原创几何配对数字卡纸：六种图案各两张",
+      "finding": "真实十二张卡样图全部核对，点位及轮廓对应清晰，流程说明失败条件。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单只做一个原创主题、六种图案各两张",
+      "finding": "报价仅是假设，两种寻找入口、首条话术、打印与可编辑交付验收边界完整。"
+    }
+  },
+  "note": "按独立审核门禁复核原始固定材料、可复验离线样例、原创视觉和合规获客范围，不将模拟输入视作实际交易。",
+  "improvement": "未来需自愿参与的实际用户验证样品使用、AI与手工成本和真实付费意愿，保留不适用和停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际原创新流程图和样品图经目视核对、真实文件摘要匹配，正文说明合成和未验证边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "会基础排版并希望试卖原创数字游戏素材的个人",
+    "problem": "灰度转换会吞掉区分配对的内部点位，产生重复图案。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若对方已有一副普通扑克牌或免费的原创活动模板足够，不需要购买本产品。",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/1aa52bfea98f0b1c2b5f758c42269dd6bc8be009",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

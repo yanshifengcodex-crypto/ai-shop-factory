@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-shop-weekly-damage-reason-dashboard",
+  "version": 1,
+  "digest": "129d641a8777df0e68e39ce196e656376fd84b52a0215d583513c8408d5b5939",
+  "request_sha256": "129d641a8777df0e68e39ce196e656376fd84b52a0215d583513c8408d5b5939",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/c9cbf9d7385a909a2ce75907ffb433e897f169c0",
+      "checked_day": "2026-12-29",
+      "finding": "固定 Odoo XML 增加报废移动的商品、原因、数量汇总图表和透视视图。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/get-started/create-a-pivottable-to-analyze-worksheet-data",
+      "checked_day": "2026-12-29",
+      "finding": "微软官方指导通过带标题的数据列创建透视表，核查数值汇总和数据刷新。"
+    },
+    {
+      "url": "https://asq.org/quality-resources/pareto",
+      "checked_day": "2026-12-29",
+      "finding": "ASQ 排序分析说明明确类别、周期和统一度量，按类别数量比较。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "录入表、商品和原因交叉表、数量排序及下一周要核查的一项任务。",
+      "finding": "完整六行明细和交叉表可以复制到任意支持汇总的现成软件，适合重复更新。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "未运行 Odoo 或确认正式发布",
+      "finding": "真实新增视图与微软透视表、ASQ 排序原则区分数量和原因，未断言根因。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "12项检查通过：商品交叉表、待确认量、总量、原因小计",
+      "finding": "实际十二项测试和独立增量刷新练习复算，未运行真实 Excel 或店内软件。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "已确认11件加待确认2件等于录入的13件",
+      "finding": "独立虚构数据、守恒检查与待确认分离，提供后续一件更新的期望输出。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创实际样图：商品交叉表和原因降序图",
+      "finding": "原创流程与真实计算样图显示11/2及6/4/1，图表明确为合成。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一个门店、固定一周、最多30行同单位记录",
+      "finding": "明确渠道、征询话术、每周试单范围、验收、停损条件和不修改真实库存。"
+    }
+  },
+  "note": "按独立审核门禁复核原始固定材料、可复验离线样例、原创视觉和合规获客范围，不将模拟输入视作实际交易。",
+  "improvement": "未来需自愿参与的实际用户验证样品使用、AI与手工成本和真实付费意愿，保留不适用和停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际原创新流程图和样品图经目视核对、真实文件摘要匹配，正文说明合成和未验证边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "帮独立易碎商品店主做周期报表的个人",
+    "problem": "破损确认与待核量混淆，无法按商品和原因定期汇总。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有成熟库存报损报表且能自己更新，或者偶尔一次破损、没有这个重复任务的店主不需要服务。",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/c9cbf9d7385a909a2ce75907ffb433e897f169c0",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/get-started/create-a-pivottable-to-analyze-worksheet-data",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

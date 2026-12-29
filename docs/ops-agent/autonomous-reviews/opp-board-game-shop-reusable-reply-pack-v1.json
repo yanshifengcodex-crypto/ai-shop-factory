@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-board-game-shop-reusable-reply-pack",
+  "version": 1,
+  "digest": "1be672a7e8bd1775a387cddb6dafa38dd4c2d0ec6bdd3d18a8170a0a2705b1f8",
+  "request_sha256": "1be672a7e8bd1775a387cddb6dafa38dd4c2d0ec6bdd3d18a8170a0a2705b1f8",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/ca25871c6441f7f94dc135aec451136aafbcfd28",
+      "checked_day": "2026-12-29",
+      "finding": "真实包导入文档增加技能目标项目或全局范围选项，强调目标与权限。"
+    },
+    {
+      "url": "https://platform.openai.com/docs/guides/prompt-engineering",
+      "checked_day": "2026-12-29",
+      "finding": "OpenAI 官方说明提示词结构可分区并通过评估测试修改。"
+    },
+    {
+      "url": "https://ai.google.dev/gemini-api/docs/prompting-strategies",
+      "checked_day": "2026-12-29",
+      "finding": "Google Gemini 官方指南强调明确具体输入与依实际观察不断迭代。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份可复用的 AI 回复提示词、一张店主可更新的事实表、三条经过核对的回复样品。",
+      "finding": "用户能够直接复制店铺事实表、提示词和回复，不需要API或编程。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "没有运行该版 n8n，也没有验证正式发布",
+      "finding": "真实技能目标范围变更及两家模型文档对照，明确不是产品版本验证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本轮实际运行11项离线检查",
+      "finding": "实际十一项复跑检查金额、超限、未批准和跨店，未声称模型准确率。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "另一个店铺必须单独建立经批准的事实表",
+      "finding": "独立设计门店桌型、时长、价款和暂停规则，实际输出特定可用样品。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创实际规则输出样图：两个有效桌费试算及一个超范围暂停案例",
+      "finding": "两张原创图核对显示60元、135元及超人数暂停，均标为合成样本。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限定一个门店、最多两种桌型、三条经确认的回复样例",
+      "finding": "明确两个客户寻找渠道、征询、有限报价假设、手工对照验收和停止。"
+    }
+  },
+  "note": "按独立审核门禁复核原始固定材料、可复验离线样例、原创视觉和合规获客范围，不将模拟输入视作实际交易。",
+  "improvement": "未来需自愿参与的实际用户验证样品使用、AI与手工成本和真实付费意愿，保留不适用和停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际原创新流程图和样品图经目视核对、真实文件摘要匹配，正文说明合成和未验证边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "会使用聊天工具的个人及重复回答询价的桌游店",
+    "problem": "静态套餐事实易混用，价格与预约状态误答。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果固定套餐少，直接复制手工模板可能比 AI 更快。",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/ca25871c6441f7f94dc135aec451136aafbcfd28",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://platform.openai.com/docs/guides/prompt-engineering",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

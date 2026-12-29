@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-seamless-giftwrap-pattern-kit",
+  "version": 1,
+  "digest": "acff8acc9aea8e6011e39d77ef84945a8e0e2a78e06fa1b3715315cd7167233b",
+  "request_sha256": "acff8acc9aea8e6011e39d77ef84945a8e0e2a78e06fa1b3715315cd7167233b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/f50e0ad5ba8ce27b35a420ff77551253d29b2f35",
+      "checked_day": "2026-12-29",
+      "finding": "固定 Pattern.ts 补丁改用显式 userSpaceOnUse 和图案变换，避免重复周期混淆。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/pservers.html",
+      "checked_day": "2026-12-29",
+      "finding": "SVG 规范定义图案单元与 patternUnits 等坐标和变换属性。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-29",
+      "finding": "Pillow 官方文档说明 paste 可以指定目的图片左上坐标，支持本例拼贴。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "160×160 像素练习原块、480×480 像素九宫格预览、错误接缝对照，以及可直接复制的设计坐标。",
+      "finding": "坐标色值和九宫格操作可直接复制，适合先做设计样品，未承诺印刷文件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "这里没有运行 Fabric.js 或确认正式产品版本",
+      "finding": "真实固定代码变更与图案规范、拼贴文档相互对照，说明软件版本限制。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "12 项断言通过",
+      "finding": "实际复跑十二项像素和尺寸检查，正确及故意错误的文件真实生成。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "将第一个和第四个圆环整体复制向右移动 160 px",
+      "finding": "自行设计几何圆环原块及异常对照，给出完整可重现坐标和代码。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创实际数字样品：原块、九宫格及缺少对边副本的异常预览",
+      "finding": "实际图案、九宫格和破损半环都清楚，图样可辨无客户或印刷伪证。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一单只做一款原创几何纹样、两种配色",
+      "finding": "提供渠道、开口、分辨率和使用范围、收益试算边界及停止条件。"
+    }
+  },
+  "note": "复核固定材料、实际离线样品、无代码操作和失败分支，低风险，不声称真实买家或成交。明确相同任务的现成工具替代。",
+  "improvement": "下一轮用自愿读者实测编辑成品与手工对照时间，验证真实客户意向而不是把合成样品当需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际绘制的流程和样品图均已解码目视，数据、配色与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "想制作作品集及数字包装素材的个人设计者",
+    "problem": "跨边界图形不连续导致数字纹样拼接错误。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果买家已经购买通用现成素材或只需要一次性背景，就不必增加这项服务。",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/f50e0ad5ba8ce27b35a420ff77551253d29b2f35",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/pservers.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

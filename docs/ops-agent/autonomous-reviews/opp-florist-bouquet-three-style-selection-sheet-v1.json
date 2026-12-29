@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-florist-bouquet-three-style-selection-sheet",
+  "version": 1,
+  "digest": "74fd558fd4553f2d8306aba326948cfc604f2cce0839e02ca0b953d89956a81c",
+  "request_sha256": "74fd558fd4553f2d8306aba326948cfc604f2cce0839e02ca0b953d89956a81c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/c3f4b3cac84d49203e494cb6595b6b87fe4d5034",
+      "checked_day": "2026-12-29",
+      "finding": "固定组件样式把选中状态改成环与内间隙而不是覆盖色样勾号。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "checked_day": "2026-12-29",
+      "finding": "W3C 说明可用形状或文字补充颜色，不能只用颜色区分状态。"
+    },
+    {
+      "url": "https://extension.umn.edu/about/our-stories/news/yard-and-garden-news/fresh-flowers-and-blue-ribbons",
+      "checked_day": "2026-12-29",
+      "finding": "大学推广教育机构介绍花艺构图焦点、比例、颜色及形状视觉原则。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三张抽象花束设计、编号与颜色说明，再附一份客人选择反馈记录。",
+      "finding": "普通人可用原图、三组色值、可复制顾客回执和异常状态开展样品练习。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "未运行该版本或核实正式发行。",
+      "finding": "真实组件样式与颜色信息原则、花艺构图原始说明分别支持关键设计。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "10项断言通过：A/B/C选择、未知编号、重复编号拒绝",
+      "finding": "实际十项测试与三种包装目视修正，模拟状态未宣称实际鲜花或买家。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "A 用暖白包装示意，B 灰白，C 浅米，不复制相同颜色。",
+      "finding": "独立绘制三个几何花束色彩方向和选择记录，非品牌或照片搬运。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创三款花束样图：杏橙、雾紫、奶白清绿三种配色和包装方向",
+      "finding": "实际流程与三款样图分别承担可执行步骤和选款用途，待确认明确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单可限三种色彩方向、一张竖版 PNG、一份可编辑图稿和选择文字模板",
+      "finding": "两种合规渠道、可复制征询、试单成本假设及真实验收、停止条件完整。"
+    }
+  },
+  "note": "复核固定材料、实际离线样品、无代码操作和失败分支，低风险，不声称真实买家或成交。明确相同任务的现成工具替代。",
+  "improvement": "下一轮用自愿读者实测编辑成品与手工对照时间，验证真实客户意向而不是把合成样品当需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际绘制的流程和样品图均已解码目视，数据、配色与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "帮助独立花店整理定制方向的设计副业者",
+    "problem": "客户难用语言表达配色方向，现有相册可能缺明确选择状态。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主已有成熟相册和选款表，或者顾客只买现成商品，没必要额外付费。",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/c3f4b3cac84d49203e494cb6595b6b87fe4d5034",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

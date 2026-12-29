@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-adult-craft-class-promo-poster-copy-kit",
+  "version": 1,
+  "digest": "e37c101fddf9ed070b9ea69b8d20a70ce1a40b9cd1d1f5d389302a22831ec093",
+  "request_sha256": "e37c101fddf9ed070b9ea69b8d20a70ce1a40b9cd1d1f5d389302a22831ec093",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/commit/22bf26196f12f0257ab1db82c33e59c67592a34f",
+      "checked_day": "2026-12-29",
+      "finding": "固定 llms.txt 增加第一单作战卡、报价与人工质检要求；此稿复用已索引材料。"
+    },
+    {
+      "url": "https://www.eventbrite.com/organizer/features/event-listing/",
+      "checked_day": "2026-12-29",
+      "finding": "Eventbrite 官方活动页建议说明参与者、内容、时间地点和明确独特价值。"
+    },
+    {
+      "url": "https://service-manual.ons.gov.uk/content/writing-for-users/plain-language",
+      "checked_day": "2026-12-29",
+      "finding": "ONS 内容规范强调读者需求优先，用清楚直接的词语表达行动。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可直接替换资料的海报、一份能复制到活动页的文字，以及明确的修改范围。",
+      "finding": "用户有完整海报及文案小样可直接照做，实际活动资料需要批准。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "这只是该仓库作者的练习建议，不等于市场需求或模板已经在所有环境测试过。",
+      "finding": "固定首单材料可复用与两类官方指南有具体关联，未冒充市场证据。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "并运行12项检查",
+      "finding": "已复跑十二项实际检查，数字和样图一致，缺项不生成正式样图。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "以下是一份人工整理的完整可复制输出",
+      "finding": "独立创作纸艺海报、文案、具体数据与人工验证方法，不是原文改写。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创海报实图：实际渲染的虚构纸艺体验课",
+      "finding": "实际原创新样海报和流程图目视核实，虚构标识清楚，布局完整。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围：一个已确定的成人手作活动",
+      "finding": "具体获客渠道、开口、范围、工时假设、验收及停止规则均已提供。"
+    }
+  },
+  "note": "复核固定材料、实际离线样品、无代码操作和失败分支，低风险，不声称真实买家或成交。明确相同任务的现成工具替代。",
+  "improvement": "下一轮用自愿读者实测编辑成品与手工对照时间，验证真实客户意向而不是把合成样品当需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际绘制的流程和样品图均已解码目视，数据、配色与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "普通AI入门者和独立成人手作课教师",
+    "problem": "重复开课需要一致活动文案和海报，缺项容易误导报名。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果老师已有模板和写作能力，直接填旧模板可能最快，不需要你的服务。",
+    "signals": [
+      {
+        "url": "https://github.com/AIPMAndy/one-person-ai-income-guide/commit/22bf26196f12f0257ab1db82c33e59c67592a34f",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.eventbrite.com/organizer/features/event-listing/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

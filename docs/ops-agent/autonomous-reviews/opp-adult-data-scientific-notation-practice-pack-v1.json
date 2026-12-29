@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-adult-data-scientific-notation-practice-pack",
+  "version": 1,
+  "digest": "5639d67d447dee32d351f31c840fe85d8d4b7a2a7ff02ba8cfbd733f412612b5",
+  "request_sha256": "5639d67d447dee32d351f31c840fe85d8d4b7a2a7ff02ba8cfbd733f412612b5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/219a4e718acd8ced70534ace30b9cf5f0ed1a332",
+      "checked_day": "2026-12-30",
+      "finding": "固定代码跳过带指数的字符串快捷判断并调用舍入函数，增加回归用例。"
+    },
+    {
+      "url": "https://openstax.org/books/prealgebra-2e/pages/10-5-integer-exponents-and-scientific-notation",
+      "checked_day": "2026-12-30",
+      "finding": "公开教材解读负整数指数以及正数科学计数法转换。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/round-function",
+      "checked_day": "2026-12-30",
+      "finding": "微软官方说明ROUND正小数位数和中点四舍五入的用法。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "一份原创练习、分开的答案页和可编辑母版",
+      "finding": "提供可直接打印或编辑的学生题页、老师答案页及完整故障题。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "对只有8题的任务，人工可能反而更快",
+      "finding": "真实代码与两个独立文档明确十进制规则、人工替代和软件浮点边界。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "共14项确定性断言",
+      "finding": "重新执行全部十四项确定性检查，七个有效数字与缺指数均匹配。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "A8 是故意设计的错误识别题",
+      "finding": "原创八题及分开的答案理由，未搬运教材习题，添加异常训练。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "原创习题讲义和答案节选示例",
+      "finding": "两图真实检查、可读，节选准确，正文提供完整题面及答案。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单上限为8题及一页答案、可编辑文字母版",
+      "finding": "给两条寻找渠道、实际开口、定价工时假设和七天停止条件。",
+      "score": 9
+    }
+  },
+  "note": "真实加载写作插件，根重新核对固定补丁、固定原文、两个独立来源、实际作品测试和双图，未发现未解决重大风险。",
+  "improvement": "实际买家需求、人工和AI用时差异及真实场景接受度仍待自愿小规模试单验证。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创资产分别展示人工复核及失败分支的制作流程和实际合成成果，不冒充真实客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人办公技能讲师和独立课程创作者",
+    "problem": "原创科学计数法与舍入练习缺少可核算答案",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若现有公开教学资料已经满足练习难度，建议直接使用，不必购买",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/219a4e718acd8ced70534ace30b9cf5f0ed1a332",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://openstax.org/books/prealgebra-2e/pages/10-5-integer-exponents-and-scientific-notation",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

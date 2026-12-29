@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-event-ticket-print-roster-reconciliation",
+  "version": 1,
+  "digest": "db980fdd31d5c1adb1b2cd5921d8da0499137181cb12d8802c277ecf049e0d31",
+  "request_sha256": "db980fdd31d5c1adb1b2cd5921d8da0499137181cb12d8802c277ecf049e0d31",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/3e707737482d87ab463a27af3e0c8c4c4023c03f",
+      "checked_day": "2026-12-30",
+      "finding": "固定Odoo补丁阻止已取消参与记录被结算状态重新更新为有效。"
+    },
+    {
+      "url": "https://www.eventbrite.com/features/refunds/",
+      "checked_day": "2026-12-30",
+      "finding": "Eventbrite 官方页面经实际HTTP读取明确支持单张票或整单退款。"
+    },
+    {
+      "url": "https://docs.pretix.eu/guides/check-in/check-in-lists/",
+      "checked_day": "2026-12-30",
+      "finding": "pretix 指南说明纸质签到清单导出与支付状态设置相独立。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "单票核对＋待核异常清单＋打印候选名单",
+      "finding": "可复制完整候选打印单和例外附页，有明确批准、截止时间及版本。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "单张票的资格和整张订单的状态是两个不同字段",
+      "finding": "真实补丁和两个独立票务官方来源，比较成熟系统已有方案。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "执行 16 项本地规则断言",
+      "finding": "重新运行十六项规则检查，七行六票分类，未冒充真实放行或退款。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "唯一票 6 = 候选 2 + 排除 1 + 待核 3",
+      "finding": "制作原创虚构票据数据、候选打印文本及相互排除的异常分组。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "实际制作的合成样品图",
+      "finding": "流程与实际样品均已查看，显示异常隔离、人工审核，数字一致。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "七天验证期，最多自愿接触五位",
+      "finding": "实际岗画像、渠道筛选、开口、报价试算及停止条件齐全。",
+      "score": 9
+    }
+  },
+  "note": "真实加载写作插件，根重新核对固定补丁、固定原文、两个独立来源、实际作品测试和双图，未发现未解决重大风险。",
+  "improvement": "实际买家需求、人工和AI用时差异及真实场景接受度仍待自愿小规模试单验证。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创资产分别展示人工复核及失败分支的制作流程和实际合成成果，不冒充真实客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小规模活动主办方、执行团队",
+    "problem": "需要不混入取消票的打印签到候选及异常清单",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有成熟票务系统、导出结果覆盖取消票且主办方能验证的活动，不需要再购买这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/3e707737482d87ab463a27af3e0c8c4c4023c03f",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.eventbrite.com/features/refunds/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

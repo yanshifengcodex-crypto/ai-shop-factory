@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-three-panel-original-story-illustration-kit",
+  "version": 1,
+  "digest": "8f55e8965e5e8b71ee910e22775ca745a55184d9c65e8a0e0d85878b90fe1251",
+  "request_sha256": "8f55e8965e5e8b71ee910e22775ca745a55184d9c65e8a0e0d85878b90fe1251",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/a746452f63806b59d61748378a7ae1362aab254b",
+      "checked_day": "2026-12-30",
+      "finding": "固定解析器补丁为嵌套SVG建立独立画框裁剪，区分父与内部坐标。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/coords.html",
+      "checked_day": "2026-12-30",
+      "finding": "W3C SVG规范定义画框和viewBox映射、嵌套坐标系统。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/overflow",
+      "checked_day": "2026-12-30",
+      "finding": "MDN 属性参考明确overflow不同取值的裁剪语义，用于对照实际导出。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "三个独立插画区、三个短句、可编辑SVG及PNG预览",
+      "finding": "读者可直接复制完整SVG和已填写委托表，做出实际可出售数字样品。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "即使给嵌套SVG设置 hidden，也观察到了超框现象",
+      "finding": "研究从固定代码、规范到本地实际导出反证，明确软件兼容边界。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "在7个故意选择的越界点，反例出现插画颜色，修复后均恢复页面底色",
+      "finding": "重新运行实际十五项像素、SVG结构和尺寸检测，且标注无真实订单。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "各格使用同一个原创角色",
+      "finding": "自造三格连贯故事、统一角色和完整可编辑矢量代码，未用外部图片。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "实际导出的三格原创插画样品",
+      "finding": "流程图和三格原创有实际绘画内容，字幕清晰，画框及边距正确。",
+      "score": 9
+    },
+    "completeness": {
+      "excerpt": "完整插画需要单独确认费用",
+      "finding": "有两条获客渠道、试单范围、工时及79元试报价假设，明确停损。",
+      "score": 9
+    }
+  },
+  "note": "真实加载写作插件，根重新核对固定补丁、固定原文、两个独立来源、实际作品测试和双图，未发现未解决重大风险。",
+  "improvement": "实际买家需求、人工和AI用时差异及真实场景接受度仍待自愿小规模试单验证。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创资产分别展示人工复核及失败分支的制作流程和实际合成成果，不冒充真实客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创故事阅读工作室及小型手作品牌",
+    "problem": "需要一页统一角色三格原创插画及可编辑稿",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若原本只需要一张单幅图，客户自己选模板可能更省",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/a746452f63806b59d61748378a7ae1362aab254b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/coords.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

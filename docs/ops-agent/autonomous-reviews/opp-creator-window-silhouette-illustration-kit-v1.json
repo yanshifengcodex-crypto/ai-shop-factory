@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-window-silhouette-illustration-kit",
+  "version": 1,
+  "digest": "739b98a50f4891c08b966d6da2da0d22083ab40dfdf061d736c5c330d4af5203",
+  "request_sha256": "739b98a50f4891c08b966d6da2da0d22083ab40dfdf061d736c5c330d4af5203",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/7c2e965e3a7d42b5c7bef78e6fa22636e312e5ba",
+      "checked_day": "2026-12-29",
+      "finding": "固定Group.ts补丁隔离子对象裁切然后合成，避免擦除同组对象。"
+    },
+    {
+      "url": "https://www.w3.org/TR/css-masking-1/",
+      "checked_day": "2026-12-29",
+      "finding": "W3C CSS Masking规定裁切限制可见区域，遮罩通过缓冲与合成控制透明度。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-29",
+      "finding": "Pillow Image官方说明图像遮罩合成和RGBA alpha_composite，支持离线实验。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "从空白画布做出晨光、雾山、夜窗三款透明 PNG，再附可复制的坐标色表、图层规则与异常对照。",
+      "finding": "三款可复现实际数字设计、坐标与色表可直接在常用图形工具重绘。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "未运行这个版本，也未核实正式发行",
+      "finding": "真实Fabric.js组裁切变化与两份正式图形资料对照，不冒充该版本复现。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "13项检查通过，包括三款尺寸和 RGBA",
+      "finding": "十三项实际检查含RGBA角、底线和错图，限制清晰。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "最后在另一个独立图层新建窗外短底线",
+      "finding": "原创三款窗景系列和错误对照，作品从公用几何图形独立制作。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创实际数字样品：三种配色和整组误裁切后的缺底线对照",
+      "finding": "真实流程图、三个视觉样例与错误对照清楚，透明棋盘仅预览。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一个主题、三种配色、三张约定尺寸透明 PNG",
+      "finding": "两个具体买家入口、开口、试单范围、成本和透明导入验收及停止。"
+    }
+  },
+  "note": "复核实际来源、完整样品、图文、异常和原有替代方案，未声称现实买家、收益或具体软件真实部署。",
+  "improvement": "下一轮需要真实自愿买家或读者观察可编辑成果、手工对照用时及付费意向，不用模拟数据替代真实市场。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG分别解释实际执行流程和合成数字成品，已目视核对并验证SHA。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "使用已有绘图工具的新人和需求原创数字装饰的店铺",
+    "problem": "组裁切导致独立图形消失，透明素材需可换色和可重现。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果买家已有符合用途的合法插画图库，不应该再卖重复的东西。",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/7c2e965e3a7d42b5c7bef78e6fa22636e312e5ba",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/css-masking-1/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

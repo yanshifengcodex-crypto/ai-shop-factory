@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-repair-shop-parts-reservation-ledger",
+  "version": 1,
+  "digest": "2fd7a2f4292600d0ad8bee6f8a0feed566a12285cf0c22c62bfee5dbea39192b",
+  "request_sha256": "2fd7a2f4292600d0ad8bee6f8a0feed566a12285cf0c22c62bfee5dbea39192b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/a8674b22308a5c472ed302d06b1ac1d6bb5391fa",
+      "checked_day": "2026-12-29",
+      "finding": "固定Odoo维修模型补丁新增关联与解除参考关系方法及测试。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/stock-reservation-for-work-order",
+      "checked_day": "2026-12-29",
+      "finding": "ERPNext工单库存预留指南说明可解除预留再为另一工单分配。"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/dynamics365/supply-chain/inventory/reserve-inventory-quantities",
+      "checked_day": "2026-12-29",
+      "finding": "微软库存预留指南解释取消部分或全部预留后才可供其他订单使用。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "两张可编辑表，一张顺序记录工单的配件占用、释放与暂停",
+      "finding": "可复制两张完整表格、公式和后续更新演练，明确暂停、不改真实库存。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "没有运行该版本或确认正式发布。",
+      "finding": "实际维修关联补丁及两个独立系统预留概念对照，适用范围主动缩小。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "12项检查通过：逐行变化、每行余额、最终工单占用",
+      "finding": "十二项检查加更新演练复跑，实际生成CSV，未运行目标表格软件或真实业务。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "E05 库存不足，保留申请行，不把它当成已经占用。",
+      "finding": "原创事件流水、释放与暂停、工单和配件余额及不覆盖旧行规则。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创实际样图：六条合成工单事件与两种配件的最终余额",
+      "finding": "原创流程和数据图已目视核对，实际6条事件与余额一致，合成标注。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单限定一间店、两种配件、最多20条尚未领用的虚构或批准脱敏流水",
+      "finding": "明确客户画像渠道、话术、试单报价假设、验收和停止，范围不含安全配件。"
+    }
+  },
+  "note": "复核实际来源、完整样品、图文、异常和原有替代方案，未声称现实买家、收益或具体软件真实部署。",
+  "improvement": "下一轮需要真实自愿买家或读者观察可编辑成果、手工对照用时及付费意向，不用模拟数据替代真实市场。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG分别解释实际执行流程和合成数字成品，已目视核对并验证SHA。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "给独立箱包服装维修店提供可编辑表格服务的个人",
+    "problem": "配件未领用但已占用，不准确释放会使两单争同一件。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现成维修管理系统已经准确处理而店主会操作时，用现有系统就好，无须另购一套表。",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/a8674b22308a5c472ed302d06b1ac1d6bb5391fa",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.frappe.io/erpnext/stock-reservation-for-work-order",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

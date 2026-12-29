@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-crossborder-creator-monthly-release-digest",
+  "version": 1,
+  "digest": "027a9200e1499de00ffbefc8b49f9d9fd58aadfc9a67984f4ab0f0fe9ffb9714",
+  "request_sha256": "027a9200e1499de00ffbefc8b49f9d9fd58aadfc9a67984f4ab0f0fe9ffb9714",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/98c0fcf5c0884f2262187eb2763fa36bf2cd2865",
+      "checked_day": "2026-12-29",
+      "finding": "真实 n8n 固定文件修复日期筛选转换，新增偏移量过滤等测试。"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc3339",
+      "checked_day": "2026-12-29",
+      "finding": "RFC3339 指出数字偏移量明确时间与UTC关系，不含偏移的本地时间有歧义。"
+    },
+    {
+      "url": "https://docs.python.org/3/library/datetime.html",
+      "checked_day": "2026-12-29",
+      "finding": "Python 官方日期时间说明 aware 可确定时间点，naive 不具备充分时区信息。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可编辑的发布记录、当月作品小结和一份可复制的发布文案",
+      "finding": "完整六行输入输出和简报文案、无需代码即可复制，有明确月末边界。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "我们未运行 n8n 或验证正式发行",
+      "finding": "实际补丁及两份独立时间规范解释时间比较，清楚区分发布记录和草稿。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际通过12项离线检查",
+      "finding": "实际十二项规则检查与月初月末边界可复算，未声明真实创作者数据。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "起点包含12月1日00:00，终点不含2027年1月1日00:00。",
+      "finding": "独立创作六条记录、转换及排除规则和实际简报样例，非翻译资料。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创样图：六行实际规则输出，3条收录和3条排除，合成示例",
+      "finding": "原创新流程与输出图六行清晰，日期和状态与正文吻合，标记合成。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单限定一个创作者、一个月份、最多15条授权公开记录",
+      "finding": "给出两种找人渠道、可复制开口、有限报价及交付验收和停止条件。"
+    }
+  },
+  "note": "复核实际来源、完整样品、图文、异常和原有替代方案，未声称现实买家、收益或具体软件真实部署。",
+  "improvement": "下一轮需要真实自愿买家或读者观察可编辑成果、手工对照用时及付费意向，不用模拟数据替代真实市场。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG分别解释实际执行流程和合成数字成品，已目视核对并验证SHA。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要跨平台整理原创作品的创作者及内容编辑副业者",
+    "problem": "跨时区月界与草稿状态混淆导致作品简报不准确。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若创作者只用一个平台、平台月报已有且准确，直接导出更省事，不需要你的服务。",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/98c0fcf5c0884f2262187eb2763fa36bf2cd2865",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.rfc-editor.org/rfc/rfc3339",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-framing-shop-three-service-navigation",
+  "version": 1,
+  "digest": "5d9d28296a24fd110b20513b74d749b399476ebda48efb173b8e281b8d282642",
+  "request_sha256": "5d9d28296a24fd110b20513b74d749b399476ebda48efb173b8e281b8d282642",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/e975f289cd5197956800a68fec0bdaa4b4244077",
+      "checked_day": "2026-12-29",
+      "finding": "固定补丁把默认选择标记绑定到内容块而不是父级位置。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+      "checked_day": "2026-12-29",
+      "finding": "W3C标签页设计指南区分内容关联、活动状态与键盘操作要求。"
+    },
+    {
+      "url": "https://design-system.service.gov.uk/components/tabs/",
+      "checked_day": "2026-12-29",
+      "finding": "GOV.UK组件指南说明标签页一次显示一段，短内容可以不用该组件。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "一份可复制到店铺主页、聊天软件或图文编辑器里的三段服务说明",
+      "finding": "三个服务的准备事项和下一步完整呈现，可由普通用户直接复制。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "反而没必要做交互组件",
+      "finding": "以固定源码和两个独立指南分析替代方案，避免无必要技术开发。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "14项断言通过：默认入口、重排后优先项",
+      "finding": "根复跑十四项检查，验证重排和缺失暂停而非承诺真实顾客结果。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "新的展示顺序就是 A/C/B",
+      "finding": "原创装裱服务内容与排序练习，输出文字成品和故障处理。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "原创实际样图：三段顾客咨询文字及顺序变化与缺失示例",
+      "finding": "六图中本篇双图可读，具体示例及异常暂停清晰。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单限一间工作室、三个已批准服务",
+      "finding": "试单明确报价假设、验收和两种允许合作入口，不索取账号和隐私。",
+      "score": 9
+    }
+  },
+  "note": "实际加载写作插件，重新核对固定提交原文件、独立证据、原创样品、实测和两张图，无未解决重大风险。",
+  "improvement": "真实买家需求、实际AI节时及手机读者使用仍未验证，后续开展自愿样品试读。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图展示人工核验和失败分支，另一张原创图片显示本轮实际合成样品与关键结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多项服务的独立装裱工作室",
+    "problem": "重复顾客咨询需要清楚的准备事项和下一步",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主已有清楚的咨询菜单和自动回复，维护原版本更便宜",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/e975f289cd5197956800a68fec0bdaa4b4244077",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/ARIA/apg/patterns/tabs/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

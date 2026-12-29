@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-abstract-running-club-route-badge",
+  "version": 1,
+  "digest": "06879e2882cb97d1cd8061def4a8a1d0c62fe0585904a51eed89a8c628c9033c",
+  "request_sha256": "06879e2882cb97d1cd8061def4a8a1d0c62fe0585904a51eed89a8c628c9033c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/e0b3b09cb78c9d07c907056e3c70510186f99832",
+      "checked_day": "2026-12-29",
+      "finding": "固定折线源码在点变化时重新计算尺寸，测试检查边界及路径偏移。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/shapes.html",
+      "checked_day": "2026-12-29",
+      "finding": "SVG规范定义开放折线连接坐标点，提供可验证的图形构造方法。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-29",
+      "finding": "Pillow Image.getbbox 给出非透明像素边界，可用来检查裁切范围。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "一套抽象折线图，两版透明 PNG、可编辑坐标表、配色和简短纪念文案",
+      "finding": "从买家主题到数字素材完整输出，允许零代码手工重做。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "若主理人已经有活动模板或合法纪念图，不需要再购买同类素材",
+      "finding": "固定源码和两个独立标准或文档对照，同时拒绝不必要的服务。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "13项检查通过，包括两版真实边界、正确裁切尺寸",
+      "finding": "根重跑十三项离线断言，正确及错误裁切可复核且不声称已印刷。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "B 用两个点替换最后一个点，故 B 有六点",
+      "finding": "原创虚构坐标配色和改版样品，程序实际生成正确与错误三种图。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "实际自造透明图样的两版对照与故意错误裁切",
+      "finding": "两份原创图目视检查，错误图明确丢失终点而非伪造。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "七天最多向五位明确允许交流的对象各征询一次",
+      "finding": "限定两版数字试单和验收边界，提供报价假设、获客和停损。",
+      "score": 9
+    }
+  },
+  "note": "实际加载写作插件，重新核对固定提交原文件、独立证据、原创样品、实测和两张图，无未解决重大风险。",
+  "improvement": "真实买家需求、实际AI节时及手机读者使用仍未验证，后续开展自愿样品试读。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图展示人工核验和失败分支，另一张原创图片显示本轮实际合成样品与关键结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "跑团活动主理人及独立设计师",
+    "problem": "活动纪念图改版后需要完整的数字图形",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "本例小尺寸数字 PNG 不直接承诺衣服、徽章印制效果",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/e0b3b09cb78c9d07c907056e3c70510186f99832",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/shapes.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

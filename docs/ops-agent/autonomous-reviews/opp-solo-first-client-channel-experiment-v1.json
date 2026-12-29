@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-solo-first-client-channel-experiment",
+  "version": 1,
+  "digest": "616f7333a81ac1ed39202565fd79406a12c73a3308e16e4c64edb4e11e5167a6",
+  "request_sha256": "616f7333a81ac1ed39202565fd79406a12c73a3308e16e4c64edb4e11e5167a6",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/7dc00d3f4a39e9646b1e10ac9a82d03442dcec68",
+      "checked_day": "2026-12-29",
+      "finding": "固定补丁在创建与更新线索操作新增渠道及渠道ID，并包含渠道回退测试。"
+    },
+    {
+      "url": "https://support.pipedrive.com/en/article/lead-source-deals",
+      "checked_day": "2026-12-29",
+      "finding": "来源字段区分渠道与具体渠道编号，可在创建线索时记录。"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/10917952?hl=en-uk",
+      "checked_day": "2026-12-29",
+      "finding": "活动标记区分来源、媒介和具体内容，一致命名用于分析而非成交证明。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "七天行动方案、一张去重询价表",
+      "finding": "完整七天执行路径和五次自愿征询额度，明确买家和样品。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "如果用纸笔已经够用，就保留手工记录",
+      "finding": "从固定源码与两个独立产品文档对照手工方案，未验证平台投放。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "实际使用本地 Python 3 对合成六条记录执行11项检查",
+      "finding": "根复跑十一项合成断言并检查来源标签，约样不视为成交。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "单宠棚内写真｜30分钟｜主人陪同｜交付5张精修数字照片",
+      "finding": "原创摄影套餐成品加唯一询价去重表，实际数字和提示词可复用。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "原创样图：实际去重汇总",
+      "finding": "流程和汇总图均重新打开，合成标注明确且数值一致。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "七天后没有具体重复任务就暂停",
+      "finding": "明确两个真实允许合作渠道、首条文案、报价假设和停止条件。",
+      "score": 9
+    }
+  },
+  "note": "实际加载写作插件，重新核对固定提交原文件、独立证据、原创样品、实测和两张图，无未解决重大风险。",
+  "improvement": "真实买家需求、实际AI节时及手机读者使用仍未验证，后续开展自愿样品试读。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图展示人工核验和失败分支，另一张原创图片显示本轮实际合成样品与关键结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立宠物摄影师",
+    "problem": "重复套餐介绍整理与首客获客来源不明",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "两者的曝光、实际触达、对象是否相似均未测",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/7dc00d3f4a39e9646b1e10ac9a82d03442dcec68",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.pipedrive.com/en/article/lead-source-deals",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

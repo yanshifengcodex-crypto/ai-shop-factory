@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-first-client-five-conversation-intent-gate",
+  "version": 1,
+  "digest": "b6df34409af87a811e91f7ee226dc4a4a23f6e3e31666af2f02cc7ffcc29f560",
+  "request_sha256": "b6df34409af87a811e91f7ee226dc4a4a23f6e3e31666af2f02cc7ffcc29f560",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/AIPMAndy/xiaohongshu-income-handbook/commit/7ef5e8975ad0d722906ec8bdf5fb124c4e757755",
+      "checked_day": "2026-12-29",
+      "finding": "真实固定提交新增运营表，区分有效意向、自然沟通、交付演练与实收。"
+    },
+    {
+      "url": "https://www.ycombinator.com/blog/startup-school-week-1-recap-kevin-hale-and-eric-migicovsky/",
+      "checked_day": "2026-12-29",
+      "finding": "官方讲义强调问过去发生的实际问题和替代方案。"
+    },
+    {
+      "url": "https://www.strategyzer.com/library/designing-strong-experiments",
+      "checked_day": "2026-12-29",
+      "finding": "官方实验设计说明匹配参与者、可检验假设和可观察行为。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "七天内，只在允许合作的入口向最多五位符合条件的人各征询一次",
+      "finding": "普通用户可直接采用一行商品样品和五次沟通行动框架，未实际测试买家接受。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两种方法支持一个低成本起点：具体任务、非诱导问题、可观察动作。",
+      "finding": "两种独立实验方法与固定运营表互为对照，明确不能外推到市场需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际运行8项 Python 断言全部通过",
+      "finding": "八项真实规则检查及五条合成记录可复算，没有将自造结果冒充询问。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "以下全部为自造对话，用于检验判断规则",
+      "finding": "自行制定意向分类规则和手作商品资料样品，不只是翻译源文件。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创样图：五条合成交流的实际分类输出，非真实客户或成交",
+      "finding": "原创流程和五条样例均目视检查，显示两条问题线索及一条可讨论。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "付费小单限三款同类普通手作商品、六列资料卡、待确认清单、一次同范围修订",
+      "finding": "提供可复制开口、明确试单范围和验收、报价假设与停止条件。"
+    }
+  },
+  "note": "独立复核固定材料、真实本地实验及图文一致性，低风险且不声称成交或市场需求验证；原始源码不作为正式发行证据。",
+  "improvement": "下一轮需要真实自愿读者与买家可用性反馈，实际比较手工与AI时间，不外推模拟结果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创程序绘图分别用于流程与合成样例展示，已实际目视核对且有真实摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "掌握基础AI工具但没有客户的个人",
+    "problem": "首批潜在买家真实需求不明且易把点赞误当订单。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "五次询问只够决定下一次小尝试，不能推断市场规模或真实转化率。",
+    "signals": [
+      {
+        "url": "https://github.com/AIPMAndy/xiaohongshu-income-handbook/commit/7ef5e8975ad0d722906ec8bdf5fb124c4e757755",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.ycombinator.com/blog/startup-school-week-1-recap-kevin-hale-and-eric-migicovsky/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

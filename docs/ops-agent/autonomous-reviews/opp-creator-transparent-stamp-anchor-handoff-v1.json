@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-transparent-stamp-anchor-handoff",
+  "version": 1,
+  "digest": "5251b4d6c34276f2ffb42d57c16a0e9b23ee21ec5b4ea985d1c9effa7e307243",
+  "request_sha256": "5251b4d6c34276f2ffb42d57c16a0e9b23ee21ec5b4ea985d1c9effa7e307243",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/aseprite/aseprite/commit/2bf530a75dd30081625fde4117d2ba9ad8509365",
+      "checked_day": "2026-12-29",
+      "finding": "固定补丁修正负坐标工作 cel 导致文字和渐变放置偏移。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-29",
+      "finding": "Pillow 官方文档定义 alpha_composite 目标左上坐标。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/coords.html",
+      "checked_day": "2026-12-29",
+      "finding": "SVG 规范说明视口原点及嵌套坐标变换，支持显式坐标基准。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按买家批准的像素坐标，交付一张透明 PNG、锚点记录和实际正确/错误对照样片。",
+      "finding": "交付目标具体并可复用，保留无代码固定画布做法与不适合的客户。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "本例没有运行该版本或核实正式发行，仅借鉴坐标转换原则。",
+      "finding": "固定补丁与两套不同坐标文档相互对照，说明本地复现不是产品发布。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "10 项检查通过",
+      "finding": "实际两份 RGBA 文件的非透明边界与画布验证可重算，未测试直播平台。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "正确边界右下不含端点为 (102,84)，错误为 (82,72)。",
+      "finding": "独立原创装饰贴样片及工作层坐标换算实验提供实际新增价值。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际两份合成透明 PNG 的位置对照",
+      "finding": "两张原创图撑满实际说明用途，目标十字与错误偏移可直接对照。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单：一个固定画布、最多三个获批素材",
+      "finding": "覆盖寻找买家、有限试单、假设报价、透明边缘与停止规则。"
+    }
+  },
+  "note": "独立复核固定材料、真实本地实验及图文一致性，低风险且不声称成交或市场需求验证；原始源码不作为正式发行证据。",
+  "improvement": "下一轮需要真实自愿读者与买家可用性反馈，实际比较手工与AI时间，不外推模拟结果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创程序绘图分别用于流程与合成样例展示，已实际目视核对且有真实摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复复用版式的独立设计师和创作者",
+    "problem": "工作层原点变化导致透明贴纸交件偏移。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "对于能在现有编辑器打开固定画布并吸附参考线的设计师，手工定位是更简单的替代。",
+    "signals": [
+      {
+        "url": "https://github.com/aseprite/aseprite/commit/2bf530a75dd30081625fde4117d2ba9ad8509365",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

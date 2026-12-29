@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-course-feedback-chart-data-card",
+  "version": 1,
+  "digest": "008aedcda285582dcc772455e35d23265fc476a708dcb18b8714b1b089afd6aa",
+  "request_sha256": "008aedcda285582dcc772455e35d23265fc476a708dcb18b8714b1b089afd6aa",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/moodle/moodle/commit/c4f8f64570927434637317985780437cc890c0be",
+      "checked_day": "2026-12-29",
+      "finding": "固定 Moodle 源码为图表数据增加类别表头与独立表体，改善数据含义辨认。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+      "checked_day": "2026-12-29",
+      "finding": "W3C 建议复杂图像同时提供短标识和完整关键文字替代。"
+    },
+    {
+      "url": "https://analysisfunction.civilservice.gov.uk/policy-store/charts-a-checklist/",
+      "checked_day": "2026-12-29",
+      "finding": "英国政府图表检查清单强调标签易读、文字说明和数据表。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "将老师批准的匿名汇总计数整理成一张同源图、一份可复制明细和一段准确的文字摘要。",
+      "finding": "用户带走可编辑四行表、比例公式和文字，可先用现成表格验证。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "未运行这个固定 Moodle 版本或确认已正式发布",
+      "finding": "固定源码和两家正式图表说明提供清晰边界，避免评价教学效果。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际运行12项合成检查",
+      "finding": "十二项实际合成检查包括异常输入、零分母及舍入，未接触真实答卷。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "无有效答卷不能写成0%；有效答卷有而肯定数为零才是0%。",
+      "finding": "原创建模区分同百分比不同分母与空值，配套可复制样例和实际图。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际合成计数绘制的原创条形图",
+      "finding": "两张原创图已读核，比例尺从零开始，分母和无数据标签清楚。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单限一场成人课、四道同口径问题",
+      "finding": "试单边界、用户寻找、开口、验收、假设成本、异常返工均具备。"
+    }
+  },
+  "note": "独立复核固定材料、真实本地实验及图文一致性，低风险且不声称成交或市场需求验证；原始源码不作为正式发行证据。",
+  "improvement": "下一轮需要真实自愿读者与买家可用性反馈，实际比较手工与AI时间，不外推模拟结果。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创程序绘图分别用于流程与合成样例展示，已实际目视核对且有真实摘要。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "帮助成人培训讲师做复盘的个人",
+    "problem": "课程反馈图缺分母及同源数据，零有效回答被误解。",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果问卷自带的图与数据导出已经足够，或只有一项数据，直接使用现成工具更便宜",
+    "signals": [
+      {
+        "url": "https://github.com/moodle/moodle/commit/c4f8f64570927434637317985780437cc890c0be",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

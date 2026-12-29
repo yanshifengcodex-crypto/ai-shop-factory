@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-podcast-old-episode-tag-diff-card",
+  "version": 1,
+  "digest": "b1f8a2e488177ce3c3313358d932196caf01176ab0c8613fe849ec05f6234181",
+  "request_sha256": "b1f8a2e488177ce3c3313358d932196caf01176ab0c8613fe849ec05f6234181",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/09a98986aaeb256a4415e314011bf8f8a67a1b24",
+      "checked_day": "2026-12-29",
+      "finding": "固定差异源码将标签排序后比较，实际测试包含换序和标签变化。"
+    },
+    {
+      "url": "https://support.airtable.com/articles/4777968860-multiple-select-field",
+      "checked_day": "2026-12-29",
+      "finding": "多选字段支持从预设组选取多个标签，也有排序配置。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/6325535",
+      "checked_day": "2026-12-29",
+      "finding": "官方表格通过拆列去重和去空格可手动核对，但本例不擅自去重。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交付一份按稳定集号排列的旧新版主题标签差异表和待核清单",
+      "finding": "针对维护历史节目的独立主持人，明确可操作的标签差异清单和候选范围。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "Airtable 多选字段官方说明",
+      "finding": "实际固定差异与两个独立工具对照，说明手工和现成索引为替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际在本地 Python 3 执行12项合成检查",
+      "finding": "真实执行十二项合成检查，保留未知与重复，不把待核当一致。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "最终交件有一条一致、三条确有差异、两条待核",
+      "finding": "自造六集输入、人工结果和程序对照、独立差异交付内容。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "六集真实合成计算结果",
+      "finding": "两张已查看原创图分别展示带失败分支流程及实际合成输出。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单上限20集、一个已经批准的词典",
+      "finding": "两个合规渠道、可复制询问、范围工时验收和明确停止。"
+    }
+  },
+  "note": "固定来源、独立证据、真实合成实测、原创样品和买方试单已核验；未验证真实客户需求或收入。",
+  "improvement": "用自愿授权的小样对比人工与AI耗时，检查真实买家验收和意愿；不把合成试验当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已查看两份原创PNG，一份流程含人工批准和失败分支，另一份实际合成数据样品，不是客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立播客主持人",
+    "problem": "旧节目标签改版中误报换序和漏真实变化",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "客户已有表格、纸面逐集核对或现成索引的版本历史是更便宜的替代",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/09a98986aaeb256a4415e314011bf8f8a67a1b24",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/6325535",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

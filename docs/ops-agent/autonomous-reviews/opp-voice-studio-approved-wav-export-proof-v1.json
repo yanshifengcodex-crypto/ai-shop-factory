@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-voice-studio-approved-wav-export-proof",
+  "version": 1,
+  "digest": "65eb170bbb855b85a5a3a4700bfebfa46ba688c7fd3313c5f49377a34bf87c92",
+  "request_sha256": "65eb170bbb855b85a5a3a4700bfebfa46ba688c7fd3313c5f49377a34bf87c92",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/audacity/audacity/commit/54d8a206669cad4d6589fa18fdaa849d75b6c975",
+      "checked_day": "2026-12-29",
+      "finding": "固定补丁绑定导出项目上下文，不证明当前正式版本或实际交付。"
+    },
+    {
+      "url": "https://docs.python.org/3/library/wave.html",
+      "checked_day": "2026-12-29",
+      "finding": "Python wave 支持PCM规格及帧读取，用完整字节摘要辨别内容。"
+    },
+    {
+      "url": "https://ffmpeg.org/ffprobe.html",
+      "checked_day": "2026-12-29",
+      "finding": "ffprobe 可解析流信息；本轮确实独立验证单声道16kHz和时长。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把老师批准的文件规格与字节指纹记入交接表",
+      "finding": "明确课程配音助理的版本错交问题，交件不代替试听且有完整核验步骤。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "FFmpeg ffprobe 官方文档",
+      "finding": "实读导出上下文变化、两种独立规格读取方法和手工替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际在本地执行了13项检查",
+      "finding": "实跑十三项测试和两个文件的独立ffprobe，区分模拟与真实。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "以上摘要来自本文真实生成的合成测试 WAV",
+      "finding": "自造PCM文件、完整批准摘要、失效文件判别与可复制程序。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创样图：实际生成的合成 WAV 核对结果",
+      "finding": "实际查看流程图和真实合成数据结果图，字节一致不冒充试听。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "第一次限定两项任务、最多四个普通 PCM WAV",
+      "finding": "两种获客方式、明确买家批准责任、报价及停止条件都具体。"
+    }
+  },
+  "note": "固定来源、独立证据、真实合成实测、原创样品和买方试单已核验；未验证真实客户需求或收入。",
+  "improvement": "用自愿授权的小样对比人工与AI耗时，检查真实买家验收和意愿；不把合成试验当成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已查看两份原创PNG，一份流程含人工批准和失败分支，另一份实际合成数据样品，不是客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小型配音工作室负责人",
+    "problem": "多个导出版本命名相近容易错放旧版",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "用现有音频播放器、文件管理器或人工清单就是最便宜的替代",
+    "signals": [
+      {
+        "url": "https://github.com/audacity/audacity/commit/54d8a206669cad4d6589fa18fdaa849d75b6c975",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://ffmpeg.org/ffprobe.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

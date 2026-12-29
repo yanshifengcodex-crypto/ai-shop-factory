@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-mixed-page-size-pdf-handoff",
+  "version": 1,
+  "digest": "0d6ee3169b2af6760f771ddd3591877b9f27287645ddd0354be61c9c405bcfeb",
+  "request_sha256": "0d6ee3169b2af6760f771ddd3591877b9f27287645ddd0354be61c9c405bcfeb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/bce609f0a3b5c53be113b285872d870ecdc92b4a",
+      "checked_day": "2026-12-29",
+      "finding": "固定补丁在PDF页面使用当前图片宽高而非首张图像。"
+    },
+    {
+      "url": "https://pypdf.readthedocs.io/en/stable/modules/PageObject.html",
+      "checked_day": "2026-12-29",
+      "finding": "PageObject 说明独立旋转属性及用户单位，查询实际页面大小。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/mixed-sizes.html",
+      "checked_day": "2026-12-29",
+      "finding": "Adobe 官方说明混合纸张打印，与电子页面规格并非同一件事。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按照作者批准的每页尺寸清单，检查合册后的 PDF",
+      "finding": "明确小型插画工作室的合册交接痛点及可复制客户结果。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "pypdf 官方 PageObject 说明",
+      "finding": "实读固定源码及独立PDF规范和混合纸张打印说明，比较人工。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "8 项实际测试覆盖三页正常、错误件三页结果和页数不匹配",
+      "finding": "八次合成测试实际通过，另外复渲染两份六页，未声称印刷。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "下表为完全自造示例，尺寸小是为了便于演练",
+      "finding": "自行生成有错误页面的电子样册，提供完整示例与验收表。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际两个自造 PDF 的六页渲染及尺寸标注",
+      "finding": "实际原始渲染样图与人工复核失败分支流程，图文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "第一次限定一份最多十页的普通未加密 PDF",
+      "finding": "明确获客两渠道、话术、低成本范围试报价和失败停止条件。"
+    }
+  },
+  "note": "固定来源、两个独立官方文档、实际PDF八项测试和两组完整六页真实渲染均检查，非真实印刷或客户证据。",
+  "improvement": "实际试单须逐页人工审核作品和方向，印刷要求另行专业预检，并记录真实付费意愿。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创实际PNG流程图与两份自造PDF六页渲染的样品图均检查，标出错误横版、正确长度和暂停。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立插画师或文创作者",
+    "problem": "样册合并后页面方向与批准规格错误",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "手工用现有 PDF 查看器逐页查看页面属性，通常更省成本",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/bce609f0a3b5c53be113b285872d870ecdc92b4a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/set-up-and-print-pdfs/mixed-sizes.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

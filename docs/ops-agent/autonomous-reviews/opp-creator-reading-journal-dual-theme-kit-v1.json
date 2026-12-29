@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-reading-journal-dual-theme-kit",
+  "version": 1,
+  "digest": "ace98c34614278ae33e0fe92f71e5e8309e7ed5d9f1af3de011fde4f14f68176",
+  "request_sha256": "ace98c34614278ae33e0fe92f71e5e8309e7ed5d9f1af3de011fde4f14f68176",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/mermaid-js/mermaid/commit/7590e51a09320a718529030fb550567b50c61e85",
+      "checked_day": "2026-12-30",
+      "finding": "固定Mermaid补丁改默认深色并保留明确自定义颜色，新增颜色测试。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "checked_day": "2026-12-30",
+      "finding": "W3C说明普通文本对比度阈值为4.5比1，本文仅用作验收目标。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-color-scheme",
+      "checked_day": "2026-12-30",
+      "finding": "MDN说明可按用户主题偏好选配色，本样品仅提供静态两版。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "两张同尺寸的原创电子手账图、一份可以直接复制的文字模板",
+      "finding": "两份实际绘制成品和可复制模板、配色及坐标，读者能依参数复做。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "没有证据表明深色必然护眼或提高阅读效率",
+      "finding": "固定代码及两个独立来源支持颜色分工，明确非无障碍认证和已有替代。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "实际执行中通过15项确定性检查",
+      "finding": "根重跑15项，理论比值10.457，像素与图片容量均核实。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "四组字段分别自顶部155、260、365、470像素开始",
+      "finding": "原创虚构读书记录与两套静态版式，提供具体版面及色值。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "实际原创静态手账样品：左右主题文字相同、装饰圆相同",
+      "finding": "原始流程及双主题成品实际查看，图文一致，色值有明确限制。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单限定一个版式、两套主题、两张 PNG",
+      "finding": "获客渠道、开口、报价试算、买家实际试读和停止条件完整。",
+      "score": 9
+    }
+  },
+  "note": "真实加载写作插件，根重新核对固定变更、原文及两个独立官方来源，复验实际成果与原图，无未解决重大风险。",
+  "improvement": "真实付费需求、实际模型节时和目标客户真实场景验收尚未测，后续用自愿小规模试单核实。",
+  "visual_mode": "original-assets",
+  "visual_reason": "双图分别展示有人工审核和失败分支的流程及实际制作样品，已目视核验且合成信息清楚。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "阅读博主、阅读社群经营者",
+    "problem": "同一阅读记录需要日夜两套可复制电子手账",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若客户已拥有可直接改色的手账模板，自己改色通常更划算",
+    "signals": [
+      {
+        "url": "https://github.com/mermaid-js/mermaid/commit/7590e51a09320a718529030fb550567b50c61e85",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

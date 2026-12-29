@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-fabric-trim-swatch-gallery",
+  "version": 1,
+  "digest": "ec9cb24a964a553154bddceb50ff4aa56354ecc3276245ec5e812c3a2f02f110",
+  "request_sha256": "ec9cb24a964a553154bddceb50ff4aa56354ecc3276245ec5e812c3a2f02f110",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/e96121bab4dc6821bea677e1246d45f1c823c2d8",
+      "checked_day": "2026-12-30",
+      "finding": "固定Odoo补丁修复粘贴只读图注时缺少可编辑内容的问题。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/figure",
+      "checked_day": "2026-12-30",
+      "finding": "MDN figure参考明确图形及可选图注之间的关联语义。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/image-block/",
+      "checked_day": "2026-12-30",
+      "finding": "WordPress图片块官方说明图片导入、图注维护以及外链图片风险。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "三款对比内容、一份纵向手机图册，以及能够复制到其他页面的独立图注",
+      "finding": "完整三款自造示意和可复制图注，另给横向排版参数而不声称已测。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "不能保证任意编辑器复制成功",
+      "finding": "固定源码、两份独立官方文档及人工替代讨论，明确编辑器兼容风险。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "另外4项图像尺寸及容量检查通过并目视确认",
+      "finding": "实际复跑十三项，覆盖重排缺项与错配，未将模拟当真实商品。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "若 F02 下显示 F01 的直条说明，就暂停交付",
+      "finding": "原创三款线条与独立编号，演示实际图注错配分支和纠正。",
+      "score": 12
+    },
+    "visual": {
+      "excerpt": "原创三款数字示意样册及错配提示，非实物照片",
+      "finding": "原创流程与三图样册均实际查看，明确非实物、数值仅合成。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单只做三个已批准款式",
+      "finding": "提供渠道、开口、报价工时假设、客户核验和停止条件。",
+      "score": 9
+    }
+  },
+  "note": "真实加载写作插件，根重新核对固定变更、原文及两个独立官方来源，复验实际成果与原图，无未解决重大风险。",
+  "improvement": "真实付费需求、实际模型节时和目标客户真实场景验收尚未测，后续用自愿小规模试单核实。",
+  "visual_mode": "original-assets",
+  "visual_reason": "双图分别展示有人工审核和失败分支的流程及实际制作样品，已目视核验且合成信息清楚。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "布艺配件店及手作材料工作室",
+    "problem": "三款花边样册跨渠道排版时图文易错配",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已经能方便复制原样册的店家直接使用原工具更省事",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/e96121bab4dc6821bea677e1246d45f1c823c2d8",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/figure",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-digital-sticker-seller-import-guide-kit",
+  "version": 1,
+  "digest": "17b6b749dbadb916d59b8005c0833ed8466d63e7e5bf34555564e8c2b354108a",
+  "request_sha256": "17b6b749dbadb916d59b8005c0833ed8466d63e7e5bf34555564e8c2b354108a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/ae00aaec7633209dfb58b4627144a97a04d4b5a1",
+      "checked_day": "2026-12-30",
+      "finding": "固定补丁为知识文件查看显示类型及创建时间，相关测试覆盖展示。"
+    },
+    {
+      "url": "https://help.procreate.com/articles/zyjjpk-importing-images",
+      "checked_day": "2026-12-30",
+      "finding": "Procreate官方帮助明确新建画布与现有画布导入路径及SVG不支持。"
+    },
+    {
+      "url": "https://support.apple.com/en-gb/102532",
+      "checked_day": "2026-12-30",
+      "finding": "Apple官方帮助明确iPad文件App压缩文件提取后可打开新文件夹。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "五条素材记录、四段买家可读的回答、一条失败分支",
+      "finding": "可直接复制的四条卖家答疑及未知授权暂停，读者无需开发客服机器人。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "创建日期更新不代表商家已批准",
+      "finding": "实际源码与两份独立官方支持说明；比较人工回复并明确未测设备。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "本轮本地 Python 实际执行了十二项检查",
+      "finding": "根重跑十二项确定性检查，准确区分已批准来源与错误草稿。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "K05 是反例，不是可信主张",
+      "finding": "原创合成素材表和四条完整答疑，演示错误草稿与未知分支。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "原创新旧资料判断示意及四种实际文字答疑样稿",
+      "finding": "实际打开两张原图，包含人工核对和拒绝未知授权，无假截图。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单只接一款数字商品、最多四个已批准问题",
+      "finding": "明确两条渠道、开口、报价假设及验收，保留真实设备核验要求。",
+      "score": 9
+    }
+  },
+  "note": "真实加载写作插件，根重新核对固定变更、原文及两个独立官方来源，复验实际成果与原图，无未解决重大风险。",
+  "improvement": "真实付费需求、实际模型节时和目标客户真实场景验收尚未测，后续用自愿小规模试单核实。",
+  "visual_mode": "original-assets",
+  "visual_reason": "双图分别展示有人工审核和失败分支的流程及实际制作样品，已目视核验且合成信息清楚。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创数字贴纸独立卖家",
+    "problem": "反复回答ZIP与PNG使用、SVG兼容等问题",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主已有稳定的帮助页和常用回复，直接维护原回复更划算",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/ae00aaec7633209dfb58b4627144a97a04d4b5a1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.procreate.com/articles/zyjjpk-importing-images",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-stationery-category-line-icons",
+  "version": 1,
+  "digest": "58c79e046ef473a3006c7db64cfc9bb2baa440999a0bf2a729c30ff51c6ce675",
+  "request_sha256": "58c79e046ef473a3006c7db64cfc9bb2baa440999a0bf2a729c30ff51c6ce675",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/svg/svgo/commit/7b0c68659bcd687de2387578eebe7ad6b834ab7c",
+      "finding": "固定补丁修正序列化时误删前一个移动点导致相对坐标变化，并在合并路径处独立处理安全删除。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/paths.html",
+      "finding": "SVG路径的当前点、移动与画线定义提供图标断笔坐标的正式语义依据。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Tutorials/SVG_from_scratch/Paths",
+      "finding": "MDN明确大小写命令的绝对和相对坐标及移动命令不连线，支持导出偏移负例。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "统一 100×100 画布、透明背景、墨绿 #273D40",
+      "finding": "可完整复制三类坐标和统一矢量母版，不依赖额外附件或付费软件。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "该补丁将命令序列直接交给序列化逻辑",
+      "finding": "固定代码修改与标准、独立教程相互印证，另有现成图标套件反证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "未调用 SVGO，也未做无障碍或真实手机/印刷/采购测试",
+      "finding": "实际Inkscape和Pillow检查，区分真实离线样品与未测试的产品环境。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "第二条水平线从(50,40)到(62,40)",
+      "finding": "原创三图形、独自产出错误相对坐标样例，对照像素实测。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "三图的200×200尺寸、透明边角和内容范围",
+      "finding": "有原创流程及三个实际渲染图标，分类明确并核对线条、透明背景。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围：三类别、单色、100×100 矢量母版三个",
+      "finding": "给出两个获客入口、报价试算、首条征询、透明图验收和停止条件。"
+    }
+  },
+  "note": "已复查固定差异和两家独立官方文档，使用原创样例实际复测成果与图片。需求、报价及客户均标注未验证。",
+  "improvement": "已独立核对失败分支与内容可复制性、素材授权和第一单范围，禁止将合成结果当真实使用或成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已实际生成并查看两张原创信息图，流程含人工审核及停止，样品图与具体示例对应。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "准备线上目录且缺少统一分类图标的文具小店",
+    "problem": "少量导航图标需要统一风格与透明尺寸，优化导出后位置应保持",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店家已有可商用且符合视觉规范的图标时，直接使用原套件更便宜",
+    "signals": [
+      {
+        "url": "https://github.com/svg/svgo/commit/7b0c68659bcd687de2387578eebe7ad6b834ab7c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/paths.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

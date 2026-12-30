@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-study-room-three-scene-intro-cards",
+  "version": 1,
+  "digest": "9bcd3c919b6c11b1029014fffe085f83253d88d4f92c677cb30c3e6fb8945a0e",
+  "request_sha256": "9bcd3c919b6c11b1029014fffe085f83253d88d4f92c677cb30c3e6fb8945a0e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/e96121bab4dc6821bea677e1246d45f1c823c2d8",
+      "finding": "固定补丁给只读图注粘贴至编辑区域的流程补建可编辑组件，支持分离保存文本与图像的启发。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/image-block/",
+      "finding": "官方图片块文档说明标题、图注、替代文字及描述是不同字段，并提醒图片保存位置。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/informative/",
+      "finding": "W3C说明信息图片替代文字应传达具体语境的信息，不机械列视觉细节。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "下列是直接可复制的样品文案，保留完整编号",
+      "finding": "给出三张图卡文案、完整字段、可编辑布局和第四条暂停，普通人可复现。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "此次新增粘贴处理器，根据原图注重新构造编辑组件",
+      "finding": "固定真实差异、WordPress及W3C支持分离图文和替代文本；简单原照片是反证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "没有在真实 WordPress/Odoo、微信编辑器或手机运行",
+      "finding": "离线测试及真实商业、编辑器未验证均清楚，未把样图说成实拍。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "将 S03 授权撤回时移除对应图及文字",
+      "finding": "原创三场景插画、文字表及独立修改、撤权和错配三类失败流程。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "两张图实际查看清楚可读",
+      "finding": "原创建议图和场景样品实际解码、检查图文关系和可读性。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "店主能将三张卡与原始授权图片对应",
+      "finding": "获客明确两个通道、征询模板、按范围试算、真实目标保存重开才验收。"
+    }
+  },
+  "note": "已复查固定差异和两家独立官方文档，使用原创样例实际复测成果与图片。需求、报价及客户均标注未验证。",
+  "improvement": "已独立核对失败分支与内容可复制性、素材授权和第一单范围，禁止将合成结果当真实使用或成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已实际生成并查看两张原创信息图，流程含人工审核及停止，样品图与具体示例对应。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有授权场景素材且频繁更新空间介绍的独立自习室负责人",
+    "problem": "图文不对应、图注压进照片导致单独修改困难，未经确认的信息容易被写入",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主目前三张照片和两句介绍已经能满足顾客，不必买你的服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/e96121bab4dc6821bea677e1246d45f1c823c2d8",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://wordpress.org/documentation/article/image-block/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

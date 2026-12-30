@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-maker-personalized-desk-nameplate-proof",
+  "version": 1,
+  "digest": "f93087b4535b111c16ee4bc9d4b509392f809fe4a030d6666d35a8902817be51",
+  "request_sha256": "f93087b4535b111c16ee4bc9d4b509392f809fe4a030d6666d35a8902817be51",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/c3068647fccd4b19682d998d56b8a78cb66558b0",
+      "finding": "固定补丁针对不同工单的评论与附件按所属标识隔离、归档过滤及分页，启发逐匿名订单行核对最新文字。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/variants/add-variants",
+      "finding": "官方说明行项目属性能收集定制文字但不校验，可能无值；不能替代人工核对。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://help.etsy.com/hc/en-us/articles/360000344528-How-to-Offer-Personalized-Listings",
+      "finding": "官方要求个性化输入按细节说明和限制，数字模拟不应冒充定制商品真实主图。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "先按单行筛选；找出其中版本号最大的一行",
+      "finding": "明确交付对象，四条输入得到两份可制作成品，读者可复制底表和排版位置。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不能从整个消息流挑看似合适的原字",
+      "finding": "固定差异与两家独立官方文档支持版本隔离和个性化确认，给出已有流程更省钱的反证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本轮没有实测 AI 节时或真实顾客意愿",
+      "finding": "明确离线确定性检查、虚构输入、未知AI节时，未将海外规则外推。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "A01 V2，拟排版原字为“松间读书”",
+      "finding": "自行设计两款文字图和逐行版本暂停规则、配对应双确认文案。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际查看两张图，A01 V2、A02 V1 的文字一致",
+      "finding": "实际渲染并重查两张图，文字、版号及异常分支均吻合；未验真机实物。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围限定一款横向桌牌、最多四条匿名订单行",
+      "finding": "两入口、可复制征询、工时试算、验收及失败停止，未承诺实际成交。"
+    }
+  },
+  "note": "已复查固定差异和两家独立官方文档，使用原创样例实际复测成果与图片。需求、报价及客户均标注未验证。",
+  "improvement": "已独立核对失败分支与内容可复制性、素材授权和第一单范围，禁止将合成结果当真实使用或成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已实际生成并查看两张原创信息图，流程含人工审核及停止，样品图与具体示例对应。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "反复核对定制桌牌换字订单的独立文创商家",
+    "problem": "同一订单多次修改导致原字和版本不一致，客户需要确认图稿",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店家有成熟原字确认、图稿模板时，用已有流程更省钱",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/c3068647fccd4b19682d998d56b8a78cb66558b0",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/products/variants/add-variants",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

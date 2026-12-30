@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import work
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
 test('retired visual assets return public 404 without administrator redirect',async()=>{for(const file of ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]){for(const method of ['GET','HEAD']){const response=await worker.fetch(new Request(url+'/'+file,{method}),{});assert.equal(response.status,404,file);assert.equal(response.headers.get('Location'),null,file)}}});
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r16');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r17');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -2335,7 +2335,7 @@ test('Independent opportunity source is immutable and private until approved; pu
   assert.equal((await send('/api/research/opportunity-source',record)).status,401);
   const r=await(await send('/api/research/opportunity-source',record,research)).json();assert.equal(r.state,'stored-private-source');assert.equal(r.published,false);assert.equal(r.source_id,id);
   assert.equal((await send('/api/research/opportunity-source',{...record,title:'Changed immutable record'},research)).status,409);
-  const draft={schema_version:3,kind:'opportunity',source_id:id,source_sha:r.source_sha,source_url:primary,editorial_version:1,title:'Synthetic research article',markdown:'## Example\n\nAn isolated research fixture without any real customer.'};
+  const draft={schema_version:3,kind:'opportunity',source_id:id,source_sha:r.source_sha,source_url:primary,editorial_version:1,title:'Synthetic research article：合成薄荷便签，独特标题',markdown:'## Example\n\nAn isolated research fixture without any real customer.'};
   const saved=await(await send('/api/research/experience',draft,research)).json();assert.equal(saved.state,'stored-draft');
   const read=async()=>(await(await send('/api/experience/public?id='+id)).json()).experience;
   const list=async()=>(await(await send('/api/opportunities')).json()).items;
@@ -2349,7 +2349,7 @@ test('Independent opportunity source is immutable and private until approved; pu
   assert.equal((await send('/api/review/experience',p,research)).status,401);
   assert.equal((await send('/api/review/experience',p,review)).status,200);
   assert.equal((await read()).markdown,draft.markdown);assert.equal((await list())[0].id,id);assert.equal((await list())[0].markdown,undefined);
-  for(const query of [draft.title,'research','isolated research','real customer'])assert.equal((await find(query))[0].id,id,query);
+  for(const query of [draft.title,draft.title.normalize('NFKC'),'合成薄荷便签','research','isolated research','real customer'])assert.equal((await find(query))[0].id,id,query);
   for(const query of ['zz_no_match','%','_'])assert.deepEqual(await find(query),[],query);
   assert.equal((await send('/api/opportunities?q='+('x'.repeat(101)))).status,400);
   const page=await send('/research?id='+id+'&ref=private');assert.equal(page.status,200);

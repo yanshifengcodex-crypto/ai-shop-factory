@@ -15,7 +15,7 @@ const send=(path,data,token)=>worker.fetch(new Request(url+path,{method:'POST',h
 const primary='https://example.org/synthetic-source';
 for(const [id,title,body,status] of [
  ...Array.from({length:24},(_,i)=>['opp-aa-fixture-'+String(i).padStart(2,'0'),'普通合成练习'+i,'仅供本地合成测试，非经营数据。','approved']),
- ['opp-zz-target-old','合成测试薄荷便签独特标题','合成测试内容。独特正文词语星河边界。<script>alert(1)</script>','approved'],
+ ['opp-zz-target-old','合成测试：薄荷便签，独特标题','合成测试内容。独特正文词语星河边界。<script>alert(1)</script>','approved'],
  ['opp-private-draft','隐藏草稿独特关键词','仅供本地未审核测试。','draft'],
  ['opp-revoked-review','隐藏撤回独特关键词','仅供本地撤回测试。','revoked']
 ]){
@@ -26,6 +26,7 @@ for(const [id,title,body,status] of [
  if(status==='draft')continue;
  const packet={id,version:1,digest:saved.digest,decision:'approve',note:'Synthetic isolated local fixture review',checks:{source:true,claims:true,rights:true,quality:true}};
  assert.equal((await send('/api/review/experience',packet,review)).status,200);
+ if(id==='opp-zz-target-old')await DB.prepare("UPDATE sf_experience_reviews SET reviewed=1 WHERE id=?").bind(id).run();
  if(status==='revoked')assert.equal((await send('/api/review/experience',{...packet,decision:'revoke'},review)).status,200);
 }
 DB.close();
@@ -46,19 +47,19 @@ DB.close();
             page=context.new_page()
             page.goto(base+'/research')
             expect(page.locator('#researchList a')).to_have_count(20)
-            assert page.get_by_text('合成测试薄荷便签独特标题').count()==0
+            assert page.get_by_text('合成测试：薄荷便签，独特标题').count()==0
             page.locator('#researchSearch').fill('薄荷便签')
-            expect(page.get_by_text('合成测试薄荷便签独特标题')).to_be_visible()
+            expect(page.get_by_text('合成测试：薄荷便签，独特标题')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.screenshot(path=str(root/'research-growth-search-mobile.png'))
-            page.get_by_text('合成测试薄荷便签独特标题').click()
-            expect(page.locator('#researchReader h1')).to_have_text('合成测试薄荷便签独特标题')
+            page.get_by_text('合成测试：薄荷便签，独特标题').click()
+            expect(page.locator('#researchReader h1')).to_have_text('合成测试：薄荷便签，独特标题')
             expect(page.locator('#researchReader')).to_contain_text('独特正文词语星河边界')
             assert page.locator('script').filter(has_text='alert(1)').count()==0
             assert page.locator('link[rel=canonical]').get_attribute('href')==base+'/research?id=opp-zz-target-old'
             expect(page.get_by_text('开始免费首单练习')).to_have_count(1)
             page.goto(base+'/search?q='+ '星河边界'+'&type=research')
-            expect(page.get_by_text('合成测试薄荷便签独特标题')).to_be_visible(timeout=30000)
+            expect(page.get_by_text('合成测试：薄荷便签，独特标题')).to_be_visible(timeout=30000)
             page.locator('#exploreQuery').fill('隐藏草稿独特关键词')
             expect(page.locator('#exploreStatus')).not_to_contain_text('正在搜索',timeout=30000)
             assert page.get_by_text('隐藏草稿独特关键词',exact=True).count()==0
@@ -66,8 +67,8 @@ DB.close();
             expect(page.locator('#exploreStatus')).not_to_contain_text('正在搜索',timeout=30000)
             assert page.get_by_text('隐藏撤回独特关键词',exact=True).count()==0
             page.set_viewport_size({'width':1440,'height':1000})
-            page.locator('#exploreQuery').fill('合成测试薄荷便签独特标题')
-            expect(page.get_by_text('合成测试薄荷便签独特标题',exact=True)).to_be_visible(timeout=30000)
+            page.locator('#exploreQuery').fill('合成测试:薄荷便签,独特标题')
+            expect(page.get_by_text('合成测试：薄荷便签，独特标题',exact=True)).to_be_visible(timeout=30000)
             page.screenshot(path=str(root/'research-growth-search-desktop.png'))
             assert request.get(base+'/research?id=opp-private-draft').status==404
             assert request.get(base+'/research?id=opp-revoked-review').status==404

@@ -282,14 +282,24 @@ export async function publicOpportunityList(db,params,json){
  await initExperience(db);
  const offset=Number(params.get('offset')||0),limit=Number(params.get('limit')||20),raw=params.get('q')||'';
  if(!Number.isSafeInteger(offset)||offset<0||offset>10000||!Number.isSafeInteger(limit)||limit<1||limit>40)return json({error:'invalid-page'},400);
- const query=raw.trim().normalize('NFKC').toLowerCase().replace(/\s+/g,' '),terms=query?query.split(' '):[];
+ const literal=raw.trim().toLowerCase().replace(/\s+/g,' '),query=literal.normalize('NFKC'),terms=literal?literal.split(' '):[];
  if(raw.length>100||query.length>100||terms.length>12)return json({error:'invalid-query'},400);
  const title="lower(COALESCE(json_extract(d.payload,'$.title'),''))";
  const content="lower(COALESCE(json_extract(d.payload,'$.title'),'')||' '||COALESCE(json_extract(d.payload,'$.summary'),'')||' '||COALESCE(json_extract(d.payload,'$.tags'),'')||' '||COALESCE(json_extract(d.payload,'$.markdown'),''))";
- // Literal substring matching; LIKE wildcard syntax is not interpreted.
- const filters=terms.map(()=> " AND instr("+content+",?)>0").join('');
- const rank=query?"CASE WHEN "+title+"=? THEN 0 WHEN instr("+title+",?)>0 THEN 1 ELSE 2 END,":"";
- const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed"+opportunityVisibleFrom+filters+" ORDER BY "+rank+"r.reviewed DESC,d.id LIMIT ? OFFSET ?",...terms,...(query?[query,query]:[]),limit+1,offset).all()).results;
+ // Chinese fullwidth punctuation must compare to both the exact stored title
+ // and the NFKC form; applying NFKC only to query breaks full Chinese titles.
+ // Fold only when a query contains the mapped punctuation to avoid unnecessary work.
+ const symbols=[['：',':'],['，',','],['；',';'],['！','!'],['？','?'],['（','('],['）',')'],['［','['],['］',']'],['／','/'],['－','-'],['％','%'],['＋','+'],['＆','&'],['．','.']];
+ const requiresFold=x=>symbols.some(([,ascii])=>x.includes(ascii));
+ const folded=column=>symbols.reduce((expr,[wide,ascii])=>"replace("+expr+",'"+wide+"','"+ascii+"')",column);
+ const filters=[],args=[];
+ for(const term of terms){const normalized=term.normalize('NFKC'),col=requiresFold(normalized)?folded(content):content;
+  if(normalized===term&&col===content){filters.push(" AND instr("+content+",?)>0");args.push(term)}
+  else{filters.push(" AND (instr("+content+",?)>0 OR instr("+col+",?)>0)");args.push(term,normalized)}
+ }
+ const rankTitle=requiresFold(query)?folded(title):title;
+ const rank=query?"CASE WHEN "+title+"=? OR "+rankTitle+"=? THEN 0 WHEN instr("+title+",?)>0 OR instr("+rankTitle+",?)>0 THEN 1 ELSE 2 END,":"";
+ const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed"+opportunityVisibleFrom+filters.join('')+" ORDER BY "+rank+"r.reviewed DESC,d.id LIMIT ? OFFSET ?",...args,...(query?[literal,query,literal,query]:[]),limit+1,offset).all()).results;
  return json({items:rows.slice(0,limit).map(r=>({id:r.id,reviewed:r.reviewed,...publicMarkdownDraft(JSON.parse(r.payload),false)})),next_offset:rows.length>limit?offset+limit:null});
 }
 

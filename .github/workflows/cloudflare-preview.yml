@@ -51,8 +51,10 @@ jobs:
           python browser-smoke.py
       - name: Guest practice and corpus search browser acceptance
         run: |
-          python practice-browser-smoke.py
-          python product-search-browser-smoke.py
+          status=0
+          python practice-browser-smoke.py || status=1
+          python product-search-browser-smoke.py || status=1
+          exit $status
       - uses: actions/upload-artifact@v4
         if: always()
         with:

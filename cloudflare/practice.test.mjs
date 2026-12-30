@@ -5,9 +5,9 @@ import {runInNewContext} from 'node:vm';
 import worker from './worker.mjs';
 
 test('practice routes are public and maintain same-origin CSP, without credentials',async()=>{
- const env={ASSETS:{fetch:async r=>new Response(await readFile(new URL('./public'+new URL(r.url).pathname,import.meta.url)))}};
- for(const p of ['/practice','/practice.js','/practice.css']){
-  const r=await worker.fetch(new Request('https://aiwaik.cn'+p),env);assert.equal(r.status,200,p);assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);assert.equal(r.headers.get('set-cookie'),null);
+ const env={ASSETS:{fetch:async r=>new Response(await readFile(new URL('./public'+new URL(r.url).pathname,import.meta.url)),{headers:{'Content-Type':'text/html'}})}};
+ for(const p of ['/practice','/practice?route=check','/practice?route=poster','/practice?route=invalid','/practice.js','/practice.css']){
+  const r=await worker.fetch(new Request('https://aiwaik.cn'+p),env);assert.equal(r.status,200,p);assert.match(r.headers.get('Content-Security-Policy'),/script-src 'self'/);assert.equal(r.headers.get('set-cookie'),null);if(p.includes('?route=check'))assert.match(await r.text(),/canonical" href="https:\/\/aiwaik.cn\/practice\?route=check/);if(p.includes('?route=invalid'))assert.match(await r.text(),/canonical" href="https:\/\/aiwaik.cn\/practice"/);
  }
 });
 test('practice executes actual JS: edit, copy, save/reload, safe share, invalid input, reset/clear, opt-in',async()=>{

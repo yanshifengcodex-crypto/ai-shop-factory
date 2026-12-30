@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-handmade-book-cover-brand-voice-kit",
+  "version": 1,
+  "digest": "60946250150c224451cc572dd8296ed9936530781df91a996082073efd1dbe14",
+  "request_sha256": "60946250150c224451cc572dd8296ed9936530781df91a996082073efd1dbe14",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/0cdb082cdb93c7e13931056959314ad37d838f9c",
+      "checked_day": "2026-12-31",
+      "finding": "固定补丁扩充共享技能查看及编辑，固定旧版只读，最新共享修改影响多个草稿。"
+    },
+    {
+      "url": "https://www.shopify.com/blog/brand-voice",
+      "checked_day": "2026-12-31",
+      "finding": "Shopify指南区分稳定品牌声音和随受众场景变化的语调，建议共享风格规则。"
+    },
+    {
+      "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+      "checked_day": "2026-12-31",
+      "finding": "OpenAI文档建议分离可复用规则及动态输入，并为生产提示增加版本和代表性测试。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份店主能再次使用的文案口径，以及第一款商品的三个渠道成稿",
+      "finding": "普通小店可直接复制三种文案和可持续使用的口径卡事实卡，而不是零散句子。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "固定旧版本的技能在构建器中只读，使用的是旧版本而非最新版",
+      "finding": "实际共享版本改动结合两份独立品牌及提示规则说明，明确规则和动态商品事实分离。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "23 项检查通过",
+      "finding": "真实六条样本23项检查和失效示例，未将规则筛查冒充事实核验或AI实际节时。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "三段共同表达尺寸限制，又不强迫每个载体写出所有商品信息",
+      "finding": "原创三渠道实际文案、版本和商品资料独立，提供可执行提示词和改版方法。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创合成文案样品，展示三种载体",
+      "finding": "两张原创图经逐图核对，流程及三渠道内容直观且失败标记明确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "连续7天最多挑10个符合条件且允许联系的真实候选",
+      "finding": "双入口含可复制开口、75分钟范围、返工及七天停止条件，可直接试验。"
+    }
+  },
+  "note": "以固定提交和独立来源为研究证据，重新执行离线成果检查并核实图文和未知条件，符合低风险原创出版要求。",
+  "improvement": "明确实际使用边界、失败分支、手工替代及可执行买家验证；不把合成样品、假设报价当成实际成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际生成信息图，分别展示步骤及合成样品，检查文字和数字与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续上新的原创文创小店",
+    "problem": "多渠道反复写文案导致语气和已批准事实漂移",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "最便宜的替代方案是店主直接把三条认可的历史文案写进一个文档，手工改下一篇",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/0cdb082cdb93c7e13931056959314ad37d838f9c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developers.openai.com/api/docs/guides/prompt-engineering",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

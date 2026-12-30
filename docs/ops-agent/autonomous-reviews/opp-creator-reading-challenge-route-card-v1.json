@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-reading-challenge-route-card",
+  "version": 1,
+  "digest": "a80b760254f6c749cdb06f1425d7a9a14d9ed48ccb5d9c74bb122531a10e0f2b",
+  "request_sha256": "a80b760254f6c749cdb06f1425d7a9a14d9ed48ccb5d9c74bb122531a10e0f2b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/konvajs/konva/commit/3bdb28eba5d70910e2d34893d900e14dcebf71e1",
+      "checked_day": "2026-12-31",
+      "finding": "固定补丁对曲线弧长反求限制区间并缩放误差容限，避免越出有效参数。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/getPointAtLength",
+      "checked_day": "2026-12-31",
+      "finding": "SVG接口说明给出沿路径指定距离所对应坐标，并非等分曲线参数。"
+    },
+    {
+      "url": "https://inkscape-manuals.readthedocs.io/en/latest/extensions.html",
+      "checked_day": "2026-12-31",
+      "finding": "Inkscape手册确认重复对象沿路径排列是现成替代方案，具体软件版本未执行。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可修改的600×660像素数字路线卡，以及可复制的排格方法",
+      "finding": "面向阅读活动有重复主题物料需求的买家，完整坐标可供新手直接绘制并有真实成品。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "曲线的参数从0到1等分，不等于沿曲线走过的距离等分",
+      "finding": "固定弧长补丁与两个独立图形文档，阐明几何区别和免费替代、不承诺软件上线。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际测得十个圆格的最小圆心直线距离约77.50像素",
+      "finding": "实际18项检查，精确间距及碰撞复核，限定数字图与未验证效果。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "想批量改标题或重新排格，可使用以下 Python 3 程序",
+      "finding": "原创曲线与路线卡、可改标题和次数的完整重建脚本及手工坐标，不是搬运原图。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创合成示例：等参数与等弧长排格对照及完整阅读挑战卡",
+      "finding": "两张原创实际图展示设计流程与失败回退、正确和错误排格，标示非真实订单。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "先试七天，最多联系5个明确接受咨询的对象",
+      "finding": "有两处合作入口和独立开口、范围、成本、失败与五人七天停止规则。"
+    }
+  },
+  "note": "以固定提交和独立来源为研究证据，重新执行离线成果检查并核实图文和未知条件，符合低风险原创出版要求。",
+  "improvement": "明确实际使用边界、失败分支、手工替代及可执行买家验证；不把合成样品、假设报价当成实际成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际生成信息图，分别展示步骤及合成样品，检查文字和数字与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "读书会或独立素材创作者",
+    "problem": "挑战次数变化且旧模板不好编辑",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若客户已经有满意的模板、只需要直线方格，或者需要后台签到与统计，就不适合这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/konvajs/konva/commit/3bdb28eba5d70910e2d34893d900e14dcebf71e1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://inkscape-manuals.readthedocs.io/en/latest/extensions.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

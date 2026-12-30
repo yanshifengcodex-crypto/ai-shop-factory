@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-stationery-shop-promotion-scope-copy-pack",
+  "version": 1,
+  "digest": "0d58716a454a9ddaa8ec1d6d87f96b33ae9db9f437ab13d36f4dc74b6600229b",
+  "request_sha256": "0d58716a454a9ddaa8ec1d6d87f96b33ae9db9f437ab13d36f4dc74b6600229b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/8da3679494195ca9e208efa6a8ed9990db4a1239",
+      "checked_day": "2026-12-31",
+      "finding": "固定补丁在奖励不再限定商品时清理旧字段，新增范围切换后归档测试。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/discounts/discount-types",
+      "checked_day": "2026-12-31",
+      "finding": "Shopify帮助说明金额折扣可适用于商品、集合或整单，不能把三款等同全店。"
+    },
+    {
+      "url": "https://woocommerce.com/document/coupon-management/",
+      "checked_day": "2026-12-31",
+      "finding": "WooCommerce说明优惠券有指定商品与排除、类别及其他限制，需要独立检查范围。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份老板拿到手就能逐渠道替换、同时知道哪些旧信息不能继续使用的促销文案包",
+      "finding": "六条可复制旧版与新版草案，明确不同渠道和商品范围，买家可交接确认。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "可见的新口径改变后，隐藏的旧口径可能还在",
+      "finding": "从实际字段切换补丁与两套官方优惠说明提取规则，不把工具的范围当中国平台功能。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际在 Python 中执行 15 项规则检查全部通过",
+      "finding": "执行十五项算术和失败检查，分明未核实真实店铺、折扣及AI节时。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "下表可复制到任意文档或工作群草稿",
+      "finding": "原创两版文案与五种故障可区分购物组合，附流程，不是改写产品文档。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "双版活动范围和五种购物组合优惠对照",
+      "finding": "原创流程图和实算样品可读，标明假设金额与不可发布，数值一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内尝试筛选不超过10个合适对象",
+      "finding": "双入口开口、试单范围、成本与拒绝权限边界、停止条件均可执行。"
+    }
+  },
+  "note": "以固定提交和独立来源为研究证据，重新执行离线成果检查并核实图文和未知条件，符合低风险原创出版要求。",
+  "improvement": "明确实际使用边界、失败分支、手工替代及可执行买家验证；不把合成样品、假设报价当成实际成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创实际生成信息图，分别展示步骤及合成样品，检查文字和数字与正文一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多渠道文具小店",
+    "problem": "活动范围变化后旧文案与实际商品配置不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店主如果只有一个发布入口，手写三条文案加计算器足够，不必购买这个服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/8da3679494195ca9e208efa6a8ed9990db4a1239",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://woocommerce.com/document/coupon-management/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

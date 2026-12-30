@@ -48,18 +48,22 @@ def benefit(page):
     card.locator('.benefit-detail-link').click()
     card=page.locator('#benefitList article').first
     expect(card.locator('h2')).to_have_text(title)
-    expect(card).to_contain_text('领取条件：')
-    expect(card).to_contain_text(re.compile(r'来源时间：|最近核实：'))
-    assert '（北京时间）' in card.locator('small').filter(has_text=re.compile(r'来源时间：|最近核实：')).inner_text()
-    expect(card).to_contain_text('有效期：')
+    facts=card.locator('.benefit-detail-facts')
+    # Validate the current semantic definition-list fields, not obsolete
+    # punctuation or a generic small node that is only used by the admin view.
+    for label in ('领取条件','有效期','来源时间 / 最近核实','可用性'):
+        value=facts.locator('dt').filter(has_text=re.compile('^'+re.escape(label)+'$')).locator('xpath=following-sibling::dd[1]')
+        expect(value).to_be_visible()
+        assert value.inner_text().strip()
+        if label=='来源时间 / 最近核实': assert '（北京时间）' in value.inner_text()
     source=card.get_by_role('link',name=re.compile(r'原始来源（供核对）|官方说明'))
     expect(source).to_be_visible()
     assert (source.get_attribute('href') or '').startswith('https://')
     claim=card.get_by_role('link',name=re.compile(r'^查看来源提供的领取链接$|^前往领取(?:（推广）)?$|^查看原始信息$'))
     expect(claim).to_have_count(1)
     assert (claim.get_attribute('href') or '').startswith('/benefits/go/')
-    if claim.inner_text()=='查看原始信息':expect(card).to_contain_text('仅有来源链接')
-    elif claim.inner_text()=='查看来源提供的领取链接':expect(card).to_contain_text('来源提供链接')
+    if claim.inner_text()=='查看原始信息':expect(facts).to_contain_text('未提供独立领取链接')
+    elif claim.inner_text()=='查看来源提供的领取链接':expect(facts).to_contain_text('来源提供领取链接')
     assert card.get_by_role('button',name='我已领取（自行标记）').count()==0
 
 def guide(page,claim=False):
@@ -327,7 +331,7 @@ def keyboard_search(page):
     field.press_sequentially('cost')
     expect(field).to_have_value('cost')
     field.press('Tab')
-    expect(page.locator('#exploreForm button')).to_be_focused()
+    expect(page.locator('#exploreForm').get_by_role('button',name='搜索',exact=True)).to_be_focused()
 
 with sync_playwright() as p:
     req=p.request.new_context(base_url=BASE,timeout=12000)

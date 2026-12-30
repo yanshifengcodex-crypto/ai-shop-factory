@@ -23,6 +23,7 @@
   try{const r=await fetch('/api/editorial/detail/'+encodeURIComponent(row.id));if(!r.ok)throw Error('detail');const d=await r.json();
    if(d.article?.id!==row.id)throw Error('detail mismatch');
    host.replaceChildren();
+   if(d.content_maturity==='short-note')host.append(make('p','历史短手记 · 正文尚未补齐，不视为完整实操教程。','sf-status'));
    if(d.revision_version>0)host.append(make('small','正文已审核更新 · 修订 '+d.revision_version,'sf-status'));
    if(d.detail?.sections?.length){
     const count=d.detail.sections.reduce((n,x)=>n+x.body.length,0),nav=make('nav',undefined,'sf-reading-toc');nav.setAttribute('aria-label','文章目录');
@@ -38,7 +39,7 @@
    const risk=make('section',undefined,'sf-reading-section sf-reading-risk');risk.append(make('h3','适用条件与风险'),make('p',row.risk));host.append(risk);
    const files=make('section',undefined,'sf-reading-section sf-reading-attachments');files.append(make('h3','配套资料与附件'));
    if(d.attachments?.length){for(const item of d.attachments){if(!/^[a-f0-9-]{36}$/.test(item.id))continue;const link=make('a','查看资料与领取附件 →');link.href='/p/'+encodeURIComponent(item.id);const entry=make('div',undefined,'sf-reading-file');entry.append(make('strong',item.title),make('p',item.summary));if(item.purpose)entry.append(make('p','配套用途：'+item.purpose));entry.append(link);files.append(entry)}}
-   else files.append(make('p','本文暂无已审核的配套附件；正文可以直接阅读。','sf-status'));
+   else files.append(make('p',d.detail?'本文暂无已审核的配套附件；正文可以直接阅读。':'暂无已审核附件或完整正文。','sf-status'));
    host.append(files);
   }catch{host.replaceChildren(make('p','完整文章暂时无法读取，以下为已发布的摘要和实操说明。','sf-status'),make('p',row.action),make('p',row.risk));const b=make('button','重新读取','secondary');b.type='button';b.onclick=()=>readDetail(row,host);host.append(b)}
  }
@@ -50,6 +51,7 @@
   if(idea)a.dataset.idea='true';
   if(lead)a.dataset.evidence='explore';
   meta.append(make('span',idea?'副业想法':labels[row.category],'intel-type'),make('span',idea?'需求待验证 · 原创假设':lead?'待核实线索 · 非确认权益':'已编辑审核 · 非收益验证','sf-status'));
+  meta.append(make('span',row.content_maturity==='short-note'?'历史短手记 · 正文待补':row.content_maturity==='body-present'?'有正文记录 · 实用价值待独立验证':'正文状态待核验','sf-status'));
   const heading=make(compact?'h3':'h2');const titleLink=make('a',row.title,'sf-editorial-title');titleLink.href='/insights?article='+encodeURIComponent(a.id)+'#'+encodeURIComponent(a.id);heading.append(titleLink);
   info.append(meta,heading,make('p',row.summary,'intel-fact'),make('small',row.day+(lead?' · 线索记录':' · 内容核对'),'sf-status'));
   if(lead)info.append(make('p',row.risk,'v4-evidence-note'));
@@ -57,7 +59,7 @@
   const head=make('div',undefined,'sf-card-head');head.append(thumb(row),info);a.append(head);
   const focused=new URLSearchParams(location.search).get('article')===a.id;
   if(focused){a.classList.add('sf-reading-card');const content=make('div',undefined,'sf-reading-body');a.append(content);readDetail(row,content)}
-  else{const more=make('a','阅读全文 →','sf-read-more');more.href='/insights?article='+encodeURIComponent(a.id)+'#'+encodeURIComponent(a.id);a.append(more);
+  else{const more=make('a',row.content_maturity==='short-note'?'阅读短手记 →':'查看正文 →','sf-read-more');more.href='/insights?article='+encodeURIComponent(a.id)+'#'+encodeURIComponent(a.id);a.append(more);
   const action=make('details',undefined,'intel-action');action.append(make('summary','验证方法与风险边界'),make('p','可以怎么验证：'+row.action),make('p','风险与证据边界：'+row.risk));a.append(action)}
   const source=make('div',undefined,'intel-source'),link=sourceLink(row);source.append(make('span',row.source_label));if(link)source.append(link);a.append(source);
   const save=make('button','收藏','intel-save secondary');save.type='button';save.dataset.save='edition-'+row.id;save.setAttribute('aria-pressed','false');a.append(save);
@@ -71,12 +73,12 @@
    const r=await fetch('/api/editorial');if(!r.ok)throw Error('feed');
    const data=await r.json();if(!Array.isArray(data.items))throw Error('schema');
    const rows=[...new Map(data.items.filter(x=>x&&labels[x.category]&&typeof x.id==='string'&&/^[a-f0-9-]{36}$/.test(x.id)&&sourceLink(x)).map(x=>[x.id,x])).values()].sort((a,b)=>(Number(b.published)||0)-(Number(a.published)||0));
-   if(home){home.prepend(...rows.slice(0,6).map(x=>article(x,true)));for(const n of [...home.children].slice(6))n.remove();document.dispatchEvent(new Event('sf-editorial-loaded'))}
+   if(home){home.prepend(...rows.filter(x=>x.content_maturity==='body-present').slice(0,6).map(x=>article(x,true)));for(const n of [...home.children].slice(6))n.remove();document.dispatchEvent(new Event('sf-editorial-loaded'))}
    if(grid){grid.prepend(...rows.map(x=>article(x,false)));document.dispatchEvent(new Event('sf-editorial-loaded'))}
    const valid=rows.map(x=>Number(x.published)).filter(x=>Number.isFinite(x)&&x>0&&x*1000<=Date.now()+300000);
    const formatter=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
    const today=formatter.format(new Date()),newToday=valid.filter(x=>formatter.format(new Date(x*1000))===today).length;
-   status.textContent=rows.length?'今日已审核上新 '+newToday+' 条 · '+(valid.length?'最近发布 '+formatter.format(new Date(Math.max(...valid)*1000))+'（北京时间）':'发布时间暂不可核验')+' · 共 '+rows.length+' 条已审核资讯。':'暂无新增已审核资讯，当前展示首期精选。';
+   status.textContent=rows.length?'今日已审核上新 '+newToday+' 条 · '+(valid.length?'最近发布 '+formatter.format(new Date(Math.max(...valid)*1000))+'（北京时间）':'发布时间暂不可核验')+' · 共 '+rows.length+' 条历史审核资讯（含待补正文短手记）；原创研究另见研究库。':'暂无新增已审核资讯，当前展示首期精选。';
    if(location.hash.startsWith('#edition-'))document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});
   }catch{started=false;retry.hidden=false;status.textContent='实时资讯读取失败，仍可阅读首期精选。'}
  }

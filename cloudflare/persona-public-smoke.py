@@ -55,11 +55,11 @@ def benefit(page):
     source=card.get_by_role('link',name=re.compile(r'原始来源（供核对）|官方说明'))
     expect(source).to_be_visible()
     assert (source.get_attribute('href') or '').startswith('https://')
-    claim=card.get_by_role('link',name=re.compile(r'^打开领取链接$|^前往领取(?:（推广）)?$|^查看原始信息$'))
+    claim=card.get_by_role('link',name=re.compile(r'^查看来源提供的领取链接$|^前往领取(?:（推广）)?$|^查看原始信息$'))
     expect(claim).to_have_count(1)
     assert (claim.get_attribute('href') or '').startswith('/benefits/go/')
     if claim.inner_text()=='查看原始信息':expect(card).to_contain_text('仅有来源链接')
-    elif claim.inner_text()=='打开领取链接':expect(card).to_contain_text('有领取链接')
+    elif claim.inner_text()=='查看来源提供的领取链接':expect(card).to_contain_text('来源提供链接')
     assert card.get_by_role('button',name='我已领取（自行标记）').count()==0
 
 def guide(page,claim=False):

@@ -134,3 +134,5 @@ body.wk-editorial-surface{--wk-paper:var(--wk-editorial-paper);--wk-canvas:var(-
  #researchReader .handbook-markdown{font-size:16px;line-height:1.9}
  #researchReader .wk-reader-layout>.wk-reader-toc{padding-inline:12px}
 }
+
+.wk-practice-cta{margin:28px 0;padding:20px;border:1px solid #ded8e9;border-radius:16px;background:#f7f4fb;color:#30263b}.wk-practice-cta h2{margin:0 0 10px;font-size:20px}.wk-practice-cta p{margin:0 0 14px;line-height:1.6}.wk-practice-cta a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border-radius:10px;background:#6945a5;color:#fff;text-decoration:none;font-weight:650}

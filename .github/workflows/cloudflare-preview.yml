@@ -49,6 +49,10 @@ jobs:
           done
           node smoke.mjs
           python browser-smoke.py
+      - name: Guest practice and corpus search browser acceptance
+        run: |
+          python practice-browser-smoke.py
+          python product-search-browser-smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

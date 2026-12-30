@@ -274,7 +274,50 @@ class AutonomousReleaseTests(unittest.TestCase):
                          ["opp-a-new-v2.json","opp-a-new-v1.json","opp-y-same-day-other-v1.json","opp-z-old-v1.json"])
         self.assertEqual([p.name for p in prioritize_pending_opportunities(paths,lambda _:{"bad":True},preferred)][:2],
                          ["opp-a-new-v2.json","opp-a-new-v1.json"])
-        self.assertEqual(prioritize_pending_opportunities(paths,lambda _:{"bad":True}),paths)
+        self.assertEqual([p.name for p in prioritize_pending_opportunities(paths,lambda _:{"bad":True})],["opp-y-same-day-other-v1.json","opp-a-new-v2.json","opp-a-new-v1.json","opp-z-old-v1.json"])
+
+    def test_existing_history_is_bounded_and_next_slot_rotates(self):
+        (self.root/"autonomous-reviews/learn-example-v1.json").unlink()
+        ids=[f"opp-history-{i:02d}" for i in range(15)]
+        posts=[]
+        for id in ids:
+            packet={**self.p,"id":id,"transport":"d1-direct","kind":"opportunity"}
+            (self.root/"autonomous-reviews"/f"{id}-v1.json").write_text(json.dumps(packet))
+        def request(path,token=None,body=None):
+            if path=="/health":
+                return {"autonomous_publication_enabled":True,"direct_publication_revision":1}
+            if path.startswith("/api/opportunities?"):
+                return {"items":[{"id":id,"editorial_version":1} for id in ids],"next_offset":None}
+            if path.startswith("/api/experience/public?id="):
+                id=path.split("=")[-1]
+                return {"experience":{**self.d,"title":id}}
+            packet=json.loads(body); id=packet["id"]; posts.append(id)
+            projection=json.dumps([id,1,self.d["markdown"],[]],separators=(",",":")).encode()
+            return {"state":"already-approved","mode":"ai-policy-review","id":id,"version":1,"digest":packet["digest"],"public_image_sha256":[],"public_readback_sha256":hashlib.sha256(projection).hexdigest()}
+        first=run(self.root,"x"*40,request,audit_slot=0)
+        self.assertEqual(len(posts),6)
+        self.assertEqual(first["history_deferred"],9)
+        self.assertEqual(first["history_verified"],6)
+        self.assertFalse(any(r["published"] for r in first["records"] if r["state"]=="deferred-history-budget"))
+        posts.clear()
+        second=run(self.root,"x"*40,request,audit_slot=1)
+        self.assertEqual(posts,ids[3:9])
+        self.assertEqual(second["history_verified"],6)
+
+    def test_stage_specific_body_failure_after_approved(self):
+        path=self.root/"autonomous-reviews/learn-example-v1.json"
+        packet={**self.p,"transport":"d1-direct","kind":"learn"}
+        path.write_text(json.dumps(packet))
+        def request(path,token=None,body=None):
+            if path=="/health":
+                return {"autonomous_publication_enabled":True,"direct_publication_revision":1}
+            if path=="/api/review/experience/auto":
+                return {"state":"approved","mode":"ai-policy-review","id":packet["id"],"version":packet["version"],"digest":packet["digest"]}
+            raise ReleaseHTTPError(503)
+        result=run(self.root,"x"*40,request)
+        self.assertEqual(result["state"],"incomplete")
+        self.assertEqual(result["records"][0]["stage"],"public-body-read")
+        self.assertFalse(result["records"][0]["published"])
 
 
 def jwt(exp):
@@ -311,7 +354,7 @@ class PublicationOIDCRefreshTests(unittest.TestCase):
                 return {'experience':article(id) if public[id] else None}
             token=jwt(300)
             with contextlib.redirect_stdout(io.StringIO()) as logs:
-                result=run(root,token,publication_oidc_request(token,request,mint,lambda:elapsed))
+                result=run(root,token,publication_oidc_request(token,request,mint,lambda:elapsed),history_limit=50)
             states=[r['state'] for r in result['records']]
             self.assertEqual(states.count('existing-public-verified'),43)
             self.assertEqual(states.count('public-readback-verified'),3)

@@ -143,7 +143,7 @@ def release_order(path):
     stem, _, version = path.stem.rpartition("-v")
     return direct_packet(path), stem, int(version) if version.isascii() and version.isdigit() and len(version)<=4 else 0
 
-def prioritize_pending_opportunities(paths, request, preferred=()):
+def prioritize_pending_opportunities(paths, request, preferred=(), *, history=None, audit_slot=None):
     """Public catalog is only an ordering hint: never evidence of exact release.
 
     Preserve descending version order for each opportunity. Fall back to the
@@ -171,7 +171,19 @@ def prioritize_pending_opportunities(paths, request, preferred=()):
     def rank(path):
         id=path.stem.rpartition("-v")[0]
         return (id in preferred_ids, reviewed.get(id,""))
-    fallback=sorted(paths,key=lambda path:path.stem.rpartition("-v")[0] not in preferred_ids)
+    fallback=sorted(paths,key=rank,reverse=True)
+    # If the catalog is unavailable/too large, keep the latest and triggering
+    # reviews first, then rotate older groups. No inferred status is trusted.
+    if audit_slot is not None:
+        groups={}
+        for path in fallback:
+            groups.setdefault(path.stem.rpartition("-v")[0],[]).append(path)
+        groups_keys=list(groups)
+        prefix_size=max(3,len(preferred_ids))
+        tail=groups_keys[prefix_size:]
+        if tail:
+            start=(audit_slot*3)%len(tail)
+            fallback=[path for key in groups_keys[:prefix_size]+tail[start:]+tail[:start] for path in groups[key]]
     versions={}
     offset=0
     try:
@@ -192,7 +204,22 @@ def prioritize_pending_opportunities(paths, request, preferred=()):
                 # Keep all versions of each id together/in descending order.
                 # Recently archived/checked pending articles first, but prioritize
                 # those from this push over historical ones, including same-day ones.
-                return sorted(paths,key=lambda path:(path.stem.rpartition("-v")[0] in pending,*rank(path)),reverse=True)
+                ordered=sorted(paths,key=lambda path:(path.stem.rpartition("-v")[0] in pending,*rank(path)),reverse=True)
+                if history is not None:
+                    # Only a complete catalog can classify candidates for audit scheduling.
+                    # These hints never establish publication or waive the exact receipt.
+                    history.update(path.name for path in paths if path.stem.rpartition("-v")[0] in latest and path.stem.rpartition("-v")[0] not in pending and path.stem.rpartition("-v")[0] not in preferred_ids)
+                    if audit_slot is not None:
+                        groups={}
+                        for path in ordered:
+                            if path.name in history:
+                                groups.setdefault(path.stem.rpartition("-v")[0],[]).append(path)
+                        if groups:
+                            keys=sorted(groups)
+                            start=(audit_slot*3)%len(keys)
+                            keys=keys[start:]+keys[:start]
+                            ordered=[path for path in ordered if path.name not in history]+[path for key in keys for path in groups[key]]
+                return ordered
             if type(nxt) is not int or nxt!=offset+40 or len(items)!=40:
                 return fallback
             offset=nxt
@@ -224,7 +251,10 @@ def verify_direct_public(packet,receipt,request):
         return False
     return all(hashlib.sha256(request("/api/experience/image/"+id+"/"+str(packet["version"])+"/"+sha)).hexdigest()==sha for sha in images)
 
-def run(root,token,request=http,preferred=()):
+class ReleaseDeadline(RuntimeError):
+    pass
+
+def run(root,token,request=http,preferred=(), *, history_limit=6, audit_slot=None, time_budget=420, clock=time.monotonic):
     folder=root/"autonomous-reviews"
     rows=[]
     # At most three explicit latest review artifacts per release, not blanket approval.
@@ -234,6 +264,24 @@ def run(root,token,request=http,preferred=()):
     is_oidc=bool(re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+",token)) and 32<=len(token)<=8185
     if not is_oidc and not 32<=len(token)<=256:
         return {"state":"blocked-review-credential","records":[]}
+    deadline=clock()+time_budget
+    transport=request
+    stage="health"
+    def request(path, token=None, raw=None):
+        nonlocal stage
+        if path.startswith("/api/experience/image/"):
+            stage="public-image-read"
+        elif path=="/api/review/experience/auto":
+            stage="review-post"
+        elif path.startswith("/api/opportunities?"):
+            stage="catalog-ordering"
+        elif path=="/health":
+            stage="health"
+        else:
+            stage="public-body-read"
+        if clock()>=deadline:
+            raise ReleaseDeadline()
+        return transport(path,token,raw) if token is not None or raw is not None else transport(path)
     health=request("/health")
     if health.get("autonomous_publication_enabled") is not True or is_oidc and health.get("autonomous_publication_oidc_enabled") is not True:
         return {"state":"blocked-deployment-or-policy","records":[]}
@@ -242,16 +290,25 @@ def run(root,token,request=http,preferred=()):
     # Archived drafts can be checked before sending. D1-direct packets have no
     # body in GitHub, so reserve a slot until the publisher and anonymous
     # readback both confirm the exact release already exists.
-    paths=prioritize_pending_opportunities(paths,request,preferred)
+    history=set()
+    paths=prioritize_pending_opportunities(paths,request,preferred,history=history,audit_slot=audit_slot)
     attempts=0
+    existing_checks=0
     verified_direct_versions={}
     for path in paths:
+        stage="archive-validate"
         try:
             raw,p=read_json(path,32768)
             id,version=p["id"],p["version"]
             name=artifact_name(id,version)
             if name!=path.name or p.get("mode")!="ai-policy-review" or p.get("decision")!="publish" or not SHA.fullmatch(p.get("digest","")):
                 raise ValueError("review identity")
+            if clock()>=deadline:
+                rows.append({"id":id,"version":version,"state":"deferred-time-budget","published":False})
+                continue
+            if existing_checks>=history_limit:
+                rows.append({"id":id,"version":version,"state":"deferred-history-budget","published":False})
+                continue
             direct=p.get("transport")=="d1-direct"
             if direct:
                 if health.get("direct_publication_revision")!=1 or p.get("kind") not in ("handbook","learn","material","opportunity") or not SHA.fullmatch(p.get("request_sha256","")):
@@ -269,6 +326,7 @@ def run(root,token,request=http,preferred=()):
                     raise ValueError("exact archive mismatch")
                 # Do not count existing public articles as new autonomous releases.
                 if verify_public(d,request):
+                    existing_checks+=1
                     rows.append({"id":id,"version":version,"state":"existing-public-verified","published":True})
                     continue
             if attempts>=3:
@@ -276,6 +334,7 @@ def run(root,token,request=http,preferred=()):
                 continue
             attempts+=1
             receipt=post_with_retry(request,token,raw)
+            stage="receipt-validation"
             if receipt.get("state") not in ("approved","already-approved") or receipt.get("mode")!="ai-policy-review" or any(receipt.get(k)!=p[k] for k in ("id","version","digest")):
                 raise ValueError("receipt")
             ok=verify_direct_public(p,receipt,request) if direct else verify_public(d,request)
@@ -285,14 +344,20 @@ def run(root,token,request=http,preferred=()):
             existing=direct and receipt.get("state")=="already-approved" and ok
             if existing:
                 attempts-=1
+                existing_checks+=1
             state=("existing-public-verified" if existing else "public-readback-verified") if ok else "approved-readback-unverified"
-            rows.append({"id":id,"version":version,"state":state,"published":ok,"score":receipt.get("score")})
+            rows.append({"id":id,"version":version,"state":state,"published":ok,"score":receipt.get("score"),**({} if ok else {"stage":stage})})
+        except ReleaseDeadline:
+            # If a protected POST may already have run, do not mark as verified
+            # or refund its permit. A future exact replay is idempotent.
+            rows.append({"file":path.name,"state":"held-or-unverified","published":False,"error":"ReleaseDeadline","stage":stage})
         except Exception as exc:
-            row={"file":path.name,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__}
+            row={"file":path.name,"stage":stage,"state":"held-or-unverified","published":False,"error":str(exc) if str(exc) in ("HTTP 409","HTTP 401","HTTP 503","exact archive mismatch") else type(exc).__name__}
             if isinstance(exc,ReleaseHTTPError) and exc.diagnostic:row["diagnostic"]=exc.diagnostic
             rows.append(row)
     states={x["state"] for x in rows}
-    return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","superseded-public-verified","deferred-budget"} else "verified","records":rows}
+    return {"state":"incomplete" if states-{"public-readback-verified","existing-public-verified","superseded-public-verified","deferred-budget","deferred-history-budget","deferred-time-budget"} else "verified","records":rows,
+            "history_verified":existing_checks,"history_limit":history_limit,"history_deferred":sum(r["state"]=="deferred-history-budget" for r in rows),"time_deferred":sum(r["state"]=="deferred-time-budget" for r in rows)}
 
 def pushed_review_files(root):
     """Ordering hint for the exact reviewed files changed in this push's tip.
@@ -331,9 +396,9 @@ def main():
                 result={"state":"blocked-deployment-version","required":REQUIRED_TRANSPORT_REVISION,"observed":health.get("publication_transport_revision"),"records":[]}
             else:
                 token=oidc_token(PUBLICATION_AUDIENCE,PUBLICATION_WORKFLOW)
-                result=run(a.root,token,publication_oidc_request(token),pushed_review_files(a.root))
+                result=run(a.root,token,publication_oidc_request(token),pushed_review_files(a.root),audit_slot=int(time.time())//10800)
         else:
-            result=run(a.root,token,preferred=pushed_review_files(a.root))
+            result=run(a.root,token,preferred=pushed_review_files(a.root),audit_slot=int(time.time())//10800)
     except Exception as exc: result={"state":"unverified","records":[],"error":type(exc).__name__}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

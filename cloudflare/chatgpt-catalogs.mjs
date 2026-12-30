@@ -38,7 +38,7 @@ export async function requestCatalogs(db,d,now=Math.floor(Date.now()/1000),fetch
  for(const t of relevant){
   if(t.slot!==null&&t.slot>d.slot)continue;
   if(t.target==='radar'){
-   if(t.slot===d.slot)continue;
+   if(t.slot===d.slot&&(!['busy','running'].includes(t.state)||t.attempt>now-900))continue;
    const r=await requestCollection(db,{...d,schema_version:1,target:'radar'},now,fetcher);
    if(r.state==='busy'||r.state==='duplicate')continue;
    return {state:'progress',slot:d.slot,target:t.target,result:r,targets:(await catalogStatus(db,flags)).targets};

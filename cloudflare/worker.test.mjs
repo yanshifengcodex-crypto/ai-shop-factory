@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import work
 const url='https://shop.example';
 const secret='ci-test-password-123456';const headers={Authorization:'Basic '+btoa('shop:'+secret)};
 test('retired visual assets return public 404 without administrator redirect',async()=>{for(const file of ["design-v1.css","design-v4.css","store.css","desk-illustration.svg","approved-hero.webp","approved-ops-hero.webp","approved-thumbs.webp","v4-book.webp","v4-brand.webp","v4-hero.webp","v4-video.webp","v4-workflow.webp","waikuai-art-crop.webp","waikuai-hero.svg"]){for(const method of ['GET','HEAD']){const response=await worker.fetch(new Request(url+'/'+file,{method}),{});assert.equal(response.status,404,file);assert.equal(response.headers.get('Location'),null,file)}}});
-test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r15');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
+test('public health, fail closed without secret',async()=>{const health=await worker.fetch(new Request(url+'/health'),{});assert.equal(health.status,200);const h=await health.json();assert.equal(h.ui_release,'v8-independent-r16');assert.equal(h.publication_transport_revision,3);assert.equal(h.opportunity_feedback_revision,1);assert.equal((await worker.fetch(new Request(url+'/admin'),{})).status,503)});
 test('all data and assets authenticated',async()=>{const env={SHOP_PASSWORD:secret,ASSETS:{fetch:()=>new Response('preview')}};assert.match(await (await worker.fetch(new Request(url+'/admin'),env)).text(),/登录经营工作台/);for(const path of ['/defect_tracker.html','/api/projects'])assert.equal((await worker.fetch(new Request(url+path),env)).status,401);const r=await worker.fetch(new Request(url+'/admin',{headers}),env);assert.equal(r.status,200);assert.equal(await r.text(),'preview');assert.equal((await worker.fetch(new Request(url+'/api/projects',{headers}),env)).status,503)});
 test('project creation validates origin and saves bound parameters',async()=>{let inserted;const DB={prepare(sql){return {bind(...args){inserted=args;return this},run:async()=>({}),sql}},batch:async()=>[]};const env={SHOP_PASSWORD:secret,DB};const payload=JSON.stringify({topic:'测试',audience:'用户',problem:'真实问题',price:1990});const send=origin=>worker.fetch(new Request(url+'/api/projects',{method:'POST',headers:{...headers,Origin:origin,'Content-Type':'application/json'},body:payload}),env);assert.equal((await send('https://unrelated.example')).status,400);assert.equal((await send(url)).status,201);assert.equal(inserted[4],1990)});
 
@@ -2328,7 +2328,7 @@ test('Autonomous publication exact receipt, separate scope, risk gate, version a
 });
 
 test('Independent opportunity source is immutable and private until approved; public index honors revocation',async()=>{
- const DB=openDB(':memory:'),research='test-opportunity-research-token-123456789',review='test-opportunity-review-token-1234567890',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1'};
+ const DB=openDB(':memory:'),research='test-opportunity-research-token-123456789',review='test-opportunity-review-token-1234567890',env={DB,SHOP_PASSWORD:secret,SHOP_RESEARCH_TOKEN:research,SHOP_INDEPENDENT_REVIEW_TOKEN:review,SHOP_INDEPENDENT_REVIEW:'1',ASSETS:{fetch:()=>new Response(readFileSync(new URL('./public/research.html',import.meta.url),'utf8'),{headers:{'Content-Type':'text/html; charset=utf-8'}})}};
  const id='opp-synthetic-caption-delivery',primary='https://www.w3.org/TR/webvtt/',record={schema_version:1,id,title:'Synthetic caption research',primary_url:primary,discovered_day:new Date().toISOString().slice(0,10),evidence_urls:[primary,'https://ffmpeg.org/ffmpeg.html'],research_summary:'Synthetic independent discovery fixture. No real users or market evidence.'};
  const send=(path,d,token)=>worker.fetch(new Request(url+path,{method:d===undefined?'GET':'POST',headers:{...(d===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},...(d===undefined?{}:{body:JSON.stringify(d)})}),env);
  try{
@@ -2340,11 +2340,30 @@ test('Independent opportunity source is immutable and private until approved; pu
   const read=async()=>(await(await send('/api/experience/public?id='+id)).json()).experience;
   const list=async()=>(await(await send('/api/opportunities')).json()).items;
   assert.equal(await read(),null);assert.deepEqual(await list(),[]);
+  assert.equal((await send('/research?id='+id)).status,404);
+  const find=async(q)=>(await(await send('/api/opportunities?q='+encodeURIComponent(q))).json()).items;
+  assert.deepEqual(await find('Synthetic research article'),[]);
+  assert.doesNotMatch(await(await send('/sitemap.xml')).text(),new RegExp(id));
   assert.equal((await send('/api/experience/source?kind=opportunity&id='+id)).status,400);
   const p={id,version:1,digest:saved.digest,decision:'approve',note:'Synthetic isolated local approval',checks:{source:true,claims:true,rights:true,quality:true}};
   assert.equal((await send('/api/review/experience',p,research)).status,401);
   assert.equal((await send('/api/review/experience',p,review)).status,200);
   assert.equal((await read()).markdown,draft.markdown);assert.equal((await list())[0].id,id);assert.equal((await list())[0].markdown,undefined);
+  for(const query of [draft.title,'research','isolated research','real customer'])assert.equal((await find(query))[0].id,id,query);
+  for(const query of ['zz_no_match','%','_'])assert.deepEqual(await find(query),[],query);
+  assert.equal((await send('/api/opportunities?q='+('x'.repeat(101)))).status,400);
+  const page=await send('/research?id='+id+'&ref=private');assert.equal(page.status,200);
+  const html=await page.text();assert.ok(html.includes('<title>'+draft.title+' · 外快</title>'));assert.ok(html.includes('An isolated research fixture'));assert.ok(html.includes('rel="canonical" href="'+url+'/research?id='+id+'"'));assert.ok(!html.includes('ref=private'));
+  assert.match(await(await send('/sitemap.xml')).text(),new RegExp(id));
+  const newer={...draft,editorial_version:2,title:'Pending unique unpublished phrase',markdown:'## New\n\nPrivate new version fixture.'};
+  const newSaved=await(await send('/api/research/experience',newer,research)).json();assert.equal(newSaved.state,'stored-draft');
+  assert.deepEqual(await find('unpublished phrase'),[]);assert.equal((await find(draft.title))[0].editorial_version,1);
+  const newReview={...p,version:2,digest:newSaved.digest};
+  assert.equal((await send('/api/review/experience',newReview,review)).status,200);
+  assert.deepEqual(await find(draft.title),[]);assert.equal((await find('unpublished phrase'))[0].editorial_version,2);
+  assert.ok((await(await send('/research?id='+id)).text()).includes(newer.title));
+  assert.equal((await send('/api/review/experience',{...newReview,decision:'revoke'},review)).status,200);assert.deepEqual(await list(),[]);
+  assert.equal((await send('/research?id='+id)).status,404);assert.doesNotMatch(await(await send('/sitemap.xml')).text(),new RegExp(id));
   assert.equal((await send('/api/review/experience',{...p,decision:'revoke'},review)).status,200);assert.equal(await read(),null);assert.deepEqual(await list(),[]);
  }finally{DB.close()}
 });

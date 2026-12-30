@@ -1,4 +1,4 @@
-import {initBenefits} from './benefits.mjs';
+import {initBenefits,publicBenefitGuard} from './benefits.mjs';
 // The public API of the operator-selected Freebie Radar instance.
 export const RADAR_ORIGIN='https://radar.zichuanlan.top/';
 export const RADAR_FOCUS=['ai','cloud','vps','domain','dev','software','design','opensource','invite'];
@@ -106,11 +106,11 @@ export async function radarStatus(db){
  const row=await db.prepare('SELECT attempt,synced,reported,fetched,imported,error FROM sf_radar_sync WHERE id=1').first();
  await initBenefits(db);
  const t=Math.floor(Date.now()/1000);
- const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND (instr(conditions,?)>0 OR instr(conditions,?)>0) THEN 1 ELSE 0 END),0) AS classified_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',t,'\n入口类型：platform\n','\n入口类型：reference\n',RADAR_ORIGIN).first();
+ const counts=await q(db,"SELECT COUNT(*) AS stored, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND "+publicBenefitGuard()+" THEN 1 ELSE 0 END),0) AS available, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND "+publicBenefitGuard()+" AND instr(conditions,?)>0 THEN 1 ELSE 0 END),0) AS platform_entries, COALESCE(SUM(CASE WHEN active=1 AND (expires IS NULL OR expires>?) AND "+publicBenefitGuard()+" AND (instr(conditions,?)>0 OR instr(conditions,?)>0) THEN 1 ELSE 0 END),0) AS classified_entries FROM sf_benefits WHERE source=?",t,t,'\n入口类型：platform\n',t,'\n入口类型：platform\n','\n入口类型：reference\n',RADAR_ORIGIN).first();
  const midnight=Math.floor((t+28800)/86400)*86400-28800;
  const arrivals=await q(db,'SELECT COUNT(*) AS new_today FROM sf_radar_arrivals WHERE discovered>=? AND discovered<=?',midnight,t).first();
  const reset=await q(db,'SELECT completed,removed,retained FROM sf_radar_reset WHERE revision=?',RADAR_RESET_REVISION).first();
- return {new_today:arrivals.new_today,arrival_tracking_revision:1,reset_revision:RADAR_RESET_REVISION,reset_completed:reset?.completed??0,reset_removed:reset?.removed??0,reset_retained:reset?.retained??0,source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
+ return {new_today:arrivals.new_today,arrival_tracking_revision:1,reset_revision:RADAR_RESET_REVISION,reset_completed:reset?.completed??0,reset_removed:reset?.removed??0,reset_retained:reset?.retained??0,source:RADAR_ORIGIN,...(row??{attempt:0,synced:0,reported:0,fetched:0,imported:0,error:''}),...counts,held_entries:(await q(db,'SELECT COUNT(*) AS n FROM sf_benefits WHERE source=? AND active=1 AND NOT ('+publicBenefitGuard()+')',RADAR_ORIGIN).first()).n,pending_entries:counts.available-counts.platform_entries,mode:'incremental',coverage:row?.synced?(row.fetched>=row.reported?'complete-window':'partial-window'):'not-synced'};
 }
 
 // Hourly sync; keep the 15-minute attempt throttle even during the one-time reset.

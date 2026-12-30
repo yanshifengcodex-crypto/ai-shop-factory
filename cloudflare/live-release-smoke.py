@@ -1,5 +1,6 @@
 """Public release verification. Read-only guest plus one isolated, cleaned-up legacy test account."""
 import json
+import atexit
 import re
 import sys
 import time
@@ -18,7 +19,13 @@ EXPECT_RADAR = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars']
 EXPECT_PDF_REVIEW = json.loads(Path('cloudflare/wrangler.jsonc').read_text())['vars'].get('SHOP_PUBLISHER_PDF_REVIEW') == '1'
 DEST = Path('live-release-evidence')
 DEST.mkdir(exist_ok=True)
-report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}}
+report = {'release': RELEASE, 'pages': [], 'checks': [], 'provider_flags': {}, 'public_routes_verified': False, 'run_status': 'incomplete'}
+# Save actual evidence even when an earlier health, historical receipt or browser
+# assertion aborts. A partial report never meets release_gate.
+def save_report():
+    (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+atexit.register(save_report)
+save_report()
 
 def record(name, result='pass'):
     report['checks'].append({'name': name, 'result': result})
@@ -478,7 +485,7 @@ with sync_playwright() as p:
                         href = details.get_attribute('href')
                         page.goto(BASE+href,wait_until='domcontentloaded',timeout=18000)
                         expect(page.locator('.benefit-detail-facts')).to_be_visible(timeout=12000)
-                        direct = page.locator('.benefit-detail-card').get_by_text('打开领取链接',exact=True)
+                        direct = page.locator('.benefit-detail-card').get_by_text('查看来源提供的领取链接',exact=True)
                         reference = page.locator('.benefit-detail-card').get_by_text('查看原始信息',exact=True)
                         assert direct.count()+reference.count()==1
                         expect(direct if direct.count() else reference).to_be_visible()
@@ -753,6 +760,7 @@ with sync_playwright() as p:
 assert {(p['path'],p['width']) for p in report['pages']}=={(path,width) for width in (320,390,1440) for path in ('/','/resources','/tools','/account','/request','/benefits','/source-links','/insights','/search','/favorites')}
 assert len(report['pages'])==30
 report['public_routes_verified']=True
+report['run_status']='public-routes-checked'
 (DEST/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print('PASS all 30 route observations; external email and payment not exercised.',flush=True)
 # Only the explicitly separate product step uses availability-only. The same

@@ -2,7 +2,7 @@
 import {normalizePresentation,normalizeEvidence,ensureExperienceImages,initExperienceImages,imageRefs,experienceImageResponse,publicPresentation,normalizeMarkdownDraft,markdownImages,publicMarkdownDraft} from './experience-presentation.mjs';
 import {initHandbook} from './handbook.mjs';
 import {evaluateAutonomousReview} from './autonomous-publication.mjs';
-import {initBenefits} from './benefits.mjs';
+import {publicBenefitGuard,initBenefits} from './benefits.mjs';
 import {initLearn,SOURCES} from './learn-sources.mjs';
 import {initGoods,validateKit} from './goods.mjs';
 const q=(db,s,...a)=>db.prepare(s).bind(...a);
@@ -37,7 +37,7 @@ async function source(db,id){
 const handbookGuard="EXISTS(SELECT 1 FROM sf_handbook_index i JOIN sf_handbook_body b ON b.name=i.name AND b.sha=i.read_sha WHERE i.name=? AND i.active=1 AND i.title<>'' AND i.read_sha=i.sha AND i.read_sha=?)";
 const benefitFields=['title','provider','summary','conditions','category','source','claim','promoted','expires'];
 const benefitVersion=a=>'json_array('+benefitFields.map(k=>a+'.'+k).join(',')+')';
-const benefitActive=a=>a+".active=1 AND ("+a+".expires IS NULL OR "+a+".expires>CAST(strftime('%s','now') AS INTEGER))";
+const benefitActive=a=>a+".active=1 AND ("+a+".expires IS NULL OR "+a+".expires>CAST(strftime('%s','now') AS INTEGER)) AND "+publicBenefitGuard(a+".");
 const benefitGuard="EXISTS(SELECT 1 FROM sf_benefits v WHERE v.id=? AND "+benefitActive('v')+" AND "+benefitVersion('v')+"=?)";
 // The reviewed learn manifest is authoritative. Static SQL literal is generated only
 // from the in-repository allowlist; no untrusted identifier or SQL is interpolated.
@@ -271,11 +271,25 @@ export async function opportunitySourceStatus(db,d,json){
  const latest=await q(db,'SELECT COALESCE(MAX(version),0) AS latest FROM sf_experience_drafts WHERE id=?',d.id).first();
  return json({kind:'opportunity',source_id:d.id,source_sha:row.source_sha,source_url:row.url,next_editorial_version:latest.latest+1,database_verified:true});
 }
+// The same visible-version predicate serves search and sitemap. Never fall back
+// to an earlier approval when the current approved version is revoked.
+const opportunityVisibleFrom=" FROM sf_opportunity_sources s JOIN sf_experience_drafts d ON d.id=s.id AND d.source_version=s.source_sha JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.version=(SELECT MAX(n.version) FROM sf_experience_drafts n JOIN sf_experience_reviews nr ON nr.id=n.id AND nr.version=n.version AND nr.digest=n.digest AND nr.decision='approve' WHERE n.id=d.id AND n.source_version=s.source_sha) AND NOT EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version)";
+export async function publicOpportunitySitemap(db){
+ await initExperience(db);
+ return (await db.prepare("SELECT d.id"+opportunityVisibleFrom+" ORDER BY d.id LIMIT 10000").all()).results.filter(r=>opportunityID(r.id));
+}
 export async function publicOpportunityList(db,params,json){
  await initExperience(db);
- const offset=Number(params.get('offset')||0),limit=Number(params.get('limit')||20);
+ const offset=Number(params.get('offset')||0),limit=Number(params.get('limit')||20),raw=params.get('q')||'';
  if(!Number.isSafeInteger(offset)||offset<0||offset>10000||!Number.isSafeInteger(limit)||limit<1||limit>40)return json({error:'invalid-page'},400);
- const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed FROM sf_opportunity_sources s JOIN sf_experience_drafts d ON d.id=s.id AND d.source_version=s.source_sha JOIN sf_experience_reviews r ON r.id=d.id AND r.version=d.version AND r.digest=d.digest AND r.decision='approve' WHERE d.version=(SELECT MAX(n.version) FROM sf_experience_drafts n JOIN sf_experience_reviews nr ON nr.id=n.id AND nr.version=n.version AND nr.digest=n.digest AND nr.decision='approve' WHERE n.id=d.id AND n.source_version=s.source_sha) AND NOT EXISTS(SELECT 1 FROM sf_experience_revocations z WHERE z.id=d.id AND z.version=d.version) ORDER BY r.reviewed DESC,d.id LIMIT ? OFFSET ?",limit+1,offset).all()).results;
+ const query=raw.trim().normalize('NFKC').toLowerCase().replace(/\s+/g,' '),terms=query?query.split(' '):[];
+ if(raw.length>100||query.length>100||terms.length>12)return json({error:'invalid-query'},400);
+ const title="lower(COALESCE(json_extract(d.payload,'$.title'),''))";
+ const content="lower(COALESCE(json_extract(d.payload,'$.title'),'')||' '||COALESCE(json_extract(d.payload,'$.summary'),'')||' '||COALESCE(json_extract(d.payload,'$.tags'),'')||' '||COALESCE(json_extract(d.payload,'$.markdown'),''))";
+ // Literal substring matching; LIKE wildcard syntax is not interpreted.
+ const filters=terms.map(()=> " AND instr("+content+",?)>0").join('');
+ const rank=query?"CASE WHEN "+title+"=? THEN 0 WHEN instr("+title+",?)>0 THEN 1 ELSE 2 END,":"";
+ const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed"+opportunityVisibleFrom+filters+" ORDER BY "+rank+"r.reviewed DESC,d.id LIMIT ? OFFSET ?",...terms,...(query?[query,query]:[]),limit+1,offset).all()).results;
  return json({items:rows.slice(0,limit).map(r=>({id:r.id,reviewed:r.reviewed,...publicMarkdownDraft(JSON.parse(r.payload),false)})),next_offset:rows.length>limit?offset+limit:null});
 }
 

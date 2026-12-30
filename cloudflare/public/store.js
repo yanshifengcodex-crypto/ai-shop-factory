@@ -93,7 +93,8 @@ function cards(){
  $('toolCount').textContent=ready?'显示 '+shown.length+' / '+products.length+' 个工具':'工具目录尚未连接';
  $('cards').replaceChildren();$('catalogEmpty').hidden=shown.length>0;$('catalogEmpty').textContent=ready?(toolFilter==='claimed'&&!user?'登录后可查看已领取工具。':'暂无符合条件的工具。'):'正在连接工具目录，请稍后或重新连接。';
  for(const p of shown){const d=el('article','','card sf-tool-card'),top=el('div','','sf-tool-card-top');top.append(toolIcon(p.id),el('span',p.claimed?'已领取':p.tag,'tag'));d.append(top,el('h3',p.name),el('p',p.description));
- d.append(button(p.claimed?'打开我的工具':p.cta,()=>run(async()=>{if(!user){requireLogin('catalog','请先注册或登录，再免费领取。');return}if(!p.claimed){await api('claim',{product:p.id});await refresh()}await openTool(p.id);location.hash='my'}),'primary'));$('cards').append(d)}
+ if(p.id==='sidecheck'&&!user){const sample=el('a','免费体验（无需注册）','primary');sample.href='/practice?route=check';d.append(sample)}
+ d.append(button(p.claimed?'打开我的工具':p.id==='sidecheck'&&!user?'登录领取正式工具':p.cta,()=>run(async()=>{if(!user){requireLogin('catalog','请先注册或登录，再免费领取。');return}if(!p.claimed){await api('claim',{product:p.id});await refresh()}await openTool(p.id);location.hash='my'}),'primary'));$('cards').append(d)}
  $('claimed').replaceChildren();for(const p of products.filter(x=>x.claimed))$('claimed').append(button(p.name,()=>run(()=>openTool(p.id)),p.id===active?'active':'secondary'));
  if(!products.some(p=>p.claimed))$('claimed').append(el('p','还没有领取工具，去工具集选一个开始使用吧。','muted'));
  $('votes').replaceChildren();$('voteEmpty').hidden=topics.length>0;demandCount();for(const t of topics)$('votes').append(button(t.name+(votes.includes(t.id)?' · 已投票':''),()=>run(async()=>{if(!user){requireLogin('demand','登录后可以投票。');return}await api('vote',{topic:t.id});await refresh();say('需求已记录')}),votes.includes(t.id)?'active':'secondary'))

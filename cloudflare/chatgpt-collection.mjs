@@ -20,17 +20,17 @@ export async function requestCollection(db,d,now=Math.floor(Date.now()/1000),fet
  if(!validateCollectionRequest(d,now))return {state:'invalid-request'};
  await init(db);
  const prior=await collectionStatus(db);
- if(prior.slot!==null&&d.slot<=prior.slot)return {state:'duplicate',slot:d.slot,activated:prior.activated};
+ if(prior.slot!==null&&(d.slot<prior.slot||d.slot===prior.slot&&(!['busy','running'].includes(prior.state)||prior.attempt>now-900)))return {state:'duplicate',slot:d.slot,activated:prior.activated};
  // Do not compete with a currently running legacy refresh during the transition.
  const radar=await radarStatus(db);
  if(radar.attempt>now-900)return {state:'busy',slot:d.slot};
- const lock=await q(db,"INSERT INTO sf_chatgpt_collection VALUES(1,?,?,'running',0) ON CONFLICT(id) DO UPDATE SET slot=excluded.slot,attempt=excluded.attempt,state='running' WHERE slot<excluded.slot",d.slot,now).run();
+ const lock=await q(db,"INSERT INTO sf_chatgpt_collection VALUES(1,?,?,'running',0) ON CONFLICT(id) DO UPDATE SET slot=excluded.slot,attempt=excluded.attempt,state='running' WHERE slot<excluded.slot OR (slot=excluded.slot AND state IN ('busy','running') AND attempt<=?)",d.slot,now,now-900).run();
  if(!lock.meta.changes)return {state:'duplicate',slot:d.slot};
  let result;
  try{result=await syncRadar(db,fetcher,now)}catch{result={state:'failed',reason:'collection-execution-failed'}}
  // A busy race must not activate cutover or claim data imported.
  const state=result.state==='synced'?'synced':result.state==='busy'?'busy':'failed';
- await q(db,"UPDATE sf_chatgpt_collection SET state=?,activated=CASE WHEN ?='synced' THEN 1 ELSE activated END WHERE id=1 AND slot=?",state,state,d.slot).run();
+ await q(db,"UPDATE sf_chatgpt_collection SET state=?,activated=CASE WHEN ?='synced' THEN 1 ELSE activated END WHERE id=1 AND slot=? AND attempt=?",state,state,d.slot,now).run();
  return {...result,state,slot:d.slot,activated:(await collectionStatus(db)).activated};
 }
 export async function pullCollectionRequest(db,now=Math.floor(Date.now()/1000),fetcher=fetch,dispatch=requestCollection){

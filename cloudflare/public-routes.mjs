@@ -1,4 +1,6 @@
+import {practiceFeedback} from './practice-metrics.mjs';
 import {pilotPublic} from './pilot.mjs';
+import {researchPublicPage} from './research-public.mjs';
 import {learnStatus,publicLearn} from './learn-sources.mjs';
 import {awesomeStatus,publicAwesome} from './awesome.mjs';
 import {handbookStatus,publicHandbook} from './handbook.mjs';
@@ -25,6 +27,7 @@ import {security,json,sameOrigin,asset,body} from './http.mjs';
 
 // Only explicitly enumerated public routes are handled here. Unmatched requests continue to their original authorization boundary.
 export async function publicRoute(req,env,u,path){
+  if(path==='/api/practice/feedback')return practiceFeedback(req,env);
   if(path==='/api/pilot'||path==='/api/pilot/withdraw')return pilotPublic(req,env,path.endsWith('/withdraw'));
   if((req.method==='GET'||req.method==='HEAD')&&['/pilot','/pilot.js','/pilot.css'].includes(path))
    return asset(req,env,path==='/pilot'?'/pilot.html':path);
@@ -86,12 +89,14 @@ export async function publicRoute(req,env,u,path){
    }catch{return json({error:'反馈暂不可用'},400)}
   }
   if(req.method==='GET'&&path==='/api/opportunities'){if(!env.DB)return json({error:'研究目录暂不可用'},503);try{return await publicOpportunityList(env.DB,u.searchParams,json)}catch{return json({error:'研究目录暂不可用'},503)}}
+  if((req.method==='GET'||req.method==='HEAD')&&path==='/research'&&u.searchParams.has('id'))return researchPublicPage(req,env,u.searchParams.get('id'));
   if(req.method==='GET'&&['/research','/research.js','/research.css'].includes(path))return asset(req,env,path==='/research'?'/research.html':path);
   if(req.method==='GET'&&path==='/api/experience/schema')return json(experienceSchema);
   if(req.method==='GET'&&path==='/api/experience/source'){const kind=u.searchParams.get('kind');if(!env.DB||kind==='handbook'&&env.SHOP_HANDBOOK!=='1'||kind==='learn'&&env.SHOP_AWESOME!=='1')return json({error:'source unavailable'},503);try{return await experienceSource(env.DB,u.searchParams.get('id'),json,kind,env.SHOP_RADAR_BENEFITS==='1'?RADAR_ORIGIN:'')}catch{return json({error:'source unavailable'},503)}}
   if(req.method==='GET'&&path==='/api/experience/public'){const id=u.searchParams.get('id')||'';if(!env.DB||id.startsWith('learn-')&&env.SHOP_AWESOME!=='1')return json({error:'source unavailable'},503);try{return await publicExtraExperience(env.DB,id,json)}catch{return json({error:'analysis unavailable'},503)}}
   const experienceImage=path.match(/^\/api\/experience\/image\/(ch[0-9]{4,6}\.md|(?:material-)?[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|learn-[a-z0-9][a-z0-9-]{1,79}|opp-[a-z0-9][a-z0-9-]{2,79})\/([1-9][0-9]{0,3})\/([a-f0-9]{64})$/);
   if(req.method==='GET'&&experienceImage){if(!env.DB||experienceImage[1].endsWith('.md')&&env.SHOP_HANDBOOK!=='1'||experienceImage[1].startsWith('learn-')&&env.SHOP_AWESOME!=='1')return new Response(null,{status:404,headers:security});try{return await publicExperienceImage(env.DB,experienceImage[1],Number(experienceImage[2]),experienceImage[3],security,env.SHOP_RADAR_BENEFITS==='1'?RADAR_ORIGIN:'')}catch{return new Response(null,{status:404,headers:security})}}
+  if((req.method==='GET'||req.method==='HEAD')&&['/practice','/practice.js','/practice.css'].includes(path))return asset(req,env,path==='/practice'?'/practice.html':path);
   if(req.method==='GET'&&path==='/experience-render.js')return asset(req,env,path);
   if(req.method==='GET'&&['/api/handbook','/api/handbook/status'].includes(path)){
    if(!env.DB||env.SHOP_HANDBOOK!=='1')return json({error:'副业来源目录暂不可用'},503);

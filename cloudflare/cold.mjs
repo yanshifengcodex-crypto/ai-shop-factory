@@ -1,4 +1,5 @@
 import {canonicalOrigin,SITE_ROUTES} from './site-domain.mjs';
+import {publicOpportunitySitemap} from './experience-enrichment.mjs';
 // Independent zero-user acquisition loop. Public research, no synthetic user signals.
 const q=(db,s,...v)=>db.prepare(s).bind(...v);
 export const SEEDS=[
@@ -87,7 +88,7 @@ export async function publicContent(db,req,headers){
  if(u.pathname==='/robots.txt')return new Response('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /login\nSitemap: '+origin+'/sitemap.xml\n',{headers:{...headers,'Content-Type':'text/plain; charset=utf-8'}});
  if(u.pathname==='/sitemap.xml'){
   const rows=(await db.prepare("SELECT id FROM sf_goods WHERE state='published' ORDER BY published DESC LIMIT 200").all()).results;
-  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...SITE_ROUTES.map(path=>origin+path),...rows.map(r=>origin+'/p/'+r.id)].map(x=>'<url><loc>'+esc(x)+'</loc></url>').join('')+'</urlset>',{headers:{...headers,'Content-Type':'application/xml; charset=utf-8'}});
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+[...SITE_ROUTES.map(path=>origin+path),...rows.map(r=>origin+'/p/'+r.id),...(await publicOpportunitySitemap(db)).map(r=>origin+'/research?id='+encodeURIComponent(r.id))].map(x=>'<url><loc>'+esc(x)+'</loc></url>').join('')+'</urlset>',{headers:{...headers,'Content-Type':'application/xml; charset=utf-8'}});
  }
  const id=u.pathname.slice(3);if(!/^[a-f0-9-]{36}$/.test(id))return new Response('Not found',{status:404,headers});
  const g=await q(db,"SELECT id,title,summary,payload,version FROM sf_goods WHERE id=? AND state='published'",id).first();if(!g)return new Response('Not found',{status:404,headers});

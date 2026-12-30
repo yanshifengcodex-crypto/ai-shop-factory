@@ -1,3 +1,4 @@
+import {practiceSummary} from './practice-metrics.mjs';
 // Manual statement reconciliation and registration attribution; no money movement.
 const q=(db,s,...v)=>db.prepare(s).bind(...v);
 const CODE=/^[a-z0-9][a-z0-9-]{2,31}$/;
@@ -40,7 +41,7 @@ export function growthActions(s){
 }
 export async function adminGrowth(db,path,method,d,json){
  await initGrowth(db);
- if(method==='GET'&&path==='/api/admin/growth')return json(await growthSummary(db));
+ if(method==='GET'&&path==='/api/admin/growth')return json({...await growthSummary(db),practice:await practiceSummary(db)});
  if(method!=='POST')return json({error:'请求无效'},405);
  if(path==='/api/admin/growth/campaign'){
   if(typeof d.code!=='string'||!CODE.test(d.code)||!str(d.name,60)||!str(d.channel,40)||!str(d.product,100))return json({error:'推广链接字段无效'},400);

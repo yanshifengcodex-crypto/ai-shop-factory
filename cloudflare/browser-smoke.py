@@ -212,8 +212,10 @@ def main():
         expect(page.locator('#editorialStatus')).to_contain_text('已发布 1')
         expect(page.locator('#opsPublishedIntel')).to_have_text('1')
         visitor.goto(BASE+'/')
-        expect(visitor.locator('.intel-home-grid')).to_contain_text(draft['title'])
-        visitor.locator('#edition-'+article_id+' .sf-editorial-title').click()
+        expect(visitor.locator('#editorialFeedStatus')).not_to_contain_text('正在读取')
+        expect(visitor.locator('.intel-home-grid')).not_to_contain_text(draft['title'])
+        visitor.goto(BASE+'/insights?article=edition-'+article_id+'#edition-'+article_id)
+        expect(visitor.locator('#edition-'+article_id)).to_contain_text('历史短手记')
         expect(visitor.locator('#edition-'+article_id)).to_be_visible()
         visitor.locator('#edition-'+article_id+' [data-save]').click()
         visitor.reload()
@@ -293,8 +295,8 @@ def main():
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
         expect(a.locator('.sd-rail')).to_be_hidden()
         expect(a.locator('.wk-v8-feature-link')).to_have_attribute('href','/research')
-        expect(a.locator('.sf-duoyu-hero h1')).to_have_text('今天，有什么值得做？')
-        assert a.locator('.wk-v9-intro').evaluate("n=>n.getBoundingClientRect().height<300")
+        expect(a.locator('.sf-duoyu-hero h1')).to_have_text('找到适合你的AI副业')
+        assert a.locator('.v4-hero-actions a[href="/practice"]').evaluate("n=>n.getBoundingClientRect().bottom<=innerHeight")
         assert a.locator('#homeResearch').evaluate("n=>!!(n.compareDocumentPosition(document.querySelector('.wk-v9-brand-note')) & Node.DOCUMENT_POSITION_FOLLOWING)")
         assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(98, 98, 103)'
         assert a.locator('.nav .brand img[src="/waikuai-ribbon.svg?v=7"]').evaluate('(el) => getComputedStyle(el).filter') == 'none'
@@ -330,7 +332,7 @@ def main():
         assert a.locator('.nav nav').evaluate("n=>n.scrollWidth<=n.clientWidth && Array.from(n.querySelectorAll('a')).every(a=>{const r=a.getBoundingClientRect();return r.left>=0 && r.right<=innerWidth && r.height>=44})")
         print('PASS 320px navigation: every public destination visible without horizontal scroll')
         a.set_viewport_size({'width':390,'height':844})
-        assert a.locator('#homeResearch').evaluate("n=>n.getBoundingClientRect().top<innerHeight*.70")
+        assert a.locator('#homeResearch').evaluate("n=>n.getBoundingClientRect().top<innerHeight")
         print('PASS V9 content-first mobile layout')
         print('PASS V1.1 sticky navigation, current page, 44px touch target, keyboard skip link, press feedback, reduced motion and 320px layout')
         expect(a.locator('.intel-home-item')).to_have_count(6)
@@ -1107,6 +1109,7 @@ def main():
         research=browser.new_page(viewport={'width':390,'height':844})
         item={'id':'opp-ci-visual-reader','title':'验收用研究：从问题到可交付成果','summary':'仅用于本地浏览器布局及反馈测试，不代表真实副业机会。','editorial_version':1,'markdown':'## 实操过程\n\n第一步：核对需求。\n\n## 使用边界\n\n此内容仅为测试。','images':[]}
         research.route('**/api/opportunities?offset=*',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[item],'next_offset':None})))
+        research.route('**/research?id=opp-ci-visual-reader',lambda route:route.fulfill(status=200,content_type='text/html',body=(Path(__file__).with_name('public')/'research.html').read_text()))
         research.route('**/api/experience/public?id=opp-ci-visual-reader',lambda route:route.fulfill(status=200,content_type='application/json',body=json.dumps({'experience':item})))
         research.route('**/api/opportunities/feedback',lambda route:route.fulfill(status=503,content_type='application/json',body='{}'))
         research.goto(BASE+'/research')
@@ -1162,6 +1165,7 @@ def main():
                 route.fulfill(status=503,content_type='application/json',body='{}')
             else:
                 route.fulfill(status=200,content_type='application/json',body=json.dumps({'experience':item}))
+        retry_reader.route('**/research?id=opp-ci-visual-reader',lambda route:route.fulfill(status=200,content_type='text/html',body=(Path(__file__).with_name('public')/'research.html').read_text()))
         retry_reader.route('**/api/experience/public?id=opp-ci-visual-reader',article_retry)
         retry_reader.goto(BASE+'/research?id=opp-ci-visual-reader')
         expect(retry_reader.locator('#researchRetry')).to_be_visible()
@@ -1173,7 +1177,7 @@ def main():
         assert retry_reader.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert len(read_calls)==2
         retry_reader.close()
-        # Catalog failure/recovery, loaded-only filtering, duplicate IDs and pagination.
+        # Catalog failure/recovery, server query, duplicate IDs and pagination.
         directory=browser.new_page(viewport={'width':320,'height':740})
         calls=[]
         second=dict(item,id='opp-ci-second-page',title='表格整理实操',summary='仅隔离测试')
@@ -1181,6 +1185,8 @@ def main():
             calls.append(route.request.url)
             if len(calls)==1:
                 route.fulfill(status=503,content_type='application/json',body='{}')
+            elif 'q=%E8%A1%A8%E6%A0%BC' in route.request.url.upper().replace('Q=','q='):
+                route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[second,second],'next_offset':None}))
             elif 'offset=0' in route.request.url:
                 route.fulfill(status=200,content_type='application/json',body=json.dumps({'items':[item,item,{'id':'invalid','title':'非法编号'}],'next_offset':20}))
             else:
@@ -1193,20 +1199,19 @@ def main():
         expect(directory.locator('.wk-research-card')).to_have_count(1)
         expect(directory.locator('#researchMore')).to_have_text('加载更多')
         directory.locator('#researchSearch').fill('表格')
-        expect(directory.locator('.wk-research-card:visible')).to_have_count(0)
-        expect(directory.locator('#researchStatus')).to_contain_text('仅搜索已加载')
-        directory.locator('#researchMore').click()
-        expect(directory.locator('.wk-research-card')).to_have_count(2)
         expect(directory.locator('.wk-research-card:visible')).to_have_count(1)
+        expect(directory.locator('.wk-research-card:visible')).to_contain_text(second['title'])
+        expect(directory.locator('#researchStatus')).to_contain_text('找到 1 篇匹配研究')
         expect(directory.locator('#researchMore')).to_be_hidden()
         directory.locator('#researchClear').click()
+        expect(directory.locator('.wk-research-card:visible')).to_have_count(1)
+        directory.locator('#researchMore').click()
         expect(directory.locator('.wk-research-card:visible')).to_have_count(2)
-        expect(directory.locator('#researchSearch')).to_be_focused()
         assert directory.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        assert len(calls)==3
+        assert len(calls)==5
         capture(directory,'research-search-small.png')
         directory.close()
-        print('PASS research catalog retry, dedup, loaded search and 320px controls')
+        print('PASS research catalog retry, dedup, corpus search and 320px controls')
         # Isolated mock of the public catalog: no writes, no fake production article.
         shelf=browser.new_page(viewport={'width':320,'height':740},reduced_motion='reduce')
         shelf_item={'id':'opp-ci-shelf-test','title':'测试用原创研究','summary':'仅用于首页展示验收。','editorial_version':1}

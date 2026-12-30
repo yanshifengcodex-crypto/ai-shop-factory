@@ -101,15 +101,20 @@ export async function publicEditorialDetail(db,id,json){
  const attachments=[];
  // Resolve only actual currently published kits, preserving the existing claim and drive rules.
  if(detail)for(const kit of detail.related_kits){try{const g=await q(db,"SELECT id,title,summary FROM sf_goods WHERE id=? AND state='published'",kit).first();if(g)attachments.push({...g,...(detail.attachment_notes?{purpose:detail.attachment_notes.find(x=>x.id===kit)?.purpose||''}:{})})}catch{}}
- return json({article,revision_version:base.version,revision_base:base.base_sha,detail:detail?{sections:detail.sections,...(detail.version===2?{version:2}:{})}:null,attachments});
+ return json({article,content_maturity:detail?'body-present':'short-note',revision_version:base.version,revision_base:base.base_sha,detail:detail?{sections:detail.sections,...(detail.version===2?{version:2}:{})}:null,attachments});
 }
 export async function initEditorial(db){
  await db.prepare("CREATE TABLE IF NOT EXISTS sf_editorial(id TEXT PRIMARY KEY,category TEXT NOT NULL,title TEXT NOT NULL,summary TEXT NOT NULL,action TEXT NOT NULL,risk TEXT NOT NULL,source TEXT NOT NULL,source_label TEXT NOT NULL,day TEXT NOT NULL,state TEXT NOT NULL,created INTEGER NOT NULL,published INTEGER,UNIQUE(source,title))").run();
 }
 export async function publicEditorial(db,json){
  await initEditorial(db);
- const rows=(await db.prepare("SELECT id,category,title,summary,action,risk,source,source_label,day,published FROM sf_editorial WHERE state='published' ORDER BY published DESC,id LIMIT 200").all()).results;
- return json({items:rows,limit:200});
+ await initEditorialDetail(db);await initEditorialRevisions(db);
+ const rows=(await db.prepare("SELECT e.id,e.category,e.title,e.summary,e.action,e.risk,e.source,e.source_label,e.day,e.published,CASE WHEN EXISTS(SELECT 1 FROM sf_editorial_details d WHERE d.id=e.id) OR EXISTS(SELECT 1 FROM sf_editorial_revisions r WHERE r.id=e.id) THEN 1 ELSE 0 END has_body FROM sf_editorial e WHERE e.state='published' ORDER BY e.published DESC,e.id LIMIT 200").all()).results;
+ // Receipt-only historical bodies are also eligible; a missing table on a fresh
+ // database is normal. Distinguish body presence from a completed value review.
+ let receiptBodies=new Set(),receiptKnown=true;
+ try{const table=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='sf_content_review_receipts'").first();if(table)receiptBodies=new Set((await db.prepare("SELECT DISTINCT item_id FROM sf_content_review_receipts WHERE kind='editorial' AND public_id=item_id AND CASE WHEN json_valid(checks) THEN json_type(checks,'$.detail')='object' ELSE 0 END").all()).results.map(x=>x.item_id))}catch{receiptKnown=false}
+ return json({items:rows.map(({has_body,...row})=>({...row,content_maturity:has_body||receiptBodies.has(row.id)?'body-present':receiptKnown?'short-note':'unknown'})),limit:200});
 }
 export async function adminEditorial(db,path,method,d,json){
  await initEditorial(db);

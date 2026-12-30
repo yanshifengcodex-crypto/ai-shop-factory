@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-adult-course-bot-six-case-acceptance",
+  "version": 1,
+  "digest": "cff2f2698dba2e02ab48f555916bd7f0938226a19c661e244fb528588c35ad74",
+  "request_sha256": "cff2f2698dba2e02ab48f555916bd7f0938226a19c661e244fb528588c35ad74",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/9666499a5808fb813a49b041a109fc73a6c2272f",
+      "finding": "固定补丁把测试对话事件与模拟请求关联共同 thread ID 和来源，启发隔离多轮测试记录。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://docs.cloud.google.com/dialogflow/cx/docs/concept/test-case",
+      "finding": "官方文档说明保存测试期待和逐轮对话、意图等数据的回归核对，并区别措辞差异提示。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://learn.microsoft.com/microsoft-copilot-studio/agents-experience/preview-test-customer-conversation",
+      "finding": "官方说明预览前保存版本、先定义期待和隔离各场景的新测试会话以免上下文污染。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "以下用例包含六个独立场景，七次用户发问",
+      "finding": "交付完整七轮具体问法、预期和对照记录，立即可复制试验，边界清楚。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若把不同会话的记录拼起来，错答可能被另一次正确回答盖过去",
+      "finding": "固定遥测差异与Google和微软独立文档解释会话隔离与回归期待，已有验证体系更省钱。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "不是调用真实模型得到的对话",
+      "finding": "明确合成记录非真实机器人，动作缺证不当不存在，实际18项逻辑图像检查。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "实际运行的规则样例得到2通过、2失败、2待核",
+      "finding": "自行设计六问并给出不同失败及待核反例，用固定预期判断而非模型自评。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "两图也已实际解码和人工查看",
+      "finding": "真实制作并查看两张信息图，图中六问结果与表中完全一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "只要有错误事实、越权承诺、待核证据或缺失会话，就不签收",
+      "finding": "给出两个获客通道、报价和安全环境约束，明确签收与停止规则。"
+    }
+  },
+  "note": "已复查固定差异和两家独立官方文档，使用原创样例实际复测成果与图片。需求、报价及客户均标注未验证。",
+  "improvement": "已逐一核对失败分支与内容可复制性、素材授权和第一单范围，禁止将合成结果当真实使用或成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已实际生成并查看两张原创信息图，流程含人工审核及停止，样品图与具体示例对应。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已建立咨询机器人的小型成人兴趣课程机构",
+    "problem": "混用不同会话或未知来源导致错答、虚假报名承诺和实际动作缺证被误判",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "店家若已有能固定用例、复测和记录工具使用的完整验收体系，就不必再买一套表",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/9666499a5808fb813a49b041a109fc73a6c2272f",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.cloud.google.com/dialogflow/cx/docs/concept/test-case",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-tote-three-color-mask-proof",
+  "version": 1,
+  "digest": "97b1b2a3b5512561d3bc5b6894e679287d1b80e2531b8cfd9a359fb9d0241f5b",
+  "request_sha256": "97b1b2a3b5512561d3bc5b6894e679287d1b80e2531b8cfd9a359fb9d0241f5b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/b84e834402f600a61bfd386497a88cd73ddea0c1",
+      "finding": "固定补丁先创建替代底层影像再设置自身灰度透明通道，增加同图及异常后原模式回归。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://docs.gimp.org/3.0/en/gimp-image-combining.html",
+      "finding": "GIMP官方文档区分图层色彩、透明度和额外灰度蒙版，支持固定轮廓与独立上色。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://www.w3.org/TR/png-3/",
+      "finding": "PNG第三版规范定义像素独立透明通道及零到最大值，从完全透明到完全不透明。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张三色选色预览、三张独立透明 PNG 和一张可复用的灰度蒙版",
+      "finding": "完整坐标和母版代码能重建真实三个颜色PNG与透明蒙版，读者可直接用。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁改为先建立新的底层影像，最后替换原对象",
+      "finding": "实际补丁与独立GIMP文档和PNG标准支持独立透明通道推理，并说明直接使用现有模板。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "未制作实体袋子、未验证印厂或真人客户",
+      "finding": "24项可重复离线检查，不将源代码合入认作发布或屏幕预览冒充印厂实物。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "用同样四组坐标查三色，除 RGB 不同外透明通道逐像素相同",
+      "finding": "原创几何图案、配色与灰度点位，实测同一透明通道且两种错误有反例。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际合成的三款帆布袋数字选色样品",
+      "finding": "原创双图含具体三种颜色、纹样与袋子示意，实际三张透明PNG和蒙版复验。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单验收要求三份文件重新打开均有透明背景",
+      "finding": "客户画像、搜索、首条文案、范围报价、真实供应商打样边界与停止条件齐全。"
+    }
+  },
+  "note": "已复查固定差异和两家独立官方文档，使用原创样例实际复测成果与图片。需求、报价及客户均标注未验证。",
+  "improvement": "已逐一核对失败分支与内容可复制性、素材授权和第一单范围，禁止将合成结果当真实使用或成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已实际生成并查看两张原创信息图，流程含人工审核及停止，样品图与具体示例对应。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要比较同一授权原创图案多色方案的文创帆布袋小店",
+    "problem": "重新生成整图时轮廓变形、留白和透明度改变，导致无法公平比较色彩",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店家已经有矢量原稿和固定配色模板，直接用原工具改色往往更简单",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/b84e834402f600a61bfd386497a88cd73ddea0c1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.gimp.org/3.0/en/gimp-image-combining.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

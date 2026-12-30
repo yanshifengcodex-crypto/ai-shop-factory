@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-maker-launch-announcement-schedule-proof",
+  "version": 1,
+  "digest": "5f9b46619d8429abd0ade402bdf176a6254cd07b507fbac66dd1c2cacd969099",
+  "request_sha256": "5f9b46619d8429abd0ade402bdf176a6254cd07b507fbac66dd1c2cacd969099",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/42ca8b3bf93223bb1751915e73aefc05bd78f12d",
+      "finding": "固定补丁在默认页面首次特定站点编辑复制时显式保留排期，而普通新副本不继承发布时间。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://wordpress.com/support/schedule-a-post-or-page/",
+      "finding": "官方排期指南区分草稿与排期，明确站点时区及某些定时发布需要后续站点访问。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/future-publishing",
+      "finding": "官方未来发布说明使用商店时区，且只有支持定时发布的渠道才能排期。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "可直接复制以下四段成品文字到普通文档",
+      "finding": "四段具体预告与填好的排期和读回表是可实际交付的轻量服务。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁在该路径明确带上原排期",
+      "finding": "真实代码差异及两个独立平台指南解释状态、时区和排期；原生功能更便宜。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "全部观测值由合成记录模拟，不是真实网页访问",
+      "finding": "明确离线合成观测，不承诺上线，16实际测试覆盖负例、时间及门店错配。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "D01 改成 11:05 观察且读到东店 V3",
+      "finding": "自行设计四类预告及批准和匿名读回的判定，生成可复制图文样品。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "两张原创建议 PNG",
+      "finding": "实际绘制并核对四卡与失败分支，图中文字完整、状态不只靠颜色。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "没有真实公开读回就没有上线验收",
+      "finding": "完整两渠道、首条文案、试单价和验收窗口，店主本人决定发布。"
+    }
+  },
+  "note": "已复查固定差异和两家独立官方文档，使用原创样例实际复测成果与图片。需求、报价及客户均标注未验证。",
+  "improvement": "已逐一核对失败分支与内容可复制性、素材授权和第一单范围，禁止将合成结果当真实使用或成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "已实际生成并查看两张原创信息图，流程含人工审核及停止，样品图与具体示例对应。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "频繁编辑门店新品预告及图册的小型文创或陶艺工作室",
+    "problem": "同页改稿丢失批准的排期，独立新副本可能继承错误授权，后台状态无法证明公网发布",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主已经能用原生定时功能完成整个流程，无需另买服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/42ca8b3bf93223bb1751915e73aefc05bd78f12d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://wordpress.com/support/schedule-a-post-or-page/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-craft-shop-inquiry-sample-bundle",
+  "version": 1,
+  "digest": "2f36ca28b4381c7be0923c5baaf53eb28429b1e028066ce885fe4408701d1cd9",
+  "request_sha256": "2f36ca28b4381c7be0923c5baaf53eb28429b1e028066ce885fe4408701d1cd9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/ec33ac185b93d8f8ce79b1982d0fd53fc1aea45c",
+      "finding": "固定补丁新增精确匹配、字段选择和分页防循环，尚未验证发行。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://developers.pipedrive.com/docs/api/v1/Leads",
+      "finding": "官方线索搜索可查标题、备注和自定义字段，线索并不等于交易。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://support.airtable.com/articles/9290731839-filtering-records-using-conditions",
+      "finding": "官方筛选支持组合条件与空字段，适用于逐项核对批准类别和预算。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张完整已核准目录、一张顾客需求表",
+      "finding": "目录及四条需求表直接复制，两段回复与预算阈值可复用。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果店主已有明确固定套装及价格说明",
+      "finding": "结合真实搜索补丁和两种独立工具能力，明确手工更便宜条件。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本轮实际用 Python 3/Pillow 运行 16 项确定性检查",
+      "finding": "实际重跑16项，材料价格与付款均标为虚构未验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "纸艺小样组合：彩纸12元、纸胶带9元、装饰卡8元",
+      "finding": "原创商品数据与预算暂停规则，不照搬CRM文档。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际制作的纸艺小样组合说明和三个暂停结果",
+      "finding": "实际查看两张原创图，金额、审批和暂停分支一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围：最多两类预设组合、6款已批准商品、4条自愿匿名需求",
+      "finding": "两条具体渠道，开口文案和限量试单金额验收均明确。"
+    }
+  },
+  "note": "实际加载写作插件并检查固定提交、固定原文件及独立官方证据，现场复验成品、原创图和获客硬门禁。",
+  "improvement": "后续以自愿授权的小规模试单验证真实付费意愿、人工和AI计时差及目标环境验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG已实际查看，流程包含暂停与人工审查，样图包含具体合成案例并与正文数值一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "手作材料店主和成人手作工作室",
+    "problem": "反复说明预算内材料组合",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主已有明确固定套装及价格说明",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/ec33ac185b93d8f8ce79b1982d0fd53fc1aea45c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developers.pipedrive.com/docs/api/v1/Leads",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

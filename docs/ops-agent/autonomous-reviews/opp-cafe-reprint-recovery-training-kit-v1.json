@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-cafe-reprint-recovery-training-kit",
+  "version": 1,
+  "digest": "f22982ed31f0f828417c1dc612aba4d4534fa7f8e34ddd39bcf9042cde37d6ca",
+  "request_sha256": "f22982ed31f0f828417c1dc612aba4d4534fa7f8e34ddd39bcf9042cde37d6ca",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/d6ccf27da3bc6e52fde3a411f7bd68ec40354d37",
+      "finding": "固定补丁修复有制作显示屏时打印失败不留历史，新增重试测试。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://squareup.com/help/us/en/article/5194-print-order-tickets",
+      "finding": "Square官方说明订单票和打印配置、重印等属于不同流程。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://docs.oracle.com/en/industries/food-beverage/simphony/19.8/sipou/t_checks_send_mi_kds_check_open_ug.htm",
+      "finding": "Oracle官方说明设备未确认接收时查看失败信息并向制作人员核对。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一套班前模拟题、分开的答案页和一张可放在工位旁的演练流程图",
+      "finding": "五张训练题、答案和主管话术可以直接试讲且无需真实订单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "已有稳定收银流程、设备提示和内部培训材料的店家自己维护就好",
+      "finding": "补丁与独立设备说明解释不同状态，已有培训可不用购买。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本轮实际用 Python 3/Pillow 复验了10项确定性规则检查与4项图像检查",
+      "finding": "实际重跑14项，明确不是真实设备或训练成效验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "答案合计：2 不补打、1 补打候选、2 待核，共5张",
+      "finding": "独立创作五例及保守暂停演练，非官方操作命令。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际原创五张模拟题答案样图",
+      "finding": "两张原创图实际查看，五个答案和未知分支与正文相符。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单仅一个工位、五张虚构题卡、独立答案页",
+      "finding": "两渠道、可拒绝话术、试单范围、成本、主管验收均明确。"
+    }
+  },
+  "note": "实际加载写作插件并检查固定提交、固定原文件及独立官方证据，现场复验成品、原创图和获客硬门禁。",
+  "improvement": "后续以自愿授权的小规模试单验证真实付费意愿、人工和AI计时差及目标环境验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG已实际查看，流程包含暂停与人工审查，样图包含具体合成案例并与正文数值一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小型咖啡店培训负责人",
+    "problem": "新人区分纸票打印与制作状态",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有稳定收银流程、设备提示和内部培训材料的店家自己维护就好",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/d6ccf27da3bc6e52fde3a411f7bd68ec40354d37",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://squareup.com/help/us/en/article/5194-print-order-tickets",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

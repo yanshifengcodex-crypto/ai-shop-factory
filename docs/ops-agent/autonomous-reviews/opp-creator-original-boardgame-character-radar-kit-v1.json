@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-original-boardgame-character-radar-kit",
+  "version": 1,
+  "digest": "13ba0c2ca743abf3faac5944a0588ea629308e24b89eaf1f26c109a337b54fab",
+  "request_sha256": "13ba0c2ca743abf3faac5944a0588ea629308e24b89eaf1f26c109a337b54fab",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/chartjs/Chart.js/commit/0b6fe52d702f15a2596e2a65387465be24e638b4",
+      "finding": "固定提交分开左右越界并约束中心移动，新增长标签测试。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://www.chartjs.org/docs/latest/charts/radar.html",
+      "finding": "雷达图官方说明支持比较多个数据点和数据系列。",
+      "checked_day": "2026-12-30"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/available-chart-types-in-office",
+      "finding": "微软官方图表类型明确数据列和行可绘雷达图及填充类型。",
+      "checked_day": "2026-12-30"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把作者批准的角色设定、六个能力值做成两张风格统一的图",
+      "finding": "两张原创角色与完整数据表，提供普通编辑器重建步骤。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "数字表本来足够清晰的作者无需购买图形服务",
+      "finding": "固定提交与两个官方文档共同限定长标签与统一刻度。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "16项确定性检查通过",
+      "finding": "根实际复验16项图形和异常检查，未声称工具实机测试。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "苔信擅长发现线索、辨认路线；风笺擅长沟通和归档",
+      "finding": "原创非战斗主题角色和可编辑六维卡面设计，独立数值。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际绘制的两角色数字卡，统一六轴、0–5刻度与完整数值",
+      "finding": "实际查看双图，六维布局统一可读，精确数字同步。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单只接两个独立原创角色、一套配色与布局",
+      "finding": "客户渠道、开口、价格假设、目标设备和数值更新验收齐全。"
+    }
+  },
+  "note": "实际加载写作插件并检查固定提交、固定原文件及独立官方证据，现场复验成品、原创图和获客硬门禁。",
+  "improvement": "后续以自愿授权的小规模试单验证真实付费意愿、人工和AI计时差及目标环境验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG已实际查看，流程包含暂停与人工审查，样图包含具体合成案例并与正文数值一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立桌游及互动故事原创作者",
+    "problem": "原创角色卡需统一数值和排版",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "数字表本来足够清晰的作者无需购买图形服务",
+    "signals": [
+      {
+        "url": "https://github.com/chartjs/Chart.js/commit/0b6fe52d702f15a2596e2a65387465be24e638b4",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.chartjs.org/docs/latest/charts/radar.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

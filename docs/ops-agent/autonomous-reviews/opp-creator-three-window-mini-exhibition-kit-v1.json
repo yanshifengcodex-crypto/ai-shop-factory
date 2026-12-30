@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-three-window-mini-exhibition-kit",
+  "version": 1,
+  "digest": "114f6670e082a3dccda815b5b89e039d22ebdf0f2319992fc34d09ff2d44da41",
+  "request_sha256": "114f6670e082a3dccda815b5b89e039d22ebdf0f2319992fc34d09ff2d44da41",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/a746452f63806b59d61748378a7ae1362aab254b",
+      "checked_day": "2026-12-30",
+      "finding": "固定提交将嵌套SVG视口变换和溢出裁切信息传递给元素解析流程。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/overflow",
+      "checked_day": "2026-12-30",
+      "finding": "MDN官方说明可见溢出不裁切，hidden按视口裁切，CSS优先于展示属性。"
+    },
+    {
+      "url": "https://helpx.adobe.com/illustrator/desktop/manage-objects/edit-objects/about-clipping-masks.html",
+      "checked_day": "2026-12-30",
+      "finding": "Adobe官方说明蒙版隐藏边界外形状且可包含多个对象、组合或整个图层。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三个统一尺寸的画窗、对应作品标题和色彩说明、可编辑的 SVG 源稿",
+      "finding": "完整手工坐标与可复制SVG，实际渲染，不只交静态封面。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若作者自己已经熟练使用剪切蒙版、手头有成熟模板，通常不必付费",
+      "finding": "固定解析器差异和独立MDN及Adobe文档支持蒙版选择。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本次运行16项断言实际通过",
+      "finding": "实际执行渲染及16项像素和尺寸等断言，限制实机外推。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "实际移除窗1的 clip-path 后再渲染",
+      "finding": "独立创作三幅抽象画窗和可编辑源稿，实际检测溢出。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际 Inkscape 渲染的三窗原创几何海报样品",
+      "finding": "已查看原创流程及完整海报，均具信息价值、版式清晰。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首次试单限制为一张海报、三幅作品、一个尺寸",
+      "finding": "两条渠道、试单99元假设、沟通与验收标准和退出完整。"
+    }
+  },
+  "note": "实际加载写作插件并复查固定补丁、原文件、独立官方证据，根据实际成品、原创图片和获客硬门禁终审。",
+  "improvement": "后续以自愿授权的小范围真实试单比较人工和AI总工时，记录付费与客户目标环境实际验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程含人工确认和失败暂停，原创样品图与文中合成数据逐项对应，两张真实PNG均已查看。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立插画师和原创图案设计师",
+    "problem": "三幅作品布局与裁切需重复使用",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若作者自己已经熟练使用剪切蒙版、手头有成熟模板，通常不必付费",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/a746452f63806b59d61748378a7ae1362aab254b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/overflow",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

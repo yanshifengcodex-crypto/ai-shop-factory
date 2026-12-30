@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-paper-kit-diagram-text-companion",
+  "version": 1,
+  "digest": "a50ad97169f6d86a012e38403afd9892391fe87e4297510e896a9a141f49602e",
+  "request_sha256": "a50ad97169f6d86a012e38403afd9892391fe87e4297510e896a9a141f49602e",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/ae00aaec7633209dfb58b4627144a97a04d4b5a1",
+      "checked_day": "2026-12-30",
+      "finding": "固定补丁增加文件类型和创建时间，PDF文本提示仍在，创建时间非作者批准版号。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+      "checked_day": "2026-12-30",
+      "finding": "W3C复杂图像教程明确短描述与长描述分别承载识别和关键信息。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/make-pdfs-accessible/create-and-check-accessible-pdfs/create-verify-pdf-accessibility.html",
+      "checked_day": "2026-12-30",
+      "finding": "Adobe官方指导把替代文本与阅读顺序分开，逻辑阅读顺序需人工核实。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把图片中的位置、图例、留白与方向转成可执行文字",
+      "finding": "十二格整段可直接复制并按坐标输出，作者和顾客可实际核对。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果卖家已经有准确、版本同步的文字说明，直接复用",
+      "finding": "两独立文档加真实固定补丁，解释检索文本与图解不同。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际执行 12 项逻辑断言及 4 项 PNG 尺寸与解码检查",
+      "finding": "实际复验16项，清楚标记未做真实套装或无障碍认证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "四种材料的数量仍然完全相同，但 D1 与 D2 被调换",
+      "finding": "原创虚构图案和同数量错位置反例提供具体独立方法。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创交付样品图：十二格位置、符号和数量",
+      "finding": "已实际查看两张原创图，文字标签与颜色、坐标一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "范围一页不超过 24 格，客户授权",
+      "finding": "两条具体找客渠道、四格试样、69元假设及止损标准齐全。"
+    }
+  },
+  "note": "实际加载写作插件并复查固定补丁、原文件、独立官方证据，根据实际成品、原创图片和获客硬门禁终审。",
+  "improvement": "后续以自愿授权的小范围真实试单比较人工和AI总工时，记录付费与客户目标环境实际验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程含人工确认和失败暂停，原创样品图与文中合成数据逐项对应，两张真实PNG均已查看。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "自有纸艺图样的创作者及材料包卖家",
+    "problem": "图解操作信息难查且版本容易失配",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果卖家已经有准确、版本同步的文字说明，直接复用",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/ae00aaec7633209dfb58b4627144a97a04d4b5a1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/tutorials/images/complex/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

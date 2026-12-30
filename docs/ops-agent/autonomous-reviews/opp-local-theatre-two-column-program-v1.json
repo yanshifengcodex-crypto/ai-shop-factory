@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-theatre-two-column-program",
+  "version": 1,
+  "digest": "2fd8fe29c899ac814dce2124bb887596f7d7f7694d12719f9e1536fc353271a3",
+  "request_sha256": "2fd8fe29c899ac814dce2124bb887596f7d7f7694d12719f9e1536fc353271a3",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/typst/typst/commit/6a6f1a97a3446fc6ba5a723b0baf20a0cfeaaef5",
+      "checked_day": "2026-12-30",
+      "finding": "固定补丁新增相邻非空列的分隔内容与计算绘制步骤，不代表已安装版本支持。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/word/insert-a-line-between-columns-on-a-page",
+      "checked_day": "2026-12-30",
+      "finding": "微软官方说明Word栏间线与分栏符可使栏间语义与布局可控。"
+    },
+    {
+      "url": "https://helpx.adobe.com/indesign/desktop/add-and-manage-text/add-and-manage-text-frames/set-column-rules.html",
+      "checked_day": "2026-12-30",
+      "finding": "Adobe官方说明InDesign多栏框栏间线可配置线型、颜色和位置，单栏可手动画线。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "左边给观众节目顺序，右边给入场和场地提示",
+      "finding": "完整节目单文字及两栏排版尺寸可复制，无需代码和真实活动。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若既有设计师已能快速出稿，或现场活动安排没有确定",
+      "finding": "固定分隔线补丁及互相独立的Word和InDesign说明支持排版。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "共运行 15 个断言，全部通过",
+      "finding": "15项实测重跑，时间与冲突一致，未虚构打印或编排软件试验。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "8+10+10+7+12+8=55 分钟",
+      "finding": "原创六条节目与五种须知以及真实规则校验，不搬运活动信息。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创交付样品图：左列六项顺序，右列五项须知",
+      "finding": "两张图已查看，双栏语义明确，字样显示为虚构演示。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "一张单页、六项节目和五项须知、一轮字段或版式小修",
+      "finding": "客户画像、两条渠道、试单报价与主办方最终验收及止损齐全。"
+    }
+  },
+  "note": "实际加载写作插件并复查固定补丁、原文件、独立官方证据，根据实际成品、原创图片和获客硬门禁终审。",
+  "improvement": "后续以自愿授权的小范围真实试单比较人工和AI总工时，记录付费与客户目标环境实际验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程含人工确认和失败暂停，原创样品图与文中合成数据逐项对应，两张真实PNG均已查看。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "社区文化空间与独立小剧场活动负责人",
+    "problem": "观众节目时间与入场提示分散",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若既有设计师已能快速出稿，或现场活动安排没有确定",
+    "signals": [
+      {
+        "url": "https://github.com/typst/typst/commit/6a6f1a97a3446fc6ba5a723b0baf20a0cfeaaef5",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/word/insert-a-line-between-columns-on-a-page",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

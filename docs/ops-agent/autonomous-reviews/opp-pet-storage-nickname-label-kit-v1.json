@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-pet-storage-nickname-label-kit",
+  "version": 1,
+  "digest": "1b8b0371dca375130457417de35723fa1c0ac60f3b2ebbb2600b262ea0a163d0",
+  "request_sha256": "1b8b0371dca375130457417de35723fa1c0ac60f3b2ebbb2600b262ea0a163d0",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/3a8dbba1a62725fe9dabfe5860b180a1168e0dd0",
+      "checked_day": "2026-12-31",
+      "finding": "固定沙箱任务按分析选择输入节点和运行数据，无法安全分析时回退，不是隐私隔离承诺。"
+    },
+    {
+      "url": "https://shopify.dev/docs/storefronts/themes/architecture/templates/product/overview",
+      "checked_day": "2026-12-31",
+      "finding": "Shopify官方开发文档明确商品表单行项目属性可捕获刻字等额外定制字段。"
+    },
+    {
+      "url": "https://cy.ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/",
+      "checked_day": "2026-12-31",
+      "finding": "ICO介绍特定目的所需最小数据，页面提示指导正在修订，本文仅借用输入原则。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三张风格统一、内容不同的电子设计稿以及一张订单交接小表",
+      "finding": "明确宠物收纳小店需求，实际三种标签可用完整步骤和代码重建，范围不触及实物安全。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "这是性能优化而不是隐私隔离证明",
+      "finding": "固定源码性能变化加独立功能和数据最小原则，说明不能证明任何隐私或法律合规。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本轮实际脚本合计18项检查",
+      "finding": "实际18项检查和三份正文代码重建完全匹配，明确合成及未验证印刷、付费。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "制作单输入只包含昵称、用途、色板编号",
+      "finding": "原创色板与几何排版以及小表，严格区分制作字段和原订单，不是转载素材。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "三款实际绘制并核验的原创数字标签样品",
+      "finding": "实际流程与三种样品可读，均有人工确认和暂停分支，图文相符。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多逐一询问五位明确欢迎设计合作的负责人",
+      "finding": "两渠道有筛选、开口、价格假设、一次修改、验收和七天五名对象停止条件。"
+    }
+  },
+  "note": "固定原文与独立资料实际复核，重新执行确定性成品检查，未核实需求、模型节时及外部操作均明确保留未知。",
+  "improvement": "核对完整输出和失败边界，明确现成替代、授权限制、合成数据及低成本征询停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创信息图实际生成且目视核验，分别支持人工流程与实际样品验证，未伪造现实证据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "宠物用品原创小店",
+    "problem": "拟开展昵称收纳标签设计但无统一电子模板",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主已经有方便修改昵称的设计模板，自己改字几分钟即可，就不需要购买这套服务",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/3a8dbba1a62725fe9dabfe5860b180a1168e0dd0",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://cy.ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/data-minimisation/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-woodwork-studio-two-track-invitation-pack",
+  "version": 1,
+  "digest": "a9e51b656668384a3040f2a20ed297744e8c9e8f754c388c302801212c8ae462",
+  "request_sha256": "a9e51b656668384a3040f2a20ed297744e8c9e8f754c388c302801212c8ae462",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/fc9151d7c79e4a6131099de3fc0ab7d52b25fd9b",
+      "checked_day": "2026-12-31",
+      "finding": "固定提交为编辑态正文增加渲染并对动态可见条件进行权限检查，不说明正式发布。"
+    },
+    {
+      "url": "https://mailchimp.com/help/create-and-send-to-a-segment/",
+      "checked_day": "2026-12-31",
+      "finding": "Mailchimp官方明确订阅对象按分组发送或排除，支持区分订阅与兴趣筛选。"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/marketing-email/create-and-send-marketing-emails",
+      "checked_day": "2026-12-31",
+      "finding": "HubSpot官方说明分组联系人、订阅管理页脚及预览，不代表当前商家授权或送达。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "可直接编辑的两份邀请稿、兴趣分组规则及预览卡",
+      "finding": "对两种体验课实际给出两份可复制静态邀请和事实确认卡、分组交接规则。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "拆稿不是绕过权限：没有发送权限就只交稿",
+      "finding": "固定权限补丁和两家独立邮件平台文档，内容编辑与权限及订阅清楚分离。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本地 Python/Pillow 实际运行了22项检查",
+      "finding": "22项实际规则图像检查，正确分组1A1B4暂停，未声称真实名单或发送。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "按这个逻辑先判断订阅，再判断是否明确单一兴趣",
+      "finding": "原创双课程稿件和匿名分组，修订事实卡明确样例中的实际练习与未知项。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "两份原创精简邀请预览与六个虚构分组样本",
+      "finding": "两张原创图显示流程与虚构预览，补充具体日期待确认，不冒充真实邮件。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多征询五位明确允许合作的对象",
+      "finding": "两个现实渠道开口、60分钟成本、试单验收与七天停止，排除未经授权发送。"
+    }
+  },
+  "note": "固定原文与独立资料实际复核，重新执行确定性成品检查，未核实需求、模型节时及外部操作均明确保留未知。",
+  "improvement": "核对完整输出和失败边界，明确现成替代、授权限制、合成数据及低成本征询停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创信息图实际生成且目视核验，分别支持人工流程与实际样品验证，未伪造现实证据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人兴趣工作室",
+    "problem": "两种课程邀请稿与自愿订阅兴趣区分",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主已有明确可复用的活动文案、只有一场体验、或者只需要发布一条公开通知，自己写一份即可，无需购买本服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/fc9151d7c79e4a6131099de3fc0ab7d52b25fd9b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://knowledge.hubspot.com/marketing-email/create-and-send-marketing-emails",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

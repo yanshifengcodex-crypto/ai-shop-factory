@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-letterpress-mini-print-ink-center-kit",
+  "version": 1,
+  "digest": "c24a8bdf9f79eb068c328726d95a946b7056dd16141d9cbd2cb28d52bc840f54",
+  "request_sha256": "c24a8bdf9f79eb068c328726d95a946b7056dd16141d9cbd2cb28d52bc840f54",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fonttools/fonttools/commit/2191a70e03309b5ff8372a30e4f842c954edb8b7",
+      "checked_day": "2026-12-31",
+      "finding": "固定提交记录旧字形边界并调整横向与纵向边侧距，避免合并后位置偏移。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/TextMetrics",
+      "checked_day": "2026-12-31",
+      "finding": "MDN文档区分实际字形边界和文字前进宽度，斜体轮廓可超出行框。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html",
+      "checked_day": "2026-12-31",
+      "finding": "Pillow官方文档分别提供文字前进长度和锚点边界框，支持采用真正渲染像素复核。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "交付三份可复现的方形 PNG、色板和排版参数",
+      "finding": "卖给文具小店三份原创数字图，完整设计参数手工和代码可复现，区别真实印刷。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "字形实际边界和排版宽度不是同一个指标",
+      "finding": "固定边界偏移补丁、两个独立图形文档，解释实际边界和排版前进值的区别。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "实际测试共21项",
+      "finding": "21项实测和正文代码重建三图相同，量化像素且说明不代表视觉偏好。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "以下脚本使用 Python 3 及 Pillow",
+      "finding": "实际原创配色和三词的数字字画，完整渲染和错误拒绝代码，独立增量。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际生成的三款数字字画样品及锚点与字形框居中对照",
+      "finding": "原创流程图和实物非照片正确对照，真实数值清楚呈现原锚点误差。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多接触五位明确欢迎合作的人",
+      "finding": "实际搜索筛选入口、可复制开口、验收和收费范围、低成本停止条件。"
+    }
+  },
+  "note": "固定原文与独立资料实际复核，重新执行确定性成品检查，未核实需求、模型节时及外部操作均明确保留未知。",
+  "improvement": "核对完整输出和失败边界，明确现成替代、授权限制、合成数据及低成本征询停止条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创信息图实际生成且目视核验，分别支持人工流程与实际样品验证，未伪造现实证据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创文具图文小店",
+    "problem": "同系列数字短词字形位置不同导致留白不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "客户若已有成熟且经授权的付费模板、只需改词就能直接获得满意结果，无需买这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/fonttools/fonttools/commit/2191a70e03309b5ff8372a30e4f842c954edb8b7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

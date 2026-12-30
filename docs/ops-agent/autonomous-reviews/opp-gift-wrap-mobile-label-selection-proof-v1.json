@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-gift-wrap-mobile-label-selection-proof",
+  "version": 1,
+  "digest": "09df2984f20930849b503acff4807dc53fe8819a3ee4611c722da733f5f6d74a",
+  "request_sha256": "09df2984f20930849b503acff4807dc53fe8819a3ee4611c722da733f5f6d74a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/4c95bee4b92cc4a79be98a425e43ef9be5d355af",
+      "checked_day": "2026-12-30",
+      "finding": "固定补丁修复重复标识导致标签驱动隐藏勾选框的问题，不代表已发布。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/label",
+      "checked_day": "2026-12-30",
+      "finding": "MDN说明显式或隐式标签关联扩大可点击区域，并指向对应控制项。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+      "checked_day": "2026-12-30",
+      "finding": "WAI官方指南说明标签要与对应控件关联，扩大点击区域且支持辅助技术。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交一张操作顺序表、一张异常复现卡和一份修复后复测清单",
+      "finding": "在明确预览授权与交件范围内提供可复制六步验收及失败复现卡。"
+    },
+    "research": {
+      "score": 16,
+      "excerpt": "点文字会关联文档中前一个、已经隐藏的框",
+      "finding": "从固定Odoo差异和独立标准文档确认文字关联机制，排除真实交易测试。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "离线脚本实际完成 23 项检查",
+      "finding": "实际检查模型与两个图，不声称浏览器真机、完整无障碍或成交已验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "异常卡全文可直接复制",
+      "finding": "原创包装加贺卡双选项演练与异常记录，明确报告交付与网页放行不同。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "真实绘制的错误与修正版规则演练对照",
+      "finding": "原创两幅流程及失败示意均实际生成，隐藏与可见框差别直观易读。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多征询五位明确接受合作的经营者",
+      "finding": "具体渠道与征询、75分钟成本、试单边界和复测停止均可执行。"
+    }
+  },
+  "note": "以真实固定提交及独立来源为边界，终审重新执行本地测试，明确无真实付费和模型节时证据，适合低风险原创实操。",
+  "improvement": "保留人工核验、未知与失败分支；真实采购、上线与客户付费均不作保证，按试单规则判断是否停止。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张独立原创信息图实际生成并逐图核对，流程与结果样品符合正文实际演练数据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "礼物包装工作室",
+    "problem": "手机可见选项和摘要状态不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若商家已使用成熟原生表单、所有选项操作无误，也有日常验收记录，那就无需另买服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/4c95bee4b92cc4a79be98a425e43ef9be5d355af",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

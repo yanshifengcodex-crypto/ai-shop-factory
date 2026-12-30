@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-sticker-small-batch-supplier-evidence-gap",
+  "version": 1,
+  "digest": "0449a1bd400faf24a841755fa36be264eae5f697f28e2f9675721173b81d55d7",
+  "request_sha256": "0449a1bd400faf24a841755fa36be264eae5f697f28e2f9675721173b81d55d7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/a1abd8bc436d284bbad3e7574f936b7eb50f8f26",
+      "checked_day": "2026-12-30",
+      "finding": "补丁新设部分完成的结果状态并测试，缺少报告仍为未报告，不能当作完成。"
+    },
+    {
+      "url": "https://www.stickermule.com/faqs/stickermule/stickers-minimum-order-quantity",
+      "checked_day": "2026-12-30",
+      "finding": "官方FAQ说明按设计起订十张，十至五十之间按十倍数选，不等于特定品可购。"
+    },
+    {
+      "url": "https://www.moo.com/us/stickers",
+      "checked_day": "2026-12-30",
+      "finding": "官方目录确认不同尺寸数量与材料规则不同，不能把同一个起订量套到任意商品。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "按店主确定的规格，核对五个公开候选页面",
+      "finding": "明确小店首样采购范围并提供无需程序即可复制的证据表和询价问题。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "工具结束状态不能替代实际证据",
+      "finding": "结合固定任务状态补丁及两个实际商家原页，识别数量规格和未知条件。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "演练结果是1个可询价、1个排除、3个待核",
+      "finding": "18项离线确定性检查与两张图核实，清楚声明无真实报价和付费需求。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "输出三类动作，而不是让 AI 自动选「最好的一家」",
+      "finding": "原创五条候选、分类规则及反例，区分完整读回与未证实摘要。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际生成的五候选证据缺口卡",
+      "finding": "原创流程和样品分别显示人工确认路径及五条状态，实际打开核对一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内至多征询五位明确欢迎合作的对象",
+      "finding": "双渠道筛选、开口、一次修订、工时和停止边界均明确，读者可直接执行。"
+    }
+  },
+  "note": "以真实固定提交及独立来源为边界，终审重新执行本地测试，明确无真实付费和模型节时证据，适合低风险原创实操。",
+  "improvement": "保留人工核验、未知与失败分支；真实采购、上线与客户付费均不作保证，按试单规则判断是否停止。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张独立原创信息图实际生成并逐图核对，流程与结果样品符合正文实际演练数据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创手帐或插画小店",
+    "problem": "小批量贴纸规格证据不全",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主已经在一个熟悉的供应平台拥有有效、同规格的多份报价，直接使用其筛选或旧供应商的沟通记录更简单",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/a1abd8bc436d284bbad3e7574f936b7eb50f8f26",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.moo.com/us/stickers",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

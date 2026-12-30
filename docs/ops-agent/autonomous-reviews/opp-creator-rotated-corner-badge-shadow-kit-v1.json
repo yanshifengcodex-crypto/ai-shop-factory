@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-rotated-corner-badge-shadow-kit",
+  "version": 1,
+  "digest": "fe7a95d60a721f7b695d40f261e0918dab5fc6b466c43f578ec4dbc58561e243",
+  "request_sha256": "fe7a95d60a721f7b695d40f261e0918dab5fc6b466c43f578ec4dbc58561e243",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/konvajs/konva/commit/8297fcdef198794b5fe41cc7562104cad9dcf457",
+      "checked_day": "2026-12-30",
+      "finding": "固定提交重构缓存坐标和绘制边界，并增加旋转组阴影像素测试。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/shadowOffsetX",
+      "checked_day": "2026-12-30",
+      "finding": "Canvas官方参考说明正水平偏移朝右，不能把主体旋转等同于投影方向。"
+    },
+    {
+      "url": "https://docs.gimp.org/3.0/en/gimp-image-resize.html",
+      "checked_day": "2026-12-30",
+      "finding": "GIMP官方说明缩小画布裁切可见区域、扩大画布增加空间，支持独立检查边界。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "同一风格两款可复用的透明 PNG、一个重建参数表",
+      "finding": "买家和素材用途明确，提供真实重建参数、手工步骤与可运行透明PNG生成脚本。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "形状变换后再把阴影偏移与模糊产生的边界余量计入",
+      "finding": "读固定源码及两个独立原始文档，拆开阴影方向、画布尺寸和软件参数差异。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "两款正常稿非透明边界框均为(47,54,248,183)",
+      "finding": "19项本地检查含裁切失败与真实输出哈希，原文区分未测试平台及客户需求。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "以下完整脚本与实际出样的渲染逻辑一致",
+      "finding": "两款自主原创标贴配色及旋转，另有完整代码而非复述所引项目。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "实际制作的两款斜角标贴正常与错误窄裁对照",
+      "finding": "流程图含授权及返工，样品对照明确展现同倍缩放和透明边缘，实图一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多征询五位明确允许合作的负责人",
+      "finding": "含渠道筛选、开放式邀约、有限试单、试算成本、实景验收和不合格退出。"
+    }
+  },
+  "note": "以真实固定提交及独立来源为边界，终审重新执行本地测试，明确无真实付费和模型节时证据，适合低风险原创实操。",
+  "improvement": "保留人工核验、未知与失败分支；真实采购、上线与客户付费均不作保证，按试单规则判断是否停止。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张独立原创信息图实际生成并逐图核对，流程与结果样品符合正文实际演练数据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创图文小店",
+    "problem": "透明素材投影在导出时被裁切",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户已有商用授权的角标模板，而且在目标编辑器导出时没有剪裁问题，直接复用模板更划算",
+    "signals": [
+      {
+        "url": "https://github.com/konvajs/konva/commit/8297fcdef198794b5fe41cc7562104cad9dcf457",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.gimp.org/3.0/en/gimp-image-resize.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

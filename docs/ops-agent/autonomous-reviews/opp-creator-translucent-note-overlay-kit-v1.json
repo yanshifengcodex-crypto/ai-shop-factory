@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-translucent-note-overlay-kit",
+  "version": 1,
+  "digest": "84cf930fd9ba0b6f9586f37936c49cf3c930e8f8fe8a7523c40ff371e0412f89",
+  "request_sha256": "84cf930fd9ba0b6f9586f37936c49cf3c930e8f8fe8a7523c40ff371e0412f89",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/fe1b853fd252a481e7097fa8a652e20c54532360",
+      "checked_day": "2026-12-30",
+      "finding": "固定SVG导出补丁将阴影滤镜移至包装层以避免重复计算对象透明度。"
+    },
+    {
+      "url": "https://www.w3.org/TR/compositing-1/",
+      "checked_day": "2026-12-30",
+      "finding": "W3C合成规范说明源与背景通过alpha组合成像。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2026-12-30",
+      "finding": "Pillow官方文档定义alpha_composite的RGBA输入和叠加顺序。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "实际做了一款原创半透明薄荷便签，交付透明 PNG、可复刻参数与双底预览",
+      "finding": "已实际绘制薄荷便签，读者有完整无代码尺寸、色值和透明度。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "不是复现 Fabric.js 的滤镜算法",
+      "finding": "从固定变更和规范到本地替代方法，明确未运行原库及软件限制。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "仅阴影区 alpha=64、重复压低阴影的错误对照 alpha=38",
+      "finding": "重新运行14项真实像素测试，反例和正确样品有可核验差异。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "不要使用整组透明度",
+      "finding": "原创图层结构与实际不透明度数据、双底示例和错误对照。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "实际生成浅底、深底与阴影透明度重复缩小的反例",
+      "finding": "两图重新目视，保留底纹、透明度对照和明确限制。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单范围限定一个主题、三款配色的小组件",
+      "finding": "完整报价试算与两条渠道、用买家目标工具验收，没测试三款不冒充。",
+      "score": 9
+    }
+  },
+  "note": "实际加载写作插件，重新检查固定补丁和原文及两个独立官方来源，双图、实测及商业限制核验通过。",
+  "improvement": "后续应以自愿小规模试单测量真实买家需求、人工和AI工时差，以及实际目标场景验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "本轮原创流程图明确人工批准及错误暂停，原创样品图展示实际可复现结果，均已打开核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "数字手账素材创作者及设计工作室",
+    "problem": "半透明便签在不同背景保留底纹及阴影",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有一套满意的可编辑便签，可以自行复制，不必另付费",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/fe1b853fd252a481e7097fa8a652e20c54532360",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/compositing-1/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

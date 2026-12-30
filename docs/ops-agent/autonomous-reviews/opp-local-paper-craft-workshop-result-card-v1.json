@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-paper-craft-workshop-result-card",
+  "version": 1,
+  "digest": "77a19336496c5ab7d294c0c6cedb57e543468bcfd7f976d2c33eff6e9e3766cd",
+  "request_sha256": "77a19336496c5ab7d294c0c6cedb57e543468bcfd7f976d2c33eff6e9e3766cd",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/965fcc8f4ee57432aa22ab1c93a1eda4a5b25aa8",
+      "checked_day": "2026-12-30",
+      "finding": "固定完成弹窗更新为实际新字段，条件和显示统一。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/7032287",
+      "checked_day": "2026-12-30",
+      "finding": "Google Forms官方说明测验答案反馈、分值及人工审核后发布。"
+    },
+    {
+      "url": "https://docs.moodle.org/503/en/Using_Quiz",
+      "checked_day": "2026-12-30",
+      "finding": "Moodle使用指南区别未尝试、错误和人工评阅，并可按设置显示分项反馈。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "三项操作的观察规则、当次结果卡母版、补练提示与异常样品",
+      "finding": "完整三项规则、四例和可复制实际学员反馈文本，非课程资格认证。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "看见完成提示不等于分项结果已经准确呈现",
+      "finding": "固定源码和独立平台资料明确替代及未观察不能当零的边界。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "10项规则检查；两张原创图均解码为680×820",
+      "finding": "根实际重跑14项，包括零与未观察、批准及图像资产。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "教师填写一条新记录，另作 V2（3/3）",
+      "finding": "原创复练反馈及版本记录方法，明确区别历史实际观察。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "原创实际绘制结果卡，2/3和未观察暂停的对照",
+      "finding": "双图实际核对，清楚呈现合成例子与分项结果，不伪造课堂。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单限一个成人体验项目、三项观察标准",
+      "finding": "两个合规获客入口、试单限制、报价试算、老师复核和停止条件。",
+      "score": 9
+    }
+  },
+  "note": "实际加载写作插件，重新检查固定补丁和原文及两个独立官方来源，双图、实测及商业限制核验通过。",
+  "improvement": "后续应以自愿小规模试单测量真实买家需求、人工和AI工时差，以及实际目标场景验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "本轮原创流程图明确人工批准及错误暂停，原创样品图展示实际可复现结果，均已打开核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人纸艺体验课讲师、工作室",
+    "problem": "课后将操作观察结果变为可执行练习反馈",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果讲师已有稳定的逐项反馈，直接使用现成表单或纸质批注即可",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/965fcc8f4ee57432aa22ab1c93a1eda4a5b25aa8",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/7032287",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

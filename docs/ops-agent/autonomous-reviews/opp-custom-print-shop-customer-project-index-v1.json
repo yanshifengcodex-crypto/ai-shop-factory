@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-custom-print-shop-customer-project-index",
+  "version": 1,
+  "digest": "03463e3a322ea9b832078a385d2485b33c549cd293feafa0708f267dd7cf0e6b",
+  "request_sha256": "03463e3a322ea9b832078a385d2485b33c549cd293feafa0708f267dd7cf0e6b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/261efd949ebb74d547929c0f86cf5f407a3e6cb3",
+      "checked_day": "2026-12-30",
+      "finding": "固定提交新增客户关联可选项，默认关闭并针对不同输入进行测试。"
+    },
+    {
+      "url": "https://docs.zammad.org/en/latest/api/ticket/index.html",
+      "checked_day": "2026-12-30",
+      "finding": "Zammad官方工单API区分客户标识与工单并要求相应操作权限。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/functions/xlookup-function",
+      "checked_day": "2026-12-30",
+      "finding": "微软官方XLOOKUP说明返回首个匹配，不能代替唯一性检查。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "excerpt": "一张客户项目索引、一份可复制的复购确认文案",
+      "finding": "完整双表、五条示例输出及两段可向买家确认的文案可直接复制。",
+      "score": 23
+    },
+    "research": {
+      "excerpt": "因此如果索引出现重复编号，仅用查找函数会掩盖冲突",
+      "finding": "源码加两个独立官方文档支持唯一性，说明旧版本和手工可替代。",
+      "score": 17
+    },
+    "evidence": {
+      "excerpt": "唯一匹配两条，暂停三条",
+      "finding": "根复验13项实际规则和图片，明确未验证真实身份与生产。",
+      "score": 18
+    },
+    "originality": {
+      "excerpt": "R02 新要求未覆盖旧规格",
+      "finding": "原创虚构输入与对应输出，保留旧规格并避免冲突任意选择。",
+      "score": 13
+    },
+    "visual": {
+      "excerpt": "原创合成索引样品：两条待顾客确认、三条暂停",
+      "finding": "双图实际查看，明确人工授权及异常隔离，不冒充订单。",
+      "score": 8
+    },
+    "completeness": {
+      "excerpt": "试单限定一间店、最多20条匿名历史项目",
+      "finding": "完整渠道、征询话术、试单限定及报价假设，具体验收与停止。",
+      "score": 9
+    }
+  },
+  "note": "实际加载写作插件，重新检查固定补丁和原文及两个独立官方来源，双图、实测及商业限制核验通过。",
+  "improvement": "后续应以自愿小规模试单测量真实买家需求、人工和AI工时差，以及实际目标场景验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "本轮原创流程图明确人工批准及错误暂停，原创样品图展示实际可复现结果，均已打开核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立印刷小店负责人",
+    "problem": "重复印制时找回正确已批准项目和新要求",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有完善客户项目管理系统、只接一次性订单",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/261efd949ebb74d547929c0f86cf5f407a3e6cb3",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.zammad.org/en/latest/api/ticket/index.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

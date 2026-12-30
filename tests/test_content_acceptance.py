@@ -95,6 +95,14 @@ class ContentAcceptanceTest(unittest.TestCase):
         self.assertTrue(mod.release_gate(early,True))
         self.assertFalse(mod.release_gate({},False))
         self.assertTrue(mod.release_gate({'public_routes_verified':True},False))
+        # Explicit historic Skill provenance is required independently from the
+        # product route status, with no synthetic or missing-receipt shortcut.
+        product={"public_routes_verified":True}
+        expected="2026-12-09-monitoring-v1"
+        self.assertFalse(mod.release_gate(product,False,expected))
+        self.assertFalse(mod.release_gate({**product,"skill_production":{"reviewed_release":{"id":expected},"database_verified":False,"public_verified":True}},False,expected))
+        self.assertFalse(mod.release_gate({**product,"skill_production":{"reviewed_release":{"id":"wrong"},"database_verified":True,"public_verified":True}},False,expected))
+        self.assertTrue(mod.release_gate({**product,"skill_production":{"reviewed_release":{"id":expected},"database_verified":True,"public_verified":True}},False,expected))
 
     def test_due_dates(self):
         z=timezone(timedelta(hours=8))

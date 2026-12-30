@@ -287,9 +287,11 @@ with sync_playwright() as p:
     record('Skill production database receipt', 'pass' if skill['database_verified'] else 'not verified')
     record('Skill production published content', 'pass' if skill['public_verified'] else 'not verified')
     if EXPECTED_SKILL_RELEASE:
-        assert (skill.get('reviewed_release') or {}).get('id') == EXPECTED_SKILL_RELEASE, 'approved release not read back from production'
-        assert skill['database_verified'] and skill['public_verified'], 'Skill production acceptance incomplete; inspect skill-production.json'
-        record('approved Skill release and applicable public records verified')
+        # Keep historical acceptance in the strict gate; do not let missing
+        # old receipts prevent gathering independent current product evidence.
+        historical_verified=(skill.get('reviewed_release') or {}).get('id')==EXPECTED_SKILL_RELEASE and skill['database_verified'] and skill['public_verified']
+        record('approved Skill release and applicable public records verified','pass' if historical_verified else 'not verified')
+        if not historical_verified: print('Historical Skill production acceptance incomplete; strict gate remains failed.',flush=True)
 
     if EXPECT_MATERIAL_INBOX:
         manifest = json.loads(Path('docs/ops-agent/material-inbox/2026-12-09.json').read_text(encoding='utf-8'))
@@ -767,6 +769,6 @@ print('PASS all 30 route observations; external email and payment not exercised.
 # run's strict gate reads the completed report; default direct invocation fails closed.
 if EXPECT_MATERIAL_INBOX:
     print('CONTENT BUSINESS GATE',report.get('material_v2',{}).get('business_state','not-verified'),flush=True)
-if not release_gate(report,EXPECT_MATERIAL_INBOX) and '--availability-only' not in sys.argv:
+if not release_gate(report,EXPECT_MATERIAL_INBOX,EXPECTED_SKILL_RELEASE) and '--availability-only' not in sys.argv:
     raise SystemExit('Content acceptance not passed; inspect daily-content-acceptance.json and material-production.json')
 

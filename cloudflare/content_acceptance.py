@@ -139,10 +139,14 @@ def daily_coverage(report):
     }
 
 
-def release_gate(report, require_material):
+def release_gate(report, require_material, expected_skill_release=None):
     """Separate strict daily acceptance from proven public route observations."""
     if report.get('public_routes_verified') is not True:
         return False
+    if expected_skill_release:
+        skill=report.get('skill_production')
+        if not isinstance(skill,dict) or (skill.get('reviewed_release') or {}).get('id')!=expected_skill_release or skill.get('database_verified') is not True or skill.get('public_verified') is not True:
+            return False
     if not require_material:
         return True
     coverage = daily_coverage(report)
@@ -164,12 +168,13 @@ if __name__=='__main__':
     config=json.loads(a.config.read_text(encoding='utf-8'))
     required=config['vars'].get('SHOP_SKILL_MATERIAL_INBOX')=='1'
     report=json.loads(a.report.read_text(encoding='utf-8'))
-    passed=release_gate(report,required)
+    passed=release_gate(report,required,config['vars'].get('SHOP_SKILL_RELEASE'))
     coverage = daily_coverage(report)
     failed_days = sorted(set(coverage['failed_days']) | set(coverage['missing_days']))
     print(json.dumps({
         'strict_release_passed': passed,
         'public_routes_verified': report.get('public_routes_verified') is True,
+        'historical_skill_acceptance': (report.get('skill_production') or {}).get('database_verified'),
         'failed_days': failed_days,
         'daily_coverage': coverage if required else None,
     }, ensure_ascii=False), flush=True)

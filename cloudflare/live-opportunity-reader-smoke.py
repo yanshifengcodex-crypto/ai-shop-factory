@@ -3,6 +3,7 @@ No votes, logins, purchases or writes; do not count test visits as feedback."""
 import hashlib
 import json
 import re
+from urllib.parse import urlencode
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -39,14 +40,17 @@ try:
         # Current catalog membership, not merely a guessed deep link.
         offset=0
         found=False
+        # Search the whole current published corpus; fixed batches now exceed
+        # the old 200-record enumeration cap. Exact title remains mandatory.
         for _ in range(10):
-            data=get("/api/opportunities?offset="+str(offset)).json()
-            if any(x["id"]==ID and x["editorial_version"]==v for x in data["items"]):
+            data=get("/api/opportunities?"+urlencode({"q":page_data["title"],"offset":offset,"limit":40})).json()
+            if any(x["id"]==ID and x["editorial_version"]==v and x["title"]==page_data["title"] for x in data["items"]):
                 found=True
                 break
-            offset=data.get("next_offset")
-            if offset is None:break
-            assert type(offset) is int
+            next_offset=data.get("next_offset")
+            if next_offset is None:break
+            assert type(next_offset) is int and next_offset>offset
+            offset=next_offset
         assert found
         report["checks"]["catalog_membership"]=True
         feedback=get("/api/opportunities/feedback?id="+ID).json()

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-newsletter-three-panel-viewport-kit",
+  "version": 1,
+  "digest": "bf65ccd913e058d38b27e90f108c4ab3e417b72bdc15fdb3adbc9644c1fe0867",
+  "request_sha256": "bf65ccd913e058d38b27e90f108c4ab3e417b72bdc15fdb3adbc9644c1fe0867",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/a746452f63806b59d61748378a7ae1362aab254b",
+      "finding": "Fabric.js 固定补丁处理嵌套 SVG 视窗的 overflow 和裁切区域传递。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG/render.html",
+      "finding": "W3C SVG渲染模型区分可见溢出和按视窗裁切的情况。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://inkscape-manuals.readthedocs.io/en/latest/export-png.html",
+      "finding": "Inkscape指南解释PNG导出 Page、Drawing、Selection等范围及背景。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一份可以修改几何形状、颜色和位置的三格 SVG，一张 840×220 像素 PNG",
+      "finding": "完整可编辑三格原创几何SVG与PNG输出方法，作者能复用更换主题插画。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "只有非 visible 的 overflow 才要求这种裁切，随后将 viewportClips 传递给解析流程",
+      "finding": "真实Fabric.js裁切补丁与W3C渲染模型、Inkscape导出指南对照，软件实测限定具体样例。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "这个实测只说明六块留白区域是否出现非纸色，不说明图形审美好坏",
+      "finding": "34项实际检查，六区逐像素对比34619与0；未承诺所有编辑器或浏览器。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "每格图形内部仍使用 0 至 240、0 至160 的坐标",
+      "finding": "实制三格插画结合显式裁切和留白检测，具体电子刊重复排版需求不同于一般图形素材。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创建模样例实际导出对照：嵌套视窗溢出与显式裁切后留白对比",
+      "finding": "双图一张流程、一张真实导出正负对比，构图有可见差异且像素值吻合。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单上限是一张三格图、一份 SVG、一个对应 PNG、一页验收说明",
+      "finding": "两种客户筛选及开口、交件范围、手工替代、报价假设与停止条件都明确。"
+    }
+  },
+  "note": "实际复验三个固定提交、每题独立证据、本地正反测试和原创图，已纠正一处候选空值图示，不宣称已验证真实成交。",
+  "improvement": "后续仅在真实自愿授权的小单中增补人工与AI工时对照和使用验收，未证实需求保持探索。",
+  "visual_mode": "original-assets",
+  "visual_reason": "每篇各两张实际原创图，分别说明工作流程及可复验样品，已查图文内容与数据一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "持续发布且使用固定栏目图的独立电子刊作者",
+    "problem": "重复更换栏目图时固定边界及留白，提供可编辑源图和可验收PNG",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已经有成熟 Canva 模板、替换图片不费力的作者，直接沿用现成模板更省钱",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/a746452f63806b59d61748378a7ae1362aab254b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG/render.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

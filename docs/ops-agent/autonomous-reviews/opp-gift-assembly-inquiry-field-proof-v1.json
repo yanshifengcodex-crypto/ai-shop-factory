@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-gift-assembly-inquiry-field-proof",
+  "version": 1,
+  "digest": "034405dbcbae2eb770460fbf2040e8268b68a59d23c01517c6869122476b5472",
+  "request_sha256": "034405dbcbae2eb770460fbf2040e8268b68a59d23c01517c6869122476b5472",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/5fa7360a58b16c1e8f0c3196a615ae3659b68592",
+      "finding": "固定补丁新增自定义字段加载、编码及创建线索接口映射与响应可读字段。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://support.pipedrive.com/en/article/custom-fields",
+      "finding": "Pipedrive 支持线索自定义字段、字段类型及套餐条件。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://knowledge.hubspot.com/properties/create-and-edit-properties?channel=null",
+      "finding": "HubSpot 支持自定义记录属性及默认值；订阅和权限有影响。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把五条脱敏询单整理成一张三字段核对表，明确哪些可以交给负责人进一步核价，哪些必须退回补问。",
+      "finding": "可执行的三字段小单、完整脚本、CSV和补问模板，针对装配报价准备的具体任务。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "新代码添加自定义字段集合、加载字段定义、编码字段并将其转换到线索接口所需的顶层形式",
+      "finding": "实际补丁说明线索字段与接口映射，两个独立CRM官方文档与手工对照，不夸大工具需求。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "候选值和核验依据独立保留。",
+      "finding": "19项实际检查，字段证据独立确认，明确未实测AI、真实店、人或平台。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "G05的寄送候选值只能作为待核记录保留，不能导入正式线索的交付字段。",
+      "finding": "独立三字段契约与原文冲突和缺失失败分支，是报价准备而非既往获客归因或材料推荐。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "五条合成询单的候选值及审核状态，二条人工复核、三条暂停",
+      "finding": "原样图空值原先显示待定，已重新制图为明确空值并复测19项，双图准确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "具体范围限5条店家自行脱敏的询单，三字段核对表和补问话术",
+      "finding": "两渠道实际可执行的筛选及开口、60分钟试算、五条验收和停止线齐全。"
+    }
+  },
+  "note": "实际复验三个固定提交、每题独立证据、本地正反测试和原创图，已纠正一处候选空值图示，不宣称已验证真实成交。",
+  "improvement": "后续仅在真实自愿授权的小单中增补人工与AI工时对照和使用验收，未证实需求保持探索。",
+  "visual_mode": "original-assets",
+  "visual_reason": "每篇各两张实际原创图，分别说明工作流程及可复验样品，已查图文内容与数据一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小批量礼盒装配工作室负责人",
+    "problem": "从授权脱敏询单提取三个明确字段，缺证据暂停而非自动报价",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "每天只有两三条消息、老板记得清楚的小店，纸笔记录可能反而更快",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/5fa7360a58b16c1e8f0c3196a615ae3659b68592",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.pipedrive.com/en/article/custom-fields",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

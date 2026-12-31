@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-canned-shortcut-collision-audit",
+  "version": 1,
+  "digest": "4f8bf11e841e7e4c051a3da1f4f933404b61458674cfb51e4b2845a11bdf5a96",
+  "request_sha256": "4f8bf11e841e7e4c051a3da1f4f933404b61458674cfb51e4b2845a11bdf5a96",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/e0105460c86c3e5a3e477f7f74a5c0201112f2f3",
+      "finding": "Odoo 固定补丁让精确简称优先于前缀匹配的最近使用排序。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://textexpander.com/learn/using/snippets/conflicting-snippet-abbreviations",
+      "finding": "TextExpander说明相同简称对应不同内容存在歧义及改名等办法。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://docs.helpscout.com/article/18-create-saved-replies-for-fast-answers",
+      "finding": "Help Scout 介绍保存回复检索、统一组织、按权限编辑及插入。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "给已有快捷回复的店铺交付一份简称冲突检查、改名建议和人工复核表",
+      "finding": "可直接用六条合成数据示范简称检查，附旧名新名及实际人工试插入表。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "新增精确匹配优先的比较，再处理前缀和最近使用顺序等排序",
+      "finding": "源码实际精确匹配排序修复与两家独立产品命名和冲突说明，保留平台差异。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "clear 只代表这个检查器未发现上述三种问题，不等于真实系统已经可用。",
+      "finding": "24项检查包括非法、空、重复、前缀，清楚区分静态检测和未测真实客服系统。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "D、E 虽都从 repair- 开头，但彼此并不是完整简称的前缀",
+      "finding": "不同用途与完整前缀去歧义，聚焦已有简称而非既有客服回复文本创作。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "六条合成简称改名前后静态检查样品图",
+      "finding": "双原创图清楚标注三条旧名需复核与新名零静态冲突，未假称平台截图。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "所有试插入仅在店主自己的练习界面或未发送草稿中进行",
+      "finding": "两条合规渠道和开口、六条试单价格、失败暂停及人工批准回退规则明确。"
+    }
+  },
+  "note": "实际复验三个固定提交、每题独立证据、本地正反测试和原创图，已纠正一处候选空值图示，不宣称已验证真实成交。",
+  "improvement": "后续仅在真实自愿授权的小单中增补人工与AI工时对照和使用验收，未证实需求保持探索。",
+  "visual_mode": "original-assets",
+  "visual_reason": "每篇各两张实际原创图，分别说明工作流程及可复验样品，已查图文内容与数据一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多人接待且维护快捷回复的维修小店",
+    "problem": "避免快捷回复简称碰撞导致店员选择错误，保留旧名和人工批准",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接让店员用系统自带功能检查，比购买服务更划算。",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/e0105460c86c3e5a3e477f7f74a5c0201112f2f3",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://textexpander.com/learn/using/snippets/conflicting-snippet-abbreviations",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

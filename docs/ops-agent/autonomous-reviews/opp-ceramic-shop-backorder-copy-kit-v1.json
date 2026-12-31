@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-ceramic-shop-backorder-copy-kit",
+  "version": 1,
+  "digest": "43b048fb29d8c649d57b6b20ccb0b85f010147cccdb62786879890647d8d298c",
+  "request_sha256": "43b048fb29d8c649d57b6b20ccb0b85f010147cccdb62786879890647d8d298c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/c26adb3460b05197d5e506c720eff9ed22c643cd",
+      "checked_day": "2026-12-31",
+      "finding": "固定提交将补货通知合入购物车消息，增加对应商品行警告测试、不阻止结算。"
+    },
+    {
+      "url": "https://woocommerce.com/document/managing-products/product-editor-settings/",
+      "checked_day": "2026-12-31",
+      "finding": "WooCommerce产品编辑器官方文档区分库存、允许补货与是否提醒的配置。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/purchase-options/pre-orders/setup",
+      "checked_day": "2026-12-31",
+      "finding": "Shopify预订文档说明需要预订应用，预计发出需有根据，延期需更新并说明处理选项。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三种状态的商品短句、咨询回复、延期告知与混单说明",
+      "finding": "小型手作店能直接复制三状态商品和咨询文案，并区别混单和延期变更。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "可购买、是否现货、是否显示延后提示是不同事情",
+      "finding": "固定补货补丁与两家独立官方说明明确库存与提示区别，未替代平台实际规则。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "共14项检查通过",
+      "finding": "实际离线14检查、六条状态和四种失败路径，修订明确虚构延期事实，无真实交易。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "额外的 **混单说明**：本样例A和B同买",
+      "finding": "原创完整八段买家文案，六项明确输入与失败输出，实际可复制而非只有空表。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创合成样品：三种状态与延期变化",
+      "finding": "两张原创信息图状态及延期文字与事实卡对应，标明非真实商品订单。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天联系最多五个符合条件且允许征询的经营者",
+      "finding": "两个渠道和开口、成本试算、一次返工、验收与七天停止可操作。"
+    }
+  },
+  "note": "固定源码与独立官方证据真实读取，完整可复制成果重新执行，图像实际查看，保留实际买家和平台能力未核的边界。",
+  "improvement": "针对真实客户的使用与交付范围核对结果、失败处理，明确替代方案、合成证据及实际付费验证条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与实际生成的样品图独立展示人工核对和合成结果，已查看并核对正文。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "分批上新的手作陶器小店",
+    "problem": "买家误把补货预订理解为现货及发出日期",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主的现有系统已自动生成准确完整的可售、发货、混单说明，而且各处显示一致，直接用现有系统就好，不必另购文案包",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/c26adb3460b05197d5e506c720eff9ed22c643cd",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/products/purchase-options/pre-orders/setup",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

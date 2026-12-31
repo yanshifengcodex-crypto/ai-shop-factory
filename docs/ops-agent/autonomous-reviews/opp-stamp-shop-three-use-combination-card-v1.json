@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-stamp-shop-three-use-combination-card",
+  "version": 1,
+  "digest": "d257b39a10c2f594fe89c25bb77763c9bb9a7c0f5be72eda36765dfd3fcd5d5f",
+  "request_sha256": "d257b39a10c2f594fe89c25bb77763c9bb9a7c0f5be72eda36765dfd3fcd5d5f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/38c08382ee525fd8976ca0aa63d2e537f94876c5",
+      "checked_day": "2026-12-31",
+      "finding": "固定提交只在顶层逗号分隔参数，并增加嵌套JSON对象与数组的测试，避免拆错。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/bundles",
+      "checked_day": "2026-12-31",
+      "finding": "Shopify说明组合可包含不同商品或同款多件，实际组合需应用，不代表中国平台支持。"
+    },
+    {
+      "url": "https://woocommerce.com/document/managing-products/add-product/",
+      "checked_day": "2026-12-31",
+      "finding": "WooCommerce文档确认商品组可同页列多款独立商品，每件保有自身定价与库存。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交付可复制的推荐文案、使用件数和参考合计",
+      "finding": "新手可直接取得三种用途导购成品及可改事实清单，强调适配和库存由店主确认。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁增加 JSON 层级计数，只在顶层分隔",
+      "finding": "固定解析变更和两家独立平台文档明确组件结构与独立价格区别，不宣称平台需求。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本轮完整制作脚本实际执行16组断言",
+      "finding": "实际16组断言与两图真实核对，手工算术与失败例可重演，明确需求与适配未核。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "一件商品占一行，最后按组合汇总金额",
+      "finding": "原创三种买家用途、搭配文字、具体组件和完整可复制规则，非资料搬运。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创三用途搭配卡合成样品",
+      "finding": "两张原创图对应真实计算合计与暂停分支，数字、数量和文字逐项一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天先筛不超过五位允许沟通的经营者",
+      "finding": "两套筛选入口和开口、自愿样本、60分钟试单、验收及低成本停止完整。"
+    }
+  },
+  "note": "固定源码与独立官方证据真实读取，完整可复制成果重新执行，图像实际查看，保留实际买家和平台能力未核的边界。",
+  "improvement": "针对真实客户的使用与交付范围核对结果、失败处理，明确替代方案、合成证据及实际付费验证条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图与实际生成的样品图独立展示人工核对和合成结果，已查看并核对正文。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "拥有多种原创印章的文创小店",
+    "problem": "首次购买者不了解图案配件的用途组合",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果店主已经用统一商品组自动展示全部信息，人工选几件现成商品就能回答顾客问题，则不需要再买这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/38c08382ee525fd8976ca0aa63d2e537f94876c5",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://woocommerce.com/document/managing-products/add-product/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-illustration-review-metadata-copy-kit",
+  "version": 1,
+  "digest": "e725f97aa389b8ba89cc143e6e125690eed2248c7b885106a99cc4b4f0b83bd4",
+  "request_sha256": "e725f97aa389b8ba89cc143e6e125690eed2248c7b885106a99cc4b4f0b83bd4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/4e19f0721dfe7aab9c5d0d7cea1a99b1ab8b8e66",
+      "checked_day": "2026-12-31",
+      "finding": "固定Pillow变更对空XMP不解析，新增缺失及空值回归，未知非空仍需确认。"
+    },
+    {
+      "url": "https://www.w3.org/TR/png-3/",
+      "checked_day": "2026-12-31",
+      "finding": "W3C PNG规范支持多文字块和国际文本字段，像素本身不能证明元数据。"
+    },
+    {
+      "url": "https://helpx.adobe.com/lightroom-classic/desktop/export-photos/export-files-disk-or-cd.html",
+      "checked_day": "2026-12-31",
+      "finding": "Adobe官方导出支持按条件选择元数据及移除位置参数，未实测其软件。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一组经作者确认的送审副本，附一张逐项说明",
+      "finding": "明确仅作者授权及保留署名的编辑副本，提供三幅原创练习图、两份副本和可复制清单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果客户已有合适的软件和固定预设，按作者确定的要求自己导出并重开检查可能更简单",
+      "finding": "真实空字段补丁与PNG文字规范及Adobe导出选项对照，成熟软件替代清楚。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "三张合成原件的 SHA256 在副本生成前后保持一致",
+      "finding": "24项实际检查原件不变、像素和署名一致，未知非空和错误输入暂停；不冒称完整脱敏。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "同一构图使用青绿、暖橙、暮紫三套色彩",
+      "finding": "原创合成图及实际生成的五份文件和狭窄脚本，区别于通用清除元数据服务。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "两份可进入人工审阅，一份暂停",
+      "finding": "实际样图三配色三状态，流程图明确未知字段暂停，保留权利而非去除署名。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "若无人授权、客户现有导出流程足够",
+      "finding": "具备两个获客入口和小范围试单、作者确认、权利边界及停止条件；真实软件验收未做。"
+    }
+  },
+  "note": "实际核对固定提交与原文、两份独立官方资料，原创样例与程序复验通过；明确合成、人工与真实需求边界。",
+  "improvement": "反方核验未实际测出的效果不做承诺，保留替代、未知及暂停分支，图文一致。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际绘制并检查的原创流程和成果样图，包含人工审核与暂停，数字或画面对应实际合成结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多幅本人原创插画并准备向编辑提交选择稿的个人创作者",
+    "problem": "区分过程备注和经作者批准的送审文件，原画及权利文字保留",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户已有合适的软件和固定预设，按作者确定的要求自己导出并重开检查可能更简单",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/4e19f0721dfe7aab9c5d0d7cea1a99b1ab8b8e66",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/png-3/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

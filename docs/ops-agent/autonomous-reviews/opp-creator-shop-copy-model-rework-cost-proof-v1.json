@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-shop-copy-model-rework-cost-proof",
+  "version": 1,
+  "digest": "c28b273fd558861adbb18cf280b31d9cc64a8ab1699539e96a66ee61c0559845",
+  "request_sha256": "c28b273fd558861adbb18cf280b31d9cc64a8ab1699539e96a66ee61c0559845",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/89cdf68e2c558f25a6bf834332c45513b0810fe8",
+      "checked_day": "2026-12-31",
+      "finding": "固定实验新增混合输入输出价格权重、至少节省20%及粗略等级条件，未安装运行。"
+    },
+    {
+      "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
+      "checked_day": "2026-12-31",
+      "finding": "Anthropic官方不同模型的输入输出及缓存价格分列，未引用具体最新价格。"
+    },
+    {
+      "url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "checked_day": "2026-12-31",
+      "finding": "Gemini官方区分模型、服务层、输入输出价格及不同使用限制，未开通服务。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "三款商品文案、同题双方案验收记录和可计算的成本表",
+      "finding": "三款实际可复制文案和成本公式组合，有明确普通人可尝试的小单。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "如果客户有精确现成文案，只做排版即可",
+      "finding": "固定推荐算法与两家官方计费结构独立对照，说明人时与事实核对而非模型排行榜。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "乙的生成费用少75%，但多8分钟人工，最终总成本反而多7.91元",
+      "finding": "18实际检查复算两个合成价格和异常输入，明确没有实际模型输出或费用。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "方案乙其中两则分别误加「防水」和「无残胶」",
+      "finding": "原创同源事实表及两方案返工对比，包含实际成品和完整Decimal程序。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "生成费用与人工成本分开显示",
+      "finding": "两张原创图说明审核流程及实际算术对比，数值一致；并非截图或实账。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "用7天内最多五位明确允许沟通的候选",
+      "finding": "两渠道示范开口、三件范围和验收、假设报价及停止条件完整；真实客户和计时待验证。"
+    }
+  },
+  "note": "实际核对固定提交与原文、两份独立官方资料，原创样例与程序复验通过；明确合成、人工与真实需求边界。",
+  "improvement": "反方核验未实际测出的效果不做承诺，保留替代、未知及暂停分支，图文一致。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际绘制并检查的原创流程和成果样图，包含人工审核与暂停，数字或画面对应实际合成结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "正在更新多款原创小商品的独立文创店主及短文案服务者",
+    "problem": "低模型生成价格可能增加事实校对返工，需同样验收后的交付成本",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户有精确现成文案，只做排版即可",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/89cdf68e2c558f25a6bf834332c45513b0810fe8",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.anthropic.com/en/docs/about-claude/pricing",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

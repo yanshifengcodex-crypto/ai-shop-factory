@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-florist-received-material-substitution-ledger",
+  "version": 1,
+  "digest": "bc9c002fef6985c4cec32884e51eec56f499d3e4c1097db6be9c50182d0a7448",
+  "request_sha256": "bc9c002fef6985c4cec32884e51eec56f499d3e4c1097db6be9c50182d0a7448",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/38dec5689b28daa5a8530cad90c777cbade8c66c",
+      "checked_day": "2026-12-31",
+      "finding": "固定Odoo补丁拒绝在已完成库存移动关联的采购行上更改原产品。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/inventory-and-locations/purchase-orders/creating-inventory-transfers",
+      "checked_day": "2026-12-31",
+      "finding": "Shopify官方区分采购约定与实收流转，可逐项接受拒绝或取消。"
+    },
+    {
+      "url": "https://www.zoho.com/in/inventory/kb/purchase-order/po-receives.html",
+      "checked_day": "2026-12-31",
+      "finding": "Zoho官方部分接收入独立记录并填实际收量，不能作为本地花店需求证明。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "保留订货和实收事实，单独列替代提议及人工复核状态",
+      "finding": "完整四行底表、实际结果和可编辑工具解决换材时覆盖旧实收的问题，非安装库存系统。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若店主每天只记一两笔且手写表能满足需求，不必购买此服务",
+      "finding": "固定采购行修复及两家官方系统独立证据，明确手写或成熟系统替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "结果是两条可进入人工审查、两条暂停",
+      "finding": "18实际检查四种输出与重复、超额、非整数、未知确认，单位仍由人工核实。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "替代数上限是原订量减已收量",
+      "finding": "原创四类合成花材替换情形及可复验离线程序，原材料和实收量不被覆盖。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "四条原行、两条候选审查、两条暂停",
+      "finding": "两张实际生成的流程图和四行复核样品，数值与暂停状态一致，合成标识清晰。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "七天最多征询五个明确允许合作的经营者",
+      "finding": "两种获客渠道、四行试单、一次修订、单位与授权验收、停止边界齐全。"
+    }
+  },
+  "note": "实际核对固定提交与原文、两份独立官方资料，原创样例与程序复验通过；明确合成、人工与真实需求边界。",
+  "improvement": "反方核验未实际测出的效果不做承诺，保留替代、未知及暂停分支，图文一致。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际绘制并检查的原创流程和成果样图，包含人工审核与暂停，数字或画面对应实际合成结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有多种花材批次到货且需要整理替代记录的独立花店店主",
+    "problem": "替代提议可能覆盖已经实收的旧品记录，需保留原始行并独立复核",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主每天只记一两笔且手写表能满足需求，不必购买此服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/38dec5689b28daa5a8530cad90c777cbade8c66c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/inventory-and-locations/purchase-orders/creating-inventory-transfers",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

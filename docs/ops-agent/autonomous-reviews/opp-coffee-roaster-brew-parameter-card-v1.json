@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-coffee-roaster-brew-parameter-card",
+  "version": 1,
+  "digest": "bb99c053fbe42cc04feb2fe4c9b2dea57c9acbc79f265f433d4ab57aa53c1d41",
+  "request_sha256": "bb99c053fbe42cc04feb2fe4c9b2dea57c9acbc79f265f433d4ab57aa53c1d41",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/a2b5f60265cca62375f4f12c0290e8941a91f804",
+      "checked_day": "2026-12-31",
+      "finding": "固定导出补丁保留已发布代理的Skill版本，不用新草稿取代已确认版本。"
+    },
+    {
+      "url": "https://bluebottlecoffee.com/brew-guides/pour-over",
+      "checked_day": "2026-12-31",
+      "finding": "官方手冲指南给出粉水量、四次注水累计数和时间，并指出烘焙程度影响温度。"
+    },
+    {
+      "url": "https://www.hario-usa.com/products/hario-alpha-dripper",
+      "checked_day": "2026-12-31",
+      "finding": "HARIO特定滤杯给出自己的冲泡参数，不能当成跨器具通用配方。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "两个样卡、一个带版本的输入表、一个AI整理提示词",
+      "finding": "提供两张可立即复制编辑的参数卡及版本输入表，直接对应商家实际可能的物料整理任务。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若他已有清晰且不断更新的卡片，不需要再买这项服务",
+      "finding": "原始版本管理修复与两个咖啡官方来源独立交叉，给手写卡替代，真实需求缺少直接证据。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "最后累计值改为239",
+      "finding": "27组实际断言包括退役、重复、缺失和累计不等，实际未冲泡和未实测模型清楚标注。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "相应每段另加45、105、90克",
+      "finding": "两种虚构豆款的批准版本与累计差值独立制作，可用普通表格重现而非照搬品牌配方。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "图片是两张卡同时展示的合成样品",
+      "finding": "两张实际生成并检视的图片明确合成和暂停状态，参数数字与正文对应，印样未测。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多观察5个允许沟通的经营者",
+      "finding": "两个合规寻找渠道与开口、试单工时成本、实际冲泡人工验收及一周停止条件齐全。"
+    }
+  },
+  "note": "实际复查固定提交与原文、独立官方证据和本地可复验成果，确认原创图片和人工把关；真实付费及模型效果尚未实测。",
+  "improvement": "反方复核明确合成示例与现实使用的界限，不混入草稿和未知信息，保留替代及失败条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实绘制并解码检视的原创流程与具体成果图，图文一致、明确合成样例而非真实客户交易或实拍。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经常轮换豆款且有公开冲泡建议的独立咖啡烘焙商家",
+    "problem": "不同版本冲泡参数散落，需要可编辑随包小卡，不能混入草稿",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若他已有清晰且不断更新的卡片，不需要再买这项服务",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/a2b5f60265cca62375f4f12c0290e8941a91f804",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://bluebottlecoffee.com/brew-guides/pour-over",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

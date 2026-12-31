@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-digital-planner-bundle-composition-card",
+  "version": 1,
+  "digest": "371050b5cfa062d49e31452c8bd2f2df2e560394ebd1f7d35186fb189cf9094d",
+  "request_sha256": "371050b5cfa062d49e31452c8bd2f2df2e560394ebd1f7d35186fb189cf9094d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/matplotlib/matplotlib/commit/747d4c32897acc5f1b8fad2a8d479c6efc8db360",
+      "checked_day": "2026-12-31",
+      "finding": "固定补丁把扇形标注对齐与旋转从全局原点改为该扇形圆心。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/9143036",
+      "checked_day": "2026-12-31",
+      "finding": "Google表格官方说明圆形图比较整体组成，数据需分类和正数。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color",
+      "checked_day": "2026-12-31",
+      "finding": "W3C说明颜色不能是唯一信息来源，文字补足色彩分类。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "配一份机器可复算的页数数据和可复制商品说明",
+      "finding": "六个汇总数、可直接复制详情文案与完整图形程序清楚解决两款资源包区别。"
+    },
+    "research": {
+      "score": 18,
+      "excerpt": "若只是三个数字、用户已经能读懂表格，直接保留对比表最便宜",
+      "finding": "精确几何变更、Google图表文档与W3C颜色原则相互独立，讲明不同总量和低成本替代。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "两款百分比分别为50/30/20和20/60/20",
+      "finding": "32项断言复测尺寸、分类、角度、相对位置和异常数据，真实目录与付费没有证明。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "标签坐标都从各自圆心和扇区中间角算出",
+      "finding": "代码完整生成自己的两款图及六行CSV和文本，非复制现有资源包或设计。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "在右边再逐项写全名与百分比",
+      "finding": "图中双环独立圆心、三类文字和数值比例一致，非颜色唯一表示，实际图片可读。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "用7天选择不超过5位允许沟通且符合画像的人",
+      "finding": "两种获客路径、同范围小单、价格假设及停止明确，真实商品文件和移动体验需确认。"
+    }
+  },
+  "note": "实际复查固定提交与原文、独立官方证据和本地可复验成果，确认原创图片和人工把关；真实付费及模型效果尚未实测。",
+  "improvement": "反方复核明确合成示例与现实使用的界限，不混入草稿和未知信息，保留替代及失败条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实绘制并解码检视的原创流程与具体成果图，图文一致、明确合成样例而非真实客户交易或实拍。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已完成两款数字手账或学习卡的独立创作者",
+    "problem": "两款同页数资源包买家看不懂目录差异，需要明确组成对比",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若只是三个数字、用户已经能读懂表格，直接保留对比表最便宜",
+    "signals": [
+      {
+        "url": "https://github.com/matplotlib/matplotlib/commit/747d4c32897acc5f1b8fad2a8d479c6efc8db360",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/9143036",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

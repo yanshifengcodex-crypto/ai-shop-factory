@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-alteration-shop-three-service-prep-guide",
+  "version": 1,
+  "digest": "f0000359cdcae9d77c212a895018c5ed24a71dd494a7cab5c454440118464b4b",
+  "request_sha256": "f0000359cdcae9d77c212a895018c5ed24a71dd494a7cab5c454440118464b4b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/758d60ac40377f38638b6ce60165a9027b5f347d",
+      "checked_day": "2026-12-31",
+      "finding": "固定补丁新增isLink属性，非公开查询但可展示类别用文字而非链接。"
+    },
+    {
+      "url": "https://support.google.com/business/answer/9455399?hl=en-GB",
+      "checked_day": "2026-12-31",
+      "finding": "官方商家服务说明支持分组、描述与价格字段，不代表国内平台功能。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG21/Techniques/general/G91.html",
+      "checked_day": "2026-12-31",
+      "finding": "W3C G91要求链接文字描述目的，不能代替实际无障碍验收。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "一张可打印、也能整段转发的首次送衣准备卡",
+      "finding": "三种服务及四项自查均可直接复制，不要求客户开发预约系统或提供后台。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "与其改造整套网站，更容易先在已有的文字介绍中复用准确小样",
+      "finding": "分类显示与真实链接关系来自固定补丁，官方服务结构与W3C用途独立对照，真实需求未知。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "移除链接目标、插入未知服务、伪预约链接、插入外部脚本和重复 ID 五种异常样例",
+      "finding": "20项实际结构和图片检查包括五种异常，没有冒充真实浏览器、打印或商家发布。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "纸面勾选只由顾客自己进行",
+      "finding": "原创交付卡片与完整离线页面区分普通文字、唯一真实锚点及无表单设计。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "图中的各项服务名称都是普通文字",
+      "finding": "两张原创流程和样品图对应三种服务内容与四项自查，底部留白偏紧但可读。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "无人愿授权可公开服务资料、已有说明足够",
+      "finding": "两条自愿征询渠道，明确三项范围、89元假设、店主验收和停止，真实设备待验证。"
+    }
+  },
+  "note": "实际复查固定提交与原文、独立官方证据和本地可复验成果，确认原创图片和人工把关；真实付费及模型效果尚未实测。",
+  "improvement": "反方复核明确合成示例与现实使用的界限，不混入草稿和未知信息，保留替代及失败条件。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实绘制并解码检视的原创流程与具体成果图，图文一致、明确合成样例而非真实客户交易或实拍。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "近期希望整理到店说明的社区改衣店经营者",
+    "problem": "顾客不清楚到店带什么，商家需要批准的准备卡而非假预约按钮",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主用已有模板五分钟就能写完，不必购买",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/758d60ac40377f38638b6ce60165a9027b5f347d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/business/answer/9455399?hl=en-GB",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

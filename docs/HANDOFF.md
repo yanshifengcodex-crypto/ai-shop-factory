@@ -721,3 +721,4 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 副业库按电商、内容、服务、技术和其他使用现有服务端分类。副业库及免费领改为当前栏目全目录查询，可以继续翻页。模板和教程读回完整目录后再本地筛选。原收藏、文章分享、资料详情和需站外领取的附件规则沿用。
 - 小程序教程列表读取 `/api/learn?view=cards`，原文读取 `/api/learn?id=…`。旧默认路由仍供 Web 使用，保留静态课程来源和单源故障回退。
 - 微信及 Worker 共 189 项通过，含当前栏目全量搜索、主题与翻页、模板目录复用及精简教程与单篇正文契约。五档屏宽及八种页面状态的 80 次浏览器映射通过。新版按正式 AppID 编译私有预览，真机计时和实际点按待验。
+- 提交 `ab32e1a` 已进入主线。正式站和备用站均核对 15 篇教程的卡片目录、单篇正文、旧 Web 全量合同及副业库分类与关键词组合。资源首屏 JSON 由副业库的 20,636 字节改为模板目录 5,615 字节。教程动态目录由 139,421 字节降至 2,980 字节，抽查首篇单独正文为 12,389 字节。比较的是响应体，不含静态来源或真机时间。正式 AppID 私有预览 182,923 字节。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52992040810) · [国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52992040846)通过。[Cloudflare 预览](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52992040701) · [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52992040732)

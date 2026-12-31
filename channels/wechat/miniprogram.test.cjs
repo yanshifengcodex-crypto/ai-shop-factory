@@ -269,10 +269,12 @@ test('首页只读三篇，优先显示上次结果，弱网保留并能重试�
   stall=new Promise(resolve=>{complete=resolve});
   const reopened=page('discover');
   const pending=reopened.onLoad();
-  assert.deepEqual(reopened.data.highlights,[{id:articleId,title:research.title}]);
+  assert.equal(reopened.data.highlights[0].id,articleId);
+  assert.equal(reopened.data.lead.headline,research.title);
   complete({items:[next],next_offset:null});
   await pending;
-  assert.deepEqual(reopened.data.highlights,[{id:next.id,title:'一次新的验证'}]);
+  assert.equal(reopened.data.highlights[0].id,next.id);
+  assert.equal(reopened.data.lead.headline,'一次新的验证');
   stall=null;
   fail=true;
   await reopened.loadHome();
@@ -765,4 +767,26 @@ test('资源首页只需模板目录，副业库按服务端方向和关键词�
   await library.goOverview();
   assert.equal(library.data.template.id,materialId);
   assert.equal(paths.filter(path=>path==='/api/customer/catalog').length,1);
+});
+
+test('首页焦点保留审核摘要、原始链接和封面失败回退', async () => {
+ const image='/api/experience/image/'+articleId+'/2/'+'a'.repeat(64);
+ const summary='四页合成样稿已做验证，保留测试范围和限制。';
+ const {navigation}=runtime(path=>{
+  assert.equal(path,'/api/opportunities?limit=3&offset=0');
+  return {items:[{...research,title:'AI副业实操：给电子练习册做四页可点击标签模板，改顺序也能找到章节',summary,cover:{url:image}},
+    {...research,id:'opp-second-card',cover:{url:'https://example.org/image.png'}}],next_offset:null};
+ });
+ const discover=page('discover');
+ await discover.onLoad();
+ assert.equal(discover.data.lead.headline,'给电子练习册做四页可点击标签模板');
+ assert.equal(discover.data.lead.summary,summary);
+ assert.equal(discover.data.lead.cover,C.ORIGIN+image);
+ assert.equal(discover.data.highlights[1].cover,null);
+ discover.hideLeadCover(event({cover:'https://example.org/ignored.png'}));
+ assert.equal(discover.data.failedCover,'');
+ discover.hideLeadCover(event({cover:C.ORIGIN+image}));
+ assert.equal(discover.data.failedCover,C.ORIGIN+image);
+ discover.open(event({kind:'research',id:discover.data.lead.id}));
+ assert.equal(navigation.at(-1),'/pages/article/index?kind=research&id='+articleId);
 });

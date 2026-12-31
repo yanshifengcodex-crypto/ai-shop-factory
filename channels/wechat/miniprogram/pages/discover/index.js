@@ -18,10 +18,11 @@ Object.assign(page.data,{
  searchInput:'',
  searchHint:'',
  highlights:[],
+ lead:null,
+ failedCover:'',
  homeBusy:true,
  homeError:'',
  shortcuts:[
-  {kind:'materials',action:'资料与模板',example:'拿现成材料开工'},
   {kind:'handbook',action:'副业库',example:'查找系统做法'},
   {kind:'learn',action:'教程',example:'跟着步骤练习'},
   {kind:'benefits',action:'免费领',example:'查看领取条件'}
@@ -31,18 +32,31 @@ Object.assign(page.data,{
 function homeCards(items){
  if(!Array.isArray(items))return [];
  return items.filter(item=>item&&C.valid('research',item.id)&&typeof item.title==='string'&&item.title.trim())
-  .slice(0,3).map(({id,title})=>({
+  .slice(0,3).map(({id,title,summary,cover})=>({
    id,
-   title:C.researchTitle(title)
+   title:C.researchTitle(title),
+   summary:typeof summary==='string'?summary.trim():'',
+   cover:typeof cover==='string'&&cover.startsWith(C.ORIGIN+'/')?C.safeImage(cover.slice(C.ORIGIN.length)):null
   }));
 }
+
+page.showHomeCards=function(highlights){
+ const first=highlights[0];
+ const short=first?.title.split(/[，。；]/,1)[0].trim();
+ const lead=first?{...first,headline:short.length>=12&&short.length<=36?short:first.title}:null;
+ this.setData({highlights,lead});
+};
+page.hideLeadCover=function(e){
+ const cover=e.currentTarget.dataset.cover;
+ if(cover&&cover===this.data.lead?.cover)this.setData({failedCover:cover});
+};
 
 const {reload,onUnload}=page;
 page.onLoad=function(){
  this._epoch=0;
  try{
   const cached=wx.getStorageSync(cacheKey);
-  if(Number.isSafeInteger(cached?.at)&&cached.at<=Date.now()&&Date.now()-cached.at<maxAge)this.setData({highlights:homeCards(cached.items)});
+  if(Number.isSafeInteger(cached?.at)&&cached.at<=Date.now()&&Date.now()-cached.at<maxAge)this.showHomeCards(homeCards(cached.items));
  }catch{/* Storage is optional on the public home. */}
  return this.loadHome();
 };
@@ -54,7 +68,7 @@ page.loadHome=async function(){
   const {items}=await C.list(C.wxGet,'research',0,'',{limit:3});
   if(this._homeRequest!==request)return;
   const highlights=homeCards(items);
-  this.setData({highlights});
+  this.showHomeCards(highlights);
   try{wx.setStorageSync(cacheKey,{at:Date.now(),items:highlights})}catch{/* Network result is already visible. */}
  }catch(error){
   if(this._homeRequest===request)this.setData({homeError:error?.code==='request-domain'?'小程序请求域名尚未配置，暂时无法读取外快内容。':this.data.highlights.length?'暂时无法更新，正在展示上次的案例。':'暂时无法读取案例。'});

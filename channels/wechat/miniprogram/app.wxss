@@ -78,13 +78,56 @@ page {
 .home-search .search-box { margin: 0; }
 .shell .section-jump { flex: none; padding: 0 0 0 8px; color: var(--accent); font-size: 14px; font-weight: 600; }
 .shell .discover-back { padding-left: 0; }
-.shell .home-feature { display: flex; width: 100%; flex-direction: column; padding: 0; overflow: hidden; border-radius: 24px; text-align: left; background: #eee9f5; }
-.home-feature-art { display: block; width: 100%; height: 105px; background: #d6c5e1; }
+.home-heading { margin: 2px 0 17px; }
+.home-heading .headline { max-width: 365px; font-size: 33px; line-height: 1.16; text-wrap: balance; }
+.home-heading .discover-intro { margin-top: 8px; }
+.shell .home-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 30%);
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 24px;
+  text-align: left;
+  background: #2d2340;
+  color: #fff;
+}
+.home-feature-art { position: relative; display: block; min-width: 0; height: 154px; border: 1px solid #706181; border-radius: 11px; overflow: hidden; background: #483758; }
 .home-feature-image { display: block; width: 100%; height: 100%; }
-.feature-copy { box-sizing: border-box; display: flex; width: 100%; flex-direction: column; gap: 6px; padding: 13px 15px 15px; }
-.home-feature-caption { display: block; color: var(--accent); font-size: 13px; font-weight: 650; }
+.feature-copy { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: 7px; }
+.home-feature-caption { display: block; color: #ded2f4; font-size: 13px; font-weight: 650; }
 .feature-title { font-size: 22px; font-weight: 650; line-height: 1.27; overflow-wrap: anywhere; }
+.home-feature-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  color: #eee8f8;
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
 .feature-link { display: block; margin-top: 3px; color: var(--accent); font-size: 15px; font-weight: 650; }
+.home-feature .feature-link { margin-top: 4px; padding: 6px 11px; border-radius: 999px; background: #eee5fb; color: #302443; font-size: 14px; }
+.home-shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin: 11px 0 14px; }
+.shell .home-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  text-align: left;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 620;
+}
+.home-shortcut-icon { flex: none; width: 23px; height: 23px; }
+.home-shortcut .entry-arrow { margin-left: auto; }
 .shell .feature-pressed, .shell .entry-pressed { box-shadow: inset 0 0 0 2px var(--accent); }
 .feature-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; padding: 12px; border-radius: 12px; background: var(--surface); color: var(--muted); overflow-wrap: anywhere; }
 .discover-topics, .discover-resources, .discover-recent { margin-top: 20px; }
@@ -100,7 +143,7 @@ page {
 .topic-symbol-tools { background: #e4ebf6; color: #355784; }
 .topic-name { font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
 .topic-example { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.discover-resource-grid { column-gap: 12px; row-gap: 0; border-top: 1px solid var(--line); }
+.discover-resource-grid { grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: 8px; row-gap: 0; border-top: 1px solid var(--line); }
 .shell .discover-resource { display: flex; min-height: 62px; align-items: center; gap: 5px; padding: 8px 0; border-radius: 0; border-bottom: 1px solid var(--line); text-align: left; }
 .discover-filters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
 .shell .discover-filters .tab { flex: 1 1 44px; padding: 6px 3px; }
@@ -247,7 +290,10 @@ page {
 @media (max-width: 350px) {
   page { --gutter: 20px; }
   .headline { font-size: 34px; line-height: 42px; }
-  .home-feature-art { height: 90px; }
+  .home-heading .headline { font-size: 31px; }
+  .shell .home-feature { padding: 12px; gap: 9px; }
+  .home-feature-art { height: 123px; }
+  .home-feature-summary { -webkit-line-clamp: 2; }
   .feature-copy { padding: 13px 14px 14px; }
   .feature-title { font-size: 21px; }
   .reader-headline { font-size: 26px; }

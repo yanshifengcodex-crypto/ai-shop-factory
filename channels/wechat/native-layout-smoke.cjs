@@ -60,9 +60,9 @@ async function main() {
     await app.switchTab('/pages/discover/index');
     const discover = await ready(app, 'pages/discover/index', data => !data.homeBusy && data.highlights.length > 0);
     const home = await bounds(app, ['.discover-shell', '.home-search', '.discover-topic-grid', '.discover-topic', '.feature', '.home-feature-art', '.feature-title', '.discover-resource', '.entry']);
-    assert.ok(home['.home-search'][0].bottom <= home['.feature'][0].top, 'Search must appear before the featured case');
+    assert.ok(home['.feature'][0].bottom <= home['.home-search'][0].top, 'The featured case should lead the discovery page');
     assert.equal(home['.discover-topic'].length, 4);
-    assert.equal(home['.discover-resource'].length, 4);
+    assert.equal(home['.discover-resource'].length, 3);
     fits(home['.discover-topic-grid'][0], home['.discover-topic']);
     for (const [index, button] of home['.discover-topic'].entries()) {
       assert.ok(button.height >= 44 && button.width >= 44, 'Topic hit area is too small');

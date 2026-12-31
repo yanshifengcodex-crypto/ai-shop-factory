@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-product-copy-identifier-review",
+  "version": 1,
+  "digest": "cbc86de467b5fd2ce8988cfee5a703ffe2ac66710b4f7fbd121bc188477490a9",
+  "request_sha256": "cbc86de467b5fd2ce8988cfee5a703ffe2ac66710b4f7fbd121bc188477490a9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/26ac647a8118d3701b05beac2cf6a5014bfad67e",
+      "finding": "固定 WooCommerce 补丁清除复制品原有 MPN，并保留明确新设置的未保存值。",
+      "checked_day": "2026-12-31"
+    },
+    {
+      "url": "https://support.google.com/merchants/answer/6324482?hl=en",
+      "finding": "Google 商家帮助要求制造商赋予的正确编号，区分变体及服装尺码例外。",
+      "checked_day": "2026-12-31"
+    },
+    {
+      "url": "https://support.gs1.org/support/solutions/articles/43000734071-how-many-gs1-gtins-do-i-need-for-my-products-",
+      "finding": "GS1 解释 GTIN 对产品变体的识别及同一产品复用原则，区别于 MPN。",
+      "checked_day": "2026-12-31"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "交付新品草稿的厂商编号复核清单，帮店主在正式上架之前发现错款。",
+      "finding": "完整五行训练数据、结果表和离线脚本使十条以内的试单可缩小。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "此次补丁增加清除已保存的原商品 MPN（厂商零件编号）",
+      "finding": "核对 WooCommerce 实际改动，Google 对不同变体例外及 GS1 独立概念证据清楚。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "五行中，2 行待人工复核，3 行暂停。",
+      "finding": "17项检查覆盖缺证、错误款、大小写及跨款旧号，明确不是渠道审核。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "对于跨款号相同的情况，本训练规则谨慎标暂停",
+      "finding": "采用证据优先而非自动造号，复核不判定客户实际商品身份。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创训练结果图：五个草稿编号，两个待复核和三个暂停，不是真实销售记录",
+      "finding": "实际双图逐行表达5条结果与最终人工门禁，原创合成权利明确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单限一个品牌、最多10条草稿、一次调整",
+      "finding": "两条联系路径和开口、限量假设工时、真实验收及停止条件可执行。"
+    }
+  },
+  "note": "实际独立复核固定提交和原文、两份官方资料、执行原始测试及逐图目视检验，未将合成案例作为市场成交。",
+  "improvement": "下轮仅在真实授权试单时追加用户反馈、实测耗时和验收，不以模拟结果替代实际顾客需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实原创资产，工作流程与具体交付样本完整对应，明确合成及人工复核边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有合法供应商资料的小型电商店主",
+    "problem": "复制商品时复核厂商分配的编号和款式证据，避免草稿沿用错值",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若客户的已有工具恰好解决此问题，免费表格或已有系统更划算。",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/26ac647a8118d3701b05beac2cf6a5014bfad67e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/merchants/answer/6324482?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-clickable-workbook-tabs-kit",
+  "version": 1,
+  "digest": "4ebcfe277924ae9f0875aed49479327f6bb42e1647766bf2e25fb7cb5bf0f994",
+  "request_sha256": "4ebcfe277924ae9f0875aed49479327f6bb42e1647766bf2e25fb7cb5bf0f994",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/py-pdf/pypdf/commit/9d1700fddeea4884328407d6e52bf996d33bc733",
+      "finding": "固定补丁每源收集命名目的地一次，重映射源页面到目标页面。",
+      "checked_day": "2026-12-31"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-links-and-attachments/link-destinations.html",
+      "finding": "Adobe 说明 PDF 可通过目的地创建链接，具体阅读器还需测试。",
+      "checked_day": "2026-12-31"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF11",
+      "finding": "W3C PDF11指出链接注释与语义标记不同，样品未证明无障碍。",
+      "checked_day": "2026-12-31"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "原创练习内容、统一标签排版、两个不同排列的 PDF 和一份链接验收记录",
+      "finding": "可完整复制产生两份四页原创新稿，能作为创作者试单样品。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "该补丁把链接解析时对每个源 PDF 的命名目的地收集改为一次",
+      "finding": "阅读固定链接解析补丁，区分 Adobe 目的地与 W3C 可访问性语义，免费手工替代明确。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "两份文件中 24 条内部链接都能由解析器找到正确页面。",
+      "finding": "30项检查，两种独立解析器核24链接，明确真实触屏和辅助技术尚未测。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "视觉标签仍按逻辑步骤排列，当前章节高亮随页面内容改变。",
+      "finding": "四章节标签是全页导航交付，不是既有Word题目答案往返书签；实际两版排版和生成脚本。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "第二份 PDF 四页实际渲染缩略图，Plan、Review、Draft、Reflect 顺序",
+      "finding": "真实渲染四页样图与原创流程图一致，缩略图文字细小但可见实际页面和高亮。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单仅四页、四个标签、同一组原创或客户授权的文字内容",
+      "finding": "两渠道开口、限定修改、实际设备验收、拒绝盗用及停止条件均具体。"
+    }
+  },
+  "note": "实际独立复核固定提交和原文、两份官方资料、执行原始测试及逐图目视检验，未将合成案例作为市场成交。",
+  "improvement": "下轮仅在真实授权试单时追加用户反馈、实测耗时和验收，不以模拟结果替代实际顾客需求。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实原创资产，工作流程与具体交付样本完整对应，明确合成及人工复核边界。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有原创素材的电子练习册/学习模板创作者",
+    "problem": "章节顺序改变后，PDF标签目的地仍正确，不冒充已测触屏或无障碍",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果原有模板的链接已经好用且不会调整顺序，就不必购买本服务。",
+    "signals": [
+      {
+        "url": "https://github.com/py-pdf/pypdf/commit/9d1700fddeea4884328407d6e52bf996d33bc733",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/use-links-and-attachments/link-destinations.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

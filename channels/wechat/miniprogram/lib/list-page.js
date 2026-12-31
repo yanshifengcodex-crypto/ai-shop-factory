@@ -8,8 +8,9 @@ function createListPage(kinds,initial){
  select(kind){if(!kinds.includes(kind)||kind===this.data.kind)return;this._epoch++;this.setData({kind,query:'',rows:[],visible:[],next:0,busy:false,error:'',partial:false});return this.reload()},
  choose(e){return this.select(e.currentTarget.dataset.kind)},
  search(e){this.setData({query:e.detail.value});this.render()},
+ submitSearch(){},
  clearSearch(){this.setData({query:''});this.render()},
- render(){this.setData({visible:C.filter(this.data.rows,this.data.query)})},
+ render(){this.setData({visible:this.data.kind==='research'?this.data.rows:C.filter(this.data.rows,this.data.query)})},
  saved(){
   try{
    this.setData({rows:F.read(),next:null,busy:false,error:'',partial:false});
@@ -33,7 +34,7 @@ function createListPage(kinds,initial){
   const kind=this.data.kind,epoch=++this._epoch;
   this.setData({busy:true,error:''});
   try{
-   const page=await C.list(C.wxGet,kind,offset);
+   const page=await C.list(C.wxGet,kind,offset,this.data.query);
    if(epoch!==this._epoch)return;
    const items=page.items.map(({raw,...entry})=>entry);
    this.setData({rows:replace?items:C.merge(this.data.rows,items),next:page.next,partial:page.partial});

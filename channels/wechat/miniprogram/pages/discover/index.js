@@ -10,12 +10,33 @@ Object.assign(page.data,{
   {kind:'benefits',action:'找免费资源'}
  ],
  failedCovers:{},
+ searchInput:'',
+ searchHint:'',
  materials:[],
  materialsBusy:false,
  materialsError:false
 });
 
 const {reload,onUnload}=page;
+page.search=function(e){
+ const searchInput=e.detail.value;
+ this.setData({searchInput});
+ if(!searchInput.trim()&&this.data.query)return this.clearSearch();
+};
+page.submitSearch=function(){
+ const query=this.data.searchInput.trim().replace(/\s+/g,' ');
+ if(query.split(' ').length>12){
+  this.setData({searchHint:'请把关键词缩短到 12 组以内。'});
+  return;
+ }
+ if(query===this.data.query&&!this.data.error)return;
+ this.setData({query,searchHint:'',rows:[],visible:[],next:0});
+ return reload.call(this);
+};
+page.clearSearch=function(){
+ this.setData({searchInput:'',searchHint:''});
+ return this.submitSearch();
+};
 page.reload=function(){
  this.setData({failedCovers:{}});
  return Promise.all([reload.call(this),this.loadMaterials()]);

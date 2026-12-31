@@ -12,13 +12,8 @@
         <button class="subtle-button" bindtap="refreshAccount" disabled="{{accountBusy}}">重试恢复会话</button>
       </view>
       <view class="muted">登录后可查看跨端「免费领」收藏。</view>
-      <checkbox-group bindchange="consentChange">
-        <label class="consent">
-          <checkbox value="agree" checked="{{consent}}" color="#59467C"/>
-          <text>我同意外快使用微信账号标识创建或登录账号。</text>
-        </label>
-      </checkbox-group>
-      <button class="primary login-primary" bindtap="signIn" loading="{{accountBusy}}" disabled="{{accountBusy || !consent}}">微信登录</button>
+      <button class="primary login-primary" bindtap="requestSignIn" loading="{{accountBusy}}" disabled="{{accountBusy}}">微信登录</button>
+      <button class="subtle-button" bindtap="openPrivacy">隐私保护指引</button>
     </block>
   </view>
   <block wx:else>
@@ -30,6 +25,7 @@
       </view>
       <text class="account-arrow" aria-hidden="true">{{accountExpanded ? '⌄' : '›'}}</text>
     </button>
+    <button wx:if="{{!accountExpanded && (account.nickname === '微信用户' || (account.phone_enabled && !account.phone_last4))}}" class="subtle-button" bindtap="openProfileEditor">完善个人资料</button>
     <view wx:if="{{accountExpanded}}" class="settings-panel">
       <view class="account-actions">
         <button class="outline-button" bindtap="openProfileEditor">编辑资料</button>
@@ -69,8 +65,9 @@
     <view wx:elif="{{!cloudSaved.length && !cloudUnavailable.length}}" class="state">暂无跨端免费领收藏。</view>
   </view>
   <block wx:else>
-    <include src="../../templates/catalog-search.wxml"/>
+    <block wx:if="{{rows.length}}"><include src="../../templates/catalog-search.wxml"/></block>
     <include src="../../templates/catalog.wxml"/>
+    <button wx:if="{{!rows.length && !error}}" class="outline-button more" bindtap="goDiscover">去发现案例</button>
   </block>
 </view>
 

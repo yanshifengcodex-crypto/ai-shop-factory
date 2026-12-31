@@ -19,6 +19,7 @@ function runtime(read) {
         success({statusCode: 200, data});
       }, error => error.status ? success({statusCode: error.status, data: error.data}) : fail(error));
     },
+    showModal: ({success}) => success({confirm:true}),
     navigateTo: ({url}) => navigation.push(url),
     switchTab: ({url}) => navigation.push(url),
     setNavigationBarTitle() {},
@@ -43,7 +44,7 @@ const turn = () => new Promise(resolve => setImmediate(resolve));
 
 test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () => {
   const {navigation} = runtime(path => {
-    if (path.startsWith('/api/opportunities?')) return {items: [research], next_offset: null};
+    if (path.startsWith('/api/opportunities?')) return {items: path.includes('&q=') ? [] : [research], next_offset: null};
     if (path === '/api/experience/public?id=' + articleId) return {experience: research};
     throw Error(path);
   });
@@ -54,8 +55,9 @@ test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () 
   discover.showResearch();
   assert.deepEqual(jumps, ['#research']);
   discover.search({detail: {value: '没有命中的词'}});
+  await discover.submitSearch();
   assert.equal(discover.data.visible.length, 0);
-  discover.clearSearch();
+  await discover.clearSearch();
   assert.equal(discover.data.query, '');
   assert.equal(discover.data.visible[0].id, articleId);
   discover.open(event(discover.data.visible[0]));
@@ -90,7 +92,7 @@ test('资源列表保留已读数据，分页与刷新分别重试，切换栏�
     if (offline) throw Error('network timeout');
     if (path === '/api/customer/catalog') return {goods: [material]};
     if (path === '/api/materials/detail/' + materialId) {
-      return {id: materialId, version: 3, kit: {title: material.title, sections: [{heading: '用法', body: '步骤'}]}};
+      return {id: materialId, version: 3, kit: {title: material.title, sections: [{heading: '用法', body: '步骤'}], templates:[{title:'公开模板',text:'检查商品规格'}]}};
     }
     if (path === '/api/handbook?offset=0') return {items: [book], next_offset: 24};
     if (path === '/api/handbook?offset=24') return new Promise(resolve => { holdPage = resolve });
@@ -174,7 +176,7 @@ test('跨端收藏在弱网下保留账号和本机收藏，连接恢复后可�
   }
 });
 
-test('现网五类公开目录可打开真实首条正文', {skip: process.env.WAIKUAI_WECHAT_LIVE !== '1'}, async () => {
+test('现网五类公开目录可打开真实首条正文，并可搜索到后续页案例', {skip: process.env.WAIKUAI_WECHAT_LIVE !== '1'}, async () => {
   const get = async path => {
     const response = await fetch(C.ORIGIN + path, {signal: AbortSignal.timeout(12000)});
     assert.equal(response.status, 200, path);
@@ -188,6 +190,12 @@ test('现网五类公开目录可打开真实首条正文', {skip: process.env.W
     const detail = await C.detail(get, kind, entry.id);
     assert.equal(detail?.id, entry.id, kind);
     assert.ok(detail.blocks.length, kind);
+    if(kind==='research'&&result.next!==null){
+      const later=(await C.list(get,kind,result.next)).items.find(item=>item.title.length<=100&&item.title.trim().split(/\s+/).length<=12);
+      assert.ok(later,'expected a searchable headline on the next page');
+      const matches=await C.list(get,kind,0,later.title);
+      assert.ok(matches.items.some(item=>item.id===later.id),'search must find a headline outside the first page');
+    }
   }));
 });
 
@@ -314,10 +322,11 @@ test('新用户直接使用微信登录，退出后仍可查看本机收藏', as
   try {
     await profile.onShow();
     assert.equal(profile.data.accountChecking, false);
-    await profile.signIn();
+    wx.showModal=({success})=>success({confirm:false});
+    await profile.requestSignIn();
     assert.equal(logins, 0);
-    profile.consentChange({detail: {value: ['agree']}});
-    await profile.signIn();
+    wx.showModal=({success})=>success({confirm:true});
+    await profile.requestSignIn();
     assert.equal(logins, 1);
     assert.deepEqual(profile.data.account, user);
     assert.equal(profile.data.savedView, 'local');
@@ -358,7 +367,7 @@ test('微信账号注销要求本人确认和新凭证，失败时保留会话�
   favorites.toggle({...research, key: 'research:' + articleId, kind: 'research'});
   try {
     await profile.onShow();
-    profile.consentChange({detail: {value: ['agree']}});
+    profile.setData({consent:true});
     await profile.signIn();
     profile.toggleAccount();
     profile.chooseSavedView(event({view:'cloud'}));
@@ -412,7 +421,7 @@ test('首页资料区独立重试并能打开真实资料详情', async () => {
 test('资料正文复制对应的正式站地址并反馈剪贴板结果', async () => {
   runtime(path => {
     if (path === '/api/materials/detail/' + materialId) {
-      return {id: materialId, version: 3, kit: {title: material.title, sections: [{heading: '用法', body: '步骤'}]}};
+      return {id: materialId, version: 3, kit: {title: material.title, sections: [{heading: '用法', body: '步骤'}], templates:[{title:'公开模板',text:'检查商品规格'}]}};
     }
     throw Error(path);
   });
@@ -427,6 +436,14 @@ test('资料正文复制对应的正式站地址并反馈剪贴板结果', async
   };
   article.copyMaterialPage();
   assert.match(article.data.materialNotice, /已复制/);
+  wx.setClipboardData = ({data, success}) => {
+    assert.equal(data,'检查商品规格');
+    success();
+  };
+  article.copyTemplate(event({index:0}));
+  assert.match(article.data.templateNotice.message,/已复制/);
+  wx.setClipboardData = () => assert.fail('invalid template index');
+  article.copyTemplate(event({index:2}));
 });
 
 test('游客不等待状态请求，微信登录超时后可直接重试', async t => {
@@ -456,7 +473,7 @@ test('游客不等待状态请求，微信登录超时后可直接重试', async
     await profile.onShow();
     assert.equal(profile.data.accountChecking, false);
     assert.equal(logins, 0);
-    profile.consentChange({detail:{value:['agree']}});
+    profile.setData({consent:true});
     const initial = profile.signIn();
     await turn();
     assert.equal(profile.data.accountBusy, true);
@@ -519,7 +536,7 @@ test('微信会话可冷启动恢复，服务端退出后重开仍为游客', as
   assert.deepEqual(calls,['/api/wechat/login','/api/wechat/me','/api/wechat/logout']);
 });
 
-test('首次微信登录打开可跳过的资料面板，头像只落本机且昵称可保存', async () => {
+test('首次微信登录不打断用户，主动编辑可保存本机头像与昵称', async () => {
   const A = require('./miniprogram/lib/account');
   const user = {id:'profile-fixture', nickname:'微信用户', auth_method:'wechat'};
   const requests = [];
@@ -542,13 +559,11 @@ test('首次微信登录打开可跳过的资料面板，头像只落本机且�
   });
   const profile=page('profile');
   const enter=async()=>{
-    profile.consentChange({detail:{value:['agree']}});
+    profile.setData({consent:true});
     await profile.signIn();
   };
   try {
     await enter();
-    assert.equal(profile.data.profileEditing,true);
-    profile.closeProfileEditor();
     assert.equal(profile.data.profileEditing,false);
     assert.equal(profile.data.account.id,user.id);
     await profile.signOut();
@@ -635,9 +650,10 @@ test('资料面板仅在服务端启用后兑换微信手机号授权码，取�
   wx.login=({success})=>success({code:'profile-phone-session-code'});
   const profile=page('profile');
   try{
-    profile.consentChange({detail:{value:['agree']}});
+    profile.setData({consent:true});
     await profile.signIn();
-    assert.equal(profile.data.profileEditing,true);
+    assert.equal(profile.data.profileEditing,false);
+    profile.openProfileEditor();
     profile.setData({account:{...user,phone_enabled:false}});
     await profile.verifyPhone({detail:{code:'disabled-fixture-code'}});
     assert.deepEqual(submitted,[]);
@@ -667,4 +683,33 @@ test('资料面板仅在服务端启用后兑换微信手机号授权码，取�
     assert.equal(profile.data.account.phone_enabled,true);
     assert.equal(profile.data.account.phone_last4,'0092');
   }finally{A.clear()}
+});
+
+test('发现搜索使用完整目录并忽略清空前的过期响应', async () => {
+  const later = {...research,id:'opp-result-later',title:'后续案例'};
+  const calls = [];
+  let release;
+  runtime(path => {
+    if(path==='/api/customer/catalog')return {goods:[]};
+    calls.push(path);
+    const query=new URL(path,C.ORIGIN).searchParams.get('q');
+    if(query==='等网络')return new Promise(resolve=>{release=resolve});
+    return query==='后续案例'?{items:[later],next_offset:null}:{items:[research],next_offset:20};
+  });
+  const discover=page('discover');
+  await discover.onLoad();
+  discover.search({detail:{value:'后续案例'}});
+  assert.equal(calls.length,1);
+  await discover.submitSearch();
+  assert.deepEqual(discover.data.visible.map(row=>row.id),[later.id]);
+  assert.equal(new URL(calls.at(-1),C.ORIGIN).searchParams.get('q'),'后续案例');
+
+  discover.search({detail:{value:'等网络'}});
+  const pending=discover.submitSearch();
+  await turn();
+  await discover.clearSearch();
+  release({items:[later],next_offset:null});
+  await pending;
+  assert.equal(discover.data.query,'');
+  assert.deepEqual(discover.data.visible.map(row=>row.id),[research.id]);
 });

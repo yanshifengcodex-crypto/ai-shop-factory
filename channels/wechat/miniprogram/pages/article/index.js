@@ -23,7 +23,7 @@ Page({
  data:{
   article:null,headings:[],contentsOpen:false,busy:false,error:'',retryable:false,
   saved:false,favoriteError:'',cloudSaved:false,cloudAvailable:false,cloudBusy:false,
-  cloudNotice:'',materialNotice:'',singlePage:false,coverFailed:false
+  cloudNotice:'',materialNotice:'',templateNotice:null,singlePage:false,coverFailed:false
  },
  onLoad(q){
   this.kind=q.kind;
@@ -41,7 +41,7 @@ Page({
   }
   const epoch=++this._epoch;
   this.setData({busy:true,error:'',retryable:false,article:null,headings:[],contentsOpen:false,saved:false,
-   favoriteError:'',cloudAvailable:false,cloudSaved:false,cloudBusy:false,cloudNotice:'',coverFailed:false});
+   favoriteError:'',cloudAvailable:false,cloudSaved:false,cloudBusy:false,cloudNotice:'',materialNotice:'',templateNotice:null,coverFailed:false});
   try{
    const a=await C.detail(C.wxGet,this.kind,this.id);
    if(epoch!==this._epoch)return;
@@ -97,6 +97,19 @@ Page({
    data:C.ORIGIN+'/resources?kit='+encodeURIComponent(article.id),
    success:()=>{if(this._epoch===epoch)this.setData({materialNotice:'已复制，可以在浏览器打开。'});},
    fail:()=>{if(this._epoch===epoch)this.setData({materialNotice:'复制链接失败，请重试。'});}
+  });
+ },
+ copyTemplate(e){
+  const article=this.data.article;
+  if(this.data.singlePage||article?.kind!=='materials')return;
+  const index=Number(e.currentTarget.dataset.index);
+  const template=article.templates[index];
+  if(!Number.isInteger(index)||!template?.text.trim())return;
+  const epoch=this._epoch;
+  wx.setClipboardData({
+   data:template.text,
+   success:()=>{if(this._epoch===epoch)this.setData({templateNotice:{index,message:'模板已复制。'}});},
+   fail:()=>{if(this._epoch===epoch)this.setData({templateNotice:{index,message:'模板未能复制，请重试。'}});}
   });
  },
  toggleContents(){this.setData({contentsOpen:!this.data.contentsOpen})},

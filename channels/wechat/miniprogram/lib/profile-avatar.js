@@ -8,12 +8,6 @@ function read(id){
   return typeof path==='string'?path:'';
  }catch{return ''}
 }
-function seen(id,section){
- try{return wx.getStorageSync(seenKey(id,section))===true}catch{return false}
-}
-function markSeen(id,section){
- try{wx.setStorageSync(seenKey(id,section),true)}catch{}
-}
 function discard(path){
  if(!path)return;
  try{wx.getFileSystemManager().removeSavedFile({filePath:path,fail:()=>{}})}catch{}
@@ -32,4 +26,4 @@ function remove(id){
  discard(read(id));
  try{wx.removeStorageSync(key(id));wx.removeStorageSync(seenKey(id));wx.removeStorageSync(seenKey(id,'phone'))}catch{}
 }
-module.exports={read,seen,markSeen,save,remove};
+module.exports={read,save,remove};

@@ -688,3 +688,10 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 代码提交 `556cff1` 已进入 main。最终 Worker 回归 127/127，本地国内容器启动后试用页 HTTP 200、未登录运营 API HTTP 401。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392203) · [Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392172) · [国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392322)均通过。
 - 正式站和备用站均读回试用表单与站内「需求征集」跳转。两站未登录读取运营 API 均为 HTTP 401，访客 API 不提供记录列表。正式站对一条标明测试用途、不含邮箱的合成记录执行写入 201、撤回 200、再次撤回 404。运营处理流程已在本地用隔离数据完整验证。[正式站试用入口](https://aiwaik.cn/pilot) · [备用试用入口](https://ai-shop-factory.yanshifengcodex.workers.dev/pilot)
 - [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/51209392107)中独立访客与账号回归通过（30 项页面观测、33 项检查），首篇公开文章验收通过。主发布检查的 2026-12-09 Skill 内容公开核对通过，数据库回执未读回 `stored-draft` 及条数，因而未生成主报告，后续经营验收缺少输入。历史回执仍缺，门禁维持原状。
+
+## 2026-12-31｜小程序交互代码审查与修复
+
+- 对四个小程序页面、共享模板、公开目录、收藏、微信会话、头像存储和使用的 Worker 接口做了代码审查。发现页此前只过滤已加载案例，已改为提交关键词时调用正式站现有研究搜索，搜索结果独立分页。清空可回到发现首页，过期响应不会覆盖当前页。发现页成功返回空目录时也有提示。
+- 「我的」改为先点微信登录，再用微信原生确认框说明用途，确认后走原来的 `wx.login` 和 Worker 会话交换。提供微信隐私保护指引入口，取消不请求登录。首次成功停在个人中心，头像、昵称和可用时的手机号从「完善个人资料」主动进入。空收藏提供返回发现入口。
+- 公开文本模板可在正文直接复制，需领取的附件继续指向对应的站点资料。好友分享和朋友圈单页权限沿用原逻辑。
+- 微信渠道与 Worker 微信认证共 61 项通过，包含从正式站第二页取真实案例标题并用服务端搜索验证可命中。正式 AppID 编译出 172,322 字节私有预览。手机首次登录、平台隐私指引实际内容、键盘布局和跨账号转发仍待真机。未提交微信审核。

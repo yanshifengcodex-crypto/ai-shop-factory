@@ -175,8 +175,6 @@ button[disabled] { opacity: .52; }
 .account-arrow { font-size: 43rpx; line-height: 1; }
 .settings-panel { margin-top: 10rpx; padding: 28rpx; background: var(--surface); border: 1rpx solid var(--line); border-radius: 26rpx; }
 .settings-title { display: block; color: var(--ink); font-size: 30rpx; font-weight: 730; margin-bottom: 8rpx; }
-.consent { display: flex; align-items: flex-start; gap: 12rpx; color: var(--body); font-size: 14px; min-height: 44px; align-items: center; margin-top: 8px; }
-.consent checkbox { flex: none; }
 .guest-panel { margin-top: 0; }
 .login-primary { width: 100%; margin-top: 22rpx; }
 .account-actions { display: flex; align-items: center; gap: 14rpx; flex-wrap: wrap; }

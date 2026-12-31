@@ -28,6 +28,9 @@ p.data={
  cloudUnavailable:[]
 };
 
+p.goDiscover=function(){
+ wx.switchTab({url:'/pages/discover/index'});
+};
 p.toggleAccount=function(){
  this.setData({accountExpanded:!this.data.accountExpanded});
 };
@@ -43,8 +46,29 @@ p.onUnload=function(){
  onUnload.call(this);
  this._accountRead=undefined;
 };
-p.consentChange=function(e){
- this.setData({consent:e.detail.value.includes('agree')});
+p.openPrivacy=function(){
+ const unavailable=()=>this.setData({accountNotice:'暂时无法打开微信隐私保护指引。'});
+ if(!wx.openPrivacyContract){unavailable();return;}
+ wx.openPrivacyContract({fail:unavailable});
+};
+p.requestSignIn=async function(){
+ if(this.data.accountBusy||this.data.accountChecking||this.data.account)return;
+ if(this.data.consent)return this.signIn();
+ this.setData({accountBusy:true,accountNotice:''});
+ try{
+  const {confirm}=await new Promise((resolve,reject)=>wx.showModal({
+   title:'微信登录外快',
+   content:'外快使用微信账号标识创建或登录账号。登录后可同步「免费领」收藏。',
+   confirmText:'同意登录',
+   success:resolve,fail:reject
+  }));
+  if(confirm)this.setData({consent:true});
+ }catch{
+  this.setData({accountNotice:'暂时无法打开登录确认，请重试。'});
+ }finally{
+  this.setData({accountBusy:false});
+ }
+ if(this.data.consent)return this.signIn();
 };
 
 p.refreshAccount=function(){
@@ -93,20 +117,12 @@ p.signIn=async function(){
  }finally{
   this.setData({accountBusy:false});
  }
- if(user){
-  const read=this.readAccount(user);
-  const newProfile=user.nickname==='微信用户'&&!Avatar.seen(user.id);
-  const needsPhone=user.phone_enabled&&!user.phone_last4&&!Avatar.seen(user.id,'phone');
-  if(newProfile||needsPhone)this.openProfileEditor();
-  return read;
- }
+ if(user)return this.readAccount(user);
 };
 
 p.openProfileEditor=function(){
  const user=this.data.account;
  if(!user)return;
- Avatar.markSeen(user.id);
- if(user.phone_enabled&&!user.phone_last4)Avatar.markSeen(user.id,'phone');
  this.setData({
   profileEditing:true,profileAvatar:'',profileNotice:'',phoneNotice:'',
   profileNickname:user.nickname==='微信用户'?'':user.nickname||''

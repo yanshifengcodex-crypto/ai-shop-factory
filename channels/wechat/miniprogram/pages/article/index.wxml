@@ -11,8 +11,8 @@
       <view wx:if="{{article.version}}" class="reader-version">已发布版本 v{{article.version}}</view>
     </view>
     <view wx:if="{{article.kind === 'materials' && !singlePage}}" class="material-delivery">
-      <text>正文和行动表可以直接阅读。附件请到外快网站查看领取方式。</text>
-      <button class="subtle-button" bindtap="copyMaterialPage">复制这份资料的网页链接</button>
+      <text>公开内容可在这里查看。需领取的附件请在外快网站打开。</text>
+      <button class="subtle-button" bindtap="copyMaterialPage">复制附件领取页链接</button>
       <text wx:if="{{materialNotice}}" class="muted" aria-role="status">{{materialNotice}}</text>
     </view>
     <image wx:if="{{article.cover && !coverFailed}}" src="{{article.cover}}" mode="widthFix" class="reader-image reader-cover" binderror="coverError" lazy-load/>
@@ -51,6 +51,8 @@
 
       <block wx:for="{{article.templates}}" wx:key="index">
         <view class="reader-section-title">{{item.title}}</view>
+        <button wx:if="{{article.kind === 'materials' && !singlePage && item.text}}" class="subtle-button" data-index="{{index}}" bindtap="copyTemplate">复制模板</button>
+        <view wx:if="{{templateNotice && templateNotice.index === index}}" class="muted" aria-role="status">{{templateNotice.message}}</view>
         <text class="reader-block code" selectable>{{item.text}}</text>
       </block>
 

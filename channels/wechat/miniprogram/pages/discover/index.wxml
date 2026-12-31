@@ -25,6 +25,8 @@
       <button class="section-jump" bindtap="reload">重试</button>
     </view>
 
+    <view wx:elif="{{!visible.length}}" class="feature-status">暂无公开案例。可以先看看下方的模板。</view>
+
     <view class="materials-shelf">
       <view class="section-heading">
         <text class="section-title">拿份模板开工</text>

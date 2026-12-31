@@ -33,7 +33,14 @@
         <image wx:else class="home-feature-image" src="/assets/brand/workbench.jpg" mode="aspectFill"/>
       </view>
     </button>
-    <view wx:elif="{{homeBusy}}" class="feature-status" aria-role="status">正在读取最新实战…</view>
+    <view wx:elif="{{homeBusy}}" class="home-feature-loading" aria-role="status">
+      <view class="home-feature-loading-copy">
+        <text>正在读取最新实战…</text>
+        <view class="home-feature-loading-line" aria-hidden="true"/>
+        <view class="home-feature-loading-line short" aria-hidden="true"/>
+      </view>
+      <view class="home-feature-loading-art" aria-hidden="true"/>
+    </view>
     <view wx:elif="{{!homeError}}" class="feature-status">暂无公开案例。可以先看看下方的模板。</view>
     <view wx:if="{{homeError}}" class="feature-status">
       <text>{{homeError}}</text>

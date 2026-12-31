@@ -295,7 +295,9 @@ def main():
         expect(a.locator('.sf-wordmark')).to_have_attribute('alt','外快')
         expect(a.locator('.sd-rail')).to_be_hidden()
         expect(a.locator('.wk-v8-feature-link')).to_have_attribute('href','/research')
-        expect(a.locator('.sf-duoyu-hero h1')).to_have_text('找到适合你的AI副业')
+        expect(a.locator('.sf-duoyu-hero h1')).to_have_text('用 AI 做副业，从交付开始')
+        expect(a.locator('.wk-home-positioning')).to_contain_text('AI 让初稿来得更快。客户需要能用、能验收的成果。')
+        expect(a.locator('.wk-home-positioning')).to_contain_text('已审核案例、可复用模板和验收方法')
         assert a.locator('.v4-hero-actions a[href="/practice"]').evaluate("n=>n.getBoundingClientRect().bottom<=innerHeight")
         assert a.locator('#homeResearch').evaluate("n=>!!(n.compareDocumentPosition(document.querySelector('.wk-v9-brand-note')) & Node.DOCUMENT_POSITION_FOLLOWING)")
         assert a.locator('.sf-duoyu-copy > p').evaluate('(el) => getComputedStyle(el).color') == 'rgb(98, 98, 103)'

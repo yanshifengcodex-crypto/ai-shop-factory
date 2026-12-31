@@ -21,9 +21,10 @@
       <image class="home-masthead-art" src="/assets/brand/sample-desk-v1.jpg" mode="aspectFill" aria-hidden="true"/>
       <view class="home-masthead-shade" aria-hidden="true"/>
       <view class="home-masthead-body">
-        <text class="home-masthead-title">第一单，</text>
-        <text class="home-masthead-title">从样稿开始</text>
-        <text class="home-masthead-description">看懂交付，自己试一单</text>
+        <text class="home-masthead-title">用 AI 做副业，</text>
+        <text class="home-masthead-title">从交付开始</text>
+        <text class="home-masthead-description">AI 让初稿更快。客户需要能用、能验收的成果。</text>
+        <text class="home-masthead-positioning">外快提供实战案例、模板和验收方法，帮你把需求做成样稿。</text>
         <view class="home-masthead-actions">
           <button wx:if="{{lead}}" class="primary home-masthead-primary" data-kind="research" data-id="{{lead.id}}" bindtap="open">看一单怎么做</button>
           <button wx:else class="primary home-masthead-primary" data-topic="" bindtap="chooseTopic">浏览案例</button>

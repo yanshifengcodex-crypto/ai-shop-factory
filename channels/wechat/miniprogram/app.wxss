@@ -91,7 +91,7 @@ page {
   width: 100%;
   height: 100%;
 }
-.home-masthead-shade { background: linear-gradient(90deg, #f4effb 0%, rgba(244,239,251,.96) 34%, rgba(244,239,251,.45) 62%, rgba(244,239,251,0) 82%); }
+.home-masthead-shade { background: linear-gradient(90deg, #f4effb 0%, rgba(244,239,251,.97) 43%, rgba(244,239,251,.78) 65%, rgba(244,239,251,0) 91%); }
 .home-masthead-body { position: relative; padding: 20px 15px 17px; }
 .home-masthead-title {
   display: block;
@@ -102,13 +102,14 @@ page {
 }
 .home-masthead-description {
   display: block;
-  width: 58%;
+  width: 70%;
   margin-top: 10px;
   color: #51445e;
   font-size: 14px;
   line-height: 20px;
   overflow-wrap: anywhere;
 }
+.home-masthead-positioning { display: block; width: 70%; margin-top: 6px; color: #51445e; font-size: 13px; line-height: 19px; overflow-wrap: anywhere; }
 .home-masthead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 14px; }
 .shell .home-masthead-primary { padding: 6px 13px; background: #432f64; font-size: 14px; }
 .shell .home-masthead-secondary { border: 1px solid #82748d; padding: 5px 11px; border-radius: 999px; background: #f4effb; color: #432f64; font-size: 14px; font-weight: 620; }

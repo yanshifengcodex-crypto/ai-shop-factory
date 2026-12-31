@@ -747,3 +747,4 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 
 - 两端发现首屏统一为「用 AI 做副业，从交付开始」，说明 AI 加快起稿、客户需要可用且可验收的成果，以及外快用已审核案例、模板和验收方法帮助用户从需求做出样稿。Web 首屏保留首单练习和原创研究，小程序保留案例和找模板。Web 的标题和描述同步调整。
 - 191 项微信及 Worker 回归通过。Web 四档浏览器布局已检查主张、首单练习入口和首篇案例的位置；小程序五档、两种浏览器配色共 100 次映射检查通过。正式 AppID 私有预览编译为 237,660 字节。真机阅读和访客理解度仍待观察。
+- 提交 `2f08843` 已进入主线。正式站与备用站均读回新标题和平台说明，练习、原创研究与资料入口均 HTTP 200。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/53000786838)已通过。[网页浏览器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/53000786786) · [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/53000786706)

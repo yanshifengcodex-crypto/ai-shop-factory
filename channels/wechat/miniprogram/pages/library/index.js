@@ -8,4 +8,16 @@ page.data.intros={
  materials:{title:'资料库',description:'找清单、表格和可以直接上手的模板。'}
 };
 
+const {onLoad}=page;
+page.onLoad=function(){
+ const app=getApp();
+ const requested=app.globalData.requestedLibrary;
+ if(requested!==this.data.kind&&this.data.tabs.some(tab=>tab.kind===requested)){
+  this._epoch=0;
+  app.globalData.requestedLibrary=null;
+  return this.select(requested);
+ }
+ return onLoad.call(this);
+};
+
 Page(page);

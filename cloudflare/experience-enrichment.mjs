@@ -278,10 +278,20 @@ export async function publicOpportunitySitemap(db){
  await initExperience(db);
  return (await db.prepare("SELECT d.id"+opportunityVisibleFrom+" ORDER BY d.id LIMIT 10000").all()).results.filter(r=>opportunityID(r.id));
 }
+const opportunityTopics=new Map([
+ ['copy',['文案','话术','营销','邮件','推文','内容运营']],
+ ['design',['插画','海报','设计','素材','动效','贴纸','剪辑','课件']],
+ ['shop',['小店','门店','库存','报价','预约','商品','到货','商家','交付']],
+ ['tools',['自动化','脚本','机器人','工作流','工具','插件','数据','表格']]
+]);
+
 export async function publicOpportunityList(db,params,json){
  await initExperience(db);
  const offset=Number(params.get('offset')||0),limit=Number(params.get('limit')||20),raw=params.get('q')||'';
  if(!Number.isSafeInteger(offset)||offset<0||offset>10000||!Number.isSafeInteger(limit)||limit<1||limit>40)return json({error:'invalid-page'},400);
+ const topic=params.get('topic')||'';
+ const topicTerms=opportunityTopics.get(topic);
+ if(topic&&!topicTerms)return json({error:'invalid-topic'},400);
  const literal=raw.trim().toLowerCase().replace(/\s+/g,' '),query=literal.normalize('NFKC'),terms=literal?literal.split(' '):[];
  if(raw.length>100||query.length>100||terms.length>12)return json({error:'invalid-query'},400);
  const title="lower(COALESCE(json_extract(d.payload,'$.title'),''))";
@@ -293,6 +303,11 @@ export async function publicOpportunityList(db,params,json){
  const requiresFold=x=>symbols.some(([,ascii])=>x.includes(ascii));
  const folded=column=>symbols.reduce((expr,[wide,ascii])=>"replace("+expr+",'"+wide+"','"+ascii+"')",column);
  const filters=[],args=[];
+ if(topicTerms){
+  const topicText="COALESCE(json_extract(d.payload,'$.title'),'')||' '||COALESCE(json_extract(d.payload,'$.tags'),'')";
+  filters.push(" AND ("+topicTerms.map(()=>"instr("+topicText+",?)>0").join(" OR ")+")");
+  args.push(...topicTerms);
+ }
  for(const term of terms){const normalized=term.normalize('NFKC'),col=requiresFold(normalized)?folded(content):content;
   if(normalized===term&&col===content){filters.push(" AND instr("+content+",?)>0");args.push(term)}
   else{filters.push(" AND (instr("+content+",?)>0 OR instr("+col+",?)>0)");args.push(term,normalized)}
@@ -300,7 +315,7 @@ export async function publicOpportunityList(db,params,json){
  const rankTitle=requiresFold(query)?folded(title):title;
  const rank=query?"CASE WHEN "+title+"=? OR "+rankTitle+"=? THEN 0 WHEN instr("+title+",?)>0 OR instr("+rankTitle+",?)>0 THEN 1 ELSE 2 END,":"";
  const rows=(await q(db,"SELECT d.id,d.payload,r.reviewed"+opportunityVisibleFrom+filters.join('')+" ORDER BY "+rank+"r.reviewed DESC,d.id LIMIT ? OFFSET ?",...args,...(query?[literal,query,literal,query]:[]),limit+1,offset).all()).results;
- return json({items:rows.slice(0,limit).map(r=>({id:r.id,reviewed:r.reviewed,...publicMarkdownDraft(JSON.parse(r.payload),false)})),next_offset:rows.length>limit?offset+limit:null});
+ return json({items:rows.slice(0,limit).map(r=>({id:r.id,reviewed:r.reviewed,...publicMarkdownDraft(JSON.parse(r.payload),false)})),next_offset:rows.length>limit?offset+limit:null,...(topic?{topic}:{})});
 }
 
 

@@ -15,7 +15,15 @@ async function lessons(get){
  if(!available.length)throw results.find(r=>r.status==='rejected'&&r.reason?.code==='request-domain')?.reason||Error('教程暂不可用');
  return {rows:normalize('learn',available.flatMap(r=>r.value.lessons)),partial:available.length<paths.length}
 }
-async function list(get,kind,offset=0,query=''){if(kind==='materials'){const d=await get(path(kind,offset));if(!Array.isArray(d.goods))throw Error('资料目录格式错误');return {items:normalize(kind,d.goods.filter(x=>x?.state==='published')),next:null,partial:false}}if(kind==='learn'){const l=await lessons(get);return {items:l.rows,next:null,partial:l.partial}}const route=path(kind,offset);const d=await get(kind==='research'&&query?route+'&q='+encodeURIComponent(query):route);if(!Array.isArray(d.items)||!(d.next_offset===null||(Number.isSafeInteger(d.next_offset)&&d.next_offset>offset)))throw Error('目录响应异常');return {items:normalize(kind,d.items),next:d.next_offset,partial:false}}
+async function list(get,kind,offset=0,query='',options={}){if(kind==='materials'){const d=await get(path(kind,offset));if(!Array.isArray(d.goods))throw Error('资料目录格式错误');return {items:normalize(kind,d.goods.filter(x=>x?.state==='published')),next:null,partial:false}}if(kind==='learn'){const l=await lessons(get);return {items:l.rows,next:null,partial:l.partial}}let route=path(kind,offset);
+ if(kind==='research'){
+  if(Number.isInteger(options.limit)&&options.limit>=1&&options.limit<=40)route=route.replace('limit=20','limit='+options.limit);
+  if(query)route+='&q='+encodeURIComponent(query);
+  if(options.topic)route+='&topic='+encodeURIComponent(options.topic);
+ }
+ const d=await get(route);
+ if(kind==='research'&&options.topic&&d.topic!==options.topic)throw Error('主题暂不可用');
+ if(!Array.isArray(d.items)||!(d.next_offset===null||(Number.isSafeInteger(d.next_offset)&&d.next_offset>offset)))throw Error('目录响应异常');return {items:normalize(kind,d.items),next:d.next_offset,partial:false}}
 function safeImage(url){return typeof url==='string'&&/^\/api\/experience\/image\/(?:opp-[a-z0-9][a-z0-9-]{2,79}|ch[0-9]{4,6}\.md|learn-[a-z0-9][a-z0-9-]{1,79}|(?:material-)?[a-f0-9-]{36})\/[1-9][0-9]{0,3}\/[a-f0-9]{64}$/.test(url)?ORIGIN+url:null}
 // Render a safe, deliberately limited Markdown subset as native text and layout blocks.
 // Raw HTML is never interpreted; ordinary links remain visible text, not navigations.
@@ -72,10 +80,11 @@ async function detail(get,kind,id){
  if(!raw)return null;
  const row=item(kind,raw);if(!row)throw Error('详情响应异常');const e=raw.experience||{},md=kind==='research'?raw.markdown:kind==='benefits'?[raw.summary,raw.conditions,raw.provider?'来源：'+raw.provider:'',raw.expires?'有效期：'+new Date(raw.expires*1000).toISOString().slice(0,10):'有效期未核实'].filter(Boolean).join('\n\n'):raw.markdown||(Array.isArray(raw.sections)?raw.sections.map(x=>'## '+(x.heading||x.label||'')+'\n'+(x.body||x.text||'')).join('\n\n'):'');const content=blocks(md,raw.images||e.images);if(kind==='materials'){if(typeof raw.limitations==='string')content.push({type:'h',text:'使用限制',key:content.length},{type:'text',text:raw.limitations,key:content.length+1});if(Array.isArray(raw.rows)&&raw.rows.every(r=>Array.isArray(r)&&r.length===4&&r.every(x=>typeof x==='string')))content.push({type:'h',text:'行动表格',key:content.length},{type:'table',key:content.length+1,rows:raw.rows.map((r,index)=>({index,cells:r.map((text,key)=>({key,text}))}))})}return {...row,blocks:content,source:typeof raw.url==='string'?raw.url:typeof raw.source==='string'?raw.source:'',sources:Array.isArray(raw.sources)?raw.sources.filter(x=>x&&typeof x.url==='string'&&/^https:\/\//.test(x.url)).map(x=>({url:x.url,name:typeof x.name==='string'?x.name:''})):[],rights:typeof raw.rights==='string'?raw.rights:'',license:typeof raw.license==='string'?raw.license:'',author:typeof raw.author==='string'?raw.author:'',templates:Array.isArray(raw.templates)?raw.templates.filter(t=>t&&typeof t.text==='string').map(t=>({title:String(t.title||t.filename||'模板'),text:t.text})):[],cover:safeImage(raw.cover?.url||e.cover?.url),version:raw.editorial_version||null}}
 function filter(items,q){const terms=String(q||'').trim().toLowerCase().split(/\s+/).filter(Boolean);return items.filter(x=>terms.every(t=>(x.title+' '+x.summary+' '+x.tags).toLowerCase().includes(t)))}
+function researchTitle(title){return title.replace(/^AI副业实操[：:]\s*/,'').trim()||title}
 function merge(a,b){const seen=new Set();return [...a,...b].filter(x=>!seen.has(x.key)&&seen.add(x.key))}
 function wxGet(path){
  const allowed=typeof path==='string'&&(/^\/api\/(?:opportunities|experience\/public|handbook|learn|benefits)(?:\?[^#\r\n]*)?$/.test(path)||path==='/learn-lessons-v1.json'||path==='/api/customer/catalog'||/^\/api\/materials\/detail\/[a-f0-9-]{36}$/.test(path));
  if(!allowed)return Promise.reject(Error('禁止访问非公开目录'));
  return new Promise((resolve,reject)=>wx.request({url:ORIGIN+path,method:'GET',timeout:12000,header:{Accept:'application/json'},success:r=>{if(r.statusCode===200&&r.data&&typeof r.data==='object')resolve(r.data);else{const e=Error('读取失败');e.status=r.statusCode;reject(e)}},fail:detail=>{const e=Error('读取失败');if(/url not in domain list|合法域名/i.test(String(detail?.errMsg||'')))e.code='request-domain';reject(e)}}))
 }
-module.exports={ORIGIN,KINDS,labels,valid,normalize,path,list,detail,blocks,safeImage,filter,merge,wxGet};
+module.exports={ORIGIN,KINDS,labels,valid,normalize,path,list,detail,blocks,safeImage,filter,researchTitle,merge,wxGet};

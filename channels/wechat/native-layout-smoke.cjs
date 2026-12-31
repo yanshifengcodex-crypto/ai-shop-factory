@@ -58,28 +58,20 @@ async function main() {
   const app = await new Launcher().connectTool({wsEndpoint: 'ws://127.0.0.1:' + port});
   try {
     await app.switchTab('/pages/discover/index');
-    const discover = await ready(app, 'pages/discover/index', data => !data.busy && data.visible.length > 1);
-    const home = await bounds(app, ['.discover-shell', '.home-search', '.quick-grid', '.quick', '.feature', '.feature-media', '.feature-image', '.feature-title', '.material-list', '.material-card', '.entry']);
+    const discover = await ready(app, 'pages/discover/index', data => !data.homeBusy && data.highlights.length > 0);
+    const home = await bounds(app, ['.discover-shell', '.home-search', '.discover-topic-grid', '.discover-topic', '.feature', '.home-feature-art', '.feature-title', '.discover-resource', '.entry']);
     assert.ok(home['.home-search'][0].bottom <= home['.feature'][0].top, 'Search must appear before the featured case');
-    assert.equal(home['.quick'].length, 3);
-    fits(home['.quick-grid'][0], home['.quick']);
-    for (const [index, button] of home['.quick'].entries()) {
-      assert.ok(button.height >= 44 && button.width >= 44, 'Category hit area is too small');
-      for (const previous of home['.quick'].slice(0,index)) {
-        assert.ok(previous.right <= button.left || previous.bottom <= button.top,
-          'Category buttons overlap');
+    assert.equal(home['.discover-topic'].length, 4);
+    assert.equal(home['.discover-resource'].length, 4);
+    fits(home['.discover-topic-grid'][0], home['.discover-topic']);
+    for (const [index, button] of home['.discover-topic'].entries()) {
+      assert.ok(button.height >= 44 && button.width >= 44, 'Topic hit area is too small');
+      for (const previous of home['.discover-topic'].slice(0,index)) {
+        assert.ok(previous.right <= button.left || previous.bottom <= button.top,'Topic buttons overlap');
       }
     }
-    fullWidth(home['.quick-grid'][0], [...home['.feature'], ...home['.entry']]);
-    fits(home['.feature'][0], [...home['.feature-media'], ...home['.feature-title']]);
-    if(home['.feature-media'].length){
-      fullWidth(home['.feature-media'][0], home['.feature-image']);
-      assert.ok(home['.feature-media'][0].bottom <= home['.feature-title'][0].top, 'Cover overlaps the research title');
-    }
-    if (home['.material-list'].length) {
-      fits(home['.material-list'][0], home['.material-card']);
-      assert.ok(home['.material-list'][0].top < home['.quick-grid'][0].top, 'Public templates should appear before library links');
-    }
+    fullWidth(home['.discover-topic-grid'][0], [...home['.feature'], ...home['.entry']]);
+    fits(home['.feature'][0], [...home['.home-feature-art'], ...home['.feature-title']]);
 
     await app.switchTab('/pages/library/index');
     await ready(app, 'pages/library/index', data => !data.busy && data.visible.length > 0);
@@ -87,7 +79,7 @@ async function main() {
     fullWidth(library['.entry-list'][0], library['.entry']);
     fits(library['.resource-tabs'][0], library['.tab']);
 
-    await app.navigateTo('/pages/article/index?kind=research&id=' + encodeURIComponent(discover.visible[0].id));
+    await app.navigateTo('/pages/article/index?kind=research&id=' + encodeURIComponent(discover.highlights[0].id));
     await ready(app, 'pages/article/index', data => !data.busy && !!data.article);
     const reader = await bounds(app, ['.reader-actions', '.reader-actions .primary', '.reader-actions .outline-button']);
     const save = reader['.reader-actions .primary'][0];

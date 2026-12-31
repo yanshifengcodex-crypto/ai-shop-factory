@@ -5,11 +5,10 @@
 
 <view class="entry-list">
   <block wx:for="{{visible}}" wx:key="key">
-    <button wx:if="{{kind !== 'research' || query || index > 0}}" class="entry" hover-class="entry-pressed" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}">
-      <image wx:if="{{kind === 'research' && !query && item.cover && !failedCovers[item.id]}}" class="research-thumb" src="{{item.cover}}" mode="aspectFit" data-id="{{item.id}}" binderror="hideFailedCover" lazy-load aria-hidden="true"/>
+    <button class="entry" hover-class="entry-pressed" bindtap="open" data-kind="{{item.kind}}" data-id="{{item.id}}">
       <view class="entry-copy">
         <text wx:if="{{kind === 'saved'}}" class="entry-category">{{item.label}}</text>
-        <text class="entry-title">{{item.title}}</text>
+        <text class="entry-title">{{item.displayTitle || item.title}}</text>
         <text wx:if="{{item.summary}}" class="entry-summary">{{item.summary}}</text>
       </view>
       <text class="entry-arrow" aria-hidden="true">›</text>

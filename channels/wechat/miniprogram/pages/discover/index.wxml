@@ -1,62 +1,80 @@
 <view class="shell discover-shell">
-  <view class="page-heading"><text class="headline">发现</text></view>
+  <view wx:if="{{collection}}" class="discover-heading">
+    <button class="section-jump discover-back" bindtap="returnHome"><text aria-hidden="true">‹</text> 发现首页</button>
+    <text class="headline">案例库</text>
+  </view>
+  <view wx:else class="discover-heading">
+    <text class="headline">发现</text>
+    <text class="discover-intro">找做法，拿模板，开始手头的活。</text>
+  </view>
+
+  <view wx:if="{{collection}}" class="tabs discover-filters" aria-label="案例主题">
+    <button class="tab {{!topic ? 'active' : ''}}" data-topic="" bindtap="chooseTopic" aria-pressed="{{!topic}}">全部</button>
+    <button wx:for="{{topics}}" wx:key="id" class="tab {{topic === item.id ? 'active' : ''}}" data-topic="{{item.id}}" bindtap="chooseTopic" aria-pressed="{{topic === item.id}}" aria-label="{{item.title}}">{{item.short}}</button>
+  </view>
   <view class="home-search">
     <include src="../../templates/catalog-search.wxml"/>
   </view>
 
-  <block wx:if="{{!query}}">
-    <view class="section-heading research-heading">
-      <text class="section-title">实战案例</text>
-      <button wx:if="{{visible.length > 1}}" class="section-jump" bindtap="showResearch">更多案例 <text aria-hidden="true">›</text></button>
+  <view wx:if="{{collection}}" id="research" class="research-list">
+    <include src="../../templates/catalog.wxml"/>
+  </view>
+
+  <block wx:else>
+    <view class="discover-topics">
+      <view class="section-heading">
+        <text class="section-title">按方向找案例</text>
+        <button class="section-jump" data-topic="" bindtap="chooseTopic">全部案例 <text aria-hidden="true">›</text></button>
+      </view>
+      <view class="discover-topic-grid">
+        <button wx:for="{{topics}}" wx:key="id" class="discover-topic" data-topic="{{item.id}}" bindtap="chooseTopic" hover-class="entry-pressed">
+          <text class="topic-symbol topic-symbol-{{item.id}}" aria-hidden="true">{{item.symbol}}</text>
+          <text class="topic-name">{{item.title}}</text>
+          <text class="topic-example">{{item.example}}</text>
+        </button>
+      </view>
     </view>
-    <button wx:if="{{visible.length}}" class="feature" data-kind="research" data-id="{{visible[0].id}}" hover-class="feature-pressed" bindtap="open">
-      <view wx:if="{{visible[0].cover && !failedCovers[visible[0].id]}}" class="feature-media">
-        <image class="feature-image" src="{{visible[0].cover}}" mode="aspectFit" data-id="{{visible[0].id}}" binderror="hideFailedCover" aria-hidden="true"/>
+
+    <button wx:if="{{highlights.length}}" class="feature home-feature" data-kind="research" data-id="{{highlights[0].id}}" hover-class="feature-pressed" bindtap="open">
+      <view class="home-feature-art" aria-hidden="true">
+        <image class="home-feature-image" src="/assets/brand/workbench.jpg" mode="aspectFill"/>
       </view>
       <view class="feature-copy">
-        <text class="feature-title">{{visible[0].title}}</text>
-        <text wx:if="{{visible[0].summary}}" class="feature-summary">{{visible[0].summary}}</text>
-        <text class="feature-link">阅读案例 <text aria-hidden="true">›</text></text>
+        <text class="home-feature-caption">最新案例</text>
+        <text class="feature-title">{{highlights[0].title}}</text>
+        <text class="feature-link">看完整做法 <text aria-hidden="true">›</text></text>
       </view>
     </button>
-    <view wx:elif="{{busy}}" class="feature-status" aria-role="status">正在读取实战案例…</view>
-    <view wx:elif="{{error}}" class="feature-status">
-      <text>{{error}}</text>
-      <button class="section-jump" bindtap="reload">重试</button>
+    <view wx:elif="{{homeBusy}}" class="feature-status" aria-role="status">正在读取最新案例…</view>
+    <view wx:elif="{{!homeError}}" class="feature-status">暂无公开案例。也可以从下方进入资源。</view>
+    <view wx:if="{{homeError}}" class="feature-status">
+      <text>{{homeError}}</text>
+      <button class="section-jump" bindtap="loadHome" disabled="{{homeBusy}}">重试</button>
     </view>
 
-    <view wx:elif="{{!visible.length}}" class="feature-status">暂无公开案例。可以先看看下方的模板。</view>
-
-    <view class="materials-shelf">
-      <view class="section-heading">
-        <text class="section-title">常用模板</text>
-        <button class="section-jump" data-kind="materials" bindtap="openLibrary">全部资料 <text aria-hidden="true">›</text></button>
-      </view>
-      <view wx:if="{{materials.length}}" class="material-list">
-        <button wx:for="{{materials}}" wx:key="id" class="material-card" data-kind="materials" data-id="{{item.id}}" hover-class="entry-pressed" bindtap="open">
-          <view class="material-copy">
-            <text class="material-title">{{item.title}}</text>
-            <text wx:if="{{item.summary}}" class="material-summary">{{item.summary}}</text>
+    <view class="discover-resources">
+      <view class="section-heading"><text class="section-title">开工资源</text></view>
+      <view class="discover-resource-grid">
+        <button wx:for="{{shortcuts}}" wx:key="kind" class="discover-resource" data-kind="{{item.kind}}" bindtap="openLibrary" hover-class="entry-pressed">
+          <view class="entry-copy">
+            <text class="material-title">{{item.action}}</text>
+            <text class="material-summary">{{item.example}}</text>
           </view>
           <text class="entry-arrow" aria-hidden="true">›</text>
         </button>
       </view>
-      <view wx:if="{{materialsBusy && !materials.length}}" class="feature-status" aria-role="status">正在读取模板…</view>
-      <button wx:if="{{materialsError}}" class="section-jump" bindtap="loadMaterials">重新读取资料</button>
-      <view wx:elif="{{!materialsBusy && !materials.length}}" class="feature-status">暂无公开模板。</view>
     </view>
 
-    <view class="quick-grid" aria-label="更多资源">
-      <button wx:for="{{shortcuts}}" wx:key="kind" class="quick" data-kind="{{item.kind}}" hover-class="entry-pressed" bindtap="openLibrary">
-        <text>{{item.action}}</text>
-      </button>
+    <view wx:if="{{highlights.length > 1}}" class="discover-recent">
+      <view class="section-heading"><text class="section-title">最近更新</text></view>
+      <view class="entry-list">
+        <block wx:for="{{highlights}}" wx:key="id">
+          <button wx:if="{{index > 0}}" class="entry" data-kind="research" data-id="{{item.id}}" hover-class="entry-pressed" bindtap="open">
+            <text class="entry-title entry-copy">{{item.title}}</text>
+            <text class="entry-arrow" aria-hidden="true">›</text>
+          </button>
+        </block>
+      </view>
     </view>
   </block>
-
-  <view wx:if="{{query || visible.length > 1 || (visible.length && next !== null)}}" id="research" class="research-list">
-    <view class="section-heading">
-      <text class="section-title">{{query ? '搜索结果' : '更多案例'}}</text>
-    </view>
-    <include src="../../templates/catalog.wxml"/>
-  </view>
 </view>

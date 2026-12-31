@@ -50,10 +50,8 @@ test('发现 → 阅读 → 我的收藏 → 重开 → 取消收藏', async () 
   });
   const discover = page('discover');
   await discover.onLoad();
-  const jumps = [];
-  wx.pageScrollTo = ({selector}) => jumps.push(selector);
-  discover.showResearch();
-  assert.deepEqual(jumps, ['#research']);
+  assert.equal(discover.data.highlights[0].id,articleId);
+  assert.equal(discover.data.collection,false);
   discover.search({detail: {value: '没有命中的词'}});
   await discover.submitSearch();
   assert.equal(discover.data.visible.length, 0);
@@ -251,24 +249,40 @@ test('微信域名拒绝时显示请求配置提示，保留公开内容重试�
   wx.request = ({fail}) => fail({errMsg:'request:fail url not in domain list'});
   const discover = page('discover');
   await discover.onLoad();
-  assert.match(discover.data.error, /请求域名尚未配置/);
+  assert.match(discover.data.homeError, /请求域名尚未配置/);
   assert.deepEqual(discover.data.visible, []);
 });
 
-test('发现保留真实目录顺序，图片仍只接受同源审核封面', async () => {
-  const cover = '/api/experience/image/' + articleId + '/2/' + 'a'.repeat(64);
-  const other = {...research, id: 'opp-another', cover: {url: 'https://elsewhere.test/cover.jpg'}};
-  runtime(() => ({items: [other,{...research, cover: {url: cover}}], next_offset: null}));
-  const discover = page('discover');
-  await discover.onLoad();
-  const [first, second] = discover.data.visible;
-  assert.equal(first.cover, null);
-  assert.equal(second.cover, C.ORIGIN + cover);
-  assert.deepEqual(discover.data.visible.map(item => item.id), [other.id, articleId]);
-  discover.hideFailedCover(event({id: articleId}));
-  assert.equal(discover.data.failedCovers[articleId], true);
-  await discover.reload();
-  assert.deepEqual(discover.data.failedCovers, {});
+test('首页只读三篇，优先显示上次结果，弱网保留并能重试刷新', async () => {
+  const next={...research,id:'opp-latest-home',title:'AI副业实操：一次新的验证'};
+  let fail=false, stall, rows=[research];
+  const calls=[];
+  runtime(path=>{
+    calls.push(path);
+    if(fail)throw Error('offline');
+    if(stall)return stall;
+    return {items:rows,next_offset:null};
+  });
+  await page('discover').onLoad();
+  let complete;
+  stall=new Promise(resolve=>{complete=resolve});
+  const reopened=page('discover');
+  const pending=reopened.onLoad();
+  assert.deepEqual(reopened.data.highlights,[{id:articleId,title:research.title}]);
+  complete({items:[next],next_offset:null});
+  await pending;
+  assert.deepEqual(reopened.data.highlights,[{id:next.id,title:'一次新的验证'}]);
+  stall=null;
+  fail=true;
+  await reopened.loadHome();
+  assert.match(reopened.data.homeError,/上次/);
+  assert.equal(reopened.data.highlights[0].id,next.id);
+  fail=false;
+  rows=[];
+  await reopened.loadHome();
+  assert.deepEqual(reopened.data.highlights,[]);
+  assert.equal(reopened.data.homeError,'');
+  assert.ok(calls.every(path=>path==='/api/opportunities?limit=3&offset=0'));
 });
 
 test('正文目录只能跳到实际标题，我的页可以折叠账号但不暴露游客的跨端收藏', async () => {
@@ -394,29 +408,35 @@ test('微信账号注销要求本人确认和新凭证，失败时保留会话�
   }
 });
 
-test('首页资料区独立重试并能打开真实资料详情', async () => {
-  let materialsOffline = true;
-  const {navigation} = runtime(path => {
-    if (path.startsWith('/api/opportunities?')) return {items: [research], next_offset: null};
-    if (path === '/api/customer/catalog') {
-      if (materialsOffline) throw Error('offline');
-      return {goods: [material, {...material, id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', state: 'draft'}]};
-    }
-    throw Error(path);
+test('首页主题使用服务端过滤并分页，开工资源按需请求', async () => {
+  const {navigation}=runtime(path=>{
+    const {pathname,searchParams}=new URL(path,C.ORIGIN);
+    if(pathname==='/api/customer/catalog')return {goods:[material]};
+    assert.equal(pathname,'/api/opportunities');
+    if(searchParams.get('limit')==='3')return {items:[research],next_offset:null};
+    const topic=searchParams.get('topic');
+    assert.equal(topic,'design');
+    const offset=Number(searchParams.get('offset'));
+    return {topic,items:[offset===0?research:{...research,id:'opp-second-design'}],next_offset:offset===0?20:null};
   });
-  const discover = page('discover');
+  const discover=page('discover');
   await discover.onLoad();
-  assert.equal(discover.data.materialsError, true);
-  assert.equal(discover.data.visible[0].id, articleId);
-  materialsOffline = false;
-  await discover.loadMaterials();
-  assert.deepEqual(discover.data.materials, [{id: materialId, title: material.title, summary: ''}]);
-  materialsOffline = true;
-  await discover.loadMaterials();
-  assert.equal(discover.data.materialsError, true);
-  assert.equal(discover.data.materials[0].id, materialId);
-  discover.open(event({kind: 'materials', id: materialId}));
-  assert.equal(navigation.at(-1), '/pages/article/index?kind=materials&id=' + materialId);
+  await discover.chooseTopic(event({topic:'design'}));
+  assert.equal(discover.data.collection,true);
+  assert.equal(discover.data.topic,'design');
+  await discover.load();
+  assert.deepEqual(discover.data.visible.map(row=>row.id),[articleId,'opp-second-design']);
+  await assert.rejects(C.list(async()=>({items:[research],next_offset:null}),'research',0,'',{topic:'design'}),/主题暂不可用/);
+  discover.returnHome();
+  assert.equal(discover.data.collection,false);
+  assert.equal(discover.data.highlights[0].id,articleId);
+  discover.openLibrary(event({kind:'materials'}));
+  assert.equal(navigation.at(-1),'/pages/library/index');
+  const library=page('library');
+  await library.onLoad();
+  assert.equal(library.data.visible[0].id,materialId);
+  library.open(event({kind:'materials',id:materialId}));
+  assert.equal(navigation.at(-1),'/pages/article/index?kind=materials&id='+materialId);
 });
 
 test('资料正文复制对应的正式站地址并反馈剪贴板结果', async () => {

@@ -2352,17 +2352,26 @@ test('Independent opportunity source is immutable and private until approved; pu
   for(const query of [draft.title,draft.title.normalize('NFKC'),'合成薄荷便签','research','isolated research','real customer'])assert.equal((await find(query))[0].id,id,query);
   for(const query of ['zz_no_match','%','_'])assert.deepEqual(await find(query),[],query);
   assert.equal((await send('/api/opportunities?q='+('x'.repeat(101)))).status,400);
+  const topic=async value=>(await(await send('/api/opportunities?topic='+value+'&limit=3')).json());
+  assert.deepEqual((await topic('design')).items,[]);
+  assert.equal((await send('/api/opportunities?topic=unrecognized')).status,400);
+
   const page=await send('/research?id='+id+'&ref=private');assert.equal(page.status,200);
   const html=await page.text();assert.ok(html.includes('<title>'+draft.title+' · 外快</title>'));assert.ok(html.includes('An isolated research fixture'));assert.ok(html.includes('rel="canonical" href="'+url+'/research?id='+id+'"'));assert.ok(!html.includes('ref=private'));
   assert.match(await(await send('/sitemap.xml')).text(),new RegExp(id));
-  const newer={...draft,editorial_version:2,title:'Pending unique unpublished phrase',markdown:'## New\n\nPrivate new version fixture.'};
+  const newer={...draft,editorial_version:2,tags:['插画'],title:'Pending unique unpublished phrase',markdown:'## New\n\nPrivate new version fixture.'};
   const newSaved=await(await send('/api/research/experience',newer,research)).json();assert.equal(newSaved.state,'stored-draft');
   assert.deepEqual(await find('unpublished phrase'),[]);assert.equal((await find(draft.title))[0].editorial_version,1);
+  assert.deepEqual((await topic('design')).items,[]);
   const newReview={...p,version:2,digest:newSaved.digest};
   assert.equal((await send('/api/review/experience',newReview,review)).status,200);
   assert.deepEqual(await find(draft.title),[]);assert.equal((await find('unpublished phrase'))[0].editorial_version,2);
+  assert.equal((await topic('design')).topic,'design');
+  assert.deepEqual((await topic('design')).items.map(row=>row.id),[id]);
+  assert.deepEqual((await topic('copy')).items,[]);
   assert.ok((await(await send('/research?id='+id)).text()).includes(newer.title));
   assert.equal((await send('/api/review/experience',{...newReview,decision:'revoke'},review)).status,200);assert.deepEqual(await list(),[]);
+  assert.deepEqual((await topic('design')).items,[]);
   assert.equal((await send('/research?id='+id)).status,404);assert.doesNotMatch(await(await send('/sitemap.xml')).text(),new RegExp(id));
   assert.equal((await send('/api/review/experience',{...p,decision:'revoke'},review)).status,200);assert.equal(await read(),null);assert.deepEqual(await list(),[]);
  }finally{DB.close()}

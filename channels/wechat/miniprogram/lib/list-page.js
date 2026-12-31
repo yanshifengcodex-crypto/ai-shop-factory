@@ -34,9 +34,9 @@ function createListPage(kinds,initial){
   const kind=this.data.kind,epoch=++this._epoch;
   this.setData({busy:true,error:''});
   try{
-   const page=await C.list(C.wxGet,kind,offset,this.data.query);
+   const page=await C.list(C.wxGet,kind,offset,this.data.query,{topic:this.data.topic});
    if(epoch!==this._epoch)return;
-   const items=page.items.map(({raw,...entry})=>entry);
+   const items=page.items.map(({raw,...entry})=>kind==='research'?{...entry,displayTitle:C.researchTitle(entry.title)}:entry);
    this.setData({rows:replace?items:C.merge(this.data.rows,items),next:page.next,partial:page.partial});
    this.render()
   }catch(error){

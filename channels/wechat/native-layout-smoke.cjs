@@ -59,8 +59,10 @@ async function main() {
   try {
     await app.switchTab('/pages/discover/index');
     const discover = await ready(app, 'pages/discover/index', data => !data.homeBusy && data.highlights.length > 0);
-    const home = await bounds(app, ['.discover-shell', '.home-search', '.discover-topic-grid', '.discover-topic', '.feature', '.home-feature-art', '.feature-title', '.discover-resource', '.entry']);
-    assert.ok(home['.feature'][0].bottom <= home['.home-search'][0].top, 'The featured case should lead the discovery page');
+    const home = await bounds(app, ['.discover-shell', '.home-search', '.discover-topic-grid', '.discover-topic', '.home-masthead', '.home-masthead-primary', '.home-masthead-secondary', '.feature', '.home-feature-art', '.feature-title', '.discover-resource', '.entry']);
+    assert.ok(home['.home-masthead'][0].bottom <= home['.feature'][0].top, 'The discovery masthead should precede the example');
+    fits(home['.home-masthead'][0], [...home['.home-masthead-primary'], ...home['.home-masthead-secondary']]);
+    assert.ok(home['.feature'][0].bottom <= home['.home-search'][0].top, 'The practical example should precede search');
     assert.equal(home['.discover-topic'].length, 4);
     assert.equal(home['.discover-resource'].length, 3);
     fits(home['.discover-topic-grid'][0], home['.discover-topic']);

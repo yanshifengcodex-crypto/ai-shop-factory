@@ -3,10 +3,6 @@
     <button class="section-jump discover-back" bindtap="returnHome"><text aria-hidden="true">‹</text> 发现首页</button>
     <text class="headline">案例库</text>
   </view>
-  <view wx:else class="discover-heading home-heading">
-    <text class="headline">做出你的副业样稿</text>
-    <text class="discover-intro">看一单怎么做，再照着做一份自己的。</text>
-  </view>
 
   <view wx:if="{{collection}}" class="tabs discover-filters" aria-label="案例主题">
     <button class="tab {{!topic ? 'active' : ''}}" data-topic="" bindtap="chooseTopic" aria-pressed="{{!topic}}">全部</button>
@@ -21,41 +17,50 @@
   </view>
 
   <block wx:else>
-    <button wx:if="{{lead}}" class="feature home-feature" data-kind="research" data-id="{{lead.id}}" hover-class="feature-pressed" bindtap="open">
-      <view class="feature-copy">
-        <text class="home-feature-caption">最新实战</text>
-        <text class="feature-title">{{lead.headline}}</text>
-        <text wx:if="{{lead.summary}}" class="home-feature-summary">{{lead.summary}}</text>
-        <text class="feature-link">看实战 <text aria-hidden="true">›</text></text>
+    <view class="home-masthead">
+      <image class="home-masthead-art" src="/assets/brand/sample-desk-v1.jpg" mode="aspectFill" aria-hidden="true"/>
+      <view class="home-masthead-shade" aria-hidden="true"/>
+      <view class="home-masthead-body">
+        <text class="home-masthead-title">第一单，</text>
+        <text class="home-masthead-title">从样稿开始</text>
+        <text class="home-masthead-description">看懂交付，自己试一单</text>
+        <view class="home-masthead-actions">
+          <button wx:if="{{lead}}" class="primary home-masthead-primary" data-kind="research" data-id="{{lead.id}}" bindtap="open">看一单怎么做</button>
+          <button wx:else class="primary home-masthead-primary" data-topic="" bindtap="chooseTopic">浏览案例</button>
+          <button class="home-masthead-secondary" data-kind="materials" bindtap="openLibrary">找模板 <text aria-hidden="true">›</text></button>
+        </view>
       </view>
-      <view class="home-feature-art" aria-hidden="true">
-        <image wx:if="{{lead.cover && lead.cover !== failedCover}}" class="home-feature-image" src="{{lead.cover}}" mode="aspectFit" data-cover="{{lead.cover}}" binderror="hideLeadCover"/>
-        <image wx:else class="home-feature-image" src="/assets/brand/workbench.jpg" mode="aspectFill"/>
-      </view>
-    </button>
-    <view wx:elif="{{homeBusy}}" class="home-feature-loading" aria-role="status">
-      <view class="home-feature-loading-copy">
-        <text>正在读取最新实战…</text>
-        <view class="home-feature-loading-line" aria-hidden="true"/>
-        <view class="home-feature-loading-line short" aria-hidden="true"/>
-      </view>
-      <view class="home-feature-loading-art" aria-hidden="true"/>
-    </view>
-    <view wx:elif="{{!homeError}}" class="feature-status">暂无公开案例。可以先看看下方的模板。</view>
-    <view wx:if="{{homeError}}" class="feature-status">
-      <text>{{homeError}}</text>
-      <button class="section-jump" bindtap="loadHome" disabled="{{homeBusy}}">重试</button>
     </view>
 
-    <view class="home-shortcuts" aria-label="快速入口">
-      <button class="home-shortcut" data-kind="materials" bindtap="openLibrary" hover-class="entry-pressed">
-        <image class="home-shortcut-icon" src="/assets/brand/materials.png" mode="aspectFit" aria-hidden="true"/>
-        <text>找模板</text><text class="entry-arrow" aria-hidden="true">›</text>
+    <view class="home-spotlight">
+      <view class="section-heading">
+        <text class="section-title">最新实战</text>
+        <button class="section-jump" data-topic="" bindtap="chooseTopic">全部案例 <text aria-hidden="true">›</text></button>
+      </view>
+      <button wx:if="{{lead}}" class="feature home-feature" data-kind="research" data-id="{{lead.id}}" hover-class="feature-pressed" bindtap="open">
+        <view class="home-feature-art" aria-hidden="true">
+          <image wx:if="{{lead.cover && lead.cover !== failedCover}}" class="home-feature-image" src="{{lead.cover}}" mode="aspectFit" data-cover="{{lead.cover}}" binderror="hideLeadCover" lazy-load/>
+          <image wx:else class="home-feature-image" src="/assets/brand/workbench.jpg" mode="aspectFill"/>
+        </view>
+        <view class="feature-copy">
+          <text class="feature-title">{{lead.headline}}</text>
+          <text wx:if="{{lead.summary}}" class="home-feature-summary">{{lead.summary}}</text>
+        </view>
+        <text class="entry-arrow" aria-hidden="true">›</text>
       </button>
-      <button class="home-shortcut" data-topic="" bindtap="chooseTopic" hover-class="entry-pressed">
-        <image class="home-shortcut-icon" src="/assets/brand/handbook.png" mode="aspectFit" aria-hidden="true"/>
-        <text>逛案例库</text><text class="entry-arrow" aria-hidden="true">›</text>
-      </button>
+      <view wx:elif="{{homeBusy}}" class="home-feature-loading" aria-role="status">
+        <view class="home-feature-loading-art" aria-hidden="true"/>
+        <view class="home-feature-loading-copy">
+          <text>正在读取最新实战…</text>
+          <view class="home-feature-loading-line" aria-hidden="true"/>
+          <view class="home-feature-loading-line short" aria-hidden="true"/>
+        </view>
+      </view>
+      <view wx:elif="{{!homeError}}" class="feature-status">暂无公开案例。可以先看看模板。</view>
+      <view wx:if="{{homeError}}" class="feature-status">
+        <text>{{homeError}}</text>
+        <button class="section-jump" bindtap="loadHome" disabled="{{homeBusy}}">重试</button>
+      </view>
     </view>
 
     <view class="home-search">

@@ -711,3 +711,6 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 首页只请求最近三条案例，封面改用既有随包外快配图。半小时内的公开标题快照可先显示并刷新，弱网保留原列表并提示。资料接口延后到对应栏目，发现页直达资料时跳过无关的副业库首刷。
 - 同机交替五组读取正式站 JSON，旧 20 条案例加资料目录 24,595 字节，新三条案例 2,971 字节。两组请求完成时间中位数分别为 1,827ms 和 769ms，只覆盖目录 JSON，不含微信启动或渲染。五档视口下的 70 次浏览器映射检查无横向页面溢出或低于 44px 的可见按钮。
 - 微信、Worker 和公开目录合计 188 项通过，覆盖首次仅请求三条、暖缓存/弱网、服务端主题分页及撤回隔离。正式 AppID 私有预览走原有流程，真机首屏计时、微信点按和提审仍待验。
+- 首页提交 `9233308` 已进入主线。正式站和备用站均读回四个主题各三条匹配结果，主题内精确标题搜索、第二页无重复及未知主题 HTTP 400 均通过。正式 AppID 最终私有预览为 174,612 字节。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340393) · [国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340427)通过。
+- [Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340404)通过。正式模拟器的原生布局脚本重试后超时，浏览器映射未替代设备读回。
+- [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340380)的域名/TLS/共享内容及独立访客与账号检查已通过。完整经营门禁的结论见同一运行。

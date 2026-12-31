@@ -72,8 +72,10 @@ async function main() {
     }
     fullWidth(home['.quick-grid'][0], [...home['.feature'], ...home['.entry']]);
     fits(home['.feature'][0], [...home['.feature-media'], ...home['.feature-title']]);
-    fullWidth(home['.feature-media'][0], home['.feature-image']);
-    assert.ok(home['.feature-media'][0].bottom <= home['.feature-title'][0].top, 'Cover overlaps the research title');
+    if(home['.feature-media'].length){
+      fullWidth(home['.feature-media'][0], home['.feature-image']);
+      assert.ok(home['.feature-media'][0].bottom <= home['.feature-title'][0].top, 'Cover overlaps the research title');
+    }
     if (home['.material-list'].length) {
       fits(home['.material-list'][0], home['.material-card']);
       assert.ok(home['.material-list'][0].top < home['.quick-grid'][0].top, 'Public templates should appear before library links');

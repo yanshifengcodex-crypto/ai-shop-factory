@@ -128,6 +128,7 @@ p.openProfileEditor=function(){
   profileNickname:user.nickname==='微信用户'?'':user.nickname||''
  });
 };
+p.holdBackdrop=function(){};
 p.closeProfileEditor=function(){
  if(!this.data.profileBusy&&!this.data.phoneBusy)this.setData({profileEditing:false,profileAvatar:'',profileNotice:'',phoneNotice:''});
 };

@@ -1,6 +1,7 @@
-<view class="shell">
+<page-meta page-style="{{profileEditing ? 'overflow: hidden;' : ''}}"/>
+<view class="shell profile-shell">
   <view class="page-heading">
-    <view class="headline">个人中心</view>
+    <view class="headline">我的</view>
   </view>
 
   <view wx:if="{{!account}}" class="settings-panel guest-panel">
@@ -72,6 +73,7 @@
 </view>
 
 <view wx:if="{{profileEditing && account}}" class="profile-overlay">
+  <view class="profile-backdrop" aria-hidden="true" catchtouchmove="holdBackdrop"/>
   <view class="profile-sheet" aria-role="dialog" aria-label="完善个人资料">
     <form bindsubmit="saveProfile">
       <view class="settings-title">完善个人资料</view>

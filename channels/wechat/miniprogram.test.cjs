@@ -36,7 +36,7 @@ function page(route) {
   const file = require.resolve('./miniprogram/pages/' + route + '/index.js');
   delete require.cache[file];
   require(file);
-  return {...config, data: structuredClone(config.data), setData(update) { Object.assign(this.data, update) }};
+  return {...config, data: structuredClone(config.data), setData(update,callback) { Object.assign(this.data, update); callback?.(); }};
 }
 
 const event = dataset => ({currentTarget: {dataset}});
@@ -276,13 +276,14 @@ test('正文目录只能跳到实际标题，我的页可以折叠账号但不�
   const detail = page('article');
   await detail.onLoad({kind: 'research', id: articleId});
   const jumps = [];
-  wx.pageScrollTo = options => jumps.push(options.selector);
+  wx.pageScrollTo = options => jumps.push(options);
   assert.deepEqual(detail.data.headings.map(heading => heading.text), ['起点','操作','核对']);
   detail.toggleContents();
   assert.equal(detail.data.contentsOpen, true);
   detail.jumpToSection(event({key: 1}));
   detail.jumpToSection(event({key: detail.data.headings[1].key}));
-  assert.deepEqual(jumps, ['#section-' + detail.data.headings[1].key]);
+  assert.deepEqual(jumps, [{selector:'#section-' + detail.data.headings[1].key,offsetTop:-58,duration:200}]);
+  assert.equal(detail.data.contentsOpen,false);
 
   const profile=page('profile');
   profile.toggleAccount();

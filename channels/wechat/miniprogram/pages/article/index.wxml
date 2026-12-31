@@ -15,9 +15,7 @@
       <button class="subtle-button" bindtap="copyMaterialPage">复制附件领取页链接</button>
       <text wx:if="{{materialNotice}}" class="muted" aria-role="status">{{materialNotice}}</text>
     </view>
-    <image wx:if="{{article.cover && !coverFailed}}" src="{{article.cover}}" mode="widthFix" class="reader-image reader-cover" binderror="coverError" lazy-load/>
-
-    <view wx:if="{{headings.length >= 3}}" class="reader-toc">
+    <view wx:if="{{headings.length >= 3}}" class="reader-toc {{contentsOpen ? 'toc-open' : ''}}">
       <button class="toc-heading" bindtap="toggleContents" aria-expanded="{{contentsOpen}}">
         <text>文章目录</text><text aria-hidden="true">{{contentsOpen ? '⌄' : '›'}}</text>
       </button>
@@ -26,6 +24,7 @@
       </view>
     </view>
 
+    <image wx:if="{{article.cover && !coverFailed}}" src="{{article.cover}}" mode="widthFix" class="reader-image reader-cover" binderror="coverError" lazy-load/>
     <view class="reader-content">
       <block wx:for="{{article.blocks}}" wx:key="key">
         <image wx:if="{{item.type === 'image'}}" src="{{item.src}}" mode="widthFix" class="reader-image" lazy-load/>

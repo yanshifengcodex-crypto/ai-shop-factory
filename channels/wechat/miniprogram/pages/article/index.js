@@ -116,7 +116,9 @@ Page({
  jumpToSection(e){
   const key=Number(e.currentTarget.dataset.key);
   if(!this.data.headings.some(heading=>heading.key===key))return;
-  wx.pageScrollTo({selector:'#section-'+key,offsetTop:-12,duration:200})
+  this.setData({contentsOpen:false},()=>{
+   wx.pageScrollTo({selector:'#section-'+key,offsetTop:-58,duration:200});
+  });
  },
  readSaved(){
   const article=this.data.article;

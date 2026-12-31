@@ -19,9 +19,24 @@ function articleShare(article,coverFailed){
  return {title:article.title,query,imageUrl:coverFailed?defaultShareImage:cover||defaultShareImage};
 }
 
+const practicalHeadings=[
+ {label:'看样稿',pattern:/样品结果|样稿|样品|成品|样板|可[^，。]{0,8}复制[^，。]{0,8}(?:试单|报告|模板)|交付(?:结果|示例)/},
+ {label:'看做法',pattern:/制作脚本|操作步骤|制作步骤|工作流程|可运行|可复制[^，。]{0,8}(?:提示词|练习)|复算|如何制作/},
+ {label:'看试单验收',pattern:/试单[^，。]{0,14}(?:验收|验证)|验收(?:条件|标准|办法|清单)/}
+];
+
+function practicalSections(headings){
+ const sections=[];
+ for(const {label,pattern} of practicalHeadings){
+  const found=headings.find(heading=>pattern.test(heading.text)&&!sections.some(section=>section.key===heading.key));
+  if(found)sections.push({key:found.key,label,title:found.text});
+ }
+ return sections;
+}
+
 Page({
  data:{
-  article:null,headings:[],contentsOpen:false,busy:false,error:'',retryable:false,
+  article:null,headings:[],practical:[],contentsOpen:false,busy:false,error:'',retryable:false,
   saved:false,favoriteError:'',cloudSaved:false,cloudAvailable:false,cloudBusy:false,
   cloudNotice:'',materialNotice:'',templateNotice:null,singlePage:false,coverFailed:false
  },
@@ -40,7 +55,7 @@ Page({
    return;
   }
   const epoch=++this._epoch;
-  this.setData({busy:true,error:'',retryable:false,article:null,headings:[],contentsOpen:false,saved:false,
+  this.setData({busy:true,error:'',retryable:false,article:null,headings:[],practical:[],contentsOpen:false,saved:false,
    favoriteError:'',cloudAvailable:false,cloudSaved:false,cloudBusy:false,cloudNotice:'',materialNotice:'',templateNotice:null,coverFailed:false});
   try{
    const a=await C.detail(C.wxGet,this.kind,this.id);
@@ -52,7 +67,8 @@ Page({
    const {raw,...article}=a;
    const firstBlock=article.blocks[0];
    if(firstBlock?.type==='h'&&firstBlock.text.trim()===article.title.trim())article.blocks=article.blocks.slice(1);
-   this.setData({article,headings:article.blocks.filter(block=>block.type==='h')});
+   const headings=article.blocks.filter(block=>block.type==='h');
+   this.setData({article,headings,practical:article.kind==='research'&&!this.data.singlePage?practicalSections(headings):[]});
    if(!this.data.singlePage){
     this.readSaved();
     wx.setNavigationBarTitle({title:a.label});

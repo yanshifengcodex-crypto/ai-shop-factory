@@ -245,6 +245,26 @@ page {
 .material-delivery .subtle-button { padding: 0; justify-content: flex-start; }
 .material-delivery .muted { display: block; }
 .reader-image { display: block; width: 100%; border-radius: 6px; margin: 20px 0; }
+.reader-practical {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.shell .reader-practical-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+}
+.reader-practical-action { display: block; color: var(--accent); font-size: 15px; font-weight: 650; }
+.reader-practical-title { display: block; margin-top: 1px; color: var(--muted); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+.reader-practical + .reader-toc { margin-top: 12px; border-top: 0; }
 .reader-toc { margin-top: 20px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--reading); }
 .reader-toc:not(.toc-open) { position: sticky; top: 0; z-index: 2; }
 .shell .toc-heading, .shell .toc-item { padding: 8px 0; border-radius: 0; text-align: left; background: var(--reading); }

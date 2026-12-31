@@ -790,3 +790,25 @@ test('首页焦点保留审核摘要、原始链接和封面失败回退', async
  discover.open(event({kind:'research',id:discover.data.lead.id}));
  assert.equal(navigation.at(-1),'/pages/article/index?kind=research&id='+articleId);
 });
+
+
+test('实战正文提供真实样稿、做法和验收跳转，没有匹配章节时不提供捷径', async () => {
+  const markdown='## 从问题开始\n解释\n## 可以直接交给店主的样品结果\n成品\n## 完整可运行的制作脚本\n步骤\n## 小试单怎么确定验收\n检查';
+  runtime(()=>({experience:{...research,markdown}}));
+  const jumps=[];
+  wx.pageScrollTo=point=>jumps.push(point.selector);
+  const reader=page('article');
+  await reader.onLoad({kind:'research',id:articleId});
+  assert.deepEqual(reader.data.practical.map(section=>section.label),['看样稿','看做法','看试单验收']);
+  assert.equal(reader.data.practical[0].title,'可以直接交给店主的样品结果');
+  reader.jumpToSection(event({key:reader.data.practical[0].key}));
+  assert.deepEqual(jumps,['#section-'+reader.data.practical[0].key]);
+  runtime(()=>({experience:research}));
+  await reader.load();
+  assert.deepEqual(reader.data.practical,[]);
+  runtime(()=>({experience:{...research,markdown}}));
+  wx.getEnterOptionsSync=()=>({scene:1154});
+  const shared=page('article');
+  await shared.onLoad({kind:'research',id:articleId});
+  assert.deepEqual(shared.data.practical,[]);
+});

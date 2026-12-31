@@ -10,6 +10,15 @@
       <view wx:if="{{article.summary}}" class="reader-summary">{{article.summary}}</view>
       <view wx:if="{{article.version}}" class="reader-version">已发布版本 v{{article.version}}</view>
     </view>
+    <view wx:if="{{practical.length}}" class="reader-practical" aria-label="实战快捷入口">
+      <button wx:for="{{practical}}" wx:key="key" class="reader-practical-link" data-key="{{item.key}}" bindtap="jumpToSection" hover-class="entry-pressed">
+        <view class="entry-copy">
+          <text class="reader-practical-action">{{item.label}}</text>
+          <text class="reader-practical-title">{{item.title}}</text>
+        </view>
+        <text class="entry-arrow" aria-hidden="true">›</text>
+      </button>
+    </view>
     <view wx:if="{{article.kind === 'materials' && !singlePage}}" class="material-delivery">
       <text>公开内容可在这里查看。需领取的附件请在外快网站打开。</text>
       <button class="subtle-button" bindtap="copyMaterialPage">复制附件领取页链接</button>

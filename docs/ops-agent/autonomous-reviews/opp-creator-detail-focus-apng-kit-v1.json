@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-detail-focus-apng-kit",
+  "version": 1,
+  "digest": "3fc09cd795f8ea0912f6eff3fe494e0a9f6c02223c23509d9e21268de0c49686",
+  "request_sha256": "3fc09cd795f8ea0912f6eff3fe494e0a9f6c02223c23509d9e21268de0c49686",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/ddf877326293ccbd9c3a857cb5bfc8a801e8fe96",
+      "checked_day": "2026-12-31",
+      "finding": "固定改动要求动画AVIF存在透明帧时将各帧统一转RGBA；并非APNG修复。"
+    },
+    {
+      "url": "https://www.w3.org/TR/png-3/",
+      "checked_day": "2026-12-31",
+      "finding": "PNG第三版规范说明APNG逐帧结构和透明数据以及静态解码器兼容。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types",
+      "checked_day": "2026-12-31",
+      "finding": "MDN格式指南支持APNG无损动画及透明度，不证明任意商家编辑器可导入。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "不重画商品、不自动识别卖点，店主自己决定提示环放在哪里",
+      "finding": "独立素材可复用而非重绘，适用于具体商品展示，目标平台需单独验证。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "这个补丁不是APNG的修复，也不说明该版本已发布",
+      "finding": "区分AVIF实际改动与APNG独立规格、替代素材等限制，未假称发布。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "逐帧比较原始PNG的全像素数据，全部相同",
+      "finding": "真实45组确定性检查和两独立格式文档，精确支持像素与时序结论。"
+    },
+    "originality": {
+      "score": 14,
+      "excerpt": "将青绿外环按表调整直径为半径的两倍",
+      "finding": "六帧、动效、静态后备及原创实现有可复验增量，非复述格式文档。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "图中每一格不是实际商品图，也不是平台截图",
+      "finding": "两张原图展示流程和深浅底六帧，清晰标识合成和未验证。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "若上传工具扁平化或只读首帧，用第三帧静态图",
+      "finding": "完整代码与人工路径、复验、两个客源、试单及回退齐备；目标平台实际未跑。"
+    }
+  },
+  "note": "真实固定差异与原件重新获取比对，独立官方资料核对；自造数据和原创成果实际复验，付费需求与模型效率明确未知，按既有政策审核。",
+  "improvement": "明确AVIF补丁不能直接证明APNG兼容，提供静态与PNG备用并重开确认逐帧。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际生成并解码的原创图，分别呈现人工确认失败路径和具体可验收样品，图文数值对应，无虚构客户证据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需重复展示商品细节的原创手作小店",
+    "problem": "店主希望用独立透明素材提示缝线等细节，但不替换原商品图",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果商家的编辑器已有可调整透明度与时长的环形提示，直接用现成的工具就够了",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/ddf877326293ccbd9c3a857cb5bfc8a801e8fe96",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/png-3/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

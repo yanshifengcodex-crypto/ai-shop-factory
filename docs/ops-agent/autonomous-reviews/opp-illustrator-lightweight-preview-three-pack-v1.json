@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-illustrator-lightweight-preview-three-pack",
+  "version": 1,
+  "digest": "7b073aed9cc5b13e22c7c02792c25b3ca7c8dfb7b6519a06e7ac1101c3c4faf6",
+  "request_sha256": "7b073aed9cc5b13e22c7c02792c25b3ca7c8dfb7b6519a06e7ac1101c3c4faf6",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/c45d38bf27c4f05aed88312c1c60a06ad68189b1",
+      "checked_day": "2026-12-31",
+      "finding": "固定补丁按序列化后真实字节记录输入及超限拒绝，未知大小不冒充零值。"
+    },
+    {
+      "url": "https://support.google.com/mail/answer/6584?hl=en",
+      "checked_day": "2026-12-31",
+      "finding": "Gmail官方附件说明区分个人25MB限制与组织管理员条件，不能套给其他渠道。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html",
+      "checked_day": "2026-12-31",
+      "finding": "Pillow文档说明JPEG质量与优化参数，实际输出体积仍需重开和测量。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "各自配一条短说明，附一张尺寸、实际字节数和用途的交接表",
+      "finding": "具体合作方交三份可检查预览的实际任务清楚，但创作者自有工具可能已满足。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "简单几何画的原 PNG 甚至比 JPEG 预览更小",
+      "finding": "反证以实际体积击穿压缩必然省空间的假设，材料外推范围狭窄但恰当。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "三张均在30,720字节以内，总和85,278字节不超过92,160字节",
+      "finding": "固定原文及两独立文档分别支持大小和编码限制，实际三张预览可重算。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "浅米底配深绿圆角主体，暖橙圆点和直线形成排列节奏",
+      "finding": "原创几何构图、统一导出及短说明为可独立复验增量，非搬运原代码。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "图内显示的是实际预览的缩放样品，不是原画精确颜色",
+      "finding": "两个原创图确有信息增量，图中文字与字节数对应、颜色局限明确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "五人无人愿给小样或现有工具均能解决，立即停止",
+      "finding": "完整脚本复验六文件一致、人工路径、两条获客渠道、试价及失败边界清楚。"
+    }
+  },
+  "note": "真实固定差异与原件重新获取比对，独立官方资料核对；自造数据和原创成果实际复验，付费需求与模型效率明确未知，按既有政策审核。",
+  "improvement": "将轻量限定为约定规格而不是压缩必然变小，保留原图反证及总字节预算。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际生成并解码的原创图，分别呈现人工确认失败路径和具体可验收样品，图文数值对应，无虚构客户证据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需向合作方交指定预览的独立插画师",
+    "problem": "原画与预览规格不同，合作方只需展示样品及可核对的交接说明",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "简单几何画的原 PNG 甚至比 JPEG 预览更小",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/c45d38bf27c4f05aed88312c1c60a06ad68189b1",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/mail/answer/6584?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

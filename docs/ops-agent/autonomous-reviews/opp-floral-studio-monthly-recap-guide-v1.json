@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-floral-studio-monthly-recap-guide",
+  "version": 1,
+  "digest": "9e48860dd3cdcb7f523e4d13eccd1dcbf93227e0b187656003316f78c530f11a",
+  "request_sha256": "9e48860dd3cdcb7f523e4d13eccd1dcbf93227e0b187656003316f78c530f11a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/WordPress/gutenberg/commit/81d5d6a4a3123daf6aff70b3de9d7c065d365e23",
+      "checked_day": "2026-12-31",
+      "finding": "固定档案组件支持非空自定义下拉标签和唯一控件关联，默认行为保持。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/archives-block/",
+      "checked_day": "2026-12-31",
+      "finding": "WordPress档案区块说明按日期分组并支持显示下拉与标签。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
+      "checked_day": "2026-12-31",
+      "finding": "WCAG链接用途建议文本或上下文可辨识链接目标；未声称完整无障碍实测。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "每期明确日期、作品主题、一项学习收获、下一步动作",
+      "finding": "三期内容卡可直接复制和编辑，客户任务具体而且支持无代码流程。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "若老师已有自动归档和可读的课程摘要，就没有必要购买这个服务",
+      "finding": "固定改动和独立链接规范接到客户需求及替代方案，真实付费证据缺失有声明。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "缺失目标、重复ID、空入口文案均被拒绝",
+      "finding": "15项真实结构图片检查，固定代码和两官方来源支持入口一致性，未冒称浏览器测试。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "将主花与陪衬的位置记在空白草图上，留作比较不同布局的参考",
+      "finding": "原创虚构三期摘要、导航及完整HTML可用，不复制已有课程或课件。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "草案、无授权记录、重复月份均列待人工核实",
+      "finding": "流程图与三期卡片逐项对应，草案独立显示，非真站截图。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "三条有效入口均能到达准确章节、未确认材料不进入公开回顾",
+      "finding": "人工与HTML交付、两个获客办法、报价和停止均完整；真实设备验收待客户授权。"
+    }
+  },
+  "note": "真实固定差异与原件重新获取比对，独立官方资料核对；自造数据和原创成果实际复验，付费需求与模型效率明确未知，按既有政策审核。",
+  "improvement": "取消真实报名暗示，三期标题和锚点逐项核对，标注合成和未浏览器实测。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张实际生成并解码的原创图，分别呈现人工确认失败路径和具体可验收样品，图文数值对应，无虚构客户证据。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有三期以上公开课程记录的独立花艺工作室",
+    "problem": "新客难以找到往期课程主题，老师需要可复制且有可辨识入口的导览",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若老师已有自动归档和可读的课程摘要，就没有必要购买这个服务",
+    "signals": [
+      {
+        "url": "https://github.com/WordPress/gutenberg/commit/81d5d6a4a3123daf6aff70b3de9d7c065d365e23",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://wordpress.org/documentation/article/archives-block/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -66,7 +66,13 @@ export async function publicRoute(req,env,u,path){
   if(req.method==='GET'&&['/api/learn','/api/learn/status'].includes(path)){
    if(!env.DB||env.SHOP_AWESOME!=='1')return json({error:'教程来源暂不可用'},503);
    try{if(path.endsWith('/status'))return json({...await learnStatus(env.DB),collection_mode:'chatgpt-request',legacy_autonomous_enabled:false});
-    const result=await publicLearn(env.DB);return json({...result,lessons:await attachExtraExperience(env.DB,result.lessons,'learn')});
+    const id=u.searchParams.get('id');
+    if(id!==null&&!/^[a-z0-9][a-z0-9-]{0,99}$/.test(id))return json({error:'教程编号无效'},400);
+    const result=await publicLearn(env.DB);
+    if(u.searchParams.get('view')==='cards')return json({lessons:result.lessons.map(({id,title,summary,category})=>({id,title,summary,category}))});
+    const items=id===null?result.lessons:result.lessons.filter(lesson=>lesson.id===id);
+    const lessons=await attachExtraExperience(env.DB,items,'learn');
+    return json(id===null?{...result,lessons}:{lessons});
    }catch{return json({error:'教程来源读取失败'},503)}
   }
   if(req.method==='GET'&&['/api/awesome','/api/awesome/status'].includes(path)){

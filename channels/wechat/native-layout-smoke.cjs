@@ -74,10 +74,11 @@ async function main() {
     fits(home['.feature'][0], [...home['.home-feature-art'], ...home['.feature-title']]);
 
     await app.switchTab('/pages/library/index');
-    await ready(app, 'pages/library/index', data => !data.busy && data.visible.length > 0);
-    const library = await bounds(app, ['.entry-list', '.entry', '.resource-tabs', '.tab']);
-    fullWidth(library['.entry-list'][0], library['.entry']);
-    fits(library['.resource-tabs'][0], library['.tab']);
+    await ready(app, 'pages/library/index', data => data.overview && !data.templateBusy);
+    const library = await bounds(app, ['.resource-route-list', '.resource-route', '.resource-pick-card']);
+    assert.equal(library['.resource-route'].length, 4);
+    fullWidth(library['.resource-route-list'][0], library['.resource-route']);
+    assert.ok(library['.resource-route'].every(control=>control.height>=44), 'Resource route is below minimum touch height');
 
     await app.navigateTo('/pages/article/index?kind=research&id=' + encodeURIComponent(discover.highlights[0].id));
     await ready(app, 'pages/article/index', data => !data.busy && !!data.article);

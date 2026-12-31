@@ -98,6 +98,7 @@ test('资源列表保留已读数据，分页与刷新分别重试，切换栏�
   });
   const library = page('library');
   await library.onLoad();
+  await library.choose(event({kind:'handbook'}));
   offline = true;
   await library.load();
   assert.match(library.data.error, /已保留/);
@@ -733,4 +734,35 @@ test('发现搜索使用完整目录并忽略清空前的过期响应', async ()
   await pending;
   assert.equal(discover.data.query,'');
   assert.deepEqual(discover.data.visible.map(row=>row.id),[research.id]);
+});
+
+test('资源首页只需模板目录，副业库按服务端方向和关键词查找', async () => {
+  const paths=[];
+  runtime(path=>{
+    paths.push(path);
+    if(path==='/api/customer/catalog')return {goods:[material]};
+    assert.ok(path.startsWith('/api/handbook?'));
+    return {items:[book],next_offset:24};
+  });
+  const library=page('library');
+  await library.onLoad();
+  assert.deepEqual(paths,['/api/customer/catalog']);
+  assert.equal(library.data.template.id,materialId);
+  await library.choose(event({kind:'materials'}));
+  assert.deepEqual(paths,['/api/customer/catalog']);
+  assert.equal(library.data.overview,false);
+  await library.choose(event({kind:'handbook'}));
+  await library.chooseCategory(event({category:'tech'}));
+  library.search({detail:{value:'未出现在标题的词'}});
+  assert.equal(paths.at(-1),'/api/handbook?offset=0&category=tech');
+  await library.submitSearch();
+  await library.load();
+  const params=new URL(paths.at(-1),C.ORIGIN).searchParams;
+  assert.equal(params.get('category'),'tech');
+  assert.equal(params.get('q'),'未出现在标题的词');
+  assert.equal(params.get('offset'),'24');
+  assert.equal(library.data.visible[0].id,book.name,'服务端可能匹配正文，客户端不能再按标题过滤掉');
+  await library.goOverview();
+  assert.equal(library.data.template.id,materialId);
+  assert.equal(paths.filter(path=>path==='/api/customer/catalog').length,1);
 });

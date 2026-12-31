@@ -3,14 +3,14 @@ const C=require('./content'),F=require('./favorites');
 function createListPage(kinds,initial){
  return {data:{tabs:kinds.map(kind=>({kind,label:C.labels[kind]||'本机收藏'})),kind:initial,rows:[],visible:[],query:'',next:0,busy:false,error:'',partial:false},
  onLoad(){this._epoch=0;if(initial!=='saved')return this.reload()},
- onShow(){if(this.data.kind==='saved')this.saved();if(kinds.includes('handbook')){const app=getApp(),kind=app.globalData.requestedLibrary;app.globalData.requestedLibrary=null;if(kinds.includes(kind)&&kind!==this.data.kind)this.select(kind)}},
+ onShow(){if(this.data.kind==='saved')this.saved()},
  onUnload(){this._epoch++},
  select(kind){if(!kinds.includes(kind)||kind===this.data.kind)return;this._epoch++;this.setData({kind,query:'',rows:[],visible:[],next:0,busy:false,error:'',partial:false});return this.reload()},
  choose(e){return this.select(e.currentTarget.dataset.kind)},
  search(e){this.setData({query:e.detail.value});this.render()},
  submitSearch(){},
  clearSearch(){this.setData({query:''});this.render()},
- render(){this.setData({visible:this.data.kind==='research'?this.data.rows:C.filter(this.data.rows,this.data.query)})},
+ render(){this.setData({visible:C.serverSearch(this.data.kind)?this.data.rows:C.filter(this.data.rows,this.data.query)})},
  saved(){
   try{
    this.setData({rows:F.read(),next:null,busy:false,error:'',partial:false});
@@ -30,11 +30,12 @@ function createListPage(kinds,initial){
   if(this._failedRefresh)return this.reload();
   if(next!==null)return this.fetchPage(next,false)
  },
+ readPage(kind,offset){return C.list(C.wxGet,kind,offset,this.data.query,{topic:this.data.topic,category:this.data.category})},
  async fetchPage(offset,replace){
   const kind=this.data.kind,epoch=++this._epoch;
   this.setData({busy:true,error:''});
   try{
-   const page=await C.list(C.wxGet,kind,offset,this.data.query,{topic:this.data.topic});
+   const page=await this.readPage(kind,offset);
    if(epoch!==this._epoch)return;
    const items=page.items.map(({raw,...entry})=>kind==='research'?{...entry,displayTitle:C.researchTitle(entry.title)}:entry);
    this.setData({rows:replace?items:C.merge(this.data.rows,items),next:page.next,partial:page.partial});

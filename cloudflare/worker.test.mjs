@@ -2061,6 +2061,16 @@ test('Learning manifest update backfills reviewed templates immediately, keeps p
  const result=await syncLearn(db,fetcher,tick);assert.equal(result.source,source.id);assert.equal(hits,1);
  let after=await learnStatus(db);assert.equal(after.total,1);assert.equal(after.templates,1);assert.equal(after.sources[0].expected_templates,17);assert.equal(after.sources[0].manifest_current,true);
  const d=await publicLearn(db);assert.equal(d.lessons[0].markdown,'previous approved body');assert.equal(d.lessons[0].templates[0].text,offer);
+ const publicRequest=async query=>worker.fetch(new Request(url+'/api/learn'+query),{DB:db,SHOP_AWESOME:'1'});
+ const compact=await(await publicRequest('?view=cards')).json();
+ assert.deepEqual(compact.lessons,[{id:doc[2],category:doc[3],title:doc[4],summary:doc[5]}]);
+ const detail=await(await publicRequest('?id='+doc[2])).json();
+ assert.equal(detail.lessons.length,1);
+ assert.equal(detail.lessons[0].markdown,'previous approved body');
+ assert.equal(detail.lessons[0].templates[0].text,offer);
+ assert.deepEqual((await(await publicRequest('?id=unknown')).json()).lessons,[]);
+ assert.equal((await publicRequest('?id=%2Fprivate')).status,400);
+
  // Other sources may rotate, but no source gets a repeated request inside its lock.
  assert.equal(await syncLearn(db,async()=>{throw Error('must not fetch')},tick+2),null);
  // Simulate a changed allowlist signature, preserving a rate-limited source's backoff.

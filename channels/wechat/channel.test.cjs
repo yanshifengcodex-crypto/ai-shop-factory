@@ -2,7 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');const C=r
 const fixture={id:'opp-ci-test',title:'测试研究',summary:'测试样例',editorial_version:2,markdown:'# 试做\n<img src=x onerror=alert(1)>\n```js\nconst x=1;\n```'};
 test('public read adapter, valid cursor, dedup and loaded search',async()=>{const d=await C.list(async p=>{assert.equal(p,'/api/opportunities?limit=20&offset=0');return {items:[fixture,fixture,null,{id:'invalid',title:'坏'}],next_offset:20}},'research');assert.equal(d.items.length,1);assert.equal(d.next,20);assert.equal(C.filter(d.items,'测试').length,1);await assert.rejects(C.list(async()=>({items:[],next_offset:0}),'research'));assert.throws(()=>C.path('research',0,'../private'));assert.equal(C.merge(d.items,d.items).length,1)});
 test('detail reads exact public content, unavailable and images fail closed',async()=>{const d=await C.detail(async p=>{assert.equal(p,'/api/experience/public?id=opp-ci-test');return {experience:fixture}},'research','opp-ci-test');assert.equal(d.version,2);assert.equal(d.blocks.at(-1).type,'code');assert.equal(C.safeImage('https://evil.test/x'),null);assert.equal(await C.detail(async()=>({experience:null}),'research','opp-ci-test'),null)});
-test('learn merges static and public sources and signals partial availability',async()=>{const d=await C.list(async p=>{if(p==='/api/learn')throw Error('offline');return {lessons:[{id:'first-order',title:'教程',sections:[]}]}},'learn');assert.equal(d.partial,true);assert.equal(d.items.length,1)});
+test('learn merges static and public sources and signals partial availability',async()=>{const d=await C.list(async p=>{if(p==='/api/learn?view=cards')throw Error('offline');return {lessons:[{id:'first-order',title:'教程',sections:[]}]}},'learn');assert.equal(d.partial,true);assert.equal(d.items.length,1)});
 test('official-account draft is local, version bound and escapes markup',async()=>{const d=await build(async()=>({experience:fixture}),fixture.id);assert.equal(d.state,'local-preview-only');assert.equal(d.version,2);assert.match(d.content,/&lt;img/);assert.doesNotMatch(d.content,/<img/);await assert.rejects(build(async()=>({experience:null}),fixture.id));await assert.rejects(build(async()=>({experience:{...fixture,editorial_version:null}}),fixture.id))});
 
 test('unknown kind and empty IDs rejected; learn attribution is preserved',async()=>{assert.equal(C.valid('unknown',''),false);assert.equal(C.valid('research',''),false);const raw={id:'first-order',title:'教程',markdown:'原文',sources:[{name:'合法来源',url:'https://example.org/source'},{name:'bad',url:'javascript:alert(1)'}],rights:'MIT'};const a=await C.detail(async()=>({lessons:[raw]}),'learn','first-order');assert.deepEqual(a.sources,[raw.sources[0]]);assert.equal(a.rights,'MIT')});
@@ -38,7 +38,7 @@ test('local draft keeps reviewed-image placeholders at distinct block indexes',a
 test('unavailable Learn fallback keeps valid lessons browseable and readable',async()=>{
  const lesson={id:'first-order',title:'实操教程',markdown:'# 步骤'};
  for(const fallback of [()=>null,()=>({lessons:null}),()=>{throw Error('offline')}]){
-  const get=p=>p==='/api/learn'?{lessons:[lesson]}:fallback();
+  const get=p=>p.startsWith('/api/learn?')?{lessons:[lesson]}:fallback();
   const list=await C.list(get,'learn');
   assert.equal(list.partial,true);assert.deepEqual(list.items.map(x=>x.id),[lesson.id]);
   assert.equal((await C.detail(get,'learn',lesson.id)).blocks[0].text,'步骤');

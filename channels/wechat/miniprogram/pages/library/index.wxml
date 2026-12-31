@@ -1,14 +1,52 @@
-<view class="shell">
-  <view class="page-heading">
-    <view class="headline">资源</view>
-  </view>
-
-  <view class="tabs resource-tabs" aria-label="资源分类">
-    <button wx:for="{{tabs}}" wx:key="kind" class="tab {{kind === item.kind ? 'active' : ''}}" data-kind="{{item.kind}}" aria-pressed="{{kind === item.kind}}" bindtap="choose">
-      {{item.label}}
-    </button>
-  </view>
-  <include src="../../templates/catalog-search.wxml"/>
-  <text class="library-description">{{intros[kind].description}}</text>
-  <include src="../../templates/catalog.wxml"/>
+<view class="shell resource-shell">
+  <block wx:if="{{overview}}">
+    <view class="page-heading">
+      <text class="headline">资源</text>
+      <text class="discover-intro">从一个任务出发，挑现在用得上的资料。</text>
+    </view>
+    <view class="resource-route-list" aria-label="资源入口">
+      <button wx:for="{{sections}}" wx:key="kind" class="resource-route" data-kind="{{item.kind}}" bindtap="choose" hover-class="entry-pressed">
+        <text class="resource-symbol resource-symbol-{{item.kind}}" aria-hidden="true">{{item.symbol}}</text>
+        <view class="entry-copy">
+          <text class="resource-route-title">{{item.action}} <text class="resource-route-label">{{item.label}}</text></text>
+          <text class="resource-route-note">{{item.description}}</text>
+        </view>
+        <text class="entry-arrow" aria-hidden="true">›</text>
+      </button>
+    </view>
+    <view class="resource-pick">
+      <view class="section-heading">
+        <text class="section-title">从一份模板开始</text>
+        <button class="section-jump" data-kind="materials" bindtap="choose">全部模板 <text aria-hidden="true">›</text></button>
+      </view>
+      <button wx:if="{{template}}" class="resource-pick-card" data-kind="materials" data-id="{{template.id}}" bindtap="open" hover-class="feature-pressed">
+        <image src="/assets/brand/materials.png" mode="aspectFit" class="resource-pick-image" aria-hidden="true"/>
+        <view class="entry-copy">
+          <text class="resource-pick-title">{{template.title}}</text>
+          <text wx:if="{{template.summary}}" class="resource-pick-note">{{template.summary}}</text>
+          <text class="feature-link">查看模板 <text aria-hidden="true">›</text></text>
+        </view>
+      </button>
+      <view wx:elif="{{templateBusy}}" class="feature-status" aria-role="status">正在读取模板…</view>
+      <view wx:elif="{{!templateError}}" class="feature-status">暂无公开模板。</view>
+      <view wx:if="{{templateError}}" class="feature-status">
+        <text>{{template ? '模板暂未更新，已保留上次内容。' : '暂时无法读取模板。'}}</text>
+        <button class="section-jump" bindtap="loadTemplate">重试</button>
+      </view>
+    </view>
+  </block>
+  <block wx:else>
+    <button class="section-jump discover-back" bindtap="goOverview"><text aria-hidden="true">‹</text> 资源首页</button>
+    <view class="page-heading">
+      <text class="headline">{{sectionTitle}}</text>
+    </view>
+    <view class="tabs resource-tabs" aria-label="资源分类">
+      <button wx:for="{{tabs}}" wx:key="kind" class="tab {{kind === item.kind ? 'active' : ''}}" data-kind="{{item.kind}}" aria-pressed="{{kind === item.kind}}" bindtap="choose">{{item.label}}</button>
+    </view>
+    <view wx:if="{{kind === 'handbook'}}" class="tabs library-categories" aria-label="副业库方向">
+      <button wx:for="{{categories}}" wx:key="id" class="tab {{category === item.id ? 'active' : ''}}" data-category="{{item.id}}" aria-pressed="{{category === item.id}}" bindtap="chooseCategory">{{item.label}}</button>
+    </view>
+    <include src="../../templates/catalog-search.wxml"/>
+    <include src="../../templates/catalog.wxml"/>
+  </block>
 </view>

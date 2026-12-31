@@ -714,3 +714,10 @@ V2.2 修复后 Worker 单元步骤已通过；首次 OIDC 生产HTTP403，仍未
 - 首页提交 `9233308` 已进入主线。正式站和备用站均读回四个主题各三条匹配结果，主题内精确标题搜索、第二页无重复及未知主题 HTTP 400 均通过。正式 AppID 最终私有预览为 174,612 字节。[MVP CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340393) · [国内容器 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340427)通过。
 - [Cloudflare 预览 CI](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340404)通过。正式模拟器的原生布局脚本重试后超时，浏览器映射未替代设备读回。
 - [公网验收](https://github.com/yanshifengcodex-crypto/ai-shop-factory/actions/runs/52990340380)的域名/TLS/共享内容及独立访客与账号检查已通过。完整经营门禁的结论见同一运行。
+
+## 2026-12-31｜资源首页与精简教程目录
+
+- 资源首屏改为拿模板、查做法、学方法、找资源四个入口，另展示一份已发布模板。首页只请求资料目录，跳进模板栏目可复用同一次短期读取；发现直达某栏目依旧跳过无关首刷。
+- 副业库按电商、内容、服务、技术和其他使用现有服务端分类。副业库及免费领改为当前栏目全目录查询，可以继续翻页。模板和教程读回完整目录后再本地筛选。原收藏、文章分享、资料详情和需站外领取的附件规则沿用。
+- 小程序教程列表读取 `/api/learn?view=cards`，原文读取 `/api/learn?id=…`。旧默认路由仍供 Web 使用，保留静态课程来源和单源故障回退。
+- 微信及 Worker 共 189 项通过，含当前栏目全量搜索、主题与翻页、模板目录复用及精简教程与单篇正文契约。五档屏宽及八种页面状态的 80 次浏览器映射通过。新版按正式 AppID 编译私有预览，真机计时和实际点按待验。

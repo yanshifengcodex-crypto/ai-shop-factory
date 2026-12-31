@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shoe-cleaning-bag-literal-id-proof",
+  "version": 1,
+  "digest": "c623d16a1cddf9c96eefcd0eae6e10194cc22ca3a9b7f62f0dce2617d18efa66",
+  "request_sha256": "c623d16a1cddf9c96eefcd0eae6e10194cc22ca3a9b7f62f0dce2617d18efa66",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/LibreOffice/core/commit/9d462f6f6c5655ca7b893cfbb114faabad9986bc",
+      "checked_day": "2026-12-31",
+      "finding": "固定Calc补丁使数值二分查找跳过数字型文本，回归区分数值与文本。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers",
+      "checked_day": "2026-12-31",
+      "finding": "Excel官方明确自动移除前导零与导入时设置文本，事后格式不能恢复未知原号。"
+    },
+    {
+      "url": "https://intercom.help/cleancloud-help-center-v3/en/articles/19255180-types-of-tags-and-labels-which-one-do-i-need",
+      "checked_day": "2026-12-31",
+      "finding": "CleanCloud官方说明不同入袋出袋标签用途及物品订单关联，不代表所有门店。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "保持原始编号字符、核对袋数与双数、列出暂停处理的异常",
+      "finding": "两份填写完整的登记和观察表及可运行脚本可直接演练小店复核，异常范围清楚。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "只有几个鞋袋时，手工逐字符核对成本最低",
+      "finding": "固定数字查找问题和Excel官方转换及CleanCloud标签用途独立支持，明确不代替POS。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "结果是6个原始编号，其中2个待人工复核、4个暂停",
+      "finding": "实际26项检查覆盖类型、重复、缺失、双数、说明、空号与空格；没有真实订单或交接。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "A02 出现两袋，虽然说明相同，也不能选择第一条作为结果",
+      "finding": "原创六编号样本逐字符对照，保留原行与暂停理由，避免自动修复和实际物品放行。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "它并非有两单实际出库",
+      "finding": "实际原创流程与样品显式区分001和1、2待复核与4暂停，图文一致。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "七天最多寻找5位明确愿意交流的合适经营者",
+      "finding": "两渠道开口、试单成本、人工验收、停止条件及无客户资料限制明确。"
+    }
+  },
+  "note": "实际核对固定提交与原文、两份独立官方资料和本地可复验成果，人工审核、替代与未知需求均说明。",
+  "improvement": "复核失败分支并检查实物图，纠正不准确称谓，未测试的真实店铺及平台能力明确标为未知。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实生成且检视的原创流程及交付样图，含明确人工复核、停止分支及合成示例，不代表真实营业或交易。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "采用人工登记或表格并主动寻求改善标签核对的社区洗鞋店主",
+    "problem": "原始鞋袋编号前导零、重复、缺袋可能被忽略，需要逐字符复核",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有完善 POS 或扫码追溯的商家不需要另购这份工具",
+    "signals": [
+      {
+        "url": "https://github.com/LibreOffice/core/commit/9d462f6f6c5655ca7b893cfbb114faabad9986bc",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-lesson-curved-arrow-svg-kit",
+  "version": 1,
+  "digest": "0e5534bb17a9da99d17155d4b4f8754b9230aef07204f3921fe8165a2deb13e4",
+  "request_sha256": "0e5534bb17a9da99d17155d4b4f8754b9230aef07204f3921fe8165a2deb13e4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/svg/svgo/commit/31194fb4b3b592d7a65956f8f3b343b9fd6b80a6",
+      "checked_day": "2026-12-31",
+      "finding": "固定SVGO补丁先展开下一段平滑曲线再替换三次曲线控制点，避免改形。"
+    },
+    {
+      "url": "https://www.w3.org/TR/SVG2/paths.html",
+      "checked_day": "2026-12-31",
+      "finding": "W3C路径规范明确C与S及前段控制点反射规则。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/office/edit-svg-images-in-microsoft-365-69f29d39-194a-4072-8c35-dbe5e7ea528c",
+      "checked_day": "2026-12-31",
+      "finding": "微软官方支持若干Office应用插入和编辑SVG，iOS及具体软件能力不同。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "三条用途明确、可重复编辑和缩放的原创指示箭头",
+      "finding": "三份完整原创矢量路径和透明PNG实际生成，完整生成器与低门槛SVG复制方式可用。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "最便宜的替代品就是课件软件自带连接符",
+      "finding": "实际固定几何修复、W3C与Microsoft文档独立，强调软件自带形状对照及需求未知。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "三组同尺寸 RGBA 逐字节完全相等",
+      "finding": "实际26项检查包含完整及缩写曲线像素一致和错移控制点反例，未实测Office/WPS。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "第二段自动镜像控制点就是(100,20)",
+      "finding": "原创三种教学场景的明确路径与箭尖几何，完整代码实测区别于已有模板素材。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "本地程序生成的三条实际 SVG 渲染后的缩略展示",
+      "finding": "两张实物生成图显示流程及三向形状，图中无伪造实际课件，方向与正文一致。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "7天最多询问5位允许沟通的创作者",
+      "finding": "两个获客入口、复制话术、范围验收和停止明确，实际买家编辑环境和需求尚待验证。"
+    }
+  },
+  "note": "实际核对固定提交与原文、两份独立官方资料和本地可复验成果，人工审核、替代与未知需求均说明。",
+  "improvement": "复核失败分支并检查实物图，纠正不准确称谓，未测试的真实店铺及平台能力明确标为未知。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张真实生成且检视的原创流程及交付样图，含明确人工复核、停止分支及合成示例，不代表真实营业或交易。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "自己制作连续教学演示或销售可编辑课程模板的个人创作者",
+    "problem": "多次手工绘制箭头样式和方向不一致，需小型可复用矢量包",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果现有工具能轻松满足客户的样式和方向，就不需要购买你的定制",
+    "signals": [
+      {
+        "url": "https://github.com/svg/svgo/commit/31194fb4b3b592d7a65956f8f3b343b9fd6b80a6",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/SVG2/paths.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

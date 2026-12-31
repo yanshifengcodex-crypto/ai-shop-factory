@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-bulk-markdown-zero-price-preflight",
+  "version": 1,
+  "digest": "c12f14a1702f7552eb78b97f9ec8f3e0ac4409c546fec120694ebc3fcc3294d7",
+  "request_sha256": "c12f14a1702f7552eb78b97f9ec8f3e0ac4409c546fec120694ebc3fcc3294d7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/05ec141089763a25807936c2de3565aee256511e",
+      "finding": "WooCommerce补丁为价格批量修改结果增加零值下限并补充回归。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://woocommerce.com/document/variable-product/",
+      "finding": "WooCommerce 变体文档说明独立标价及批量修改操作范围。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/shopify-admin/productivity-tools/bulk-editing",
+      "finding": "Shopify文档说明批量编辑所选商品变体与价格列并保存。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "把店主已经决定的修改规则转成一份离线审核草稿，逐行复算并记录为什么应该暂停",
+      "finding": "六款合成训练表、整分复算脚本与具体异常说明，帮助店主审核已有业务决定而非替其定价。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "不出现负数与价格符合商家意图，是两件不同的事。",
+      "finding": "实际零下限变更和两个产品批量编辑说明，明确店主确认和不跨平台套规则。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本次一行待店主复核、四行暂停、一行范围外保持",
+      "finding": "18项实际检查 incl 修复范围外布尔草稿等值误判；全部例子为合成，未操作平台。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "结果为零或负数也一律暂停，不主动钳制为零。",
+      "finding": "以整数分和范围核验防止误将零值视为有效草稿，与历史优惠说明和报价版次不同。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创合成六行结果样品：1项待复核、4项暂停、1项保持",
+      "finding": "原创双图展示合成六例、四暂停以及最终店主人审，图文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "最多10行同币种、同规则、同字段的预演草稿",
+      "finding": "两条合规寻找渠道、免费展示与89元假设报价、十行验收和停止标准完备。"
+    }
+  },
+  "note": "真实核对固定来源、两份独立证据、实际复测与图文核验，修正发现的失败处理后复验，不虚构客户或成交。",
+  "improvement": "后续仅在自愿合法的真实试单中收集实际工时、顾客验收与需求证据，未知保持探索。",
+  "visual_mode": "original-assets",
+  "visual_reason": "双原创图对应工作流程与真实合成样品检查结果，视觉与文章输入输出及边界一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要核对已确定减额规则的文创小店经营者",
+    "problem": "独立复算既定规则和范围，零负值及差异作为暂停，不决定或修改实际价格",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户只有两款商品，直接用计算器复核更便宜。",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/05ec141089763a25807936c2de3565aee256511e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://woocommerce.com/document/variable-product/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

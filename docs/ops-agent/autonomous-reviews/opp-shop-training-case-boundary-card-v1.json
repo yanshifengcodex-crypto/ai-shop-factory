@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-training-case-boundary-card",
+  "version": 1,
+  "digest": "e126f96cd4645a023ab981c18466ee93548bdcbbaf079ce68b750dcdbd45bf35",
+  "request_sha256": "e126f96cd4645a023ab981c18466ee93548bdcbbaf079ce68b750dcdbd45bf35",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/7aa8cc47ba082627d9bc6af967fed23b264009c4",
+      "finding": "n8n 补丁在异常数据完整时先清理再截断，超长值采用占位。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+      "finding": "OWASP日志指南说明按目的记录适当内容、避免敏感信息。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://docs.sentry.io/platforms/javascript/data-management/sensitive-data/",
+      "finding": "Sentry说明客户端过滤与服务端清理的边界及数据位置。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "四种训练场景的固定规则、五条虚构的审核样例、一个能离线运行的检查器",
+      "finding": "新兼职客服有明确两题原创练习、错误答法及评分，给出可复制的固定场景输入。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "先处理完整异常值再按500字符截断，超过2000字符的输入则用占位符替换",
+      "finding": "固定上报补丁仅作为输入边界启发，实际读两独立来源，并不宣称隐私认证。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "结果是两行待人工复核、三行暂停；并不存在自动发布的训练卡。",
+      "finding": "23项真实检查覆盖格式、严格批准布尔值、未登记场景和额外字段，真实数据完全不进入流程。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "制作人收到的是不含原话的训练大纲，而不是一份需要事后清洗的对话导出。",
+      "finding": "区别于既往客服话术和冲突检查，这是固定标签分流后生成虚构培训问答。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创训练审核样品：五条合成标签，两待人工复核、三暂停",
+      "finding": "原创建模流程与样品逐行记录状态，合成而非真实顾客数据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "首单范围：一个店铺、两类已经批准的场景、每类两份虚构问答",
+      "finding": "可执行的两条寻找路径、开口、四题试单范围、验收和实际停止线明确。"
+    }
+  },
+  "note": "真实核对固定来源、两份独立证据、实际复测与图文核验，修正发现的失败处理后复验，不虚构客户或成交。",
+  "improvement": "后续仅在自愿合法的真实试单中收集实际工时、顾客验收与需求证据，未知保持探索。",
+  "visual_mode": "original-assets",
+  "visual_reason": "双原创图对应工作流程与真实合成样品检查结果，视觉与文章输入输出及边界一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "准备培训兼职客服且不愿提供真实对话的网店",
+    "problem": "从经确认的抽象业务标签制作虚构练习题，确保不需要客户原始对话",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若店主已有成熟的培训手册和考核样本，直接用其现成材料做练习可能更加便宜",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/7aa8cc47ba082627d9bc6af967fed23b264009c4",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-vertical-video-geometry-gate",
+  "version": 1,
+  "digest": "d41a65ceff375e39117d538f66f089aea60499ad98876fcc589039c76565832b",
+  "request_sha256": "d41a65ceff375e39117d538f66f089aea60499ad98876fcc589039c76565832b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/FFmpeg/FFmpeg/commit/e7a96ea90d4606637375e79959db8c3a9be242b6",
+      "finding": "FFmpeg补丁在下游滤镜配置之前检查已确定的图像宽高。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/intro-to-editing/pixel-aspect-ratio.html",
+      "finding": "Adobe文档区分非方形像素及素材解释可能造成画面失真。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://ffmpeg.org/ffprobe.html",
+      "finding": "ffprobe 可探测媒体信息并输出机器可读结果，失败有非零退出状态。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "约定文件的编码宽高、像素比例与旋转状态，递交可复查的结果卡和待改文件清单。",
+      "finding": "实际四个媒体文件和完整脚本让小型视频编辑明确交付核查，含三类失败。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "实际补丁在视频滤镜链路宽高已经确定后、下游滤镜配置之前，补充了图像尺寸验证调用",
+      "finding": "源码尺寸前置检查不等同几何审核，Adobe比例文档与FFprobe行为说明独立互证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "总计1条几何条件通过、3条暂停。",
+      "finding": "实际17项测试，新增模拟探测器不可用安全暂停，明确真实平台和播放不曾验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "换成实际版本支持的 display_rotation 参数，读取到90度矩阵，复验通过。",
+      "finding": "真实生成合成视频并修正旋转矩阵负例，明确文件几何区别于一般媒体交接和音轨审核。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创验收结果卡：四个合成视频实际读取的宽高、SAR和显示旋转判断",
+      "finding": "双图实际结果一通过三暂停，视觉状态准确，流程说明播放仍需核查。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "第一单最多四个文件、每个不超过30秒",
+      "finding": "两渠道开口和限量文件、一次复核、费用假设、客户真实验收停止线完整。"
+    }
+  },
+  "note": "真实核对固定来源、两份独立证据、实际复测与图文核验，修正发现的失败处理后复验，不虚构客户或成交。",
+  "improvement": "后续仅在自愿合法的真实试单中收集实际工时、顾客验收与需求证据，未知保持探索。",
+  "visual_mode": "original-assets",
+  "visual_reason": "双原创图对应工作流程与真实合成样品检查结果，视觉与文章输入输出及边界一致。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "批量交付已授权竖屏短片的创作者和店铺运营",
+    "problem": "编码宽高、像素比例及旋转显示信息与约定分别核验，避免以分辨率当成全部通过",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "免费手工核对完全可能更划算。",
+    "signals": [
+      {
+        "url": "https://github.com/FFmpeg/FFmpeg/commit/e7a96ea90d4606637375e79959db8c3a9be242b6",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/premiere/desktop/edit-projects/intro-to-editing/pixel-aspect-ratio.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@
   "policy_version": 2,
   "transport": "d1-direct",
   "mode": "ai-policy-review",
-  "decision": "publish",
+  "decision": "hold",
   "kind": "opportunity",
   "id": "opp-creator-planner-linework-anchor-proof",
   "version": 1,
@@ -24,9 +24,11 @@
     "source": true,
     "claims": true,
     "rights": true,
-    "quality": true
+    "quality": false
   },
-  "unresolved": [],
+  "unresolved": [
+    "与已上架 opp-creator-stationery-category-line-icons 同一固定提交、同类线稿定位验收，实质重复，取消出版权限。"
+  ],
   "evidence": [
     {
       "url": "https://github.com/svg/svgo/commit/7b0c68659bcd687de2387578eebe7ad6b834ab7c",
@@ -76,8 +78,8 @@
       "finding": "完整源图及脚本、获客两路及可复制开口，报价假设、验收和止损。"
     }
   },
-  "note": "真实固定补丁和原文件一致，独立官方文档已实际核查，复验完整样品和配图，限制及真实购买需求未知明确写入。",
-  "improvement": "后续仅使用自愿授权脱敏小样验证实际AI效率、目标工具兼容及付费意愿，不把合成结果冒充交易。",
+  "note": "补充查重识别同一固定提交及相同核心交付，保留真实入库回执但不计新增。",
+  "improvement": "换用独立新来源、不同客户问题及不同核心成果，不再重投本稿。",
   "visual_mode": "original-assets",
   "visual_reason": "实际看过两张原创流程及样品图，数值和状态与正文和实际运行一致，明确人工审核和合成样本。",
   "demand_evidence": {

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-community-workshop-faq-successor-readback",
+  "version": 1,
+  "digest": "7d35dd576564fd482bc0f61d7b417f4c046901956327a384b6b8fcbcc8d7c39a",
+  "request_sha256": "7d35dd576564fd482bc0f61d7b417f4c046901956327a384b6b8fcbcc8d7c39a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/954f52861de707a260610075a5b5c361cc15ed06",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁增加知识集合转移路径，处理名称冲突和项目外关联。"
+    },
+    {
+      "url": "https://support.google.com/a/users/answer/7212025?hl=en",
+      "checked_day": "2027-01-01",
+      "finding": "共享硬盘由团队持有，实际文件访问依赖成员及分享方式。"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/onedrive/copy-files-and-folders-between-onedrive-and-sharepoint-sites",
+      "checked_day": "2027-01-01",
+      "finding": "跨站点复制可能受组织设置限制，带版本历史文件只复制当前版本。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "交一张可复验的资料连续性回执、一份题卡和离线检查器",
+      "finding": "具体六项资料演练，复验责任明确，读者带走脚本与记录表。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "移动时检查目标项目同名冲突",
+      "finding": "固定来源结合两家真实共享文件文档，明示实际权限未验证。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本次实际执行19项断言",
+      "finding": "19项断言与六条合成输出实际复验，非真实权限或用户调查。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "接手者用自己的授权账号打开资料填写版本和答案",
+      "finding": "区分接手者版本、实际读回与回答，独立于迁移和权限操作。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创六项合成演练回执，2通过4待核",
+      "finding": "两张原创图示实际目视确认，六条合成结果及失败路径清楚。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "给自己七天、两个渠道合计不超过10位",
+      "finding": "两条渠道话术、真实需求未知、报价假设、试单验收和停止条件。"
+    }
+  },
+  "note": "已核对真实固定提交、独立官方资料、实际合成检查、原创图以及相似历史正文，真实付费需求仍未验证，内容风险限制明确。",
+  "improvement": "保留人工替代、明确试单范围和停止条件，未测试的现实操作不能由合成结果推断。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图实际渲染并目视核对，流程含人工核验和异常处理，样品明确标注合成或数字渲染。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人手作课工作室",
+    "problem": "成人手作课六项资料接手演练",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有可靠接手演练的客户可直接走原流程",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/954f52861de707a260610075a5b5c361cc15ed06",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/a/users/answer/7212025?hl=en",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

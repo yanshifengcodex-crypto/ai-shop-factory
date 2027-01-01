@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-knit-club-pattern-swatch-chart-kit",
+  "version": 1,
+  "digest": "0856145b4e0a3afb00e51a13aa68985ec7f6659236bb558f9c832e1f656fd3b5",
+  "request_sha256": "0856145b4e0a3afb00e51a13aa68985ec7f6659236bb558f9c832e1f656fd3b5",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/matplotlib/matplotlib/commit/4644c3f6c68e761f223001f0a5a8973407e5bace",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁保留复制时的原始纹路颜色并增加透明度回归测试。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "checked_day": "2027-01-01",
+      "finding": "W3C说明不应仅靠颜色传递信息，形状和文字可作辅助。"
+    },
+    {
+      "url": "https://www.craftyarncouncil.com/standards/knit-chart-symbols",
+      "checked_day": "2027-01-01",
+      "finding": "Craft Yarn Council说明编织符号可能不同，须看对应图例。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "制作两份可追溯到同一数据的可编辑图样",
+      "finding": "原创作者可按同一原表制作两份可编辑交付稿并核对行号。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "增加原始 hatchcolor 字段的复制",
+      "finding": "固定原始颜色继承修复，两份独立文档限制配色而非针法。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本轮实际执行43项检查",
+      "finding": "43项测试和两份SVG实际渲染，不冒充物理试印或编织。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "两个文件用同一段落数据、独立展示样式生成",
+      "finding": "独立设计20行六段同源数据及两套样式，无第三方图案。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际SVG渲染对照图，六段配色及20行汇总",
+      "finding": "流程和实际SVG渲染样图检视一致，包含黑白代号和暂停分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两条渠道合计最多筛8位",
+      "finding": "完整生成/测试程序、两类找客户办法、报价假设及停止线。"
+    }
+  },
+  "note": "已核对真实固定提交、独立官方资料、实际合成检查、原创图以及相似历史正文，真实付费需求仍未验证，内容风险限制明确。",
+  "improvement": "保留人工替代、明确试单范围和停止条件，未测试的现实操作不能由合成结果推断。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图实际渲染并目视核对，流程含人工核验和异常处理，样品明确标注合成或数字渲染。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "原创围巾教程作者",
+    "problem": "原创围巾教程彩色黑白配色提示单",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "那张表就是更便宜的替代方案",
+    "signals": [
+      {
+        "url": "https://github.com/matplotlib/matplotlib/commit/4644c3f6c68e761f223001f0a5a8973407e5bace",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

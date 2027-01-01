@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-event-decor-priority-card-proof",
+  "version": 1,
+  "digest": "3b599738ee334e70f16ce9dbc67ee9fc413caa08a4dc49e661c09a23b78907d2",
+  "request_sha256": "3b599738ee334e70f16ce9dbc67ee9fc413caa08a4dc49e661c09a23b78907d2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/28d4443a6e8900619a1fea8470792d1bbed53f21",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁恢复通知卡优先级星标，新增相应测试。"
+    },
+    {
+      "url": "https://support.zendesk.com/hc/en-us/articles/4408886739098-About-ticket-fields",
+      "checked_day": "2027-01-01",
+      "finding": "Zendesk允许四档优先级或空值，实际定义由团队选择。"
+    },
+    {
+      "url": "https://support.freshdesk.com/support/solutions/articles/50000010094",
+      "checked_day": "2027-01-01",
+      "finding": "Freshdesk提供四档优先级并关联服务规则，不适用为活动现场定级。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "每个项目沿用原始编号与负责人已确认的优先级",
+      "finding": "六条任务核对范围明确，保留级别、不对真实施工事项定级。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "仅在关联 thread 有 priority 时在名称前渲染",
+      "finding": "固定通知卡星标补丁与两份独立工单文档，明确不套用时限。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "两个 PNG 解码和大小核对，以及正文内嵌代码与实际运行代码一致，共19项检查",
+      "finding": "19项实际检查，合成错误可辨，未测试实际工作室和AI速度。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "普通不是未知，未知不是普通",
+      "finding": "独立示范批准级别与卡片短标题分离，未定级单独处理。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创交接卡合成样品图，2项一致待复核、4项需处理",
+      "finding": "原创流程及六条合成样图均已核对，状态与规则一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多接触八个合规自愿候选",
+      "finding": "两条客户渠道与开口、假设工时、验收和七日停止条件完整。"
+    }
+  },
+  "note": "已核对真实固定提交、独立官方资料、实际合成检查、原创图以及相似历史正文，真实付费需求仍未验证，内容风险限制明确。",
+  "improvement": "保留人工替代、明确试单范围和停止条件，未测试的现实操作不能由合成结果推断。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创图实际渲染并目视核对，流程含人工核验和异常处理，样品明确标注合成或数字渲染。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "活动布置工作室",
+    "problem": "活动布置工作室内部交接卡优先级保真",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有能完整展示标记的工作表或管理工具，直接使用即可",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/28d4443a6e8900619a1fea8470792d1bbed53f21",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.zendesk.com/hc/en-us/articles/4408886739098-About-ticket-fields",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

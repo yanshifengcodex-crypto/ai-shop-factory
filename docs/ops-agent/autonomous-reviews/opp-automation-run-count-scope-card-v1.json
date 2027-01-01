@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-automation-run-count-scope-card",
+  "version": 1,
+  "digest": "0e3a229ba08f5f662bce549d8fdaffa95c4f073ab9b0ef56648e5ae7b18dd6dd",
+  "request_sha256": "0e3a229ba08f5f662bce549d8fdaffa95c4f073ab9b0ef56648e5ae7b18dd6dd",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/1ea57ccf4f36c28aa327c53bd233b1dff96e67ee",
+      "finding": "固定变更中测试摘要优先计模拟工具，明细可包含更多工具活动；未运行上游。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://help.make.com/operations",
+      "finding": "操作数取决于数据包和模块，触发与普通模块及积分计量不同。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://help.zapier.com/hc/en-us/articles/46426440004621-Where-to-review-your-task-usage-in-Zapier",
+      "finding": "不同视图覆盖范围与时间区间不同，MCP历史不提供各调用的任务数。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "帮已经使用自动化工具的团队整理一轮运行的口径对照卡",
+      "finding": "针对工作室交接混淆输出实用的四类口径，能直接复制样表及运行脚本。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁让 AgentChatActivity 在测试运行时以具有 simulation 信息的工具项计数",
+      "finding": "固定提交与两份独立平台说明分清摘要、操作和计量定义，反证手工原报告。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本次16项检查包括以上五个案例",
+      "finding": "实际执行十六项离线检查，明确不证明真实平台或付费需求。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "它只根据手工录入值分类",
+      "finding": "原创五行数据、规则与可复制报告，未知不补猜，非原文翻译。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创五行合成计数对照样品，缺证不补猜",
+      "finding": "两张原创可读图均已检查，展示流程、人工复核和实际五行样例。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两个入口合计最多8位自愿交流候选",
+      "finding": "两条获客路与开场、五条试单、工时及停止标准齐备。"
+    }
+  },
+  "note": "已真实加载写作专家全部参考规范，核对固定源差异与原文，复验离线成果、原创两图、获客、合规边界及实际公开同类正文去重。",
+  "improvement": "后续只在客户自愿提供授权样例时验证实际工作时长和付费意愿，不将本地合成试验视为真实业务。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工复核与失败条件，实际样品图和正文测试案例一致，已检查图像可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "已使用自动化工具的工作室",
+    "problem": "同次运行不同口径不能混为成果",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户自己能完整解释记录及成果，直接用原报告即可",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/1ea57ccf4f36c28aa327c53bd233b1dff96e67ee",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.make.com/operations",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

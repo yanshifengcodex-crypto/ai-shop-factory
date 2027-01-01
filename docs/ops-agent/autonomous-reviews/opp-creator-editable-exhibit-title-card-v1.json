@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-editable-exhibit-title-card",
+  "version": 1,
+  "digest": "0c6c9d84210127981ed0b1f91170146a118b22d259355199a76b90a1099f47b4",
+  "request_sha256": "0c6c9d84210127981ed0b1f91170146a118b22d259355199a76b90a1099f47b4",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/9c3cbba8fb121acc2550b93a174525a064af4742",
+      "finding": "变更移除文本编辑全局光标变动，回归测试局部光标及外部属性保留。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/text",
+      "finding": "单行文本输入与 value 属性可用于独立作品名字段，非权限控制。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://www.w3.org/WAI/tutorials/forms/labels/",
+      "finding": "显式表单标签对应输入控件，可提供清楚的字段名称和用途。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份离线单页展签样例，只有一个作品名输入框",
+      "finding": "交付离线卡片及完整复验代码，帮助局部标题更新与保留固定图形。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "变更移除了文字编辑期间对整个画布默认光标和移动光标的修改及恢复逻辑",
+      "finding": "真实固定提交和两份独立标准解释局部编辑及显式标签，手工模板是反证。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "23项检查实际通过",
+      "finding": "实际运行Node替身二十三项逻辑测试及其他检查，明确未真实浏览器验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "唯一可改字段为作品名",
+      "finding": "原创几何样卡及完整HTML与测试，可恢复且无网络依赖，非授权系统。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创逻辑结果样图，短标题更新、无效输入暂停和恢复样例",
+      "finding": "原创流程和三态逻辑图清晰，明确非浏览器截图，固定元素一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "不能通过实际设备验收",
+      "finding": "具体两路获客和试单，真实设备未验收则不交件。"
+    }
+  },
+  "note": "已真实加载写作专家全部参考规范，核对固定源差异与原文，复验离线成果、原创两图、获客、合规边界及实际公开同类正文去重。",
+  "improvement": "后续只在客户自愿提供授权样例时验证实际工作时长和付费意愿，不将本地合成试验视为真实业务。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工复核与失败条件，实际样品图和正文测试案例一致，已检查图像可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立插画创作者",
+    "problem": "局部作品名更新保留其他设计",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果作者能自己改模板且不会误动其他元素",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/9c3cbba8fb121acc2550b93a174525a064af4742",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/text",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

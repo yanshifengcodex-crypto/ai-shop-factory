@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-prompt-version-handoff-pack",
+  "version": 1,
+  "digest": "4baf0f8317e11b74ebc4659423181894895b1389f94145ee22eaae03888bc48a",
+  "request_sha256": "4baf0f8317e11b74ebc4659423181894895b1389f94145ee22eaae03888bc48a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/7c1016cc5bf5dce30f10f66966530ab90e11736b",
+      "finding": "固定快照导入保留原名称空白，名称仍属于快照摘要，不按显示名改写。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://cloud.google.com/blog/products/ai-machine-learning/manage-your-prompts-using-vertex-sdk",
+      "finding": "产品团队说明提示词版本化与团队复用，未证明实际客户需求。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files",
+      "finding": "官方区分原始文件查看与历史变化追踪，可用于版本复核。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "三份按独立编号与版本存放的离线 JSON 文件",
+      "finding": "三份可复制原创练习及真实JSON和清单，满足旧期与新期独立交接，适用范围明确。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁改为校验名称但保留原值",
+      "finding": "真实固定快照差异与两份独立官方文档支撑稳定身份、版本复用和原值回读，手工替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "P01-v1 原前后空格仍在",
+      "finding": "实际生成三份JSON、验证摘要及原空白，21项检查，未推断模型行为。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不按名称生成文件，不联网，不调用模型",
+      "finding": "原创练习、打包脚本和独立清单，拒绝重复或错误选择，非旧材料复原比较。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创合成练习包结果图，三份独立文件与排除记录",
+      "finding": "原创流程及实际输出图可读，选入与排除分开，原始字段无虚构证据。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两渠道最多八位自愿交流的对象",
+      "finding": "两个具体获客渠道和开场、试单范围与报价、七天验证和退出标准。"
+    }
+  },
+  "note": "真正加载全部写作专家参考文件，核实固定源与实际近似公网页，复验原创稿、可复制成果、原创图和实际获客方法。",
+  "improvement": "后续只在客户自愿提供批准的小样时核实实际AI效率和付费意愿，不能从本地合成样品推断真实收益。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图明确人工检查及异常暂停，实际原创样例图与正文输出一致并真实查看可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人AI提示词课程作者",
+    "problem": "同名提示词的不同版本和原值不能被覆盖",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只需用三个文本文件即可讲课，就没必要买这套工具",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/7c1016cc5bf5dce30f10f66966530ab90e11736b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/manage-your-prompts-using-vertex-sdk",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

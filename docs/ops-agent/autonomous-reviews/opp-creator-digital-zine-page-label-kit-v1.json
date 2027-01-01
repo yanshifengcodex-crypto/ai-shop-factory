@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-digital-zine-page-label-kit",
+  "version": 1,
+  "digest": "46cab8e45afb723e4eafb3acd119456ed0f286f8daa7beab6b5d7ebd633d157a",
+  "request_sha256": "46cab8e45afb723e4eafb3acd119456ed0f286f8daa7beab6b5d7ebd633d157a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/py-pdf/pypdf/commit/8af9d11ae8f144d4e8d748447a2bed44a0bbad0e",
+      "finding": "固定变更检验页码标签树子节点范围的数值类型，未运行上游。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF17",
+      "finding": "PDF17明确内部页码标签与可见编号对应，适用范围是Tagged PDF。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/organize-pages/renumber-pages.html",
+      "finding": "官方文档区分页面标签和实际可见页脚，支持分段编号。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份已设置内部页码标签的六页原创小志模板",
+      "finding": "完整六页原创电子刊及标签对照，前言正文附录分段且保留实际顺序。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "页面标签与页面本身显示的页码",
+      "finding": "固定差异和W3C、Adobe官方解释内部标签与实际页脚，明确Tagged PDF范围。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本地实际读回六个标签 i、ii、1、2、3、A-1",
+      "finding": "真实两份PDF共27项检查，独立读回、可见文本及图像，不冒充GUI或无障碍实测。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "这一错误文件的可见页脚不变",
+      "finding": "原创页面样稿及脚本设置独立段落标签，错误对照不会改可见页脚，区别拼版或链接。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际六页合成电子刊渲染及各页内部标签读回",
+      "finding": "原创流程及六页实际渲染读回图，标签可读并明确非实际阅读器截图。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两个渠道最多8位愿意交流的候选",
+      "finding": "两项客户途径、话术、试单时价和目标设备验收、停止条件完整。"
+    }
+  },
+  "note": "真正加载全部写作专家参考文件，核实固定源与实际近似公网页，复验原创稿、可复制成果、原创图和实际获客方法。",
+  "improvement": "后续只在客户自愿提供批准的小样时核实实际AI效率和付费意愿，不能从本地合成样品推断真实收益。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图明确人工检查及异常暂停，实际原创样例图与正文输出一致并真实查看可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立数字小志作者",
+    "problem": "分段页脚与阅读器内部标签不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "就直接用它，不必另买服务",
+    "signals": [
+      {
+        "url": "https://github.com/py-pdf/pypdf/commit/8af9d11ae8f144d4e8d748447a2bed44a0bbad0e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF17",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

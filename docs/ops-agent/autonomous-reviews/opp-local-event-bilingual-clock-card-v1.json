@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-event-bilingual-clock-card",
+  "version": 1,
+  "digest": "86ef85ee72bb60b1d4e50f08d35b310c7074e27d2a99c217573d6dc7a2fce0bb",
+  "request_sha256": "86ef85ee72bb60b1d4e50f08d35b310c7074e27d2a99c217573d6dc7a2fce0bb",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/4093ad4055a1aa95f92017c268c0ba30ffef0400",
+      "finding": "固定补丁依显式配置选h23或h12，显示格式独立于实际钟点。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://cldr.unicode.org/translation/date-time/date-time-patterns",
+      "finding": "官方说明h与H对应不同小时循环，12小时制需要时段语义。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat",
+      "finding": "官方参考区分小时循环和时区选项，不意味转换日期。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份经负责人批准的双语时刻底表、一份可复制提示卡文字",
+      "finding": "给活动主办方同地两种钟点及差异清单，读者可复制实际文字。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁依据配置选择 h23 或 h12",
+      "finding": "固定Odoo差异与Unicode、MDN独立资料区分具体小时循环及实际时区，手工替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "三行一致待签、两行旧英文稿不一致、一行无批准时刻待核",
+      "finding": "六行合成数据和18项真实检查，拒绝坏数据，明确无实际活动或印刷。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "空批准时间只标待核，不输出两种时刻",
+      "finding": "原创双语时刻卡和转换规则，显式拒绝未知时刻，非跨日期或截止例外。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创双语卡片合成样例，与实际脚本输出一致",
+      "finding": "两张原创图与实际分类结果逐项一致，有人工复核与失败分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多八位在两个入口明确愿意交流的合适对象",
+      "finding": "两条明确渠道、开口、成本和时刻实际批准条件，明确不代发及停止。"
+    }
+  },
+  "note": "真正加载全部写作专家参考文件，核实固定源与实际近似公网页，复验原创稿、可复制成果、原创图和实际获客方法。",
+  "improvement": "后续只在客户自愿提供批准的小样时核实实际AI效率和付费意愿，不能从本地合成样品推断真实收益。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图明确人工检查及异常暂停，实际原创样例图与正文输出一致并真实查看可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "本地成人双语活动运营者",
+    "problem": "同一批准钟点的12和24小时制容易误解",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若活动本来已有稳定的中英文模板和现场校对，不必买服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/4093ad4055a1aa95f92017c268c0ba30ffef0400",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://cldr.unicode.org/translation/date-time/date-time-patterns",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

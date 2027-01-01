@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-tiff-master-preview-catalog",
+  "version": 1,
+  "digest": "7d3453ee753f358d3f0078844cd5acb86d0dcf4af759b2ee044dcbf8ef44c91a",
+  "request_sha256": "7d3453ee753f358d3f0078844cd5acb86d0dcf4af759b2ee044dcbf8ef44c91a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/2b6d16af87aa4b017277304a61eeeb247b418166",
+      "finding": "固定变更将已解析IFD传给子TIFF对象，测试重复偏移仅一张以及子图标签。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000237.shtml",
+      "finding": "国会图书馆说明多分辨率TIFF可能有不同内部结构及查看差异。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://helpx.adobe.com/photoshop/desktop/save-and-export/save-files/save-in-tiff-format.html",
+      "finding": "Adobe官方将保存图像金字塔与图层等选项区分，不保证印刷质量。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "每份文件列出主图像素尺寸、直接子图尺寸、原文件摘要",
+      "finding": "可直接读出主图与子图尺寸目录、摘要、异常，限定原作者和印务方复核。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "将找到的图像文件目录 IFD 直接传入子图对象",
+      "finding": "固定提交、国会图书馆及Adobe官方区别不同结构和图层，明确手工替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "17项实际断言通过",
+      "finding": "实际生成五份TIFF与读取断言，首次关闭文件错误已修，未冒充印刷实测。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "下列代码可以在空目录造一张只有主图和一个直接 SubIFD 的合成 TIFF",
+      "finding": "完整原创最小TIFF生成及只读审计CSV，复现异常，不搬运上游实现。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创五份合成 TIFF 目录结果",
+      "finding": "两张原创图标明实际合成尺寸与暂停分支，数值与可复验结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两个入口共最多8位自愿交流的合适对象",
+      "finding": "两种获客方式和话术、成本、范围和授权边界，可信文件及印务确认要求。"
+    }
+  },
+  "note": "已实载写作专家全部参考规范，固定源差异及原文核对，独立查重、实际离线测试、原创图和合规获客检查通过。",
+  "improvement": "实际客户诉求及AI节省时长仅在自愿授权的同一小样下对照验证，现阶段不假设成交与收益。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图覆盖人工确认及失败分支，原创建议样图与合成实测结果逐项一致，真实检查可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有自有原创版画图档的个人工作室",
+    "problem": "主图与内嵌预览不应混淆",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "按现成软件逐张核对通常更划算",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/2b6d16af87aa4b017277304a61eeeb247b418166",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000237.shtml",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

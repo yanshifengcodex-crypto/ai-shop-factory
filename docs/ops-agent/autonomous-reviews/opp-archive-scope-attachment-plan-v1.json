@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-archive-scope-attachment-plan",
+  "version": 1,
+  "digest": "801a3ebb1f4ac92e704b7ce921bed688849800fde339a30fb0cfbeb52ec4939c",
+  "request_sha256": "801a3ebb1f4ac92e704b7ce921bed688849800fde339a30fb0cfbeb52ec4939c",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/4a36a6d39e93d32a0bbbf9cf5ad55ffa28679e2a",
+      "finding": "固定补丁改为按当前输入索引读取下载设置和输出字段，避免继承第一项。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/",
+      "finding": "文档区分附件元数据、内容和缩略图操作，并说明访问权限限制。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://developers.google.com/workspace/drive/api/guides/manage-downloads",
+      "finding": "下载与导出是不同操作，下载前检查canDownload，不代表委托人授权。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "逐项确认目录与复制范围、制作可编辑分流表、列出暂停事项",
+      "finding": "明确小型资料整理场景及可编辑规划输出，避免误将技术访问视为授权。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁改为按当前输入索引读取设置",
+      "finding": "固定差异与两家独立官方文档解释每项范围及操作种类，存在人工工具替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "六项产生一条仅列目录、一条候选、四条暂停",
+      "finding": "实际二十二项离线检查及六项合成分类，不声称实际下载及授权验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "拒绝不在定义枚举内的字段及重复编号",
+      "finding": "原创匿名字段枚举、逐项分流算法及实际CSV，重复或异常输入拒绝。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "六项合成分流建议单，显示一目录一候选四暂停",
+      "finding": "原创流程与合成结果图清晰，明确四项暂停与人工确认。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内合计最多8位自愿交流候选",
+      "finding": "两个渠道、具体开口、小试单价格和七天停止条件均可执行。"
+    }
+  },
+  "note": "已实载写作专家全部参考规范，固定源差异及原文核对，独立查重、实际离线测试、原创图和合规获客检查通过。",
+  "improvement": "实际客户诉求及AI节省时长仅在自愿授权的同一小样下对照验证，现阶段不假设成交与收益。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图覆盖人工确认及失败分支，原创建议样图与合成实测结果逐项一致，真实检查可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小型资料整理工作室",
+    "problem": "不同资料操作要求不能继承",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "已有明确分类与权限的工作室直接使用原工具，不必买报告",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/4a36a6d39e93d32a0bbbf9cf5ad55ffa28679e2a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-attachments/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

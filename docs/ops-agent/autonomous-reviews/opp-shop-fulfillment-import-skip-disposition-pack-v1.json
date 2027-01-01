@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-fulfillment-import-skip-disposition-pack",
+  "version": 1,
+  "digest": "c0b951608d73934b6a87a7298495764d8f886038a9dc6b38456f6cacfbf89269",
+  "request_sha256": "c0b951608d73934b6a87a7298495764d8f886038a9dc6b38456f6cacfbf89269",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/8ae677b34216fe9ba64075163d5d26c0abee1338",
+      "finding": "固定补丁增加三类跳过原因并区分子集计数与总跳过数。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://help.shipstation.com/hc/en-us/articles/360026138251-Troubleshoot-CSV-Order-Imports",
+      "finding": "官方解释某些既有状态不更新与空字段覆盖，限其订单导入。",
+      "checked_day": "2027-01-01"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/fulfillment/fulfilling-orders/single-fulfillment",
+      "finding": "官方说明一订单可多次发货及录入物流号不保证追踪事件。",
+      "checked_day": "2027-01-01"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "导入后异常返工工单包",
+      "finding": "明确导入后状态分流工单，帮助店主交接责任及待复核记录。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "这些是跳过的子集，不能再加进总跳过",
+      "finding": "固定提交及独立官方来源区分操作状态、原因计数、真实履约，现有后台是替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "8条=新增1+更新1+跳过5+失败1",
+      "finding": "八条合成数据和十八项实际检查，汇总与行级独立证据，未连接真实系统。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "整批汇总不一致、行号重复、意外状态直接停止",
+      "finding": "原创原因分流逻辑、工单样例及交接模板，与前期表头映射用途不同。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创八行虚构返工工单样品",
+      "finding": "原创建议流程与八条样例图清楚，四待签四处置与运行结果一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两个入口合计最多六位主动愿交流的候选人",
+      "finding": "两条客户路及开口、范围工时和停止条件完整，拒绝真实代发货。"
+    }
+  },
+  "note": "已实载写作专家全部参考规范，固定源差异及原文核对，独立查重、实际离线测试、原创图和合规获客检查通过。",
+  "improvement": "实际客户诉求及AI节省时长仅在自愿授权的同一小样下对照验证，现阶段不假设成交与收益。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图覆盖人工确认及失败分支，原创建议样图与合成实测结果逐项一致，真实检查可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多人轮班的普通商品网店",
+    "problem": "跳过需分原因并独立核对",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接使用即可，不需要买服务",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/8ae677b34216fe9ba64075163d5d26c0abee1338",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shipstation.com/hc/en-us/articles/360026138251-Troubleshoot-CSV-Order-Imports",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

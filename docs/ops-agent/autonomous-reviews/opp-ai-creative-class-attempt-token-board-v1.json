@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-ai-creative-class-attempt-token-board",
+  "version": 1,
+  "digest": "09ca8e728b1a8e9bd9badd0ca1f131fcf286356fe82d05ac4552148b10fd74c9",
+  "request_sha256": "09ca8e728b1a8e9bd9badd0ca1f131fcf286356fe82d05ac4552148b10fd74c9",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/748b2df919aed966a46d031b47d1b320f947d30b",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁增加独立周期限额和未分配警告，项目不共用总池。"
+    },
+    {
+      "url": "https://helpx.adobe.com/creative-cloud/apps/generative-ai/generative-credits-faq.html",
+      "checked_day": "2027-01-01",
+      "finding": "点数因计划及功能不同，教育用户可能不能共用点数。"
+    },
+    {
+      "url": "https://docs.cloud.google.com/gemini/platform/models/quotas",
+      "checked_day": "2027-01-01",
+      "finding": "官方文档区分固定系统限制和可调整配额，课堂券不等于真实额度。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "四组基础尝试券、两张全场故障补偿券和一页教师记账脚本",
+      "finding": "教师可以直接使用规则、纸面演练和完整脚本，范围明确。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "新页面允许更新周期和最大执行次数",
+      "finding": "真实固定限额补丁及两个平台文档，明确纸券与账户额度无关。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本次实际执行9组单元测试",
+      "finding": "实际9组及15前缀子例，示例与程序复核一致，未验证现实需求。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "程序按录入顺序记账，不会替老师排序或判断真实故障",
+      "finding": "独立设计分组保留与人工故障补偿的状态规则，不是源码复述。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创合成课堂尝试计账图",
+      "finding": "两幅原创图均实际生成检查，准确体现拒绝分支与合成统计。"
+    },
+    "completeness": {
+      "score": 8,
+      "excerpt": "七天内最多接触10个明确有类似需要且愿意交流的讲师",
+      "finding": "含两个可操作获客入口、话术、试价假设及停止条件。"
+    }
+  },
+  "note": "已经实际复核固定提交、官方证据、合成测试、图稿和旧文查重，未发现未解决重大风险；真实商业需求仍属于探索。",
+  "improvement": "明确手工替代、限定试单和停止条件，并区分实际合成验证与未测试的真实商业行为。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际制作两张原创信息图，展示人工确认及异常分支和完整合成结果；已进行解码与目视核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人AI创意课讲师",
+    "problem": "成人AI体验课分组尝试券与故障补偿",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "纸质手写券也能完成任务",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/748b2df919aed966a46d031b47d1b320f947d30b",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/creative-cloud/apps/generative-ai/generative-credits-faq.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

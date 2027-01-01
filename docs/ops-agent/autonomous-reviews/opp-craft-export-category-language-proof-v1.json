@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-craft-export-category-language-proof",
+  "version": 1,
+  "digest": "a64b425094c10b1119fdbd657bbb74f2427a81b5e46704ccce90750292fb8771",
+  "request_sha256": "a64b425094c10b1119fdbd657bbb74f2427a81b5e46704ccce90750292fb8771",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/1950e239c01feca8d34b62d962e0f521e5e3ded8",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁恢复动态分类语言上下文并添加法语分类标签测试。"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/international/languages/translate-adapt-app",
+      "checked_day": "2027-01-01",
+      "finding": "Shopify允许人工与AI翻译集合，已有完整复核的店无需新服务。"
+    },
+    {
+      "url": "https://woocommerce.com/document/webis-multilingual-for-woocommerce/",
+      "checked_day": "2027-01-01",
+      "finding": "WooCommerce扩展将菜单分类翻译分开，语种受缓存或Cookie影响。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "给店主明确标出哪些名称匹配、哪些目录指错、哪些还没取得证据",
+      "finding": "店主得到分类标签和落地目录双语验收，明确差异分类。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁用动态筛选器的语言上下文读取分类",
+      "finding": "实际Odoo变更与两套独立平台文档，承认扩展和原生差别。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本次在 Python 3 环境实际执行七个合成样例",
+      "finding": "19个实际检查包含七样例和边界，真实商城未验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "观察到错语种且错目录时先处理语种",
+      "finding": "独立设计三元组核验与观察优先逻辑，区别仅翻译和SKU比对。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "七行虚构目录对照样品",
+      "finding": "原创流程图和七行样品实际目视核对，异常和待核分开。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试行七天，选择两个渠道各最多五个符合条件的公开需求或自愿介绍",
+      "finding": "可复制程序、两条获客渠道、报价试算和明确停止条件。"
+    }
+  },
+  "note": "已经实际复核固定提交、官方证据、合成测试、图稿和旧文查重，未发现未解决重大风险；真实商业需求仍属于探索。",
+  "improvement": "明确手工替代、限定试单和停止条件，并区分实际合成验证与未测试的真实商业行为。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际制作两张原创信息图，展示人工确认及异常分支和完整合成结果；已进行解码与目视核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "经营双语网站的手作材料商家",
+    "problem": "手作材料外贸小店双语分类目录验收",
+    "excerpt": "实际付费需求尚未验证",
+    "counterevidence": "如果店主已经有准确的翻译和检查流程，直接用这些功能即可，无需再购买服务",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/1950e239c01feca8d34b62d962e0f521e5e3ded8",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://help.shopify.com/en/manual/international/languages/translate-adapt-app",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

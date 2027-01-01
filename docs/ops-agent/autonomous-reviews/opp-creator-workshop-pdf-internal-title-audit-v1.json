@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-workshop-pdf-internal-title-audit",
+  "version": 1,
+  "digest": "fe2e0b26e6c6177076e8775b7b544f6e430dcdd4549c17098a5b89b70b194597",
+  "request_sha256": "fe2e0b26e6c6177076e8775b7b544f6e430dcdd4549c17098a5b89b70b194597",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/py-pdf/pypdf/commit/c3a7a5e0b322aec5b8ad1286da0cb271a5e88834",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁将标题属性的真值判断改为显式判断None并增加空值用例。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-pdf-properties/pdf-properties.html",
+      "checked_day": "2027-01-01",
+      "finding": "Adobe将标题列入文档信息属性，可辅助文件组织与查找。"
+    },
+    {
+      "url": "https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF18",
+      "checked_day": "2027-01-01",
+      "finding": "W3C技术页要求描述性标题与DisplayDocTitle，仍须实际阅读器验证。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "预期标题清单、实际字段读回结果、异常原因，以及修订后复验记录",
+      "finding": "系列作者可获得只读验收工具和可复验的五份实际合成PDF。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁改为先判断返回值是否为 None",
+      "finding": "固定空值改动与Adobe W3C两家官方说明交叉核实，限定范围。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本次实际运行26项检查",
+      "finding": "26个实际检查，哈希与封面数据可复验，不声称真实终端测试。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不依赖新修复的 title 属性",
+      "finding": "独立构建只读核验与复验表，显式区分空缺、空值及不匹配。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创结果样图：五份实际合成PDF的只读核验",
+      "finding": "两幅原创图可读，五份结果与测试数据一致，有失败分支。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天验证：两个入口合计筛不超过8个自愿而且符合条件的候选",
+      "finding": "完整程序和测试、两条获客渠道、明确工时与七天停止规则。"
+    }
+  },
+  "note": "已经实际复核固定提交、官方证据、合成测试、图稿和旧文查重，未发现未解决重大风险；真实商业需求仍属于探索。",
+  "improvement": "明确手工替代、限定试单和停止条件，并区分实际合成验证与未测试的真实商业行为。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际制作两张原创信息图，展示人工确认及异常分支和完整合成结果；已进行解码与目视核对。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "系列纸艺PDF教程作者",
+    "problem": "纸艺教程PDF内部标题验收",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "编辑器已经能很快检查文档属性的作者通常不必付费",
+    "signals": [
+      {
+        "url": "https://github.com/py-pdf/pypdf/commit/c3a7a5e0b322aec5b8ad1286da0cb271a5e88834",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/edit-documents/edit-pdf-properties/pdf-properties.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

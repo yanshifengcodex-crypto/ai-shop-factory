@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-photo-studio-short-description-proof",
+  "version": 1,
+  "digest": "87323bc76ec8dd7fe30c1db6ed3d194d37e96107dc29f3599df8356961df61a3",
+  "request_sha256": "87323bc76ec8dd7fe30c1db6ed3d194d37e96107dc29f3599df8356961df61a3",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/7b4885d7faf56fd24f2b66a5e59436809821e8ba",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁区分5000建议长度和8000宿主截断，保留略超建议长度的报告。"
+    },
+    {
+      "url": "https://support.google.com/business/answer/3039617",
+      "checked_day": "2027-01-01",
+      "finding": "Google商家资料说明有750字符约束，且限制促销价格；非国内渠道规则。"
+    },
+    {
+      "url": "https://design-system.service.gov.uk/components/character-count/",
+      "checked_day": "2027-01-01",
+      "finding": "GOV.UK字符计数允许超过限制后再编辑，建议先验证长度约束是否必要。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "四份可直接复制的草稿及结果",
+      "finding": "摄影棚短介绍交付具体，包含完整原文事实与四种实际演练草案，但场景较窄。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "建议长度和最终允许的长度应该分开",
+      "finding": "固定补丁、两份独立规范支持长度检查，不把境外平台约束当作国内标准。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "程序不能自行决定哪句为真",
+      "finding": "二十项实际检查及正反例，严格保留语义人工审核和真实平台未知。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "如果一条草稿完整但是超长，要求编辑重新精简",
+      "finding": "从技术报告提炼短商业介绍的完整性验收，区别于以往模板文案。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创合成核对图：四份草稿按长度及完整句检查",
+      "finding": "实际看过两张清晰图，标签与43/37/69/44字符和暂停分支一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "正式试单限一处展示卡、四项由店主确认的事实",
+      "finding": "两客户路径和消息、明确试价计算、验收、停止条件，全量脚本可复制。"
+    }
+  },
+  "note": "真实固定补丁和原文件一致，独立官方文档已实际核查，复验完整样品和配图，限制及真实购买需求未知明确写入。",
+  "improvement": "后续仅使用自愿授权脱敏小样验证实际AI效率、目标工具兼容及付费意愿，不把合成结果冒充交易。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际看过两张原创流程及样品图，数值和状态与正文和实际运行一致，明确人工审核和合成样本。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "正在改短介绍的小型静物摄影棚经营者",
+    "problem": "短介绍压缩时预约、容量与摄影师服务范围容易遗漏",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果只有一张卡片，可能几分钟就能写完。",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/7b4885d7faf56fd24f2b66a5e59436809821e8ba",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://design-system.service.gov.uk/components/character-count/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

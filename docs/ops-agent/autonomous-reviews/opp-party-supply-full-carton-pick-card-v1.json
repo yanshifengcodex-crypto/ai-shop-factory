@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-party-supply-full-carton-pick-card",
+  "version": 1,
+  "digest": "b1917e565c61f20299659976b9e54a24a8c0aa5bc4e3dad8156394e7dbb09bd1",
+  "request_sha256": "b1917e565c61f20299659976b9e54a24a8c0aa5bc4e3dad8156394e7dbb09bd1",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/9f3b2cc10ca114a9c783dcb35cf3d0950f06d7f7",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁令已选中的完整包装优先预留，零包补余量，覆盖不同入库时间顺序。"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-gb/dynamics365/supply-chain/warehousing/immediate-replenishment",
+      "checked_day": "2027-01-01",
+      "finding": "Dynamics文档明确箱区和零件区分开的一种整箱优先拣货场景。"
+    },
+    {
+      "url": "https://support.gs1.org/support/solutions/articles/43000734387-why-is-the-serial-shipping-container-code-sscc-important-for-transport-logistics-",
+      "checked_day": "2027-01-01",
+      "finding": "GS1说明物流单元包括箱与托盘，可独立识别；样例不是实际标准条码。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 23,
+      "excerpt": "六个独立场景的整箱加零包核对表",
+      "finding": "小商家无需部署仓库系统即可明确完整箱优先和缺货暂停，六个可复核场景。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "完整箱优先是这个试单的约定，不是全局最优算法",
+      "finding": "固定Odoo补丁和微软仓区机制、GS1区分物流单元，范围与反证分明。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "四行待复核、两行暂停，不等于已发四笔商品",
+      "finding": "二十二项实际测试覆盖边界、错误类型与完整输出，未声称接入真实库存。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "两种暂停都不输出部分拣货数量",
+      "finding": "区别历史整箱起订客服规则，专注既有订单拣货，不足与拆箱审批分离。"
+    },
+    "visual": {
+      "score": 8,
+      "excerpt": "原创六条合成拣货草稿：四条待复核和两条暂停",
+      "finding": "原创建议图明确分支，实际核对六场景和颜色文字对应，不冒充真实订单。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "试单范围：一个商品、固定每箱包数、六个独立备货练习",
+      "finding": "内嵌完整脚本、两具体寻找入口及话术，报价仅假设并给停止条件。"
+    }
+  },
+  "note": "真实固定补丁和原文件一致，独立官方文档已实际核查，复验完整样品和配图，限制及真实购买需求未知明确写入。",
+  "improvement": "后续仅使用自愿授权脱敏小样验证实际AI效率、目标工具兼容及付费意愿，不把合成结果冒充交易。",
+  "visual_mode": "original-assets",
+  "visual_reason": "实际看过两张原创流程及样品图，数值和状态与正文和实际运行一致，明确人工审核和合成样本。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有整箱与零包交接的小型派对用品店",
+    "problem": "完整箱优先与零包补足时，区分库存不足和需批准拆箱",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只有一个包装规格、每天一两单的店员用纸笔也足够。",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/9f3b2cc10ca114a9c783dcb35cf3d0950f06d7f7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.gs1.org/support/solutions/articles/43000734387-why-is-the-serial-shipping-container-code-sscc-important-for-transport-logistics-",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

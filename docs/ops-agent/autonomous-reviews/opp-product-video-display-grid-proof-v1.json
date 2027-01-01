@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-product-video-display-grid-proof",
+  "version": 1,
+  "digest": "984baaee40b0b9fd6675ec67c44d1757f9eb413351c8c23b75129c91b4836e55",
+  "request_sha256": "984baaee40b0b9fd6675ec67c44d1757f9eb413351c8c23b75129c91b4836e55",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/odoo/odoo/commit/11b457f4df5cef6775f4a5d651a21c173753488a",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁移除重复比例类并限制嵌入元素最大宽度。"
+    },
+    {
+      "url": "https://getbootstrap.com/docs/5.3/helpers/ratio/",
+      "checked_day": "2027-01-01",
+      "finding": "Bootstrap比例助手对直接子元素应用尺寸规则，支持嵌入内容。"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/aspect-ratio",
+      "checked_day": "2027-01-01",
+      "finding": "MDN说明aspect-ratio受自动尺寸及布局约束影响，不能从原视频比例推断展示。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "交六行尺寸对照表、异常复现卡和人工播放检查清单",
+      "finding": "三个商品两档视窗可直接形成验收单，有明确操作与人工播放要求。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "把视频样式从后端目录搬到只读组件目录",
+      "finding": "固定Odoo样式修复及Bootstrap、MDN资料支持区分元素布局与媒体。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "另核验了 ±1px 边界、2px 超差、零宽度、布尔值误输入和内嵌脚本一致性",
+      "finding": "15项实际合成数据测试，明示未实际浏览器与手机测量。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "不拿外层商品卡的宽度代替视频内容框",
+      "finding": "自主设计相对矩形核对，优先越界、范围明确、待核不算成功。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创六条合成尺寸观测卡，2一致待播放3异常1待核",
+      "finding": "两张原创图显示真实合成测试数据，准确匹配尺寸判定。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多筛十个主动表达相似问题或同意引荐的候选",
+      "finding": "两条获客路径、开口、清晰交件范围、假设报价和停止线。"
+    }
+  },
+  "note": "实际复核固定提交、两个独立官方资料、合成测试、原创图和历史正文；风险明确限制，真实付费需求仍未验证。",
+  "improvement": "保留人工替代、明确有限试单与停止条件，未实际测试的工作状态不以合成数据冒充。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG实际生成并目视核对，流程含人工确认及失败分支，样品真实反映合成验证记录。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "自有商城的手作电器小店",
+    "problem": "手作电器小店嵌入商品视频显示框体验收",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若原生模板在目标设备已核对无问题，店主自己播放一遍即可",
+    "signals": [
+      {
+        "url": "https://github.com/odoo/odoo/commit/11b457f4df5cef6775f4a5d651a21c173753488a",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://getbootstrap.com/docs/5.3/helpers/ratio/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

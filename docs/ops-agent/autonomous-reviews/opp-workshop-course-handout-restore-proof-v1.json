@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-workshop-course-handout-restore-proof",
+  "version": 1,
+  "digest": "fe39d34a381aa32d056c847053be4f3f605a3b258ad2947b7f6acdaec89cd471",
+  "request_sha256": "fe39d34a381aa32d056c847053be4f3f605a3b258ad2947b7f6acdaec89cd471",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/a1f8bb20baeba8685b6f3b0904882b6f8559afc5",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁比较保存内容而非仅版本号，保留发布失败后的检查。"
+    },
+    {
+      "url": "https://support.google.com/docs/answer/190843?hl=en-MS",
+      "checked_day": "2027-01-01",
+      "finding": "Google文档区分恢复与另存早期版本，历史查看需编辑权限。"
+    },
+    {
+      "url": "https://wordpress.org/documentation/article/revisions/",
+      "checked_day": "2027-01-01",
+      "finding": "WordPress区分恢复修订与自动保存，自动保存不覆盖公开内容。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "恢复稿、已批准基准和实际待发讲义的三方核验单",
+      "finding": "明确老师回用已批准讲义的三方核对交付，样例和可执行脚本完整。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁增加对已保存内容的比较",
+      "finding": "固定提交及两份独立版本历史说明，区分恢复与真正待发文件。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "共19项检查实际运行通过",
+      "finding": "19项实际断言复验，未声称真实恢复、课堂或模型速度验证。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "空格差异也待核，不由程序判定同义",
+      "finding": "自主设计三方比较，编号不同不等于内容变化，未知及批准门禁明确。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创六次合成演练样图：2例一致待人工，4例暂停",
+      "finding": "原创流程和六次合成演练图对应实际结果，失败分支可读。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多10位有明确需求且愿交流候选",
+      "finding": "两个获客渠道及话术，试单时间成本和明确停止线。"
+    }
+  },
+  "note": "实际复核固定提交、两个独立官方资料、合成测试、原创图和历史正文；风险明确限制，真实付费需求仍未验证。",
+  "improvement": "保留人工替代、明确有限试单与停止条件，未实际测试的工作状态不以合成数据冒充。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG实际生成并目视核对，流程含人工确认及失败分支，样品真实反映合成验证记录。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人手作课老师",
+    "problem": "成人手作课恢复旧版讲义三方核验",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若老师只用一份纸稿，手工勾三项就够了",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/a1f8bb20baeba8685b6f3b0904882b6f8559afc5",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.google.com/docs/answer/190843?hl=en-MS",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

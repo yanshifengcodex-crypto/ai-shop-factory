@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-pdf-sticky-note-print-intent",
+  "version": 1,
+  "digest": "b2327f32fadf4818d4325793e8fbda0600e4d598813c425fce42737e188e642f",
+  "request_sha256": "b2327f32fadf4818d4325793e8fbda0600e4d598813c425fce42737e188e642f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/py-pdf/pypdf/commit/8c5feb3277e7b885758e0f6cc8f16d16a3ca6128",
+      "checked_day": "2027-01-01",
+      "finding": "固定补丁将Text注释字段由Flags改为F并新增PRINT测试。"
+    },
+    {
+      "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/use-secure-and-special-print-mode/print-comments.html",
+      "checked_day": "2027-01-01",
+      "finding": "Adobe打印批注文档区分仅文档和含标记等模式。"
+    },
+    {
+      "url": "https://help.foxit.com/manuals/pdf-editor/mac/en-us/14.0.2/Print_PDF_Files.html",
+      "checked_day": "2027-01-01",
+      "finding": "Foxit说明纸样受打印模式与便签弹出内容偏好影响，须人工预览。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "给审稿副本做逐页便签打印标志读回、异常清单与阅读器打印预览验收卡",
+      "finding": "五页批准清单和字段读回输出，说明预览和正式干净稿的必要区别。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁把 Text 便签注释写入的字段从 /Flags 改到 /F",
+      "finding": "读取真实Text字段修复及Adobe Foxit两份官方打印选项说明。"
+    },
+    "evidence": {
+      "score": 18,
+      "excerpt": "本次实际执行 29 项检查（含正文代码一致性）",
+      "finding": "29项实际测试和生成PDF，包含暂停异常和原件SHA核对。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "MATCH 表示约定字段相符，不表示便签会在指定阅读器下出现或消失",
+      "finding": "独立构建只读检查器，非打印效果或隐私清除承诺，限制组合标志。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创五页合成便签字段结果，2匹配2暂停1差异",
+      "finding": "两张原创图已目视，五页数据匹配，说明非真实纸样。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多征询十个符合条件且主动愿意交流的候选",
+      "finding": "两条寻找作者路径、具体开口、试单费用假设与停止条件。"
+    }
+  },
+  "note": "实际复核固定提交、两个独立官方资料、合成测试、原创图和历史正文；风险明确限制，真实付费需求仍未验证。",
+  "improvement": "保留人工替代、明确有限试单与停止条件，未实际测试的工作状态不以合成数据冒充。",
+  "visual_mode": "original-assets",
+  "visual_reason": "两张原创PNG实际生成并目视核对，流程含人工确认及失败分支，样品真实反映合成验证记录。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "插画课作者",
+    "problem": "插画课程PDF便签打印意图验收",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果作者已经能通过编辑器稳定逐页核对标志和打印预览，直接自己操作即可",
+    "signals": [
+      {
+        "url": "https://github.com/py-pdf/pypdf/commit/8c5feb3277e7b885758e0f6cc8f16d16a3ca6128",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://helpx.adobe.com/acrobat/desktop/print-documents/use-secure-and-special-print-mode/print-comments.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

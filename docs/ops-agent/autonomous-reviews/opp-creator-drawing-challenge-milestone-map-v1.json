@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-drawing-challenge-milestone-map",
+  "version": 1,
+  "digest": "dfdf795304e9afd62cc2a0d001874506d99c00fafb5767c61fc06e58d893cf19",
+  "request_sha256": "dfdf795304e9afd62cc2a0d001874506d99c00fafb5767c61fc06e58d893cf19",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/matplotlib/matplotlib/commit/a7f615644c9dca45fecab1599c944a314b4b8623",
+      "finding": "固定补丁修改FixedLocator抽样步长，与业务指定日序不能混同。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://matplotlib.org/stable/api/ticker_api.html",
+      "finding": "官方说明FixedLocator未设nbins保留全部指定位置，设值可能抽样。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://www.datawrapper.de/docs/how-to-work-with-dates-and-times",
+      "finding": "官方指南指出自定义日期刻度可能因标签空间不足被省略。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份时间节点底表、一张能用于课程介绍的原创路线图",
+      "finding": "交付作者可复制四阶段计划与可再生成的时间轴，区别计划和打卡成果。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "两者都不等同于作者指定的0、3、7、10",
+      "finding": "固定差异与Matplotlib、Datawrapper官方说明连接自动刻度与空间限制。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "前者输出0、3、6、9，遗漏7和10",
+      "finding": "实际比较两种定位器并渲染两种宽度、非法输入拒绝，共15项检查。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "四点离左端分别0、30、70、100单位",
+      "finding": "原创按真实日序比例的非等距计划图、行动内容及可复验脚本，非旧打卡卡片。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "本地程序实际导出的原创十日路线样品",
+      "finding": "两张原创图清晰，一张实测输出保留四个日序；手机测试边界明确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两渠道合计最多八位符合条件且愿意交流的作者",
+      "finding": "两渠道具体筛选话术、价时试算、验收及停止条件完整。"
+    }
+  },
+  "note": "已实载写作专家全部参考规范，核对真实固定差异及原文件、实际公开近似稿件、离线实操结果与两张原创图，未发现重大问题。",
+  "improvement": "后续仅从合规、自愿授权的小样验证实际AI效率及付费意愿，完善读者实际设备验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图包含人工检查与失败分支，原创样例图已实际检视与正文结果一致且非真实客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "成人绘画教程创作者",
+    "problem": "准确保留四个计划里程碑节点",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "自己在演示文稿画线或直接列清单就够",
+    "signals": [
+      {
+        "url": "https://github.com/matplotlib/matplotlib/commit/a7f615644c9dca45fecab1599c944a314b4b8623",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://matplotlib.org/stable/api/ticker_api.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

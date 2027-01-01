@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-email-brand-literal-proof",
+  "version": 1,
+  "digest": "22536fee78a99535974cd2e0d76d090f046cd77010502d4c8fd80555d8b0a65b",
+  "request_sha256": "22536fee78a99535974cd2e0d76d090f046cd77010502d4c8fd80555d8b0a65b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/adf0f7bc060355968569ee1b578dd9634d736a4c",
+      "finding": "固定差异将店名地址和站点标题标签作为文本类型，清理发件人显示名称。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://developer.mozilla.org/en-US/docs/Glossary/Character_reference",
+      "finding": "官方参考说明保留字符可通过字符引用以正文文本表达。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://mailchimp.com/help/troubleshooting-merge-tags/",
+      "finding": "官方说明测试发信不一定填充联系人变量，实际预览需核对上下文。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "三份可编辑离线 HTML 通知样稿、一份统一品牌字段",
+      "finding": "三份可编辑离线通知样稿统一四项批准值，店主可直接复制或修改。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "在 HTML 正文显示原始文字，应使用对应的字符引用",
+      "finding": "固定Woo变更明确文本类型，两份独立官方说明字符及预览语义。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "三种场景均解析回原四字段",
+      "finding": "17项实际检查含三个HTML解析原字段及拒绝非法输入，未冒充真实发信。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "正文和标题也使用 escape 保留纯文字",
+      "finding": "原创三场景、统一字段字面编码及离线文件生成，与旧商品品牌语气不同。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "三份原创合成通知及字面符号边界示例",
+      "finding": "两张原图描述流程、三份合成通知与字面符号，图文和解析一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两个渠道最多8位愿交流的对象",
+      "finding": "具体两个获客入口、话术、试单范围/价格及目标客户端未核验边界。"
+    }
+  },
+  "note": "已实载写作专家全部参考规范，核对真实固定差异及原文件、实际公开近似稿件、离线实操结果与两张原创图，未发现重大问题。",
+  "improvement": "后续仅从合规、自愿授权的小样验证实际AI效率及付费意愿，完善读者实际设备验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图包含人工检查与失败分支，原创样例图已实际检视与正文结果一致且非真实客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "需要维护多种通知的文创店经营者",
+    "problem": "确保三封通知字面品牌字段准确",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接使用，不需要花钱找副业者",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/adf0f7bc060355968569ee1b578dd9634d736a4c",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/Character_reference",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

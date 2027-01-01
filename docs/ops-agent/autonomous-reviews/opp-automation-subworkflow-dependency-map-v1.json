@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-automation-subworkflow-dependency-map",
+  "version": 1,
+  "digest": "5861f15739c279603e1f65d59072803b00964091348b0ee6f2f22442dd6d975b",
+  "request_sha256": "5861f15739c279603e1f65d59072803b00964091348b0ee6f2f22442dd6d975b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/7deb4270a64ad0ce251befb12b3f1665b521e402",
+      "finding": "固定变更区分404和403并处理迟到响应，不把旧缓存名称作为目标存在证明。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://docs.n8n.io/build/flow-logic/break-workflows-into-smaller-parts.md",
+      "finding": "官方介绍父流程按ID或列表选择子流程和提交定义输入。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/power-automate/create-child-flows",
+      "finding": "官方说明解决方案内父子流程、输入输出、访问及测试需独立核对。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一张父子流程调用关系图、一份逐调用点可编辑 CSV 及异常修复待办",
+      "finding": "六个调用点实际可复制交接CSV与关系卡，分离目标存在、环境及契约和试跑。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "403 时保留旧名称，不把权限不足直接判为不存在",
+      "finding": "固定补丁以及两种不同平台官方子流程文档，明确不推断删除或迁移。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实测输出与六行样表逐项一致",
+      "finding": "真实21项本地检查，虚构输入状态与真实隔离试跑明确分开。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "它不自动解析工作流文件、不证明授权",
+      "finding": "原创同环境直接依赖匹配脚本、异常分类和可编辑CSV，不复制原项目代码。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "六条合成调用关系的实际分类结果",
+      "finding": "原创流程及六项调用关系样图可读，均与实际输出和人工签认一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七日内两个渠道合计最多8位自愿沟通的候选对象",
+      "finding": "两个获客入口、具体话术、有限试单和退出条件清楚，真实权限不由模型决定。"
+    }
+  },
+  "note": "已实载写作专家全部参考规范，核对真实固定差异及原文件、实际公开近似稿件、离线实操结果与两张原创图，未发现重大问题。",
+  "improvement": "后续仅从合规、自愿授权的小样验证实际AI效率及付费意愿，完善读者实际设备验收。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图包含人工检查与失败分支，原创样例图已实际检视与正文结果一致且非真实客户截图。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "自动化交付工作室",
+    "problem": "父流程所需子流程目标、契约和试跑证据交接",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "直接用原工具，不需要另买交接卡",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/7deb4270a64ad0ce251befb12b3f1665b521e402",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.n8n.io/build/flow-logic/break-workflows-into-smaller-parts.md",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

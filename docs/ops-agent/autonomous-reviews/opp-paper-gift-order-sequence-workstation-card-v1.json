@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-paper-gift-order-sequence-workstation-card",
+  "version": 1,
+  "digest": "49930f7d3cdd428f68f0f3ff97fbd3b1b598567fbe01c1395f0d0e98a3527ded",
+  "request_sha256": "49930f7d3cdd428f68f0f3ff97fbd3b1b598567fbe01c1395f0d0e98a3527ded",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/erpnext/commit/832e9eec6fe04a6d309ea4ea33c7ead929a2f048",
+      "finding": "固定补丁在单卖和套组内部行拼接后按订单和原行及组件序号排序，并区分来源。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/product-bundle",
+      "finding": "ERPNext说明组合销售包含可交付子物品，组数决定子项数量。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://help.shopify.com/en/manual/products/bundles",
+      "finding": "Shopify官方区分不同商品和多件同款及规格组合，不代表所有商家都适用。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一张能追溯原行、保留负责人确认顺序的可编辑工位单",
+      "finding": "明确小工作室备货文档可追溯成果，不代实际备货。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "合并选项另有普通行与组合来源的处理",
+      "finding": "固定差异及两独立官方文档支撑原行展开与组件来源区别。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "明信片2+2+1=5、封签4+3=7，原序待人工签认",
+      "finding": "24项实际运行及CSV、合计相同错序仍暂停案例全部复验。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "即使合计相同，也和批准工位单不符",
+      "finding": "原创组合内来源与批准原行顺序，不是物料总量或实际拣货核验。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际由合成工位数据绘制的五位置可读样图",
+      "finding": "两张原创新图保留来源和顺序，失败分支与实际数据一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天在两条渠道最多征询六位主动表示有兴趣的负责人",
+      "finding": "两个渠道开口、假设报价和独立验收明确，反证和停止条件具体。"
+    }
+  },
+  "note": "真实加载深度写作专家及参考文件，固定差异原文与独立原始证据、公开正文查重，实际成果和两原创图复验，获客边界及人工确认充分。",
+  "improvement": "下一步只在真实自愿授权小样条件下验证AI辅助和付费意愿，不把测试结果当成交或业务完成证明。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及真实合成样图包含人工确认、失败分支和边界，实际文字及数据对应并已检查图像。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "定制纸礼物工作室",
+    "problem": "同款单卖和套组原行来源及批准工位顺序",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若现有管理软件已输出带版本、原行号和顺序的工作单，直接使用",
+    "signals": [
+      {
+        "url": "https://github.com/frappe/erpnext/commit/832e9eec6fe04a6d309ea4ea33c7ead929a2f048",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.frappe.io/erpnext/product-bundle",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

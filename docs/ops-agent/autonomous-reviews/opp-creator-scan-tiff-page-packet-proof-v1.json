@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-scan-tiff-page-packet-proof",
+  "version": 1,
+  "digest": "38e76c7b7125d0e5f66a708c426ed1d8bb4614fbeb3b4027510671cd1ac1952f",
+  "request_sha256": "38e76c7b7125d0e5f66a708c426ed1d8bb4614fbeb3b4027510671cd1ac1952f",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/python-pillow/Pillow/commit/06a430c08c6c034cce001f96347f5a3b1500f5a7",
+      "finding": "补丁将PageNumber等整数对纳入同一写入处理并新增实际标签回读比对测试。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf",
+      "finding": "TIFF规范标签297两SHORT，零基索引及总页，零总页未知且不要求数字存序。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html",
+      "finding": "Pillow正式格式文档说明TIFF读写、标签字典和压缩依赖，练习仅单帧。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "交一份逐文件编号与异常、缺页及签认记录",
+      "finding": "交付逐文件内嵌页号和总页异常清单，保留原始扫描件不改。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "存储顺序不要求数字顺序。规范未指定默认值",
+      "finding": "固定提交和独立规范接口说明，区分文件名与元数据的字段。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "索引2没有任何符合已确认总数的候选",
+      "finding": "七张实际TIFF读回及正确组、异常、CSV等28项测试，非真实扫描交付。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "正确组按3、1、0、2的顺序生成，仍按标签覆盖0—3",
+      "finding": "原创组卷试样和索引缺失、重复判断，区别PDF页码和TIFF缩略图。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际离线读取合成文件结果，整套缺有效索引2",
+      "finding": "两张原创图表达不明与重复异常，实际读回数值核验一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天最多向8位允许联系且符合画像的候选征询",
+      "finding": "两个可执行客户路径，试单范围、验收、成本与停损，无真实收入承诺。"
+    }
+  },
+  "note": "真实加载深度写作专家及参考文件，固定差异原文与独立原始证据、公开正文查重，实际成果和两原创图复验，获客边界及人工确认充分。",
+  "improvement": "下一步只在真实自愿授权小样条件下验证AI辅助和付费意愿，不把测试结果当成交或业务完成证明。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及真实合成样图包含人工确认、失败分支和边界，实际文字及数据对应并已检查图像。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "手作扫描工作室",
+    "problem": "单帧TIFF散页索引和总页与批准组卷一致性",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "自己打开每张对照反而更快",
+    "signals": [
+      {
+        "url": "https://github.com/python-pillow/Pillow/commit/06a430c08c6c034cce001f96347f5a3b1500f5a7",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

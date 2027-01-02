@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-studio-profile-change-intent-card",
+  "version": 1,
+  "digest": "d7986e787796fced6cacfabffdf4c97349f8f944a28be207b861cff944ec38dd",
+  "request_sha256": "d7986e787796fced6cacfabffdf4c97349f8f944a28be207b861cff944ec38dd",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/8705bbf0faded42a5fd2997d6043cdd007e96061",
+      "finding": "固定补丁字符串可空转换仅应用于必填或最小长度约束，不能泛化到所有描述字段。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://json-schema.org/understanding-json-schema/reference/null",
+      "finding": "官方JSON Schema区分null与字段缺失，同样不等于空字符串。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc7396.txt",
+      "finding": "IETF特定合并补丁定义null删除成员，未指定的其他成员保持；不代表任意平台。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份逐字段修改意图表和一份保留原文的离线修改预览",
+      "finding": "目标是逐字段核对授权修改及原文回退，不需在线系统或账户。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "后者只是特定补丁协议，不能据此认定普通表单",
+      "finding": "实际diff与两独立规范资料区分空、null与未指定，拒绝协议泛化。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "六行演练实际获得三条待人工签字、三条暂停",
+      "finding": "22项实际检查覆盖授权缺失、冲突和旧值不变、文件拒绝覆盖。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "没有选动作或互相矛盾，一律暂停",
+      "finding": "原创六行意图预览，明确保留、清除、替换，并非查询状态或迁移。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "六行实际离线预览，原值和建议值分别展示",
+      "finding": "两张原创图与文本及实测状态一致，明示人工签字及失败路径。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两渠道最多8个自愿沟通对象",
+      "finding": "两条具体渠道及开口文案，89元假设和停止条件明确。"
+    }
+  },
+  "note": "真实加载深度写作专家及参考文件，固定差异原文与独立原始证据、公开正文查重，实际成果和两原创图复验，获客边界及人工确认充分。",
+  "improvement": "下一步只在真实自愿授权小样条件下验证AI辅助和付费意愿，不把测试结果当成交或业务完成证明。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程及真实合成样图包含人工确认、失败分支和边界，实际文字及数据对应并已检查图像。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "手作教室课程文字维护者",
+    "problem": "空白字段与明确保留清除替换修改意图",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "六行时用手填很可能更快，不必买软件",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/8705bbf0faded42a5fd2997d6043cdd007e96061",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://json-schema.org/understanding-json-schema/reference/null",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

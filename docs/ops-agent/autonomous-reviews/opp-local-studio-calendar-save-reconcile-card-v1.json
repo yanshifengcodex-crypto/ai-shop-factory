@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-local-studio-calendar-save-reconcile-card",
+  "version": 1,
+  "digest": "8120ae9ee832d9f72bb5cfe2a0f54eae7334daff555fe40e9255088705075225",
+  "request_sha256": "8120ae9ee832d9f72bb5cfe2a0f54eae7334daff555fe40e9255088705075225",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/frappe/commit/0da6662ae23d8d33a8b20affa0d828a3e4992986",
+      "finding": "固定变更新增当前对象更新日历和事件编号后写回数据库，避免再次保存误新增。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events",
+      "finding": "官方区分事件id范围和iCalUID，不能跨日历仅按短编号判断身份。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/graph/api/resources/event?view=graph-rest-1.0",
+      "finding": "官方说明transactionId用于减少创建请求重试冗余，不能任意修改。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一次保存前后活动身份核对、一份可编辑异常单",
+      "finding": "为共享课堂提供保存后身份对比、可编辑异常单，防止错误合并或删除。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "补丁新增 doc.update(values)，再保存数据库值",
+      "finding": "固定变更及两个独立日历官方资源区分事件标识和冗余创建。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实测脚本输出与六行上表一致",
+      "finding": "17项测试及六个合成案例可复核，没有真实日历操作或同步结论。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "没有完整读回就不能从零条或一条记录断言状态",
+      "finding": "原创日历/活动/版本/完整性四层判断，非旧日期换算或预约状态。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创六条合成核对单，依据实际离线脚本分类绘制",
+      "finding": "原创流程及六项实际分类图均已目检，未知和多观察明确暂停。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两个渠道共不超过八位自愿交流者",
+      "finding": "两个渠道与具体话术、费用和人工验收，避免真实操作或擅删。"
+    }
+  },
+  "note": "完整真实加载深度写作专家和参考文件、固定差异原文、实际公开语义查重、实测成果和图像与获客硬门禁均通过。",
+  "improvement": "下一步仅在自愿授权真实小样时对比实际模型辅助效果及付费意愿，不把合成结果当业务成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创建议流程清楚显示人工把关和失败分支，实际原创样图与合成结果相符并完成目检。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "多人维护共享日历的活动组织者",
+    "problem": "保存后同标题不等于同一个活动身份",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "现有日历若有可靠日志和清晰身份，直接用原工具核对",
+    "signals": [
+      {
+        "url": "https://github.com/frappe/frappe/commit/0da6662ae23d8d33a8b20affa0d828a3e4992986",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developers.google.com/workspace/calendar/api/v3/reference/events",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

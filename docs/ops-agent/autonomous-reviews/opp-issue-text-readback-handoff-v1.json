@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-issue-text-readback-handoff",
+  "version": 1,
+  "digest": "1ccbcc18b9328b9c3080049876fadcd14136f64ae93ed4208175f6d0c8f3ff28",
+  "request_sha256": "1ccbcc18b9328b9c3080049876fadcd14136f64ae93ed4208175f6d0c8f3ff28",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/102c506cafe63cf1bc83b014990778e29e86431d",
+      "finding": "模拟Linear的正文与批注UTF-8上限及回归测试改变，不是实际Linear限额。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue",
+      "finding": "官方区分工单标题和描述以及相关评论来源，需分开记录。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://docs.python.org/3/library/stdtypes.html",
+      "finding": "官方区分Unicode码点序列与编码字节，UTF-8实际字节可离线核对。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份批准的测试工单正文与批注对照单、一份实际读回异常 CSV",
+      "finding": "提供逐段批准正文与独立读回对照，异常CSV可用于具体交接而非维修承诺。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "变更对象是模拟 Linear 的测试环境，不是正式 Linear 服务",
+      "finding": "真实模拟环境变更和两份官方文档区分工单和UTF-8字节，避免误报平台限额。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "同样的字节数不能证明文字一致",
+      "finding": "22项实测且具体六条合成输出，等字节不等内容、空与未知分离。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "只有观察文字是批准文字的真前缀时标“尾部缺失”",
+      "finding": "原创六段内容与严格前缀匹配，异常表不复制原文，非旧版本差异稿。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创实际六段合成对照结果图",
+      "finding": "两张原创图与结果一致，内容/字节/未读回清晰，人工检查。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两个入口合计最多八位明确愿交流的候选",
+      "finding": "两个现实获客路和开口、范围时间成本、停止条件完整。"
+    }
+  },
+  "note": "完整真实加载深度写作专家和参考文件、固定差异原文、实际公开语义查重、实测成果和图像与获客硬门禁均通过。",
+  "improvement": "下一步仅在自愿授权真实小样时对比实际模型辅助效果及付费意愿，不把合成结果当业务成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创建议流程清楚显示人工把关和失败分支，实际原创样图与合成结果相符并完成目检。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小型网站交付团队",
+    "problem": "长正文和独立批注的目标读回完整性",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "只用原工具进行逐段对照已经足够时，不需要买服务",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/102c506cafe63cf1bc83b014990778e29e86431d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

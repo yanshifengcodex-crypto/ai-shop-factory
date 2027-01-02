@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-two-group-distribution-card",
+  "version": 1,
+  "digest": "a68525f87783387361c69bdb5680ace09f407d0c7001b31402e589da43c3c5b7",
+  "request_sha256": "a68525f87783387361c69bdb5680ace09f407d0c7001b31402e589da43c3c5b7",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/matplotlib/matplotlib/commit/d708db82cc1e9b579fbcf49a925be6d05e5a6197",
+      "finding": "固定变更转换位置和宽度数组，回归检查非默认索引下的中心宽度。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.violinplot.html",
+      "finding": "官方说明每组向量生成一个轮廓以及显式位置、宽度和中位数。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/boxplot.htm",
+      "finding": "官方手册说明箱形图用于位置和波动比较，原始数据与替代图可对照。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一张包含原始点、平滑分布形状、中位数的原创图",
+      "finding": "交付有原始值和中位数的可复现数据图，避免仅展示平均或中位数误导。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "violin 函数把 positions、widths 转为数组",
+      "finding": "实际Matplotlib固定差异与官方图形及NIST概念支持可核对组位置和波动。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "本地安装 Matplotlib 3.10.8，使用显式数组",
+      "finding": "17项实际运行检查，合成数据不假设真实效果，明确使用实际安装环境。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "每组实际绘制轮廓边界并核对中心及宽度",
+      "finding": "原创两组合成数据、实际绘制几何验证和点图，区别旧图表统计。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际离线渲染的虚构分布图",
+      "finding": "原创流程、实际图形渲染清晰，样本数、各点和中位数标识准确。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两渠道合计最多8位自愿沟通的候选",
+      "finding": "两个客户路径、话术、试单及验收，实际数据与目标手机由作者核准。"
+    }
+  },
+  "note": "完整真实加载深度写作专家和参考文件、固定差异原文、实际公开语义查重、实测成果和图像与获客硬门禁均通过。",
+  "improvement": "下一步仅在自愿授权真实小样时对比实际模型辅助效果及付费意愿，不把合成结果当业务成交。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创建议流程清楚显示人工把关和失败分支，实际原创样图与合成结果相符并完成目检。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "拥有自有制作记录的手作内容作者",
+    "problem": "两组同中位数不代表相同波动",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若作者已有可以逐点读回的原生图表，直接用现成工具",
+    "signals": [
+      {
+        "url": "https://github.com/matplotlib/matplotlib/commit/d708db82cc1e9b579fbcf49a925be6d05e5a6197",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.violinplot.html",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

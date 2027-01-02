@@ -3,28 +3,41 @@ const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 export const categories=['cloud','ai','software','learning','other'];
 const now=()=>Math.floor(Date.now()/1000);
 const idPattern=/^[a-f0-9-]{36}$/;
-// Quarantine unreviewed upstream Radar leads; official operator-reviewed offers retain their existing path.
+// Quarantine unreviewed source leads. Do not expose text or try any suspected credential.
 const radarOrigin='https://radar.zichuanlan.top/';
 export const radarHoldMarker='\n安全隔离：review-required\n';
+// Public ID-only safety review queue from the 2027-01-02 production readback.
+// Entries are held for review, not labelled as confirmed credentials or permanently deleted.
+const auditedHoldIds=["1051556d-4107-583f-81ce-909eab43f708","284ab649-290a-5925-8ba4-066ac32f0a95","381613dd-fcf6-567d-8110-41976a0361ed","4213d87c-07a2-58a4-8b09-2d2f1c9386bf","436a7407-abad-5deb-82a8-db63e8e078fe","46a9fa5c-a172-59bb-8cc5-e96bf8432a47","4d0114dd-9870-526d-8475-3d2bb7f3869f","66e9fb16-ba46-5998-8960-655419eadb06","68ea48d2-44cf-5040-8da3-0dc805880232","6fe873aa-397a-56c4-87bb-7bbaf53955bb","703fd89e-983d-5a62-8403-b435f4771722","8e761fe7-73d8-5ff9-88a2-f8870adbdf7a","935a8c8f-9fe2-5ce7-848f-7c083094f7de","9529f612-0656-56c2-8e2b-9a3102262a0f","9ddcf562-ad1e-5c45-8ac4-d118abd29b19","abf59524-6304-500d-8ae3-1c366501bb67","bc7053bc-f224-5e1d-8011-ea362679ba52","c1df8d2a-8d27-588a-8b74-0f05a733b591","c2198204-6f2a-5563-8fc6-c130920e5b39","c4fc21cc-0557-5f98-8af7-58e001223381","e1a73120-18ac-532e-855b-c26818d81708"];
 const holdTerms=['已经没了','活动都没了','没有了','已经结束','已结束','已失效','已过期','停止领取','领完了','已领完','名额已满','账号共享','共享账号','帐号共享','共享帐号','出售账号','出售帐号','出租账号','出租帐号','转让账号','转让帐号','代实名认证','借用身份证','借用身份','nsfw','露点图','漏点图','色情','成人生图','成人内容','露骨图像','裸照'];
+const sharedWords=['送','发几个','分发','放几个','分享几个','白送','转赠','出几个'];
+const sharedCredentialWords=['email—password—2fa','email-password-2fa','email/password/2fa','账号—密码—2fa','帐号—密码—2fa','账号密码2fa'];
+// Rich classification at ingestion; no expensive repeated GLOB across the public corpus.
+export function radarRisk(row){
+ const title=String(row.title||'').toLowerCase();
+ const text=[title,row.summary,row.conditions,row.content].map(v=>String(v||'').toLowerCase()).join('\n');
+ const compact=text.replace(/[\s　]/g,'').replaceAll('：',':');
+ return auditedHoldIds.includes(row.id)||holdTerms.some(x=>text.includes(x))||
+ (sharedWords.some(x=>title.includes(x))&&/账号|帐号/.test(title))||
+ sharedCredentialWords.some(x=>compact.includes(x))||
+ (title.includes('认证')&&title.includes('显示不能参与'))||
+ /(?:密钥|秘钥|令牌|apikey|api_key|api-key|accesstoken|password|密码):[a-z0-9._-]{12,}|authorization:bearer[a-z0-9._-]{12,}|[?&](?:token|secret|password|signature|api_key|apikey|api-key|credential|auth)=[a-z0-9._-]{12,}|\bsk-[a-z0-9._-]{12,}/i.test(compact);
+}
 const sqlLiteral=v=>"'"+v.replaceAll("'","''")+"'";
-const containsAny=(value,terms)=>'EXISTS(SELECT 1 FROM json_each('+sqlLiteral(JSON.stringify(terms))+') AS wkterm WHERE instr('+value+',wkterm.value)>0)';
+const containsAny=(value,terms)=>'('+terms.map(v=>'instr('+value+','+sqlLiteral(v)+')>0').join(' OR ')+')';
+// Lightweight SQL for old rows and public queries; exact audited IDs and marker are sticky.
+// The full ingestion classifier above catches new suspicious tokens before write.
 export function publicBenefitGuard(alias=''){
- const title="lower(coalesce("+alias+"title,''))";
- const text="lower(coalesce("+alias+"title,'')||char(10)||coalesce("+alias+"summary,'')||char(10)||coalesce("+alias+"conditions,''))";
- const compact="replace(replace(replace(replace(replace(replace("+text+",'：',':'),' ',''),char(9),''),char(10),''),char(13),''),'　','')";
- const token='[a-z0-9._-]'.repeat(12);
- const credentialLabels=['密钥:','秘钥:','令牌:','apikey:','api_key:','api-key:','accesstoken:','password:','密码:','authorization:bearer'];
- const credentialQueryKeys=['token','secret','password','signature','api_key','apikey','api-key','credential','auth'];
- const prefixes=[...credentialLabels,...credentialQueryKeys.map(v=>'[?&]'+v+'='),'sk-'];
- const possibleCredential='EXISTS(SELECT 1 FROM json_each('+sqlLiteral(JSON.stringify(prefixes))+') AS wkpattern WHERE '+compact+" GLOB ('*'||wkpattern.value||"+sqlLiteral(token+'*')+'))';
- const sharedAccount='('+containsAny(title,['送','发几个','分发','放几个','分享几个','白送','转赠','出几个'])+' AND '+containsAny(title,['账号','帐号'])+')';
- const sharedCredential=containsAny(compact,['email—password—2fa','email-password-2fa','email/password/2fa','账号—密码—2fa','帐号—密码—2fa','账号密码2fa']);
+ const title="lower("+alias+"title)";
+ const text="lower("+alias+"title||"+alias+"summary||"+alias+"conditions)";
+ const legacyTitle=containsAny(title,holdTerms);
+ const bodyRisk=containsAny(text,['nsfw','露点图','漏点图','色情','成人生图','成人内容','露骨图像','裸照',...sharedCredentialWords]);
+ const sharedAccount='('+containsAny(title,sharedWords)+' AND '+containsAny(title,['账号','帐号'])+')';
  const eligibility='('+containsAny(title,['认证'])+' AND '+containsAny(title,['显示不能参与'])+')';
- const hold='('+containsAny(text,holdTerms)+' OR '+sharedAccount+' OR '+sharedCredential+' OR '+eligibility+' OR '+possibleCredential+' OR instr('+alias+'conditions,'+sqlLiteral(radarHoldMarker)+')>0)';
+ const hold='('+alias+'id IN ('+auditedHoldIds.map(sqlLiteral).join(',')+') OR '+legacyTitle+' OR '+bodyRisk+' OR '+sharedAccount+' OR '+eligibility+' OR instr('+alias+'conditions,'+sqlLiteral(radarHoldMarker)+')>0)';
  return '('+alias+'source<>'+sqlLiteral(radarOrigin)+' OR NOT '+hold+')';
 }
-// Public guard already hides unsafe rows; existing atomic sync makes isolation sticky.
+// Mark legacy or audited holds before upsert; newly imported rows are classified in JS.
 export function radarHoldStatement(db){
  return q(db,"UPDATE sf_benefits SET conditions=conditions||? WHERE source=? AND instr(conditions,?)=0 AND NOT ("+publicBenefitGuard()+")",radarHoldMarker,radarOrigin,radarHoldMarker);
 }

@@ -1,4 +1,4 @@
-import {initBenefits,publicBenefitGuard,radarHoldMarker,radarHoldStatement} from './benefits.mjs';
+import {initBenefits,publicBenefitGuard,radarHoldMarker,radarHoldStatement,radarRisk} from './benefits.mjs';
 // The public API of the operator-selected Freebie Radar instance.
 export const RADAR_ORIGIN='https://radar.zichuanlan.top/';
 export const RADAR_FOCUS=['ai','cloud','vps','domain','dev','software','design','opensource','invite'];
@@ -52,7 +52,8 @@ export async function convertRadarItem(item,now){
  const base=item.obtain==='free'?'上游标为直接免费。':'上游标为有条件免费。';
  const tags=Array.isArray(item.tags)?[...new Set(item.tags.filter(x=>typeof x==='string'&&x.trim()&&x.length<=48&&!/[\r\n]/.test(x)).map(x=>x.trim()))].slice(0,12):[];
  const conditions=base+(entrance.mode==='platform'?'来源明确提供领取链接，实际资格与费用以平台为准。':'来源未单独提供明确领取链接，可查看原始信息。')+'\n入口类型：'+entrance.mode+'\n原始来源：'+link.href+'\n标签：'+JSON.stringify(tags);
- return {id,title:item.title.trim().slice(0,100),provider:'Freebie Radar',summary,conditions,
+ const hold=radarRisk({id,title:item.title,summary:item.summary,conditions,content:item.content});
+ return {id,title:item.title.trim().slice(0,100),provider:'Freebie Radar',summary,conditions:hold?conditions+radarHoldMarker:conditions,
   category:Object.hasOwn(RECIPES,item.category)?RECIPES[item.category]:'other',source:RADAR_ORIGIN,claim:entrance.url,promoted:0,expires,reviewed};
 }
 
@@ -154,8 +155,8 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
      json_extract(value,'$.summary'),json_extract(value,'$.conditions'),json_extract(value,'$.category'),
      json_extract(value,'$.source'),json_extract(value,'$.claim'),0,json_extract(value,'$.expires'),json_extract(value,'$.reviewed'),1
     FROM json_each(?) WHERE 1 ON CONFLICT(id) DO UPDATE SET title=excluded.title,provider=excluded.provider,
-     summary=excluded.summary,conditions=CASE WHEN instr(sf_benefits.conditions,?)>0 THEN excluded.conditions||? ELSE excluded.conditions END,category=excluded.category,source=excluded.source,
-     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+20)),radarHoldMarker,radarHoldMarker));
+     summary=excluded.summary,conditions=CASE WHEN instr(sf_benefits.conditions,?)>0 AND instr(excluded.conditions,?)=0 THEN excluded.conditions||? ELSE excluded.conditions END,category=excluded.category,source=excluded.source,
+     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+20)),radarHoldMarker,radarHoldMarker,radarHoldMarker));
   }
   tasks.push(radarHoldStatement(db));
   tasks.push(q(db,"UPDATE sf_radar_sync SET synced=?,reported=?,fetched=?,imported=?,error='' WHERE id=1",now,total,fetched,rows.length));

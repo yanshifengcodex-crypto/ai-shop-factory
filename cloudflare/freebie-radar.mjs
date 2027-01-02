@@ -1,4 +1,4 @@
-import {initBenefits,publicBenefitGuard} from './benefits.mjs';
+import {initBenefits,publicBenefitGuard,radarHoldMarker,radarHoldStatement} from './benefits.mjs';
 // The public API of the operator-selected Freebie Radar instance.
 export const RADAR_ORIGIN='https://radar.zichuanlan.top/';
 export const RADAR_FOCUS=['ai','cloud','vps','domain','dev','software','design','opensource','invite'];
@@ -134,7 +134,7 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
   stage='schema';
   await initBenefits(db);
   stage='prepare';
-  const tasks=[];
+  const tasks=[radarHoldStatement(db)];
   const reset=await q(db,'SELECT completed FROM sf_radar_reset WHERE revision=?',RADAR_RESET_REVISION).first();
   const ids=JSON.stringify(rows.map(x=>x.id));
   if(!reset){
@@ -154,9 +154,10 @@ export async function syncRadar(db,fetcher=fetch,now=Math.floor(Date.now()/1000)
      json_extract(value,'$.summary'),json_extract(value,'$.conditions'),json_extract(value,'$.category'),
      json_extract(value,'$.source'),json_extract(value,'$.claim'),0,json_extract(value,'$.expires'),json_extract(value,'$.reviewed'),1
     FROM json_each(?) WHERE 1 ON CONFLICT(id) DO UPDATE SET title=excluded.title,provider=excluded.provider,
-     summary=excluded.summary,conditions=excluded.conditions,category=excluded.category,source=excluded.source,
-     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+20))));
+     summary=excluded.summary,conditions=CASE WHEN instr(sf_benefits.conditions,?)>0 THEN excluded.conditions||? ELSE excluded.conditions END,category=excluded.category,source=excluded.source,
+     claim=excluded.claim,promoted=0,expires=excluded.expires,reviewed=excluded.reviewed,active=1`,JSON.stringify(rows.slice(i,i+20)),radarHoldMarker,radarHoldMarker));
   }
+  tasks.push(radarHoldStatement(db));
   tasks.push(q(db,"UPDATE sf_radar_sync SET synced=?,reported=?,fetched=?,imported=?,error='' WHERE id=1",now,total,fetched,rows.length));
   stage='write';
   await db.batch(tasks);

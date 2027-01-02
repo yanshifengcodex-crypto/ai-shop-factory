@@ -3,13 +3,30 @@ const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 export const categories=['cloud','ai','software','learning','other'];
 const now=()=>Math.floor(Date.now()/1000);
 const idPattern=/^[a-f0-9-]{36}$/;
-// Source-labelled claim links aren't verified offers; retain explicit closure and risky title leads
-// in administrative history, but never recommend or navigate to them publicly.
+// Quarantine unreviewed upstream Radar leads; official operator-reviewed offers retain their existing path.
 const radarOrigin='https://radar.zichuanlan.top/';
-const holdTitleTerms=['已经没了','活动都没了','已经结束','已结束','已失效','已过期','停止领取','账号共享','共享账号','出售账号','出租账号','转让账号','代实名认证','借用身份证','借用身份'];
+export const radarHoldMarker='\n安全隔离：review-required\n';
+const holdTerms=['已经没了','活动都没了','没有了','已经结束','已结束','已失效','已过期','停止领取','领完了','已领完','名额已满','账号共享','共享账号','帐号共享','共享帐号','出售账号','出售帐号','出租账号','出租帐号','转让账号','转让帐号','代实名认证','借用身份证','借用身份','nsfw','露点图','漏点图','色情','成人生图','成人内容','露骨图像','裸照'];
+const sqlLiteral=v=>"'"+v.replaceAll("'","''")+"'";
+const containsAny=(value,terms)=>'('+terms.map(v=>'instr('+value+','+sqlLiteral(v)+')>0').join(' OR ')+')';
 export function publicBenefitGuard(alias=''){
- const title=alias+'title';
- return "(" + alias + "source<>'" + radarOrigin + "' OR ("+holdTitleTerms.map(x=>"instr("+title+",'"+x+"')=0").join(' AND ')+" AND NOT (instr("+title+",'送')>0 AND instr("+title+",'账号')>0) AND NOT (instr("+title+",'认证')>0 AND instr("+title+",'显示不能参与')>0)))";
+ const title="lower(coalesce("+alias+"title,''))";
+ const text="lower(coalesce("+alias+"title,'')||char(10)||coalesce("+alias+"summary,'')||char(10)||coalesce("+alias+"conditions,''))";
+ const compact="replace(replace(replace(replace(replace(replace("+text+",'：',':'),' ',''),char(9),''),char(10),''),char(13),''),'　','')";
+ const token='[a-z0-9._-]'.repeat(12);
+ const credentialLabels=['密钥:','秘钥:','令牌:','apikey:','api_key:','api-key:','accesstoken:','password:','密码:','authorization:bearer'];
+ const credentialQueryKeys=['token','secret','password','signature','api_key','apikey','api-key','credential','auth'];
+ const patterns=[...credentialLabels.map(v=>'*'+v+token+'*'),...credentialQueryKeys.map(v=>'*[?&]'+v+'='+token+'*'),'*sk-'+token+'*'];
+ const possibleCredential='('+patterns.map(v=>compact+' GLOB '+sqlLiteral(v)).join(' OR ')+')';
+ const sharedAccount='('+containsAny(title,['送','发几个','分发','放几个','分享几个','白送','转赠','出几个'])+' AND '+containsAny(title,['账号','帐号'])+')';
+ const sharedCredential=containsAny(compact,['email—password—2fa','email-password-2fa','email/password/2fa','账号—密码—2fa','帐号—密码—2fa','账号密码2fa']);
+ const eligibility='('+containsAny(title,['认证'])+' AND '+containsAny(title,['显示不能参与'])+')';
+ const hold='('+containsAny(text,holdTerms)+' OR '+sharedAccount+' OR '+sharedCredential+' OR '+eligibility+' OR '+possibleCredential+' OR instr('+alias+'conditions,'+sqlLiteral(radarHoldMarker)+')>0)';
+ return '('+alias+'source<>'+sqlLiteral(radarOrigin)+' OR NOT '+hold+')';
+}
+// Public guard already hides unsafe rows; existing atomic sync makes isolation sticky.
+export function radarHoldStatement(db){
+ return q(db,"UPDATE sf_benefits SET conditions=conditions||? WHERE source=? AND instr(conditions,?)=0 AND NOT ("+publicBenefitGuard()+")",radarHoldMarker,radarOrigin,radarHoldMarker);
 }
 function present(row,t){
  return {...row,availability_status:row.source===radarOrigin?'unverified':'reviewed-at-import',
@@ -156,7 +173,7 @@ async function initPersonal(db){
 export async function personalBenefits(db,uid,path,method,d,json,t=now()){
  await initPersonal(db);
  if(method==='GET'&&path==='benefit-personal'){
-  const [saved,marked,unavailable]=await db.batch([q(db,'SELECT bid FROM sf_benefit_saves WHERE uid=? ORDER BY saved DESC,bid LIMIT 300',uid),q(db,'SELECT bid FROM sf_benefit_claim_notes WHERE uid=? ORDER BY marked DESC,bid LIMIT 300',uid),q(db,'SELECT b.id,b.title,b.provider,b.category,b.expires,b.reviewed,b.active,CASE WHEN b.source=\'https://radar.zichuanlan.top/\' THEN 1 ELSE 0 END AS radar FROM sf_benefits b WHERE (b.active=0 OR (b.expires IS NOT NULL AND b.expires<=?) OR NOT ('+publicBenefitGuard('b.')+')) AND (EXISTS(SELECT 1 FROM sf_benefit_saves s WHERE s.uid=? AND s.bid=b.id) OR EXISTS(SELECT 1 FROM sf_benefit_claim_notes n WHERE n.uid=? AND n.bid=b.id)) ORDER BY b.reviewed DESC,b.id LIMIT 600',t,uid,uid)]);
+  const [saved,marked,unavailable]=await db.batch([q(db,'SELECT bid FROM sf_benefit_saves WHERE uid=? ORDER BY saved DESC,bid LIMIT 300',uid),q(db,'SELECT bid FROM sf_benefit_claim_notes WHERE uid=? ORDER BY marked DESC,bid LIMIT 300',uid),q(db,'SELECT b.id,CASE WHEN NOT ('+publicBenefitGuard('b.')+') THEN \'安全隔离的福利\' ELSE b.title END AS title,b.provider,b.category,b.expires,b.reviewed,b.active,CASE WHEN b.source=\'https://radar.zichuanlan.top/\' THEN 1 ELSE 0 END AS radar FROM sf_benefits b WHERE (b.active=0 OR (b.expires IS NOT NULL AND b.expires<=?) OR NOT ('+publicBenefitGuard('b.')+')) AND (EXISTS(SELECT 1 FROM sf_benefit_saves s WHERE s.uid=? AND s.bid=b.id) OR EXISTS(SELECT 1 FROM sf_benefit_claim_notes n WHERE n.uid=? AND n.bid=b.id)) ORDER BY b.reviewed DESC,b.id LIMIT 600',t,uid,uid)]);
   if(d?.include==='1'){const active=(await q(db,'SELECT b.* FROM sf_benefits b WHERE b.active=1 AND (b.expires IS NULL OR b.expires>?) AND '+publicBenefitGuard('b.')+' AND (EXISTS(SELECT 1 FROM sf_benefit_saves s WHERE s.uid=? AND s.bid=b.id) OR EXISTS(SELECT 1 FROM sf_benefit_claim_notes n WHERE n.uid=? AND n.bid=b.id)) ORDER BY b.reviewed DESC,b.id LIMIT 600',t,uid,uid).all()).results;return json({saved:saved.results.map(x=>x.bid),marked:marked.results.map(x=>x.bid),unavailable:unavailable.results,active:active.map(x=>present(x,t))})}
   return json({saved:saved.results.map(x=>x.bid),marked:marked.results.map(x=>x.bid),unavailable:unavailable.results});
  }

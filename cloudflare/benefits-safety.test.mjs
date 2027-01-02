@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import worker from './worker.mjs';
 import {openDB} from './domestic/sqlite.mjs';
-import {initBenefits,radarHoldMarker,personalBenefits} from './benefits.mjs';
+import {initBenefits,radarHoldMarker,personalBenefits,publicBenefitGuard} from './benefits.mjs';
 import {RADAR_ORIGIN,radarStatus,syncRadar,convertRadarItem,RADAR_RESET_REVISION} from './freebie-radar.mjs';
 test('unsafe Radar text is hidden across public surfaces, and later sync cannot revive it',async()=>{
 const db=openDB(':memory:'); await initBenefits(db);
@@ -27,6 +27,7 @@ const fixtures=[
  ['已有审核官方链接','教学材料含NSFW过滤字眼','正常',true,'https://example.org/']
 ];
 const ids=[];let checks=0;const check=(...a)=>{assert.equal(...a);checks++};const eq=(...a)=>{assert.deepEqual(...a);checks++};
+assert.ok(Buffer.byteLength(publicBenefitGuard("v."))<3500,"keep shared D1 source predicate compact");
 for(let i=0;i<fixtures.length;i++){const [title,summary,conditions,allowed,src=RADAR_ORIGIN]=fixtures[i],id=String(i+1).padStart(8,'0')+'-0000-4000-8000-000000000000';ids.push(id);await db.prepare('INSERT INTO sf_benefits VALUES(?,?,?,?,?,?,?,?,?,?,?,1)').bind(id,title,'fixture',summary,'上游标为直接免费。\n入口类型：reference\n'+conditions,'ai',src,'https://example.org/claim',0,null,now).run()}
 const open=()=>fixtures.flatMap((x,i)=>x[3]&&x[4]===undefined?[ids[i]]:[]);
 const list=await req('/api/benefits?offset=0&limit=24');check(list.status,200);const ld=await list.json();eq(ld.items.map(x=>x.id),open());check(ld.total,open().length);

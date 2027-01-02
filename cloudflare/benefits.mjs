@@ -8,7 +8,7 @@ const radarOrigin='https://radar.zichuanlan.top/';
 export const radarHoldMarker='\n安全隔离：review-required\n';
 const holdTerms=['已经没了','活动都没了','没有了','已经结束','已结束','已失效','已过期','停止领取','领完了','已领完','名额已满','账号共享','共享账号','帐号共享','共享帐号','出售账号','出售帐号','出租账号','出租帐号','转让账号','转让帐号','代实名认证','借用身份证','借用身份','nsfw','露点图','漏点图','色情','成人生图','成人内容','露骨图像','裸照'];
 const sqlLiteral=v=>"'"+v.replaceAll("'","''")+"'";
-const containsAny=(value,terms)=>'('+terms.map(v=>'instr('+value+','+sqlLiteral(v)+')>0').join(' OR ')+')';
+const containsAny=(value,terms)=>'EXISTS(SELECT 1 FROM json_each('+sqlLiteral(JSON.stringify(terms))+') AS wkterm WHERE instr('+value+',wkterm.value)>0)';
 export function publicBenefitGuard(alias=''){
  const title="lower(coalesce("+alias+"title,''))";
  const text="lower(coalesce("+alias+"title,'')||char(10)||coalesce("+alias+"summary,'')||char(10)||coalesce("+alias+"conditions,''))";
@@ -16,8 +16,8 @@ export function publicBenefitGuard(alias=''){
  const token='[a-z0-9._-]'.repeat(12);
  const credentialLabels=['密钥:','秘钥:','令牌:','apikey:','api_key:','api-key:','accesstoken:','password:','密码:','authorization:bearer'];
  const credentialQueryKeys=['token','secret','password','signature','api_key','apikey','api-key','credential','auth'];
- const patterns=[...credentialLabels.map(v=>'*'+v+token+'*'),...credentialQueryKeys.map(v=>'*[?&]'+v+'='+token+'*'),'*sk-'+token+'*'];
- const possibleCredential='('+patterns.map(v=>compact+' GLOB '+sqlLiteral(v)).join(' OR ')+')';
+ const prefixes=[...credentialLabels,...credentialQueryKeys.map(v=>'[?&]'+v+'='),'sk-'];
+ const possibleCredential='EXISTS(SELECT 1 FROM json_each('+sqlLiteral(JSON.stringify(prefixes))+') AS wkpattern WHERE '+compact+" GLOB ('*'||wkpattern.value||"+sqlLiteral(token+'*')+'))';
  const sharedAccount='('+containsAny(title,['送','发几个','分发','放几个','分享几个','白送','转赠','出几个'])+' AND '+containsAny(title,['账号','帐号'])+')';
  const sharedCredential=containsAny(compact,['email—password—2fa','email-password-2fa','email/password/2fa','账号—密码—2fa','帐号—密码—2fa','账号密码2fa']);
  const eligibility='('+containsAny(title,['认证'])+' AND '+containsAny(title,['显示不能参与'])+')';

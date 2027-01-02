@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-workshop-draft-receipt-link-reset-card",
+  "version": 1,
+  "digest": "2774e4d59bcbfb6a9a9ccc3d4a0e7ba3fe9f44ef39f17cc4f7f2dcf8a3d9e050",
+  "request_sha256": "2774e4d59bcbfb6a9a9ccc3d4a0e7ba3fe9f44ef39f17cc4f7f2dcf8a3d9e050",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/frappe/erpnext/commit/3e7e049800ac9acf4a902aaf11f5cf92ce2cf28d",
+      "checked_day": "2027-01-02",
+      "finding": "固定ERPNext提交为发货单对应收件引用增加no_copy，限定独立新草稿并非真实发货。"
+    },
+    {
+      "url": "https://docs.frappe.io/erpnext/inter-company-invoices",
+      "checked_day": "2027-01-02",
+      "finding": "ERPNext官方说明公司间独立单据及对应交易引用与实物发货收货流程的区别。"
+    },
+    {
+      "url": "https://www.odoo.com/documentation/19.0/applications/general/companies/multi_company.html",
+      "checked_day": "2027-01-02",
+      "finding": "Odoo官方描述不同公司对应单据依据已确认记录创建且配置可为草稿或验证流程。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 21,
+      "excerpt": "一张复制草稿的配对引用复核表",
+      "finding": "两主体文创工作室可复制核对表，但适用范围较窄且需独立批准来源。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "业务模板与另一笔实际交易的引用应是两种不同信息",
+      "finding": "固定字段不复制变更和两独立系统官方资料，明确不是实际发货操作。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "七条中两条满足本检查的待签条件",
+      "finding": "重跑二十二项离线断言，真实CSV读回，七条两待签五异常一致。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "没有批准就是缺证，不等同空白",
+      "finding": "原创三份来源独立核对，区分残留与未批准及复用旧链接等异常。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创交付样品：七条合成草稿",
+      "finding": "实际查看两图，合成七条的批准和读回对应状态，流程有人审暂停。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内最多做五次自愿有效询问",
+      "finding": "两入口与开口、试单七行范围、人工基线和无需求停止条件齐全。"
+    }
+  },
+  "note": "固定提交原始差异及原文真实复取，合成样品实际重跑与两张原创图检视，真实需求和AI效率尚未测量。",
+  "improvement": "反方核对适用范围和人工签认，保留明确未知暂停并提供无需额外购买的替代方法。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工签认与异常暂停，合成样品图与实际程序和正文逐行结果相符。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "两个经营主体往来且复制发货草稿的文创工作室",
+    "problem": "复制独立新发货草稿误继承旧对方收件记录引用",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果现有系统复制时已可靠清除所有旧链接，而且店主能直接看见正确异常，人工服务没有必要。",
+    "signals": [
+      {
+        "url": "https://github.com/frappe/erpnext/commit/3e7e049800ac9acf4a902aaf11f5cf92ce2cf28d",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.frappe.io/erpnext/inter-company-invoices",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

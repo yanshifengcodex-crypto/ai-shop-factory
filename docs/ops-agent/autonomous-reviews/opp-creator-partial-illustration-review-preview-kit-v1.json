@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-partial-illustration-review-preview-kit",
+  "version": 1,
+  "digest": "065c2dae91df6009ee0c368ff47905621cf2972e7b12a9b2cae392b5c307eff2",
+  "request_sha256": "065c2dae91df6009ee0c368ff47905621cf2972e7b12a9b2cae392b5c307eff2",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/matplotlib/matplotlib/commit/a1b957c6cec1c4b4f76ffc08c815935b9f1e8f51",
+      "checked_day": "2027-01-02",
+      "finding": "固定补丁在输出仍为输入对象时先复制再修改透明度，并新增原始输入保持测试。"
+    },
+    {
+      "url": "https://www.w3.org/TR/png-3/",
+      "checked_day": "2027-01-02",
+      "finding": "W3C PNG规范说明透明度与颜色样值分开储存，透明不代表已替换RGB数据。"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/Image.html",
+      "checked_day": "2027-01-02",
+      "finding": "Pillow Image官方说明复制对象和按位置修改像素，支持独立副本生成和核验。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 21,
+      "excerpt": "从自己保留的母版生成一张局部评审 PNG",
+      "finding": "提供原创插画局部评审副本和验收坐标，范围限简单非敏感矩形。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "把 alpha 设成零，不等于去掉对应 RGB 数据",
+      "finding": "真实补丁先复制再修改，独立PNG和Pillow官方依据明确颜色和透明度。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "评审稿31格保持原色、5格被统一灰色替换",
+      "finding": "实际重跑八十九项检查，分别验证每格像素和两份实际图像读回。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "又用仅一个不同暂停坐标生成第二轮副本",
+      "finding": "原创六乘六色块与两轮不同区域副本试验，检验母版未改和失败分支。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "实际生成的原创36格局部评审样例",
+      "finding": "两幅原创示意含对照和暂停分支，实看灰色替换位置与正文五格匹配。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "接触最多五位适合且愿聊的对象",
+      "finding": "两条具体获客入口和开口、报价与验收规则、非敏感边界和七天停止。"
+    }
+  },
+  "note": "固定提交原始差异及原文真实复取，合成样品实际重跑与两张原创图检视，真实需求和AI效率尚未测量。",
+  "improvement": "反方核对适用范围和人工签认，保留明确未知暂停并提供无需额外购买的替代方法。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工签认与异常暂停，合成样品图与实际程序和正文逐行结果相符。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有原创母版并分阶段收反馈的独立插画师",
+    "problem": "暂不评审区域仅设透明，其他区域或母版可能误改",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "客户如果已经有一键导出评审副本的成熟工作流，直接用其现有工具更便宜。",
+    "signals": [
+      {
+        "url": "https://github.com/matplotlib/matplotlib/commit/a1b957c6cec1c4b4f76ffc08c815935b9f1e8f51",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/png-3/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

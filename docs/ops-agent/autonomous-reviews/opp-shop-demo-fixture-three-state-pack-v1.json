@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-demo-fixture-three-state-pack",
+  "version": 1,
+  "digest": "1479940d400fbcb4dcdc5fc929982865114e3c83bc134820f6cdca1c5092979a",
+  "request_sha256": "1479940d400fbcb4dcdc5fc929982865114e3c83bc134820f6cdca1c5092979a",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/ea15885bc8561385fb334332fe263f9587fd6ef2",
+      "finding": "固定补丁在编辑前等待最后成功执行，并在节点或请求变化时放弃旧结果。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://docs.n8n.io/build/work-with-data/pin-and-mock-data.md",
+      "finding": "官方明确模拟和固定数据仅开发使用，旧执行复制不代表生产查询。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://learning.postman.com/docs/use/send-requests/response-data/examples/",
+      "finding": "官方支持不同响应示例包括无数据及状态码，独立于当前数据。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "三份结构一致但状态不同的合成 JSON、一页离线 HTML 演示稿",
+      "finding": "交付具体三种可复用响应样例以及离线HTML文件，实际界面仍由客户在目标环境逐项核验。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "避免迟到的旧请求覆盖新编辑",
+      "finding": "真实固定差异区分延迟旧编辑与当前查询，比较两独立官方资料。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "当前仍空时，才从此前成功执行或虚构默认数据开始编辑",
+      "finding": "24项真实测试，三态与历史隔离，不声称线上系统正常。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "旧样品只表示此前准备的示例，不因现在空或失败而自动升级为当前数据",
+      "finding": "原创三态样本及可复制离线页面，区别实际检索命中审计。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创三态内容对照图，依据实际生成的 JSON 和 HTML 内容绘制",
+      "finding": "两张完整的原创图已经目检，演示状态和样品相符且清晰标注虚构，不假称真实浏览器截图。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天内两个入口最多八位主动愿交流的对象",
+      "finding": "两渠道筛选及开口，试单范围成本和停止标准具体。"
+    }
+  },
+  "note": "完整真实加载深度写作专家及参考文件，复验固定差异与原文、独立证据、公开正文查重以及实际成果和原创视觉，获客流程与风险边界明确。",
+  "improvement": "下一步用自愿授权的小样实际验证人工与AI辅助总用时及需求，保持模拟与真实订单区分。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工核对及失败分支，样品图按实际本地输出绘制，已独立检查含义、数值和文本可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "网店自动化工作室",
+    "problem": "合成检索正常、空和失败状态及历史演示隔离",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果工作室已有一套清楚标注状态、可以随手打开的演示数据，直接使用即可",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/ea15885bc8561385fb334332fe263f9587fd6ef2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://docs.n8n.io/build/work-with-data/pin-and-mock-data.md",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-shop-report-period-date-proof",
+  "version": 1,
+  "digest": "6c5a6da06759c69e08d103eb54452c2d3bb1f1c82ad02054250e2d46319c648b",
+  "request_sha256": "6c5a6da06759c69e08d103eb54452c2d3bb1f1c82ad02054250e2d46319c648b",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/woocommerce/woocommerce/commit/60464b69f5c40cba5a0b7af68f2ca2ebdff120a2",
+      "finding": "日期翻译失效的默认格式按地区回退，实际输入和结果需核对。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://support.microsoft.com/en-us/excel/set-a-locale-or-region-for-data-power-query",
+      "finding": "官方地区设置影响日期解释，转换类型、查询区域和系统区域有优先级。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://support.google.com/analytics/answer/13412290?hl=en",
+      "finding": "官方支持选日期及比较时间区间，不能从显示格式猜取数周期。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "一份批准取数日期表、一份各报告实际读回的日期对照 CSV",
+      "finding": "实际七行日期凭证和CSV可作为每周交付。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "转换类型的地区选项、查询地区和系统地区存在优先关系",
+      "finding": "实际差异和两个官方出处，明确解释规则和统计区间区别。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "相同天数但日期整体偏移",
+      "finding": "20项实际检查含182/6天、相同长度偏移、未知日。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "R02 和 R04 原文字面完全一样，却因已确认的解释规则不同而不是同一日期",
+      "finding": "独立原始观察与明确解释规则，比对两端日期而非钟点或身份。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创七行合成区间对照结果",
+      "finding": "两图数字/状态与实际输出一致，无真实报表伪造。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两渠道合计最多八位自愿交流对象",
+      "finding": "两渠道及话术、假设工时、停单条件与人工签认。"
+    }
+  },
+  "note": "完整真实加载深度写作专家及参考文件，复验固定差异与原文、独立证据、公开正文查重以及实际成果和原创视觉，获客流程与风险边界明确。",
+  "improvement": "下一步用自愿授权的小样实际验证人工与AI辅助总用时及需求，保持模拟与真实订单区分。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工核对及失败分支，样品图按实际本地输出绘制，已独立检查含义、数值和文本可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "小网店周报运营人员",
+    "problem": "批准与读回区间日期解释和实际起止比对",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "若负责人已经能用现有系统直接导出、显示准确起止日和统计规则",
+    "signals": [
+      {
+        "url": "https://github.com/woocommerce/woocommerce/commit/60464b69f5c40cba5a0b7af68f2ca2ebdff120a2",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://support.microsoft.com/en-us/excel/set-a-locale-or-region-for-data-power-query",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

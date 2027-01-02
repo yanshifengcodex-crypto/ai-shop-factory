@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-chapter-mountain-colorwash-kit",
+  "version": 1,
+  "digest": "3056dcf41d0b0789fb867dbd4b95706a84b15ea8dc8056f904494ef3cc1c240d",
+  "request_sha256": "3056dcf41d0b0789fb867dbd4b95706a84b15ea8dc8056f904494ef3cc1c240d",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/fabricjs/fabric.js/commit/7b21583859b23eaf3a6379bd6272dba528c63593",
+      "finding": "固定补丁使强度0为无操作、1为完整作用，包含乘法和透明边界测试。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://www.w3.org/TR/compositing-1/",
+      "finding": "规范给出逐通道乘法规则，白色为中性、黑色产生黑。",
+      "checked_day": "2027-01-02"
+    },
+    {
+      "url": "https://pillow.readthedocs.io/en/stable/reference/ImageChops.html",
+      "finding": "官方ImageChops定义图像逐通道相乘，实际限定RGB不透明。",
+      "checked_day": "2027-01-02"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "三张同样构图的原创不透明章节背景 PNG、一个可复现的深浅参数",
+      "finding": "确切三档章节背景，保护文字区并有可编辑参数。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "透明像素涉及额外的颜色和透明度处理",
+      "finding": "真实固定差异和权威合成/图像文档，明确不复现透明算法。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "下方 120 像素在每档中逐像素一致",
+      "finding": "26项实际验证含不同模式、边界、样例和零强度整图一致。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "完整色洗只改变上方的色值",
+      "finding": "原创几何画同一色洗深浅的空间锁定，区别透明蒙版换不同墨色。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创程序实际生成的三档山景缩略图",
+      "finding": "两张原创清晰图，实际渲染色洗和留白可目检。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两个入口合计最多8位明确愿沟通的候选",
+      "finding": "两具体获客渠道及开口、试价边界与真实设备待验。"
+    }
+  },
+  "note": "完整真实加载深度写作专家及参考文件，复验固定差异与原文、独立证据、公开正文查重以及实际成果和原创视觉，获客流程与风险边界明确。",
+  "improvement": "下一步用自愿授权的小样实际验证人工与AI辅助总用时及需求，保持模拟与真实订单区分。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图含人工核对及失败分支，样品图按实际本地输出绘制，已独立检查含义、数值和文本可读性。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立电子刊作者",
+    "problem": "同一原画不同色洗强度且文字区原样",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户已有可切换色洗的图层模板",
+    "signals": [
+      {
+        "url": "https://github.com/fabricjs/fabric.js/commit/7b21583859b23eaf3a6379bd6272dba528c63593",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/compositing-1/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

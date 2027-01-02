@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-creator-pdf-derivation-title-lineage-card",
+  "version": 1,
+  "digest": "258103301db6d8d403a916f5e0ffa2ae8d48c89353142f0a0112bba3e67f3390",
+  "request_sha256": "258103301db6d8d403a916f5e0ffa2ae8d48c89353142f0a0112bba3e67f3390",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/py-pdf/pypdf/commit/c3d2675dcb20f81b19e52ba21ca68e536ca7456e",
+      "checked_day": "2027-01-02",
+      "finding": "固定提交限制直接子元素删除并新增嵌套DerivedFrom标题回归，不代表完整XMP合规检测。"
+    },
+    {
+      "url": "https://www.w3.org/TR/rdf-syntax-grammar/",
+      "checked_day": "2027-01-02",
+      "finding": "W3C RDF/XML规范区分嵌套资源及直接属性结构，不能把同名节点当同层属性。"
+    },
+    {
+      "url": "https://pypdf.readthedocs.io/en/stable/user/metadata.html",
+      "checked_day": "2027-01-02",
+      "finding": "pypdf文档区分文档属性与XMP并说明保留既有元数据的增量更新方式。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 21,
+      "excerpt": "双层标题批准表、五份合成演练 PDF 的回读验证",
+      "finding": "教程作者可按双层标题约定交付核对卡，但用途较窄且需已有读取能力。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "现实 XMP 标题可能是语言备选数组",
+      "finding": "固定补丁和结构资料对照，交代复杂XMP不适用及现成软件替代。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "实际结果是 A 一致待签、B/D 标标题或来源不符",
+      "finding": "实际重跑十九项检查，五份合成PDF的回读结果可核，不证明版权或需求。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "客户先批准原稿名与现版名和字段路径",
+      "finding": "独立制作两层路径人工样表、五文件生成和只读核验，未照搬上游实现。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创五份合成 PDF 元数据读回对照",
+      "finding": "实际检查流程图与五份合成结果图，明确标识演练及人工签认。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天两路最多六位自愿沟通对象",
+      "finding": "给出双字段批准、两入口开口、五文件验收及明确停止条件。"
+    }
+  },
+  "note": "固定提交真实差异和原文已重新取回比对，六张原创图片实际检视，离线复测通过且未声称真实客户或模型提效。",
+  "improvement": "反方核对真实观察与合成结果边界，明确替代路径和人工签认及未知暂停。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图及实际合成样品图呈现人工核验、异常分支和逐项结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "有明确XMP来源字段约定的原创教程作者",
+    "problem": "现版和嵌套来源标题同名而被错改或缺失",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "如果客户的编辑器已经能查看并分别核对两个层级，直接由其自行检查即可，不必购买服务。",
+    "signals": [
+      {
+        "url": "https://github.com/py-pdf/pypdf/commit/c3d2675dcb20f81b19e52ba21ca68e536ca7456e",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://www.w3.org/TR/rdf-syntax-grammar/",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}

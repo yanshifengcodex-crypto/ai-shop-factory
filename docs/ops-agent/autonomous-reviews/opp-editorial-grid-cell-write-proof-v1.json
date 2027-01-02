@@ -1,0 +1,100 @@
+{
+  "policy_version": 2,
+  "transport": "d1-direct",
+  "mode": "ai-policy-review",
+  "decision": "publish",
+  "kind": "opportunity",
+  "id": "opp-editorial-grid-cell-write-proof",
+  "version": 1,
+  "digest": "10158aad524f987a58cd176f004c90d1f52c6d2e960b993e3e3dc9b68f786314",
+  "request_sha256": "10158aad524f987a58cd176f004c90d1f52c6d2e960b993e3e3dc9b68f786314",
+  "risk": {
+    "financial-advice": false,
+    "medical": false,
+    "legal-advice": false,
+    "identity-data": false,
+    "unsafe-instructions": false,
+    "unverified-income": false,
+    "copyright-uncertain": false,
+    "paid-claim": false,
+    "sensitive-operation": false,
+    "unverified-offer": false
+  },
+  "checks": {
+    "source": true,
+    "claims": true,
+    "rights": true,
+    "quality": true
+  },
+  "unresolved": [],
+  "evidence": [
+    {
+      "url": "https://github.com/n8n-io/n8n/commit/07fbf09825610cf1d919665d8ae74e05415281b6",
+      "checked_day": "2027-01-02",
+      "finding": "固定提交将模拟测试改为轮询执行并检查两次具体写入目标与内容，不是线上运行证据。"
+    },
+    {
+      "url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdate",
+      "checked_day": "2027-01-02",
+      "finding": "Google官方定义更新总数量与各范围响应为独立字段，不代表格址与文字皆正确。"
+    },
+    {
+      "url": "https://openpyxl.readthedocs.io/en/stable/tutorial.html",
+      "checked_day": "2027-01-02",
+      "finding": "openpyxl官方教程说明可以直接按单元格坐标或行列访问，适合独立读回对照。"
+    }
+  ],
+  "assessment": {
+    "utility": {
+      "score": 22,
+      "excerpt": "逐条批准格址、独立读回与错误状态的验收表",
+      "finding": "编辑可用六行样表和完整代码分别核验作者签认位置与观察结果，需求未证实。"
+    },
+    "research": {
+      "score": 17,
+      "excerpt": "总计数和范围详情是不同字段",
+      "finding": "固定差异与两家文档支持总数和位置分离，明确无需购买时的替代方案。"
+    },
+    "evidence": {
+      "score": 17,
+      "excerpt": "观察行数恰好六条，两个正确、四个异常",
+      "finding": "实际重跑二十项离线检查，六条观察的分类与样图相符，未宣称线上写入。"
+    },
+    "originality": {
+      "score": 13,
+      "excerpt": "复制批准列到一张独立表",
+      "finding": "自己设计批准地址和观察记录的故障分类与本地数据输出，并非原测试搬运。"
+    },
+    "visual": {
+      "score": 9,
+      "excerpt": "原创六条合成图注核对结果",
+      "finding": "实看两张原创流程及六行结果图，人工批准和异常分支与正文一致。"
+    },
+    "completeness": {
+      "score": 9,
+      "excerpt": "七天合计最多六位愿交流的潜在客户",
+      "finding": "两入口、开口及六条试单上限齐全，工时试算和暂停条件不夸大。"
+    }
+  },
+  "note": "固定提交真实差异和原文已重新取回比对，六张原创图片实际检视，离线复测通过且未声称真实客户或模型提效。",
+  "improvement": "反方核对真实观察与合成结果边界，明确替代路径和人工签认及未知暂停。",
+  "visual_mode": "original-assets",
+  "visual_reason": "原创流程图及实际合成样品图呈现人工核验、异常分支和逐项结果。",
+  "demand_evidence": {
+    "level": "exploration",
+    "audience": "独立图文编辑、有原创图库的编辑工作室",
+    "problem": "六条观察总数相同但批准的图注格址和文字不一致",
+    "excerpt": "真实付费需求尚未验证",
+    "counterevidence": "自己用原表逐格勾选足够的话，就不应购买这类服务。",
+    "signals": [
+      {
+        "url": "https://github.com/n8n-io/n8n/commit/07fbf09825610cf1d919665d8ae74e05415281b6",
+        "type": "tool-capability"
+      },
+      {
+        "url": "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchUpdate",
+        "type": "counterevidence"
+      }
+    ]
+  }
+}
